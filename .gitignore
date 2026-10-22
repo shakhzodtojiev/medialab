@@ -19,8 +19,7 @@ navoiy-tts/
 *.onnx
 *.safetensors
 data/output/*.mp4
-data/audio/navoiy/
-data/audio/cloned/
-data/audio/tts_segments/
-data/audio/mixed/
-data/audio/stems/
+data/input/*.MP4
+data/input/*.mp4
+data/audio/
+data/subtitle_cards/
