@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 # Automatically accept Coqui CPML license
@@ -54,3 +55,24 @@ class XTTSVoiceCloner:
         )
         print(f"[XTTSVoiceCloner] Cloned audio saved to: {out}")
         return out
+
+    def generate_all_segments(
+        self,
+        segments_data: list,
+        speaker_wav: str | Path,
+        out_dir: str | Path,
+        language: str = "tr"
+    ) -> list[tuple[float, Path]]:
+        target_dir = Path(out_dir)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        results = []
+        for i, item in enumerate(segments_data):
+            out_file = target_dir / f"cloned_seg_{i}.wav"
+            self.clone_to_file(
+                text=item["text"],
+                speaker_wav=speaker_wav,
+                output_path=out_file,
+                language=language
+            )
+            results.append((item["start"], out_file))
+        return results
