@@ -10,6 +10,7 @@ AUDIO_DIR = DATA_DIR / "audio"
 STEMS_DIR = AUDIO_DIR / "stems"
 TTS_SEGMENTS_DIR = AUDIO_DIR / "tts_segments"
 CLONED_DIR = AUDIO_DIR / "cloned"
+NAVOIY_DIR = AUDIO_DIR / "navoiy"
 MIXED_DIR = AUDIO_DIR / "mixed"
 SUBTITLES_DIR = DATA_DIR / "subtitle_cards"
 
@@ -43,6 +44,20 @@ SCRIPT_SEGMENTS = [
     {"start": 12.65, "end": 17.50, "text": "Ko'p orzular harakat kamligidan emas, noto'g'ri odamlarga erta aytilganidan barbod bo'ladi.", "rate": "+25%"},
     {"start": 18.00, "end": 21.29, "text": "Ba'zilar yuzingizga kuladi, ammo ich-ichidan hasad qiladi.", "rate": "+25%"},
     {"start": 22.20, "end": 26.16, "text": "Ular yuksalishingizni xohlaydi, faqat ulardan ustun bo'lmasangiz bas.", "rate": "+25%"},
+    {"start": 26.20, "end": 28.07, "text": "Rejangizni asrang.", "rate": "+25%"},
+    {"start": 28.05, "end": 30.23, "text": "Va unutmang: jimlik — bu kuch!", "rate": "+30%"}
+]
+
+# Phonetically tuned script for XTTS-v2 Turkish engine
+XTTS_SCRIPT_SEGMENTS = [
+    {"start": 0.15, "end": 2.55, "text": "Uy oldingizmi, hech kimga aytmang.", "rate": "+25%"},
+    {"start": 2.55, "end": 5.05, "text": "Ishga kirdingizmi, hech kimga aytmang.", "rate": "+25%"},
+    {"start": 5.05, "end": 7.50, "text": "Lavozim oshdimi, hech kimga aytmang.", "rate": "+25%"},
+    {"start": 7.55, "end": 9.61, "text": "Jimlik orzularni asraydi.", "rate": "+20%"},
+    {"start": 9.95, "end": 12.25, "text": "Har bir kadamingizni oshkor kilmang.", "rate": "+25%"},
+    {"start": 12.65, "end": 17.50, "text": "Kop orzular harakat kamligidan emas, notogri odamlarga erta aytilganidan barbod boladi.", "rate": "+25%"},
+    {"start": 18.00, "end": 21.29, "text": "Bazilar yuzingizga kuladi, ammo ich-ichidan hasad kiladi.", "rate": "+25%"},
+    {"start": 22.20, "end": 26.16, "text": "Ular yuksalishingizni hohlaydi, fakat ulardan ustun bolmasangiz bas.", "rate": "+25%"},
     {"start": 26.20, "end": 28.07, "text": "Rejangizni asrang.", "rate": "+25%"},
     {"start": 28.05, "end": 30.23, "text": "Va unutmang: jimlik — bu kuch!", "rate": "+30%"}
 ]

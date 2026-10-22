@@ -10,3 +10,17 @@ __pycache__/
 # Temporary outputs
 *.tmp
 demucs_temp/
+
+# Model weights & large data
+pretrained_models/
+CosyVoice/
+navoiy-tts/
+*.pt
+*.onnx
+*.safetensors
+data/output/*.mp4
+data/audio/navoiy/
+data/audio/cloned/
+data/audio/tts_segments/
+data/audio/mixed/
+data/audio/stems/
