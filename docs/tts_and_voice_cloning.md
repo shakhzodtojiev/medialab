@@ -1,102 +1,199 @@
-# TTS & Neural Voice Cloning: Comparative Analysis & Implementation
+# 🎙️ TTS & Voice Synthesis Architecture: Comparative Analysis, CosyVoice & Production Strategy
 
-This document provides a deep-dive evaluation of text-to-speech (TTS) synthesis and voice cloning engines evaluated in the AI Video Dubbing project, detailing why **Navoiy-TTS (CosyVoice2)** was chosen as the production engine over Coqui XTTS-v2 and Microsoft Edge Neural TTS.
+This document provides a comprehensive technical guide to the text-to-speech (TTS) and voice cloning architecture in the AI Video Dubbing & Localization pipeline. It details **why CosyVoice is in the repository**, how **Navoiy-TTS** integrates with it, how the **linguistic normalizer** operates, and how **speech synthesis** guarantees uniform vocal delivery.
 
----
+> [!CAUTION]
+> **Strict Prohibition of Edge-TTS:**
+> In accordance with core user rules, `edge-tts` is **completely banned and purged** from this project. All voice synthesis must use offline, authentic neural models (Navoiy-TTS with human speaker profiles).
 
-## 1. Engine Comparison Matrix
-
-| Evaluation Dimension | Microsoft Edge Neural TTS | Coqui XTTS-v2 | CosyVoice2 / Navoiy-TTS |
-| :--- | :--- | :--- | :--- |
-| **Model Architecture** | Azure Neural Multi-Speaker DNN | 24-Language Autoregressive + Diffusion | Qwen 0.5B LLM + Flow Matching + HiFT Vocoder |
-| **Uzbek Language Support** | Native (Official Azure Language Pack) | None (Proxy Turkish `tr` token mapping) | **Native (600 hours Uzbek speech fine-tune)** |
-| **Voice Cloning Capability** | ❌ None (Fixed synthetic profiles) | ⚠️ Generic zero-shot from 6s sample | **✅ Zero-shot timbre transfer from reference** |
-| **Emotion Modulation** | ❌ Neutral only | ❌ Uncontrollable / Random | **✅ 10 Presets (`calm`, `warm`, `happy`, etc.)** |
-| **Uzbek Pronunciation Accuracy** | 88% (Legible, slightly robotic) | 25% (Heavy Turkish accent, garbled) | **98% (Authentic native Tashkent/standard dialect)** |
-| **Number & Date Expansion** | Automatic via Azure cloud | ❌ Fails (reads digits literally) | **✅ Full automatic normalization (`uztts.normalize`)** |
-| **Inference Compute** | Cloud API (0 local compute) | Local PyTorch (CPU / CUDA) | Local PyTorch (Apple Silicon CPU/MPS, CUDA) |
-| **Real-Time Factor (RTF)** | Instant (Network bound, ~0.5s) | RTF ~12.0 on CPU, ~0.4 on GPU | **RTF ~4.0 on Mac M2 CPU, ~0.2 on NVIDIA GPU** |
-| **Commercial License** | Microsoft Cognitive Services ToS | CPML (Restricted non-commercial) | **Apache 2.0 / Open Research Model** |
+> [!NOTE]
+> For an exhaustive, ecosystem-wide research benchmark covering all available offline Uzbek TTS models (*Navoiy-TTS, Sayro-TTS 1.7B, Silero TTS v4/v5, Meta MMS, and Piper*), see the dedicated report: **[`docs/uzbek_tts_models_benchmark.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/uzbek_tts_models_benchmark.md)**.
+> For the mandatory rules and dubbing standards, see: **[`docs/uzbek_dubbing_standards_and_rules.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/uzbek_dubbing_standards_and_rules.md)**.
 
 ---
 
-## 2. Why Coqui XTTS-v2 Failed for Uzbek
+## 1. Why Do We Need CosyVoice?
 
-In preliminary testing, Coqui XTTS-v2 was evaluated using the closest available Turkic language (`language="tr"`). The output was deemed unacceptable for production due to three architectural failures:
+### The Core Reason: Foundation Runtime for Navoiy-TTS
+**CosyVoice is not a standalone app in this repo; it is the underlying neural engine required to run the Uzbek Navoiy-TTS model.**
 
-1. **Phonetic Token Misalignment:**
-   Uzbek exhibits distinct phonological rules that differ significantly from Turkish. When forced through Turkish byte-pair encoding (BPE):
-   * Specific Uzbek phonemes like **`q`** (voiceless uvular plosive $[q]$) and **`x`** (voiceless uvular fricative $[\chi]$) were collapsed into Turkish $[k]$ or $[h]$.
-   * Specific vowels like **`o'`** $[o]$ and **`o`** $[\mathcal{D}]$ were mapped into Turkish $[o]$ or $[\infty]$ (ö), producing an unnatural foreign accent.
-2. **Grammatical Morphology Hallucination:**
-   Uzbek agglutinative suffixes (e.g. `-oldingizmi`, `-aytmang`, `-qadamingizni`) caused XTTS-v2's autoregressive decoder to generate repetitive stutter loops or hallucinate Turkish suffixes (`-misiniz`, `-yorsunuz`).
-3. **Pacing and Timing Instability:**
-   XTTS-v2 frequently generated trailing silence or skipped words on non-standard apostrophes (e.g. `oʻ`, `gʻ`), causing subtitle card synchronization to fail.
+The Aisha Group trained their 600-hour Uzbek text-to-speech checkpoint (`emotion_600h_joint.pt`) specifically as fine-tuned weights for Alibaba’s **CosyVoice2-0.5B** generative architecture. Navoiy-TTS does not include its own standalone neural network code or vocoder—it only provides the fine-tuned LLM weights. 
 
----
-
-## 3. CosyVoice2 & Navoiy-TTS Architecture
-
-**CosyVoice2** (developed by Alibaba FunAudioLLM) is a next-generation speech foundation model combining:
-1. **Large Language Model (LLM):** A Qwen-based decoder predicting quantized discrete speech tokens from phonetic text representations.
-2. **Conditional Flow Matching (CFM):** A continuous normalizing flow decoder transforming Gaussian noise into 80-channel mel-spectrogram frames conditioned on the speech tokens and speaker embedding.
-3. **HiFT Vocoder:** High-fidelity multi-band neural vocoder converting mel-spectrograms into 24 kHz audio waveforms in real time.
+To execute Navoiy-TTS, the pipeline requires CosyVoice’s four neural subsystems:
+1. **Qwen LLM Backbone:** Predicts discrete quantized acoustic tokens from text and emotion prompts.
+2. **Conditional Flow Matching (CFM, `flow.pt`):** A continuous normalizing flow decoder that diffuses Gaussian noise into 80-channel mel-spectrogram frames conditioned on the speech tokens and speaker embedding.
+3. **HiFT Neural Vocoder (`hift.pt`):** A multi-band neural vocoder converting mel-spectrograms into 24 kHz high-fidelity audio waveforms.
+4. **CampPlus ONNX (`campplus.onnx`):** Extracts 192-dimensional speaker timbre embeddings from reference audio clips (`ref_speaker.wav`) to perform zero-shot voice cloning.
 
 ```mermaid
-flowchart LR
-    A["Uzbek Text"] --> B["uztts.normalize"]
-    B --> C["Qwen LLM (emotion_600h_joint.pt)"]
-    D["Speaker WAV (ref_speaker.wav)"] --> E["campplus.onnx (Embedding)"]
-    D --> F["speech_tokenizer_v2.onnx (Tokens)"]
-    E --> C
-    F --> C
-    G["Emotion Instruction ('[calm]')"] --> C
-    C --> H["Speech Tokens"]
-    H --> I["Flow Matching Decoder (flow.pt)"]
-    E --> I
-    I --> J["Mel-Spectrogram"]
-    J --> K["HiFT Vocoder (hift.pt)"]
-    K --> L["24 kHz Native Uzbek WAV"]
+flowchart TD
+    subgraph Upstream_CosyVoice["CosyVoice2 Runtime Components"]
+        Camp["campplus.onnx<br/>(Speaker Timbre Embedding)"]
+        Tokenizer["speech_tokenizer_v2.onnx<br/>(Acoustic Quantizer)"]
+        Flow["flow.pt<br/>(Flow Matching Mel Diffusion)"]
+        HiFT["hift.pt<br/>(24kHz Neural Vocoder)"]
+    end
+
+    subgraph Navoiy_Checkpoint["Aisha Group Uzbek Weights"]
+        Weights["emotion_600h_joint.pt<br/>(600h Uzbek Studio LLM)"]
+        Norm["UzbekNormalizer + uztts.normalize<br/>(Linguistic Normalization)"]
+    end
+
+    Text["Uzbek Script"] --> Norm
+    RefAudio["Reference Speaker WAV"] --> Camp
+    RefAudio --> Tokenizer
+    Norm --> Weights
+    Camp --> Weights
+    Weights --> Flow
+    Camp --> Flow
+    Flow --> HiFT
+    HiFT --> OutWav["Synthesized Uzbek Voice"]
 ```
 
-### The Aisha Group Navoiy-TTS Checkpoint
-Aisha Group fine-tuned the base CosyVoice2 LLM on **600 hours of curated Uzbek speech**, releasing `emotion_600h_joint.pt` (2.02 GB). This checkpoint replaces the standard Chinese/English LLM weights (`llm.pt`), allowing the model to:
-* Model authentic Uzbek cadence, intonation patterns, and regional stress contours.
-* Modulate acoustic delivery based on prompt tags (`[calm]`, `[happy]`, `[sad]`, `[angry]`, `[whispers]`, `[warm]`, `[tired]`, `[sarcastic]`).
-* Seamlessly clone foreign speaker pitch and timber onto Uzbek vocabulary.
+Without the `CosyVoice/` runtime repository and base model assets (`pretrained_models/CosyVoice2-0.5B/`), **Navoiy-TTS cannot be loaded or executed.**
 
 ---
 
-## 4. Uzbek Text Normalization Pipeline (`uztts.normalize`)
+## 2. Navoiy-TTS Engine Architecture
 
-Before synthesis, every string passes through the normalization engine in [`uztts.normalize`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/navoiy-tts/uztts/normalize.py):
+The pipeline utilizes **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` via `src/tts/navoiy_engine.py`)** for zero-shot voice cloning and speech synthesis.
 
-* **Apostrophe Canonicalization:**
-  Unifies 10 Unicode apostrophe variants (`ʻ`, `‘`, `’`, `` ` ``, `´`, `ʹ`) into the canonical straight quote (`'`) expected by the byte-BPE tokenizer.
-* **Cyrillic to Latin Transliteration:**
-  Automatic mapping of Uzbek Cyrillic (`ш`, `ч`, `ў`, `ғ`, `ҳ`, `қ`) to Latin orthography.
-* **Numeral and Date Expansion:**
-  * Cardinal numbers: `1234` $\to$ `"bir ming ikki yuz o'ttiz to'rt"`
-  * Ordinal suffixes: `2-qavat` $\to$ `"ikkinchi qavat"`
-  * Dates: `16.07.2026` $\to$ `"o'n olti iyul ikki ming yigirma olti"`
-  * Time: `14:30` $\to$ `"o'n to'rt o'ttiz"`
-  * Units: `5.5 km` $\to$ `"besh butun besh kilometr"`
-* **Loanword Pronunciation Respelling:**
-  Phonetic respellings for foreign technical terms that acoustic models typically stumble on (e.g. `"dokumentatsiya"` $\to$ `"dokumyentatsiya"`).
+### Key Capabilities
+
+* **Architecture:** Qwen 0.5B LLM + Conditional Flow Matching (`flow.pt`) + HiFT Vocoder (`hift.pt`).
+* **Uzbek Language Quality:** Trained on 600 hours of studio-recorded Uzbek speech by Aisha Group.
+* **Speaker Voice Cloning:** Zero-shot timbre transfer from reference audio clips (e.g. Najot Nur).
+* **Emotion Modulation:** 10 expressive presets (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`, etc.).
+* **Text Normalization:** `uztts.normalize` + [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_normalizer.py).
+* **Offline Operation:** 100% local, self-contained offline execution.
 
 ---
 
-## 5. Memory-Mapped Weights Optimization (`mmap=True`)
+## 3. Linguistic Normalization & Dialectal Phonetic Polish
 
-In standard PyTorch 2.6+, loading a 2 GB model with `torch.load(weights_only=True)` performs strict byte-by-byte Python abstract syntax tree (AST) safety inspection. On macOS, this introduced an unmanageable **4-minute cold-start delay**.
+Raw text fed directly into neural TTS often yields phonetic glitches, unnatural intonation, or misread punctuation. The pipeline routes all text through [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_normalizer.py):
 
-Our implementation in [`NavoiyVoice2`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/navoiy_engine.py#L48-L161) bypasses this bottleneck using zero-copy memory mapping:
+### 1. Apostrophe Canonicalization
+Standardizes varying typographical quotes, accents, and modifiers:
+* Converts `o‘`, `o'`, `o` + `\u02bb`, `g‘`, `g'`, etc., into uniform Unicode representations (`o‘`, `g‘`, `sh`, `ch`).
+* Prevents neural tokenizers from splitting syllables or mispronouncing modified vowels.
+
+### 2. Phonetic Pronunciation Fixes
+Fixes common loan words and dialectal misreadings:
+* Example: Protects `"halovat"` from being misread as `"halavat"`, ensuring the open back vowel `/o/` is accurately pronounced.
+
+### 3. Number, Date, and Currency Expansion
+Converts numerical characters into spelled-out Uzbek words:
+* `2024` $\to$ `"ikki ming yigirma to‘rtinchi"`
+* `50%` $\to$ `"ellik foiz"`
+* `$100` $\to$ `"yuz dollar"`
+
+### 4. Acoustic Artifact & Laughter Filter
+Neural models occasionally hallucinate trailing chuckles, giggles, or audible breath releases ("ih" sounds) when encountering certain punctuation clusters. [`UzbekNormalizer.filter_laughter_and_fillers`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_normalizer.py) cleans text prompts and trims audio waveforms to guarantee calm, authoritative broadcast delivery.
+
+### 5. Specialized Phonetic Subword Tokenization & Dialectal Rules
+To ensure 100% natural Uzbek spoken speech without foreign tokenization artifacts:
+* **«Xorazm»**: Avoid agglutinated suffixes like `Xorazmdan`, which can collapse the `zmd` consonant cluster into slurred sounds (`haramden`). Phrase naturally: *«Xorazm diyoridan ekanini bildiradi»*.
+* **«algebra»**: Qwen2 tokenizes standard text as `['al', 'gebra']`, triggering an English voiced affricate /dʒ/ («aljebra») or Arabic distortion. Phrasing as `al geb ra` forces discrete tokens `[278, 29167, 15122]`, ensuring the authentic hard stop /ɡ/ sound.
+* **«al-Xorazmiy»**: Hyphens like `'-X'` disrupt LLM token prediction. Write without hyphens or space cleanly.
+* **Anti-Stutter Nucleus Sampling:** Over-penalizing repeated tokens within short windows forces Qwen2 into foreign token spaces (Hebrew, Urdu, Chinese, English). Use stable nucleus sampling (`top_p = 0.85, temperature = 0.75`) with multi-seed search (`[1986, 2024, 42, 100, 777, 314, 555]`).
+* **Automated Whisper QC:** Every synthesized segment is verified through OpenAI Whisper to physically guarantee 0% foreign scripts and authentic Uzbek phonetic matching before final assembly.
+
+---
+
+## 4. Continuous Monologue vs. Visual Frame-Locked Delivery
+
+The pipeline supports two distinct speech assembly architectures:
+
+### Mode A: Continuous Unbroken Speech (`continuous=True`)
+* **How it works:** The entire text script is synthesized as a single unbroken passage.
+* **Best for:** Fast vertical Shorts/Reels where the voiceover is a continuous philosophical monologue.
+
+### Mode B: Visual Scene-Locked Synchronization (`continuous=False`, Production Dubbing)
+* **How it works:** Each speech segment is anchored directly to its visual scene timestamp (`seg.start`).
+* **Natural Pacing Without Speedup:**
+  Unlike naive `atempo` filters that distort human speech into unnatural speeds, professional ADR dubbing uses:
+  1. **Dramaturgic Text Adaptation:** The Uzbek script is adapted concisely so its syllable count matches the video scene duration at a natural 1.0x human speaking rate.
+  2. **Frame Anchor Locking:** Each segment begins precisely at `seg.start`, completely eliminating cumulative drift and visual lag.
+  3. **Silence Trimming:** `AudioMixer.trim_silence` strips leading and trailing dead air, leaving a comfortable 0.3s–0.8s breathing buffer before each scene transition.
+
+---
+
+## 5. Broadcast Vocal Mastering & Dynamic Ducking
+
+In [`src/audio_mixer.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio_mixer.py), the Demucs instrumental background score and synthesized dialogue pass through an 8-stage broadcast mastering chain and dynamic sidechain ducking:
 
 ```python
-# Zero-copy memory mapping: loads 2 GB weights in 0.04s instead of 4 minutes
-state = torch.load(ckpt_path, map_location="cpu", weights_only=False, mmap=True)
-state = unwrap_state_dict(state)
-self.model.llm.load_state_dict(state, strict=False)
+# 1. Studio Mastering Chain:
+vocal_mastering = (
+    "highpass=f=75,"
+    "equalizer=f=220:t=q:w=1.2:g=2.6,"   # Chest warmth
+    "equalizer=f=480:t=q:w=1.4:g=-2.0,"  # De-mud clarification
+    "equalizer=f=3400:t=q:w=1.2:g=3.2,"  # Consonant presence
+    "equalizer=f=10500:t=h:w=1.0:g=2.5," # Air & brilliance
+    "aexciter=level_in=1:level_out=1:amount=1.6:drive=2.0:freq=3200:ceil=14000,"
+    "acompressor=threshold=-18dB:ratio=3.2:attack=12:release=120:makeup=2.8dB,"
+    "alimiter=limit=-0.8dB:attack=3:release=40:asc=1"
+)
+
+# 2. Dynamic Sidechain Ducking & EBU R128 Normalization:
+mix_filter = (
+    f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
+    f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
+    f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
+    f"[bg_ducked]volume={bg_volume}[bg];"
+    f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:weights=1 1,"
+    f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
+    f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
+)
 ```
 
-**Result:** Model initialization time decreased from **240 seconds to 0.04 seconds** (a 6,000x acceleration), enabling instant pipeline startups and fast CLI iteration.
+This delivers clear, warm, punchy dialogue with musical ducking tailored for mobile speakers (Reels, TikTok, Shorts).
+
+---
+
+## 6. Multi-Speaker Voice Cloning Library (`SpeakerManager`)
+
+In production, localizing content requires having access to distinct character and narrator voices. Medialab provides a multi-speaker profile manager in [`src/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/speaker_manager.py) and a permanent library in `data/voices/`.
+
+### Speaker Registry Structure
+```text
+data/voices/
+├── voices.json               # Master registry of all registered speakers
+├── donolik_sari/             # Default narrator voice (Donolik Sari)
+│   └── reference.wav         # 7.60s 24kHz mono normalized reference speech prompt
+├── najot_nur/                # Conversational voice (Najot Nur)
+│   └── reference.wav         # 6.90s 24kHz mono normalized reference speech prompt
+└── nurli_media/              # Philosophical voice (Nurli Media)
+    └── reference.wav         # 6.93s 24kHz mono normalized reference speech prompt
+```
+
+### Registered Speaker Profiles
+* **Donolik Sari (`donolik_sari`):**
+  * **Role:** Primary default narrator voice.
+  * **Source:** Luqmoni Hakim nasihatlari (*Donolik Sari* YouTube channel).
+  * **Characteristics:** Deep, authoritative, calm, contemplative monologue.
+  * **Default Emotion:** `calm`
+  * **Audio Specs:** 7.60s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+
+* **Najot Nur (`najot_nur`):**
+  * **Role:** Modern conversational voice.
+  * **Source:** Official YouTube Shorts audio sample (*Najot Nur* channel).
+  * **Characteristics:** Clear, resonant, articulate speech.
+  * **Default Emotion:** `calm`
+  * **Audio Specs:** 6.90s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+
+* **Nurli Media (`nurli_media`):**
+  * **Role:** Narrative wisdom voice.
+  * **Source:** Paolo Koelo hikmatlari (*Nurli Media* channel).
+  * **Characteristics:** Measured, reflective, philosophical cadence.
+  * **Default Emotion:** `calm`
+  * **Audio Specs:** 6.93s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+
+### How Speaker Selection Works in the Pipeline
+When the pipeline runs with `--speaker <name>`:
+```python
+speaker_profile = SpeakerManager.get_speaker(speaker)
+active_ref = speaker_profile.resolved_audio_path
+```
+During synthesis, `NavoiyVoice2` uses `active_ref` to compute speaker embeddings via `campplus.onnx`, cloning that speaker's vocal characteristics across the synthesized Uzbek speech.

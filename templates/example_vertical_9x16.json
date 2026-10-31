@@ -1,0 +1,256 @@
+{
+  "name": "vertical_short_example",
+  "input_video": "data/input/video.MP4",
+  "speaker": "donolik_sari",
+  "default_emotion": "calm",
+  "clean_watermark": true,
+  "watermark_bbox": [
+    165,
+    115,
+    915,
+    235
+  ],
+  "layout": {
+    "card_width": 818,
+    "card_height": 220,
+    "overlay_x": 131,
+    "overlay_y": 972,
+    "border_thickness": 16,
+    "corner_radius": 12,
+    "inner_radius": 8,
+    "base_font_size": 44
+  },
+  "speech_segments": [
+    {
+      "start": 0.12,
+      "end": 2.52,
+      "text": "uy oldingizmi, hech kimga aytmang.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 2.74,
+      "end": 5.23,
+      "text": "ishga kirdingizmi, hech kimga aytmang.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 5.45,
+      "end": 7.76,
+      "text": "mansabingiz oshdimi, hech kimga aytmang.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 7.98,
+      "end": 10.06,
+      "text": "jimlik orzularni asraydi.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 10.28,
+      "end": 12.91,
+      "text": "har bir ishga tomoshabin shart emas.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 13.13,
+      "end": 15.57,
+      "text": "ko'p orzular harakat kamligidan emas,",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 15.79,
+      "end": 18.8,
+      "text": "noto'g'ri odamga aytilganidan barbod bo'ladi.",
+      "speed": 1.0,
+      "seed": 2026,
+      "emotion": "calm"
+    },
+    {
+      "start": 19.02,
+      "end": 23.23,
+      "text": "ba'zilar yuzingizga kuladi, ammo qalbida hasad saqlaydi.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 23.45,
+      "end": 28.1,
+      "text": "ular muvaffaqiyatingizni istaydi, faqat o'zlaridan o'zmasangiz bas.",
+      "speed": 1.0,
+      "seed": 2026,
+      "emotion": "calm"
+    },
+    {
+      "start": 28.32,
+      "end": 29.57,
+      "text": "rejalaringizni asrang,",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 29.79,
+      "end": 31.46,
+      "text": "halovatingizni asrang.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    },
+    {
+      "start": 31.68,
+      "end": 33.92,
+      "text": "va unutmang, jimlik bu kuch.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    }
+  ],
+  "subtitle_cards": [
+    {
+      "start": 0.0,
+      "end": 1.14,
+      "lines": [
+        "Uy oldingizmi,"
+      ]
+    },
+    {
+      "start": 1.14,
+      "end": 2.52,
+      "lines": [
+        "Hech kimga aytmang."
+      ]
+    },
+    {
+      "start": 2.74,
+      "end": 3.95,
+      "lines": [
+        "Ishga kirdingizmi,"
+      ]
+    },
+    {
+      "start": 3.95,
+      "end": 5.23,
+      "lines": [
+        "Hech kimga aytmang."
+      ]
+    },
+    {
+      "start": 5.45,
+      "end": 6.63,
+      "lines": [
+        "Mansabingiz oshdimi,"
+      ]
+    },
+    {
+      "start": 6.63,
+      "end": 7.76,
+      "lines": [
+        "Hech kimga aytmang."
+      ]
+    },
+    {
+      "start": 7.98,
+      "end": 10.06,
+      "lines": [
+        "Jimlik orzularni asraydi."
+      ]
+    },
+    {
+      "start": 10.28,
+      "end": 12.91,
+      "lines": [
+        "Har bir ishga",
+        "tomoshabin shart emas."
+      ]
+    },
+    {
+      "start": 13.13,
+      "end": 15.57,
+      "lines": [
+        "Ko'p orzular",
+        "harakat kamligidan emas,"
+      ]
+    },
+    {
+      "start": 15.79,
+      "end": 18.8,
+      "lines": [
+        "Noto'g'ri odamga",
+        "aytilganidan barbod bo'ladi."
+      ]
+    },
+    {
+      "start": 19.02,
+      "end": 21.09,
+      "lines": [
+        "Ba'zilar",
+        "yuzingizga kuladi,"
+      ]
+    },
+    {
+      "start": 21.09,
+      "end": 23.23,
+      "lines": [
+        "Ammo qalbida",
+        "hasad saqlaydi."
+      ]
+    },
+    {
+      "start": 23.45,
+      "end": 25.77,
+      "lines": [
+        "Ular",
+        "muvaffaqiyatingizni istaydi,"
+      ]
+    },
+    {
+      "start": 25.77,
+      "end": 28.1,
+      "lines": [
+        "Faqat o'zlaridan",
+        "o'zmasangiz bas."
+      ]
+    },
+    {
+      "start": 28.32,
+      "end": 29.57,
+      "lines": [
+        "Rejalaringizni asrang,"
+      ]
+    },
+    {
+      "start": 29.79,
+      "end": 31.46,
+      "lines": [
+        "Halovatingizni asrang."
+      ]
+    },
+    {
+      "start": 31.68,
+      "end": 32.68,
+      "lines": [
+        "Va unutmang,"
+      ]
+    },
+    {
+      "start": 32.68,
+      "end": 999.0,
+      "lines": [
+        "Jimlik bu kuch."
+      ]
+    }
+  ]
+}

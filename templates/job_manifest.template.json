@@ -1,0 +1,39 @@
+{
+  "name": "my_video_localization",
+  "input_video": "data/input/my_video.mp4",
+  "speaker": "donolik_sari",
+  "default_emotion": "calm",
+  "clean_watermark": false,
+  "watermark_bbox": null,
+  "layout": {
+    "card_width": 818,
+    "card_height": 220,
+    "overlay_x": 131,
+    "overlay_y": 972,
+    "border_thickness": 16,
+    "corner_radius": 12,
+    "inner_radius": 8,
+    "base_font_size": 44
+  },
+  "speech_segments": [
+    {
+      "start": 0.12,
+      "end": 3.0,
+      "text": "O'zbek tilidagi tarjima qatori bu yerga yoziladi.",
+      "source_text": "Original foreign text will be stored here for reference.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    }
+  ],
+  "subtitle_cards": [
+    {
+      "start": 0.0,
+      "end": 3.0,
+      "lines": [
+        "O'zbek tilidagi",
+        "subtitr kartasi"
+      ]
+    }
+  ]
+}

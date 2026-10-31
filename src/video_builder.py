@@ -1,24 +1,57 @@
+from __future__ import annotations
 import subprocess
 from pathlib import Path
+from typing import Optional
+import soundfile as sf
 from src.config import CARD_OVERLAY_X, CARD_OVERLAY_Y, SUBTITLE_CARDS_DATA
 
 class VideoBuilder:
     """Builds final high-bitrate video with Apple Silicon hardware acceleration."""
 
     @staticmethod
+    def _get_video_duration(video_path: str | Path) -> float:
+        probe_cmd = [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(video_path)
+        ]
+        res = subprocess.run(probe_cmd, capture_output=True, text=True, check=True)
+        return float(res.stdout.strip())
+
+    @staticmethod
     def build_dubbed(video_path: str | Path, audio_path: str | Path, output_path: str | Path) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
+
+        a_info = sf.info(str(audio_path))
+        audio_dur = a_info.duration
+        video_dur = VideoBuilder._get_video_duration(video_path)
+
+        if audio_dur > video_dur:
+            ratio = (audio_dur + 0.15) / video_dur
+            if ratio <= 1.40:
+                # Retime video smoothly so it plays continuously across full audio with zero freezing
+                filter_complex = f"[0:v]setpts={ratio:.4f}*PTS[vout]"
+            else:
+                # For much longer audio, loop video continuously rather than freezing
+                filter_complex = f"[0:v]loop=loop=-1:size=32767:start=0[vout]"
+            v_map = "[vout]"
+            extra_args = ["-filter_complex", filter_complex, "-c:v", "h264_videotoolbox", "-b:v", "9000k"]
+        else:
+            v_map = "0:v:0"
+            extra_args = ["-c:v", "copy"]
 
         cmd = [
             "ffmpeg", "-y",
             "-i", str(video_path),
             "-i", str(audio_path),
-            "-map", "0:v:0",
+            *extra_args,
+            "-map", v_map,
             "-map", "1:a:0",
-            "-c:v", "copy",
             "-c:a", "aac",
             "-b:a", "192k",
+            "-ar", "48000",
             "-shortest",
             str(out)
         ]
@@ -33,7 +66,10 @@ class VideoBuilder:
         cards_dir: str | Path,
         output_path: str | Path,
         cards_timing: list = None,
-        video_bitrate: str = "9000k"
+        video_bitrate: str = "9000k",
+        overlay_x: int = None,
+        overlay_y: int = None,
+        mask_underlying: Optional[bool] = None,
     ) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -41,21 +77,58 @@ class VideoBuilder:
         cards = cards_timing or SUBTITLE_CARDS_DATA
         c_dir = Path(cards_dir)
 
+        pos_x = overlay_x if overlay_x is not None else CARD_OVERLAY_X
+        pos_y = overlay_y if overlay_y is not None else CARD_OVERLAY_Y
+
+        a_info = sf.info(str(audio_path))
+        audio_dur = a_info.duration
+        video_dur = VideoBuilder._get_video_duration(video_path)
+
+        blank_card_path = c_dir / "blank_card.png"
+        if mask_underlying is None:
+            use_blank_card = blank_card_path.exists()
+        else:
+            use_blank_card = mask_underlying and blank_card_path.exists()
+
         inputs = ["-i", str(video_path), "-i", str(audio_path)]
         filter_chains = []
-        prev_v = "0:v"
 
-        for idx, item in enumerate(cards, start=2):
-            start, end = item[0], item[1]
-            card_filename = f"card_{idx - 2}.png"
+        # If audio is longer than video, retime/loop video so it never freezes
+        if audio_dur > video_dur:
+            ratio = (audio_dur + 0.15) / video_dur
+            if ratio <= 1.40:
+                # Retime video smoothly so background motion plays continuously without freezing
+                filter_chains.append(f"[0:v]setpts={ratio:.4f}*PTS[v_base]")
+            else:
+                filter_chains.append(f"[0:v]loop=loop=-1:size=32767:start=0[v_base]")
+            prev_v = "v_base"
+        else:
+            prev_v = "0:v"
+
+        input_idx = 2
+        # Permanent blank card layer to eliminate ANY underlying English subtitle text
+        if use_blank_card:
+            inputs.extend(["-i", str(blank_card_path)])
+            filter_chains.append(
+                f"[{prev_v}][{input_idx}:v]overlay={pos_x}:{pos_y}:enable='between(t,0,99999)'[v_clean_base]"
+            )
+            prev_v = "v_clean_base"
+            input_idx += 1
+
+        total_cards = len(cards)
+        for i, item in enumerate(cards):
+            start = item.start if hasattr(item, "start") else item[0]
+            end = item.end if hasattr(item, "end") else item[1]
+            card_filename = f"card_{i}.png"
             card_path = c_dir / card_filename
             inputs.extend(["-i", str(card_path)])
 
-            next_v = f"v{idx}" if idx < len(cards) + 1 else "vout"
+            next_v = f"v{input_idx}" if i < total_cards - 1 else "vout"
             filter_chains.append(
-                f"[{prev_v}][{idx}:v]overlay={CARD_OVERLAY_X}:{CARD_OVERLAY_Y}:enable='between(t,{start},{end})'[{next_v}]"
+                f"[{prev_v}][{input_idx}:v]overlay={pos_x}:{pos_y}:enable='between(t,{start},{end})'[{next_v}]"
             )
             prev_v = next_v
+            input_idx += 1
 
         filter_complex = ";".join(filter_chains)
 
@@ -69,6 +142,7 @@ class VideoBuilder:
             "-b:v", video_bitrate,
             "-c:a", "aac",
             "-b:a", "192k",
+            "-ar", "48000",
             "-shortest",
             str(out)
         ]

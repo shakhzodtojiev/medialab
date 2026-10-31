@@ -23,3 +23,5 @@ data/input/*.MP4
 data/input/*.mp4
 data/audio/
 data/subtitle_cards/
+data/jobs/
+data/test_*.wav

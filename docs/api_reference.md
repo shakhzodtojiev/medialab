@@ -17,6 +17,8 @@ The central configuration repository containing directory structures, subtitle l
 * **`NAVOIY_DIR`** (`Path`): Synthesized Navoiy-TTS speech segments (`data/audio/navoiy/`).
 * **`MIXED_DIR`** (`Path`): Master vocal and background mix tracks (`data/audio/mixed/`).
 * **`SUBTITLES_DIR`** (`Path`): Rendered PNG subtitle overlay plates (`data/subtitle_cards/`).
+* **`VOICES_DIR`** (`Path`): Cloned speaker voice profiles library (`data/voices/`).
+* **`DEFAULT_SPEAKER`** (`str = "donolik_sari"`): Primary default cloned speaker voice profile ID (*Donolik Sari*).
 
 ### Subtitle Card Styling Metrics
 * **`CARD_WIDTH`** (`int = 818`): Width of the subtitle plate in pixels.
@@ -31,16 +33,74 @@ The central configuration repository containing directory structures, subtitle l
 
 ---
 
-## 2. Module: `src.vocal_separator`
+## 2. Module: `src.ai_inpaint`
 
-Contains the [`VocalSeparator`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/vocal_separator.py#L9-L72) class responsible for audio extraction and source separation using the Demucs neural network.
+Contains the [`AIWatermarkRemover`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/ai_inpaint.py) class responsible for neural video watermark and title removal using Big-LaMa on Apple Silicon Metal Performance Shaders (`mps`).
 
-### `VocalSeparator.extract_audio(video_path, output_audio_path)`
-Extracts the raw uncompressed audio stream from an MP4 container.
+### Coordinates & Window Metrics
+* **`NATIVE_X0`** (`int = 156`): Top-left X coordinate of the inpainting window on the $1080 \times 1920$ canvas.
+* **`NATIVE_Y0`** (`int = 95`): Top-left Y coordinate of the inpainting window.
+* **`NATIVE_X1`** (`int = 924`): Bottom-right X coordinate.
+* **`NATIVE_Y1`** (`int = 255`): Bottom-right Y coordinate.
+* **`CROP_WIDTH`** (`int = 768`): Native crop width (divisible by 64).
+* **`CROP_HEIGHT`** (`int = 160`): Native crop height (divisible by 32).
+* **`KNOWN_SCENE_CUT_FRAMES`** (`set[int] = {219, 455, 686}`): Key scene transition frame indices (at 30fps: $7.30\text{s}, 15.17\text{s}, 22.87\text{s}$) triggering instant temporal resets.
+
+### Class: `AIWatermarkRemover`
+
+#### `__init__(model_path=None, mask_path=None, device=None)`
+Initializes the inpainting engine, loads the Big-LaMa TorchScript neural model onto the selected device (`mps` on Apple Silicon, fallback to `cpu`), loads the tight character mask, and precomputes the Gaussian feathered alpha blending mask ($\sigma = 1.5\text{ px}$).
 * **Parameters:**
-  * `video_path` (`str | Path`): Path to source MP4 video.
-  * `output_audio_path` (`str | Path`): Target WAV path (44.1 kHz, 16-bit PCM).
-* **Returns:** `Path`: Resolved path to the written WAV audio.
+  * `model_path` (`str | Path | None`): Path to local `lama.pt` or downloads from Hugging Face (`JosephCatrambone/big-lama-torchscript`).
+  * `mask_path` (`str | Path | None`): Path to PNG mask file (defaults to `src/assets/watermark_mask.png`).
+  * `device` (`str | None`): Compute device override (`"mps"`, `"cuda"`, or `"cpu"`).
+
+#### `inpaint_frame(full_frame: Image.Image) -> Image.Image`
+Inpaints a single PIL image frame at 1:1 native resolution with zero downscaling blur and soft alpha feathering.
+* **Parameters:**
+  * `full_frame` (`PIL.Image.Image`): Full $1080 \times 1920$ input image.
+* **Returns:** `PIL.Image.Image`: Cleaned image with watermark seamlessly removed.
+
+#### `inpaint_video(input_video, output_video, batch_size=4, bitrate="9000k", force=False) -> Path`
+Processes an entire MP4 video stream at 1:1 scale using FFmpeg rawvideo pipes and hardware-accelerated encoding (`h264_videotoolbox`).
+* **Parameters:**
+  * `input_video` (`str | Path`): Path to input source video.
+  * `output_video` (`str | Path`): Destination path for the clean video (`data/input/video_clean.mp4`).
+  * `batch_size` (`int`, default `4`): Number of crops processed per neural forward pass.
+  * `bitrate` (`str`, default `"9000k"`): Target video bitrate for VideoToolbox encoder.
+  * `force` (`bool`, default `False`): If `True`, forces regeneration even if the output file already exists.
+* **Returns:** `Path`: Resolved path to the cleaned video file.
+
+---
+
+## 3. Module: `src.uzbek_normalizer`
+
+Contains the [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_normalizer.py) class for deep linguistic standardization, apostrophe cleaning, numeral expansion, and audio artifact suppression.
+
+### Class: `UzbekNormalizer`
+
+#### `normalize(text: str) -> str`
+Main text entrypoint. Executes full normalization pipeline: apostrophe canonicalization, number expansion, punctuation pacing, and dialectal pronunciation standardization.
+* **Parameters:** `text` (`str`): Input raw Uzbek text.
+* **Returns:** `str`: Normalized text ready for phoneme synthesis.
+
+#### `clean_apostrophes(text: str) -> str`
+Harmonizes all typographical variations (`‘`, `’`, `'`, `ʻ`, `ʼ`) into standard Uzbek Latin letter representations for `o‘` and `g‘`.
+
+#### `expand_numbers(text: str) -> str`
+Converts cardinal numbers, ordinals, dates, percentages, and currencies into natural spoken Uzbek words (e.g. `2024` $\to$ `"ikki ming yigirma to‘rtinchi yil"`).
+
+#### `fix_pronunciations(text: str) -> str`
+Applies phonetic orthographic rules to prevent dialectal distortions and foreign sound drift (e.g. standardizes `halovat` to prevent phonemic degradation).
+
+#### `filter_laughter_and_fillers(audio_path, output_path) -> Path`
+Audits synthesized audio waveforms and trims non-speech acoustic artifacts (such as trailing giggles, "ih" breath releases, or throat clearings).
+
+---
+
+## 4. Module: `src.vocal_separator`
+
+Contains the [`VocalSeparator`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/vocal_separator.py) class responsible for audio extraction and source separation using the Demucs neural network.
 
 ### `VocalSeparator.separate(video_path, output_dir, model_name="htdemucs")`
 Runs source separation on the input video, combining `drums + bass + other` into an instrumental background score while saving dry vocals separately.
@@ -51,7 +111,7 @@ Runs source separation on the input video, combining `drums + bass + other` into
 * **Returns:** `tuple[Path, Path]`: `(no_vocals_wav, vocals_wav)`.
 
 ### `VocalSeparator.extract_reference_clip(vocals_path, start_sec, duration_sec, output_path)`
-Extracts a clean, high-SNR vocal slice from the isolated vocal track to serve as the reference speaker prompt for voice cloning.
+Extracts a clean vocal slice from the isolated vocal track to serve as the reference speaker prompt for voice cloning.
 * **Parameters:**
   * `vocals_path` (`str | Path`): Path to Demucs `vocals.wav`.
   * `start_sec` (`float`): Offset in seconds (e.g. `12.5`).
@@ -61,131 +121,179 @@ Extracts a clean, high-SNR vocal slice from the isolated vocal track to serve as
 
 ---
 
-## 3. Module: `src.navoiy_engine`
+## 5. Package: `src.tts`
 
-Contains [`NavoiyVoice2`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/navoiy_engine.py#L48-L161) and [`NavoiyTTSEngine`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/navoiy_engine.py#L164-L280), the primary production voice synthesis modules.
+Contains voice synthesis engines in [`src/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts):
+* [`NavoiyTTSEngine`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts/navoiy_engine.py) (aliased as `TTSEngine`)
+* [`NavoiyVoice2`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts/navoiy_engine.py)
 
-### `NavoiyVoice2`
-Direct subclass of CosyVoice2 with zero-copy memory mapping (`mmap=True`) and direct checkpoint injection without requiring original Chinese/English model files.
+### `NavoiyVoice2` & `NavoiyTTSEngine` (CosyVoice2 Runtime)
+Zero-shot voice cloning engine fine-tuned by Aisha Group on 600 hours of Uzbek studio speech.
 
-```python
-class NavoiyVoice2(CosyVoice2):
-    def __init__(
-        self,
-        base_model_dir: str | Path,
-        checkpoint_path: str | Path,
-        device: Optional[str] = None
-    )
-```
-* **Parameters:**
-  * `base_model_dir`: Directory containing `cosyvoice2.yaml`, `campplus.onnx`, `speech_tokenizer_v2.onnx`, `flow.pt`, and `hift.pt`.
-  * `checkpoint_path`: Path to `emotion_600h_joint.pt`.
-  * `device`: Computation target (`"cpu"`, `"mps"`, or `"cuda"`).
+#### `NavoiyVoice2(base_model_dir, checkpoint_path, device=None)`
+Subclass of CosyVoice2 with zero-copy memory mapping (`mmap=True`) and direct checkpoint injection without requiring original Chinese/English model files.
 
-### `NavoiyTTSEngine`
-High-level orchestrator managing emotion lookup, text normalization, and audio synthesis.
+#### `NavoiyTTSEngine.synthesize(text, speaker_wav, output_path, emotion="calm", speed=1.0)`
+Synthesizes a single text phrase conditioned on a reference speaker WAV and emotion tag.
 
-#### `__init__(base_model_dir=None, checkpoint_path=None, emotions_file=None, seed=1986)`
-Initializes the model on the available device with 8-core CPU thread pooling.
-
-#### `synthesize(text, speaker_wav, output_path, emotion="calm", speed=1.0)`
-Synthesizes a single text phrase conditioned on a reference speaker WAV.
-* **Parameters:**
-  * `text` (`str`): Raw Uzbek Latin text.
-  * `speaker_wav` (`str | Path`): Reference audio prompt (24 kHz).
-  * `output_path` (`str | Path`): Output destination for generated WAV.
-  * `emotion` (`str`, default `"calm"`): Emotion name or tag from `emotions_40h.json`.
-  * `speed` (`float`, default `1.0`): Speech tempo multiplier.
-* **Returns:** `Path`: Path to the generated 24 kHz audio WAV.
-
-#### `generate_all_segments(segments_data, speaker_wav, out_dir, emotion="calm", speed=1.0)`
+#### `NavoiyTTSEngine.generate_all_segments(segments_data, speaker_wav, out_dir, emotion="calm", speed=1.0)`
 Iterates over a timeline schedule, calculating segment rates automatically, synthesizing speech, and returning timing offsets.
-* **Parameters:**
-  * `segments_data` (`list[dict]`): List of segments containing `"start"`, `"end"`, `"text"`, and optional `"rate"`.
-  * `speaker_wav` (`str | Path`): Reference speaker WAV.
-  * `out_dir` (`str | Path`): Directory to write individual segment WAVs.
-* **Returns:** `list[tuple[float, Path]]`: List of `(start_offset_seconds, segment_wav_path)`.
 
 ---
 
-## 4. Module: `src.subtitle_cards`
+## 6. Module: `src.subtitle_cards`
 
-Contains [`SubtitleCardRenderer`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/subtitle_cards.py#L12-L85) for rendering PNG card plates with rounded corners and centered typography.
+Contains [`SubtitleCardRenderer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/subtitle_cards.py) for rendering PNG card plates with rounded corners and centered typography.
 
-### `SubtitleCardRenderer.render_card(text_lines, output_path)`
-Renders a single subtitle card plate with transparent background.
+### `SubtitleCardRenderer.render_card(lines, output_path)`
+Renders a single subtitle card plate with a transparent background.
 * **Parameters:**
-  * `text_lines` (`list[str]`): Lines of text to display on the card (1 to 3 lines).
+  * `lines` (`list[str]`): Lines of text to display on the card (1 to 2 lines). If empty `[]`, renders a clean blank base card plate (`blank_card.png`).
   * `output_path` (`str | Path`): Target PNG destination path.
 * **Returns:** `Path`: Path to the rendered transparent PNG.
 
-### `SubtitleCardRenderer.render_all(cards_data, output_dir)`
-Renders an entire sequence of subtitle cards based on timeline timing definitions.
-* **Parameters:**
-  * `cards_data` (`list[tuple[float, float, list[str]]]`): List of `(start_time, end_time, [lines])`.
-  * `output_dir` (`str | Path`): Directory to store `card_0.png` through `card_n.png`.
-* **Returns:** `list[Path]`: List of written image paths.
+### `SubtitleCardRenderer.render_all(cards_data=None, out_dir=None)`
+Renders an entire sequence of subtitle cards based on timeline timing definitions. Automatically generates `blank_card.png` to act as an un-breached physical barrier over the original video's subtitle bounding area.
+* **Returns:** `list[Path]`: List of written image paths (including `blank_card.png`).
 
 ---
 
-## 5. Module: `src.audio_mixer`
+## 7. Module: `src.audio_mixer`
 
-Contains [`AudioMixer`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/audio_mixer.py#L5-L67) for precise timeline synchronization and dynamic track ducking.
+Contains [`AudioMixer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio_mixer.py) for sequential vocal assembly, 8-stage broadcast mastering, dynamic sidechain ducking, and EBU R128 loudness normalization.
 
-### `AudioMixer.assemble_vocal_track(timed_segments, total_duration, output_path)`
-Constructs a single unbroken vocal track by applying FFmpeg `adelay` filters to each segment and summing them using `amix`.
+### `AudioMixer.assemble_vocal_track(timed_segments, total_duration, output_path, sample_rate=48000, min_gap=0.20, sequential=True)`
+Constructs a master vocal track from individual segment clips by inspecting durations, removing silence artifacts, standardizing RMS levels to `-18.5 dB`, and placing segments sequentially with natural human pauses.
+* **Returns:** `Path`: Path to the assembled 24-bit/48kHz master vocal WAV (`uzbek_vocals.wav`).
+
+### `AudioMixer.mix(background_music_path, vocal_track_path, output_path, bg_volume=0.35, vocal_volume=1.55)`
+Applies an 8-stage broadcast mastering chain (High-pass 75Hz, Warmth 220Hz, De-mud 480Hz, Presence 3400Hz, Brilliance 10.5kHz, Harmonic Exciter, Compressor, Limiter) and dynamic sidechain compression ducking (`sidechaincompress`) + EBU R128 (`loudnorm=I=-14.0:TP=-0.8:LRA=6.0`).
 * **Parameters:**
-  * `timed_segments` (`list[tuple[float, str | Path]]`): Start delays and audio paths.
-  * `total_duration` (`float`): Total length in seconds to cap the audio track.
-  * `output_path` (`str | Path`): Target WAV destination.
-* **Returns:** `Path`: Path to the assembled vocal track.
-
-### `AudioMixer.mix(background_music_path, vocal_track_path, output_path, bg_volume=0.85, vocal_volume=1.35)`
-Blends the background score and vocal track with custom volume weighting.
-* **Parameters:**
-  * `background_music_path` (`str | Path`): Clean instrumental stem.
-  * `vocal_track_path` (`str | Path`): Assembled master vocal track.
-  * `output_path` (`str | Path`): Master mixed WAV destination.
-  * `bg_volume` (`float`, default `0.85`): Background score volume multiplier.
-  * `vocal_volume` (`float`, default `1.35`): Speech vocal boost multiplier.
+  * `background_music_path` (`str | Path`): Clean instrumental stem (`no_vocals.wav`).
+  * `vocal_track_path` (`str | Path`): Assembled master vocal track (`uzbek_vocals.wav`).
+  * `output_path` (`str | Path`): Master mixed WAV destination (`uzbek_final_audio.wav`).
 * **Returns:** `Path`: Mixed audio track path.
 
 ---
 
-## 6. Module: `src.video_builder`
+## 8. Module: `src.video_builder`
 
-Contains [`VideoBuilder`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/video_builder.py#L9-L85) for final multiplexing and hardware-accelerated video rendering.
+Contains [`VideoBuilder`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/video_builder.py) for hardware-accelerated video rendering.
 
 ### `VideoBuilder.build_dubbed(video_path, audio_path, output_path)`
-Combines original video visuals with the new localized audio track (no subtitles).
-* **Parameters:**
-  * `video_path` (`str | Path`): Source video.
-  * `audio_path` (`str | Path`): Final mixed audio track.
-  * `output_path` (`str | Path`): Output MP4 file path.
-* **Returns:** `Path`: Resolved path to the dubbed video.
+Combines video visuals with the new localized audio track (no subtitles). Retimes background video smoothly using `setpts` if audio duration exceeds video length.
 
-### `VideoBuilder.build_full(video_path, audio_path, subtitle_cards_dir, output_path, cards_data)`
+### `VideoBuilder.build_full(video_path, audio_path, cards_dir, output_path, cards_timing=None, video_bitrate="9000k")`
 Combines video visuals, localized audio, and time-enabled subtitle card overlays.
-* **Parameters:**
-  * `video_path` (`str | Path`): Source video.
-  * `audio_path` (`str | Path`): Final mixed audio track.
-  * `subtitle_cards_dir` (`str | Path`): Folder containing rendered PNG subtitle plates.
-  * `output_path` (`str | Path`): Target MP4 file path.
-  * `cards_data` (`list`): Timeline timing definitions for overlay filters.
-* **Returns:** `Path`: Resolved path to the complete localized video.
+* Automatically injects `blank_card.png` over the subtitle coordinate window from `t=0` to `t=99999` to physically obscure 100% of the original video's subtitle boxes.
+* Smoothly retimes video motion with `setpts` so the background never freezes.
+* Encodes via Apple Silicon `h264_videotoolbox` hardware acceleration at 9000 kbps.
 
 ---
 
-## 7. Module: `src.pipeline`
+## 9. Module: `src.speaker_manager`
+
+Contains the multi-speaker profile registry and reference audio management system in [`src/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/speaker_manager.py).
+
+### Built-in Voice Profiles
+1. **`donolik_sari` (Default):** Deep, calm, philosophical monologue narrator (*Donolik Sari* channel).
+2. **`najot_nur`:** Clear, resonant modern conversational vocal timbre (*Najot Nur* channel).
+3. **`nurli_media`:** Wise, measured philosophical narrator voice (*Nurli Media* channel).
+
+### `SpeakerProfile`
+Dataclass representing a registered speaker profile:
+* `id` (`str`): Normalized alphanumeric slug identifier (e.g. `"donolik_sari"`).
+* `name` (`str`): Display name (e.g. `"Donolik Sari"`).
+* `audio_path` (`str`): Relative path to reference WAV (`data/voices/<id>/reference.wav`).
+* `description` (`str`): Profile description and speaker metadata.
+* `default_emotion` (`str`): Preferred emotion preset (default `"calm"`).
+* `engine` (`str`): Synthesis engine (default `"navoiy"`).
+* `duration` (`float`): Audio duration in seconds.
+* `sample_rate` (`int`): Standardized to `24000` Hz.
+
+### `SpeakerManager.list_speakers()`
+Returns a list of all registered `SpeakerProfile` objects.
+
+### `SpeakerManager.get_speaker(name_or_id)`
+Resolves a speaker profile by ID or name (case-insensitive, slug-tolerant). If empty, returns the default speaker (`donolik_sari`).
+
+### `SpeakerManager.register_speaker(name, audio_path, speaker_id=None, description="", default_emotion="calm", engine="navoiy")`
+Processes reference audio (converts to mono 24000Hz PCM WAV, trims silence, normalizes peak), saves to `data/voices/<id>/reference.wav`, and registers the profile into `data/voices/voices.json`.
+
+### `SpeakerManager.register_from_video(video_path, name, speaker_id=None, start_sec=0.0, duration_sec=6.0, description="", default_emotion="calm")`
+Isolates vocal stems from video via Demucs, extracts reference slice, and registers speaker profile.
+
+---
+
+## 10. Module: `src.pipeline`
 
 The primary CLI orchestrator and entry point.
 
-### `run_pipeline(input_video, mode="all", engine="edge", voice="uz-UZ-SardorNeural", emotion="calm", speed=1.0)`
-Executes the full pipeline according to specified arguments.
+### `run_pipeline(...)`
+Executes the full pipeline according to specified arguments or manifest:
 * **Parameters:**
-  * `input_video` (`Path`): Path to input video file.
+  * `input_video` (`Path | None`): Path to input video file (defaults to `DEFAULT_INPUT_VIDEO`).
+  * `manifest_path` (`Path | None`): Path to `JobManifest` JSON (loads all segments, layout, and video settings).
   * `mode` (`str`): Execution mode (`"all"`, `"separate"`, `"subtitles"`, `"dubbed"`).
-  * `engine` (`str`): TTS engine (`"navoiy"`, `"edge"`, or `"xtts"`).
-  * `voice` (`str`): Azure voice name (when `engine="edge"`).
-  * `emotion` (`str`): Navoiy emotion preset (when `engine="navoiy"`).
-  * `speed` (`float`): Global tempo multiplier.
+  * `speaker` (`str`): Cloned speaker voice name or ID (`"donolik_sari"`, `"najot_nur"`, `"nurli_media"`).
+  * `emotion` (`str`): Navoiy emotion preset (`"calm"`, `"warm"`, etc.).
+  * `speed` (`float`): Global tempo multiplier (default `1.0`).
+  * `ref_wav` (`Path | None`): Custom reference prompt WAV (overrides `speaker`).
+  * `clean_watermark` (`bool | None`): Inpaint hardcoded watermark using Big-LaMa.
+  * `force_tts` (`bool`): Force re-synthesis of speech segments even if cached.
+  * `output_path` (`Path | None`): Custom destination path for master output MP4.
+  * `job_dir` (`Path | None`): Custom isolated workspace folder.
+
+---
+
+## 11. Module: `src.manifest`
+
+Contains data models and serializers for managing video translation projects and schedules.
+
+### Classes:
+* **`SpeechSegment`**: Represents an audio segment with `start`, `end`, `text` (Uzbek), `source_text` (original), `speed`, `seed`, `emotion`.
+* **`SubtitleCard`**: Represents a lower-third subtitle plate with `start`, `end`, and `lines` (`list[str]`).
+* **`JobManifest`**: Central project container:
+  * `load(path) -> JobManifest`: Reads manifest from JSON.
+  * `save(path)`: Writes manifest to JSON.
+  * `from_default_config() -> JobManifest`: Creates manifest for default short.
+  * `auto_generate_subtitle_cards(max_chars_per_line=26)`: Automatically generates subtitle cards from speech segments with balanced timings.
+
+---
+
+## 12. Module: `src.video_analyzer`
+
+Provides video container inspection and responsive subtitle geometry calculation.
+
+### `VideoAnalyzer.probe(video_path) -> VideoMetadata`
+Uses `ffprobe` to extract width, height, duration, fps, aspect ratio (9:16, 16:9, 1:1, etc.), and audio properties.
+
+### `VideoAnalyzer.calculate_layout(metadata: VideoMetadata) -> SubtitleLayout`
+Computes proportional subtitle plate dimensions (`card_width`, `card_height`, `overlay_x`, `overlay_y`, `border_thickness`, `base_font_size`) tailored for vertical (Shorts/Reels) or horizontal (widescreen) videos.
+
+---
+
+## 13. Module: `src.transcriber`
+
+Automates foreign speech transcription and initial job manifest generation.
+
+### `AudioTranscriber(model_size="tiny", device=None)`
+Loads OpenAI Whisper onto Apple Silicon MPS or CPU.
+
+### `AudioTranscriber.transcribe(media_path, language=None) -> list[SpeechSegment]`
+Transcribes audio/video speech into timestamped `SpeechSegment` objects.
+
+### `AudioTranscriber.create_manifest_from_video(video_path, manifest_output_path, ...) -> JobManifest`
+Probes video, calculates layout, transcribes foreign speech, and exports an editable manifest.
+
+---
+
+## 14. Module: `src.cli`
+
+Unified command-line interface:
+* `init`: Sets up workspace and manifest for a new video (`python -m src.cli init <video>`).
+* `run`: Executes localization from a manifest (`python -m src.cli run <manifest>`).
+* `probe`: Inspects video resolution and layout (`python -m src.cli probe <video>`).
+* `transcribe`: Transcribes foreign audio via Whisper (`python -m src.cli transcribe <media>`).
+* `auto-subtitles`: Regenerates subtitle plates from segments (`python -m src.cli auto-subtitles <manifest>`).
+* `voices`: Manages speaker voice profiles (`python -m src.cli voices list`).

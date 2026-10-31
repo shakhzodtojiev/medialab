@@ -5,7 +5,7 @@ import sys
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from src.navoiy_engine import NavoiyTTSEngine, unwrap_state_dict
+from src.tts import NavoiyTTSEngine, unwrap_state_dict
 from uztts.normalize import normalize
 
 

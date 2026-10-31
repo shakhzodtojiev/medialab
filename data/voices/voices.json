@@ -1,0 +1,41 @@
+{
+  "default_speaker": "donolik_sari",
+  "speakers": {
+    "najot_nur": {
+      "id": "najot_nur",
+      "name": "Najot Nur",
+      "audio_path": "data/voices/najot_nur/reference.wav",
+      "description": "Najot Nur - Rasmiy YouTube Shorts audio namunasidan olingan toza vokal (SzdHjvN65Uk)",
+      "prompt_text": "Chiroyli va ta'sirli gapirish uchun ko'p kitob o'qishni tavsiya qilaman, chunki siz uchun ayniqsa manfaatli.",
+      "default_emotion": "calm",
+      "engine": "navoiy",
+      "duration": 6.9,
+      "sample_rate": 24000,
+      "created_at": "2026-10-28T05:10:34.310498"
+    },
+    "nurli_media": {
+      "id": "nurli_media",
+      "name": "Nurli Media",
+      "audio_path": "data/voices/nurli_media/reference.wav",
+      "description": "Nurli Media - Paolo Koelo hikmatlari videosidan olingan sokin va falsafiy notiq ovozi",
+      "prompt_text": "Hamma boshqalar qanday yashashi kerakligini biladi, ammo hech kim o'zi qanday yashashi kerakligini bilmaydi.",
+      "default_emotion": "calm",
+      "engine": "navoiy",
+      "duration": 6.93,
+      "sample_rate": 24000,
+      "created_at": "2026-10-30T17:20:35.623055"
+    },
+    "donolik_sari": {
+      "id": "donolik_sari",
+      "name": "Donolik Sari",
+      "audio_path": "data/voices/donolik_sari/reference.wav",
+      "description": "Donolik Sari kanali diktori (Luqmoni Hakim nasihatlari) - vazmin, hikmatli, falsafiy monolog ovozi",
+      "prompt_text": "Chunki u sening ezgu amallaringni olov o'tinni yegandek yeb bitiradi.",
+      "default_emotion": "calm",
+      "engine": "navoiy",
+      "duration": 7.6,
+      "sample_rate": 24000,
+      "created_at": "2026-10-30T18:11:22.666924"
+    }
+  }
+}

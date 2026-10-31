@@ -1,9 +1,11 @@
 import os
 import sys
+from pathlib import Path
 from huggingface_hub import hf_hub_download
 
-BASE_DIR = "/Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/pretrained_models/CosyVoice2-0.5B"
-NAVOIY_DIR = "/Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/pretrained_models/navoiy-tts"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = str(ROOT_DIR / "pretrained_models" / "CosyVoice2-0.5B")
+NAVOIY_DIR = str(ROOT_DIR / "pretrained_models" / "navoiy-tts")
 
 os.makedirs(BASE_DIR, exist_ok=True)
 os.makedirs(NAVOIY_DIR, exist_ok=True)

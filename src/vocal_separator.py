@@ -42,6 +42,7 @@ class VocalSeparator:
 
         no_vocals.replace(final_no_vocals)
         vocals.replace(final_vocals)
+        shutil.rmtree(out_path / "demucs_temp", ignore_errors=True)
         print(f"[VocalSeparator] Clean Instrumental: {final_no_vocals}")
         print(f"[VocalSeparator] Isolated Vocals: {final_vocals}")
         return final_no_vocals, final_vocals
@@ -55,7 +56,7 @@ class VocalSeparator:
             "-i", str(vocals_path),
             "-ss", str(start_sec),
             "-t", str(duration_sec),
-            "-ar", "22050",
+            "-ar", "24000",
             "-ac", "1",
             str(out)
         ]

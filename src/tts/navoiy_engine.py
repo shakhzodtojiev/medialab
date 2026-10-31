@@ -43,7 +43,7 @@ def _patched_torchaudio_save(filepath, src, sample_rate, **kwargs):
 torchaudio.save = _patched_torchaudio_save
 
 # Configure paths
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 COSYVOICE_DIR = ROOT_DIR / "CosyVoice"
 NAVOIY_DIR = ROOT_DIR / "navoiy-tts"
 PRETRAINED_DIR = ROOT_DIR / "pretrained_models"
@@ -60,7 +60,7 @@ from hyperpyyaml import load_hyperpyyaml
 from cosyvoice.cli.cosyvoice import CosyVoice2
 from cosyvoice.cli.frontend import CosyVoiceFrontEnd
 from cosyvoice.cli.model import CosyVoice2Model
-from uztts.normalize import normalize
+from src.uzbek_normalizer import UzbekNormalizer, normalize
 
 
 def unwrap_state_dict(value: Any) -> Any:
@@ -162,7 +162,24 @@ class NavoiyVoice2(CosyVoice2):
                 f"[NavoiyVoice2] {len(incompatible.unexpected_keys)} unexpected checkpoint keys"
             )
         self.model.llm.to(self.device).eval()
-        print("[NavoiyVoice2] Model ready.")
+        # Enforce safe nucleus sampling with multi-token repetition penalty to eliminate ras_sampling foreign language hallucinations & repetition stutters
+        from cosyvoice.utils.common import nucleus_sampling
+
+        def robust_sampling(weighted_scores, decoded_tokens, sampling):
+            if len(decoded_tokens) > 0:
+                recent = decoded_tokens[-15:]
+                counts = {}
+                for tok in recent:
+                    counts[tok] = counts.get(tok, 0) + 1
+                for tok, count in counts.items():
+                    if count >= 2:
+                        weighted_scores[tok] -= 2.0 * count
+                    if count >= 3:
+                        weighted_scores[tok] = -float("inf")
+            return nucleus_sampling(weighted_scores, top_p=0.8, top_k=25)
+
+        self.model.llm.sampling = robust_sampling
+        print("[NavoiyVoice2] Model ready with robust anti-stutter nucleus sampling.")
 
 
 class NavoiyTTSEngine:
@@ -173,7 +190,7 @@ class NavoiyTTSEngine:
         base_model_dir: Optional[str | Path] = None,
         checkpoint_path: Optional[str | Path] = None,
         emotions_file: Optional[str | Path] = None,
-        seed: int = 1986,
+        seed: int = 2026,
     ):
         base_dir = (
             Path(base_model_dir)
@@ -222,7 +239,6 @@ class NavoiyTTSEngine:
         entry = self.emotion_lookup.get(emotion.lower().strip("[]"))
         if entry:
             return entry["instruct"].strip() + "<|endofprompt|>"
-        # Default calm voice
         return "Speak in a calm, steady, neutral voice with even pacing and relaxed intonation.<|endofprompt|>"
 
     def synthesize(
@@ -232,23 +248,32 @@ class NavoiyTTSEngine:
         output_path: str | Path,
         emotion: str = "calm",
         speed: float = 1.0,
+        seed: Optional[int] = None,
+        prompt_text: Optional[str] = None,
     ) -> Path:
         out_file = Path(output_path)
         out_file.parent.mkdir(parents=True, exist_ok=True)
 
+        # Set seed for reproducible generation
+        eff_seed = seed if seed is not None else self.seed
+        self._set_seed(eff_seed)
+
         # Normalize Uzbek text (numbers to words, Cyrillic -> Latin, etc.)
         norm_text = normalize(text, mode="infer")
-        instruction = self.get_instruction(emotion)
 
-        print(f"[NavoiyTTS] Synthesizing ({emotion}): '{norm_text}'")
         chunks = []
         with torch.inference_mode():
+            # Navoiy-TTS (emotion_600h_joint.pt) is specifically instruction-tuned.
+            # Official inference (see navoiy-tts/inference.py) uses inference_instruct2.
+            instruction = self.get_instruction(emotion)
+            print(f"[NavoiyTTS] Synthesizing ({emotion} via instruct2): '{norm_text}'")
             for result in self.model.inference_instruct2(
                 tts_text=norm_text,
                 instruct_text=instruction,
                 prompt_wav=str(Path(speaker_wav).resolve()),
                 stream=False,
                 speed=speed,
+                text_frontend=True,
             ):
                 chunks.append(result["tts_speech"].detach().cpu())
 
@@ -269,27 +294,26 @@ class NavoiyTTSEngine:
         out_dir: str | Path,
         emotion: str = "calm",
         speed: float = 1.0,
-    ) -> List[Tuple[float, Path]]:
+        overwrite: bool = False,
+    ) -> List[Tuple[float, float, Path]]:
         target_dir = Path(out_dir)
         target_dir.mkdir(parents=True, exist_ok=True)
         results = []
         for i, item in enumerate(segments_data):
             out_file = target_dir / f"navoiy_seg_{i}.wav"
-            # Calculate speed based on segment rate if specified
-            seg_speed = speed
-            if "rate" in item:
-                try:
-                    rate_val = float(str(item["rate"]).replace("%", "").replace("+", "").strip())
-                    seg_speed = 1.0 + (rate_val / 100.0)
-                except ValueError:
-                    seg_speed = speed
+            seg_speed = float(item.get("speed", speed))
+            seg_seed = item.get("seed", None)
 
-            self.synthesize(
-                text=item["text"],
-                speaker_wav=speaker_wav,
-                output_path=out_file,
-                emotion=emotion,
-                speed=seg_speed,
-            )
-            results.append((item["start"], out_file))
+            if not out_file.exists() or overwrite:
+                self.synthesize(
+                    text=item["text"],
+                    speaker_wav=speaker_wav,
+                    output_path=out_file,
+                    emotion=emotion,
+                    speed=seg_speed,
+                    seed=seg_seed,
+                )
+            else:
+                print(f"[NavoiyTTS] Using existing clean segment: {out_file.name}")
+            results.append((item["start"], item["end"], out_file))
         return results

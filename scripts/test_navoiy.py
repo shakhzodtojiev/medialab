@@ -2,15 +2,17 @@ import sys
 from pathlib import Path
 import time
 
-ROOT_DIR = Path("/Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing")
+ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from src.navoiy_engine import NavoiyTTSEngine
+from src.tts import NavoiyTTSEngine
 
 print("=== Testing Navoiy-TTS Voice Cloning ===")
 engine = NavoiyTTSEngine()
 
-ref_wav = ROOT_DIR / "data" / "audio" / "stems" / "ref_speaker.wav"
+ref_wav = ROOT_DIR / "data" / "voices" / "najot_nur" / "reference.wav"
+if not ref_wav.exists():
+    ref_wav = ROOT_DIR / "data" / "audio" / "stems" / "ref_speaker.wav"
 out_wav = ROOT_DIR / "data" / "audio" / "navoiy_test.wav"
 
 test_text = "Jimlik orzularni asraydi."

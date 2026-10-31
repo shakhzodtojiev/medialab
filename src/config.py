@@ -8,16 +8,18 @@ INPUT_DIR = DATA_DIR / "input"
 OUTPUT_DIR = DATA_DIR / "output"
 AUDIO_DIR = DATA_DIR / "audio"
 STEMS_DIR = AUDIO_DIR / "stems"
-TTS_SEGMENTS_DIR = AUDIO_DIR / "tts_segments"
-CLONED_DIR = AUDIO_DIR / "cloned"
 NAVOIY_DIR = AUDIO_DIR / "navoiy"
 MIXED_DIR = AUDIO_DIR / "mixed"
 SUBTITLES_DIR = DATA_DIR / "subtitle_cards"
+VOICES_DIR = DATA_DIR / "voices"
 
 # Default File Paths
 DEFAULT_INPUT_VIDEO = INPUT_DIR / "video.MP4"
+DEFAULT_CLEAN_VIDEO = INPUT_DIR / "video_clean.mp4"
 DEFAULT_OUTPUT_FULL = OUTPUT_DIR / "video_uzbek_full.mp4"
 DEFAULT_OUTPUT_DUBBED = OUTPUT_DIR / "video_uzbek_dubbed.mp4"
+DEFAULT_SPEAKER = "donolik_sari"
+WATERMARK_INPAINT_BBOX = (165, 115, 915, 235)
 
 # Subtitle Card Design Specifications
 CARD_WIDTH = 818
@@ -30,40 +32,43 @@ CARD_OVERLAY_X = 131
 CARD_OVERLAY_Y = 972
 CARD_FONT_PATH = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 
-# Default TTS Voice & Speed Settings
-DEFAULT_VOICE = "uz-UZ-SardorNeural"
-DEFAULT_RATE = "+25%"
+# Default TTS Synthesis Settings (Navoiy-TTS CosyVoice2)
+DEFAULT_EMOTION = "calm"
+DEFAULT_SPEED = 1.0
 
-# Script Phrasing & Timings (100% faithful translation and millisecond-accurate sync)
+# Script Phrasing & Timings (Pronunciation-optimized phrasing, uniform tempo, rhythmic cadence, zero choppy cuts, verified seeds)
 SCRIPT_SEGMENTS = [
-    {"start": 0.00, "end": 2.45, "text": "Uy oldingizmi, hech kimga aytmang.", "rate": "+10%"},
-    {"start": 2.55, "end": 4.95, "text": "Yangi ishga kirdingizmi, hech kimga aytmang.", "rate": "+10%"},
-    {"start": 5.05, "end": 7.30, "text": "Lavozimingiz oshdimi, hech kimga aytmang.", "rate": "+10%"},
-    {"start": 7.40, "end": 8.95, "text": "Jimlik orzularni asraydi.", "rate": "+5%"},
-    {"start": 9.05, "end": 10.65, "text": "Har bir narsaga ham tomoshabin shart emas.", "rate": "+15%"},
-    {"start": 10.75, "end": 15.25, "text": "Ko'p orzular harakat yetishmaganidan emas, balki noto'g'ri odamlarga erta aytilganidan barbod bo'ladi.", "rate": "+15%"},
-    {"start": 15.35, "end": 19.15, "text": "Ba'zilar yuzingizga kuladi, ammo qalbida hasad o'sadi.", "rate": "+5%"},
-    {"start": 19.25, "end": 22.85, "text": "Ular muvaffaqiyatingizni xohlaydi, faqat o'zlaridan ustun bo'lmasangiz bas.", "rate": "+10%"},
-    {"start": 23.00, "end": 24.65, "text": "Rejalaringizni asrang.", "rate": "+5%"},
-    {"start": 24.75, "end": 26.45, "text": "Halovatingizni asrang.", "rate": "+5%"},
-    {"start": 26.55, "end": 29.80, "text": "Va unutmang: jimlik — bu kuch!", "rate": "+10%"}
+    {"start": 0.12, "end": 2.52, "text": "uy oldingizmi, hech kimga aytmang.", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 2.74, "end": 5.23, "text": "ishga kirdingizmi, hech kimga aytmang.", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 5.45, "end": 7.76, "text": "mansabingiz oshdimi, hech kimga aytmang.", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 7.98, "end": 10.06, "text": "jimlik orzularni asraydi.", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 10.28, "end": 12.91, "text": "har bir ishga tomoshabin shart emas.", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 13.13, "end": 15.57, "text": "ko'p orzular harakat kamligidan emas,", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 15.79, "end": 18.80, "text": "noto'g'ri odamga aytilganidan barbod bo'ladi.", "speed": DEFAULT_SPEED, "seed": 2026},
+    {"start": 19.02, "end": 23.23, "text": "ba'zilar yuzingizga kuladi, ammo qalbida hasad saqlaydi.", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 23.45, "end": 28.10, "text": "ular muvaffaqiyatingizni istaydi, faqat o'zlaridan o'zmasangiz bas.", "speed": DEFAULT_SPEED, "seed": 2026},
+    {"start": 28.32, "end": 29.57, "text": "rejalaringizni asrang,", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 29.79, "end": 31.46, "text": "halovatingizni asrang.", "speed": DEFAULT_SPEED, "seed": 1986},
+    {"start": 31.68, "end": 33.92, "text": "va unutmang, jimlik bu kuch.", "speed": DEFAULT_SPEED, "seed": 1986}
 ]
 
-# Subtitle Card Texts and Timings (15 synchronized cards mapping exactly to visual scenes)
+# Subtitle Card Texts and Timings (Continuous static cards with zero animation and zero blinking gaps)
 SUBTITLE_CARDS_DATA = [
-    (0.00, 1.25, ["Uy oldingizmi,"]),
-    (1.25, 2.45, ["hech kimga aytmang."]),
-    (2.55, 3.75, ["Yangi ishga kirdingizmi,"]),
-    (3.75, 4.95, ["hech kimga aytmang."]),
-    (5.05, 6.15, ["Lavozimingiz oshdimi,"]),
-    (6.15, 7.30, ["hech kimga aytmang."]),
-    (7.40, 8.95, ["Jimlik orzularni asraydi."]),
-    (9.05, 10.65, ["Har bir narsaga ham", "tomoshabin shart emas."]),
-    (10.75, 12.80, ["Ko'p orzular", "harakat yetishmaganidan emas,"]),
-    (12.80, 15.25, ["noto'g'ri odamlarga erta", "aytilganidan barbod bo'ladi."]),
-    (15.35, 19.15, ["Ba'zilar yuzingizga kuladi,", "ammo qalbida hasad o'sadi."]),
-    (19.25, 22.85, ["Ular muvaffaqiyatingizni xohlaydi,", "faqat ulardan ustun bo'lmasangiz bas."]),
-    (23.00, 24.65, ["Rejalaringizni asrang."]),
-    (24.75, 26.45, ["Halovatingizni asrang."]),
-    (26.55, 30.15, ["Va unutmang:", "jimlik — bu kuch!"])
+    (0.00, 1.18, ["Uy oldingizmi,"]),
+    (1.18, 2.74, ["hech kimga aytmang."]),
+    (2.74, 3.88, ["Ishga kirdingizmi,"]),
+    (3.88, 5.45, ["hech kimga aytmang."]),
+    (5.45, 6.63, ["Mansabingiz oshdimi,"]),
+    (6.63, 7.98, ["hech kimga aytmang."]),
+    (7.98, 10.28, ["Jimlik orzularni asraydi."]),
+    (10.28, 13.13, ["Har bir ishga", "tomoshabin shart emas."]),
+    (13.13, 15.79, ["Ko'p orzular", "harakat kamligidan emas,"]),
+    (15.79, 19.02, ["noto'g'ri odamga", "aytilganidan barbod bo'ladi."]),
+    (19.02, 20.86, ["Ba'zilar yuzingizga kuladi,"]),
+    (20.86, 23.45, ["ammo qalbida", "hasad saqlaydi."]),
+    (23.45, 25.90, ["Ular muvaffaqiyatingizni istaydi,"]),
+    (25.90, 28.32, ["faqat o'zlaridan", "o'zmasangiz bas."]),
+    (28.32, 29.79, ["Rejalaringizni asrang,"]),
+    (29.79, 31.68, ["halovatingizni asrang."]),
+    (31.68, 999.0, ["Va unutmang,", "jimlik bu kuch."])
 ]

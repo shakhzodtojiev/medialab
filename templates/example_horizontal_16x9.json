@@ -1,0 +1,38 @@
+{
+  "name": "horizontal_youtube_example",
+  "input_video": "data/input/sample_horizontal.mp4",
+  "speaker": "donolik_sari",
+  "default_emotion": "calm",
+  "clean_watermark": false,
+  "layout": {
+    "card_width": 1306,
+    "card_height": 160,
+    "overlay_x": 307,
+    "overlay_y": 820,
+    "border_thickness": 14,
+    "corner_radius": 10,
+    "inner_radius": 6,
+    "base_font_size": 36
+  },
+  "speech_segments": [
+    {
+      "start": 0.00,
+      "end": 4.50,
+      "text": "Bugun biz sun'iy intellekt yordamida videolarni professional dublyaj qilishni ko'rib chiqamiz.",
+      "source_text": "Today we are looking at professional AI video dubbing.",
+      "speed": 1.0,
+      "seed": 1986,
+      "emotion": "calm"
+    }
+  ],
+  "subtitle_cards": [
+    {
+      "start": 0.00,
+      "end": 999.00,
+      "lines": [
+        "Bugun biz sun'iy intellekt yordamida",
+        "videolarni professional dublyaj qilishni ko'rib chiqamiz."
+      ]
+    }
+  ]
+}

@@ -1,140 +1,210 @@
 # System Architecture & Technical Design
 
-This document details the architectural design, algorithmic workflows, and component interactions of the **AI Video Dubbing & Localization Pipeline** for Uzbek voice synthesis and video rendering.
+This document provides a comprehensive technical overview of the architecture, mathematical formulations, and engineering workflows of the **AI Video Dubbing & Localization Pipeline** for Uzbek voice synthesis, neural inpainting, and video composition.
 
 ---
 
-## 1. High-Level System Overview
+## 1. High-Level System Architecture
 
-The system is engineered as an end-to-end, modular, five-stage pipeline that consumes vertical/horizontal foreign video content (e.g. Reels, Shorts, TikTok) and produces broadcast-quality localized video with native Uzbek speech, original background music preservation, and crisp aesthetic subtitle card overlays.
+The pipeline is structured as an automated, five-stage streaming architecture designed to take foreign video content (such as vertical Reels, Shorts, and TikToks or horizontal YouTube videos) and produce broadcast-quality localized video with native Uzbek speech, original instrumental music preservation, and crisp subtitle card overlays.
 
 ```mermaid
 flowchart TD
-    A["Raw Input Video (video.MP4)"] --> B["Stage 1: Vocal Separation (Demucs)"]
+    A["Raw Input Video (data/input/video.MP4)"] --> W["Stage 0: Neural Watermark Inpainter (Big-LaMa on MPS)"]
+    W --> W1["Clean Visual Master (data/input/video_clean.mp4)"]
+    
+    A --> B["Stage 1: Stem Separation (Demucs htdemucs)"]
     B --> C1["Clean Instrumental Stem (no_vocals.wav)"]
     B --> C2["Isolated Vocal Stem (vocals.wav)"]
-    C2 --> D["Reference Speaker Slice (ref_speaker.wav)"]
-
-    E["Script Timings & Uzbek Text (config.py)"] --> F["Stage 2: Speech Generation"]
+    C2 --> D["Speaker Reference Slice (ref_speaker.wav)"]
+    
+    E["Uzbek Script & Subtitles (src/config.py)"] --> NORM["Uzbek Linguistic Normalizer (src/uzbek_normalizer.py)"]
+    NORM --> F["Stage 2: Speech Generation (src/tts/)"]
     D -.-> F
-    F --> G1["Microsoft Edge Neural TTS (uz-UZ-SardorNeural)"]
-    F --> G2["Coqui XTTS-v2 Voice Cloning"]
-    F --> G3["CosyVoice2 / Navoiy-TTS 0.5B Cloning"]
-
-    G3 --> H["Synchronized Vocal Segments (navoiy_seg_*.wav)"]
+    F --> G["CosyVoice2 / Navoiy-TTS (Voice Cloner)"]
+    
+    G --> H["Synthesized Speech (Navoiy Segments)"]
+    
     E --> I["Stage 3: Subtitle Card Renderer (Pillow)"]
-    I --> J["Rendered Overlay Cards (card_*.png)"]
-
-    H --> K["Stage 4: Audio Assembly & Mixing (FFmpeg)"]
+    I --> J["Rendered High-Contrast Cards (card_*.png)"]
+    
+    H --> K["Stage 4: Audio Mixing & Assembly (FFmpeg)"]
     C1 --> K
-    K --> L["Final Mixed Audio Track (uzbek_final_audio.wav)"]
-
-    A --> M["Stage 5: Final Video Builder (FFmpeg VideoToolbox)"]
+    K --> L["Master Audio Track (uzbek_final_audio.wav)"]
+    
+    W1 --> M["Stage 5: Hardware Video Builder (VideoToolbox / NVENC)"]
     L --> M
     J --> M
-    M --> N1["video_uzbek_dubbed_navoiy.mp4 (Dubbed Audio Only)"]
-    M --> N2["video_uzbek_full_navoiy.mp4 (Dubbed + Subtitles)"]
+    M --> N["Single Master Localized Video (data/output/video_uzbek_full.mp4)"]
 ```
 
 ---
 
 ## 2. Pipeline Execution Stages
 
-### Stage 1: Stem Separation & Voice Profiling (`vocal_separator.py`)
-* **Module:** [`VocalSeparator`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/vocal_separator.py#L9-L72)
-* **Underlying Model:** Demucs Hybrid Transformer (`htdemucs` bag of models).
-* **Objective:**
-  1. Extract the audio track from the input container without transcode loss (`pcm_s16le`, 44.1 kHz).
-  2. Perform 4-stem source separation: drums, bass, other, vocals.
-  3. Combine drums, bass, and other into a single high-fidelity background score (`no_vocals.wav`).
-  4. Isolate the dry human vocal stream (`vocals.wav`).
-  5. Slice a representative high-SNR reference window (e.g. $t \in [12.5, 18.5]\text{s}$) to build the speaker acoustic embedding (`ref_speaker.wav`).
+### Stage 0: Neural Watermark & Text Inpainting ([`src/ai_inpaint.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/ai_inpaint.py))
+* **Class:** [`AIWatermarkRemover`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/ai_inpaint.py)
+* **Model:** Big-LaMa (`JosephCatrambone/big-lama-torchscript`, `lama.pt`) Large Mask Inpainting using Fast Fourier Convolutions (FFC).
+* **Hardware Acceleration:** Native PyTorch Metal Performance Shaders (`mps`) on Apple Silicon.
 
-### Stage 2: Speech Synthesis & Neural Voice Cloning (`navoiy_engine.py`, `tts_engine.py`, `voice_cloner.py`)
-The pipeline supports three interchangeable synthesis engines:
+#### 1. 1:1 Native Resolution Window (Zero Downscale Blur)
+Early inpainting attempts downsampled video crops (e.g. $1080 \times 540 \to 512 \times 512$) and upscaled them back, causing massive horizontal blur and loss of high-frequency textures. The current pipeline processes the exact target area at 1:1 pixel scale:
+* Crop Box: $(x_0=156, y_0=95)$ to $(x_1=924, y_1=255)$ on a $1080 \times 1920$ canvas.
+* Dimensions: $W = 768\text{ px}$ (divisible by 64), $H = 160\text{ px}$ (divisible by 32).
+* Result: Exactly 0% scaling blur; the underlying background resolution is fully preserved.
 
-1. **Navoiy-TTS / CosyVoice2 Engine (Production Choice):**
-   * **Base Runtime:** CosyVoice2 (0.5B parameters, Alibaba FunAudioLLM).
-   * **Uzbek Adaptation:** Aisha Group Navoiy-TTS (`emotion_600h_joint.pt`), trained on 600 hours of studio and read Uzbek speech.
-   * **Conditioning:**
-     * *Speaker Prompt:* 24 kHz mono reference audio converted to 192-dim speaker embedding via `campplus.onnx` and quantized speech tokens via `speech_tokenizer_v2.onnx`.
-     * *Emotion Guidance:* System prompt modulation (e.g. `[calm]`, `[warm]`, `[happy]`).
-     * *Text Normalization:* Aggressive rule-based text expansion via `uztts.normalize` converting numbers, currencies, dates, times, and Cyrillic script into spoken Latin Uzbek phonetic units.
+#### 2. Tight Dilated Character Mask
+Instead of blanking out a giant bounding box ($750 \times 120\text{ px}$) that forces the neural network to hallucinate random textures on each frame, the engine utilizes a pixel-accurate character mask:
+* Character Mask Coverage: **27.9% of the crop** ($34,296\text{ px}$).
+* Untouched Native Context: **72.1% of the crop** ($88,584\text{ px}$) remains original video pixels.
+* 4-Iteration Morphological Dilation: Ensures that anti-aliasing stroke edges, font outlines, and compression halos are fully enveloped.
 
-2. **Microsoft Edge Neural TTS (Baseline Option):**
-   * Uses Microsoft Azure Neural voices `uz-UZ-SardorNeural` (male) and `uz-UZ-MadinaNeural` (female) via asynchronous WebSocket protocol.
-   * Strengths: 100% cloud-hosted, zero GPU requirement, instantaneous execution.
-   * Limitations: Pre-baked stock voice, cannot mimic the original actor's vocal profile.
+#### 3. Gaussian Alpha Feathering
+To eliminate hard boundary seams where inpainted pixels meet original video pixels, an alpha mask is precomputed using a Gaussian blur kernel ($\sigma = 1.5\text{ px}$):
+$$\mathbf{I}_{\text{blended}} = (1.0 - \alpha) \odot \mathbf{I}_{\text{raw}} + \alpha \odot \mathbf{H}_t$$
+where $\alpha \in [0.0, 1.0]^{H \times W \times 1}$ and $\odot$ denotes element-wise multiplication.
 
-3. **Coqui XTTS-v2 Engine (Multilingual Clone Fallback):**
-   * 24-language autoregressive voice cloner using Turkish phonetics as an acoustic proxy.
-   * Limitations: High rate of phonetic hallucinations, unnatural Turkish intonation cadence, and broken consonants on complex Uzbek morphology.
+#### 4. Motion-Adaptive Temporal Filtering (Zero Flickering & Zero Ghosting)
+To prevent frame-to-frame shimmer without dragging ghost trails of past colors across moving scenes (such as camera pans or moving trees):
+* **Context Difference Metric:** Measured only on the unmasked surrounding pixels $\mathcal{M}^c$:
+  $$\Delta_{\text{context}} = \frac{1}{|\mathcal{M}^c|} \sum_{(x,y) \in \mathcal{M}^c} |\mathbf{I}_t(x,y) - \mathbf{I}_{t-1}(x,y)|$$
+* **Scene Cut Detection:** Known hard cut boundaries $\mathcal{K} = \{219, 455, 686\}$ at 30 fps (corresponding to $t \approx 7.30\text{s}, 15.17\text{s}, 22.87\text{s}$).
+* **Adaptive Weight Formulation:**
+  $$\gamma = \begin{cases} 
+  1.0 & \text{if } t \in \mathcal{K} \lor \Delta_{\text{context}} \ge 2.0 \lor \mathbf{H}_{t-1} \text{ is None (Instant tracking)} \\ 
+  0.85 & \text{if } \Delta_{\text{context}} < 2.0 \text{ (Subtle sensor noise stabilizer)} 
+  \end{cases}$$
+  $$\mathbf{H}_t = (1.0 - \gamma) \cdot \mathbf{H}_{t-1} + \gamma \cdot \mathbf{P}_t$$
+  where $\mathbf{P}_t$ is Big-LaMa's prediction on frame $t$.
 
-### Stage 3: Subtitle Card Generation (`subtitle_cards.py`)
-* **Module:** [`SubtitleCardRenderer`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/subtitle_cards.py#L12-L85)
+#### 5. Streaming Memory Footprint
+By piping raw uncompressed frames through `ffmpeg rawvideo` (`stdin` and `stdout`), memory usage is capped at **~1.5 GB RAM**, completely preventing Out-Of-Memory crashes on 8 GB M1/M2 Macs.
+
+---
+
+### Stage 1: Stem Separation & Voice Profiling ([`src/vocal_separator.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/vocal_separator.py))
+* **Class:** [`VocalSeparator`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/vocal_separator.py)
+* **Model:** Meta Demucs Hybrid Transformer (`htdemucs` bag of 4 models).
+* **Workflow:**
+  1. Extract uncompressed audio from video container (`pcm_s16le`, 44.1 kHz stereo).
+  2. Perform deep source separation into 4 sub-bands: drums, bass, other, and vocals.
+  3. Recombine drums, bass, and other into a single clean instrumental background score (`no_vocals.wav`).
+  4. Save dry vocal stems (`vocals.wav`).
+  5. Slice a high-SNR reference window ($t \in [12.5, 18.5]\text{s}$) to extract speaker timbre for zero-shot cloning (`ref_speaker.wav`).
+
+---
+
+### Stage 2: Linguistic Normalization & Speech Synthesis
+
+#### 1. Uzbek Linguistic & Phonetic Normalizer ([`src/uzbek_normalizer.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_normalizer.py))
+Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_normalizer.py):
+* **Apostrophe Canonicalization:** Harmonizes all typographic variations (`‘`, `’`, `'`, `ʻ`, `ʼ`) for `o‘` and `g‘`.
+* **Number & Numeral Expansion:** Expands digits, years, ordinals, percentages, and currencies into natural spoken Uzbek words.
+* **Dialectal Pronunciation Protection:** Enforces standard phonetic orthography (e.g. `halovat` instead of mispronounced `halavat`).
+* **Artifact Suppression:** Strips trailing laughter tokens, chuckles, and audible breathing noises ("ih" sounds) from generated audio.
+
+#### 2. Speech Synthesis Engine ([`src/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts))
+* **Navoiy-TTS / CosyVoice2 ([`src/tts/navoiy_engine.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts/navoiy_engine.py)):**
+  * Architecture: Qwen 0.5B LLM + Conditional Flow Matching (`flow.pt`) + HiFT 24kHz vocoder (`hift.pt`).
+  * Capabilities: Zero-shot voice cloning from reference audio clips, 10 emotion modulation presets (`calm`, `warm`, `happy`, `sad`, etc.).
+  * Checkpoint: Aisha Group 600h fine-tuned Uzbek model (`emotion_600h_joint.pt`).
+
+#### 3. Visual Scene-Locked Timeline Synchronization & Automated Whisper QC
+* **Visual Scene Anchor Locking:** In full video dubbing mode, speech segments are anchored directly to their scene cut timestamps (`seg.start`). Instead of allowing early segments to push subsequent segments into cumulative drift (lag), each scene begins exactly on its visual keyframe.
+* **Dramaturgic Syllable/Time-Matched Adaptation:** To prevent unnatural speedup, translations are adapted concisely so that their syllable count fits the scene window naturally at standard 1.0x human speaking speed.
+* **Automated Whisper Quality Control (QC):** Every synthesized audio segment must pass automated speech recognition checks with OpenAI Whisper before timeline insertion (verifying 100% clean Uzbek phonetics, zero foreign glyphs, and zero token collapse).
+* **Strict Prohibition of Edge-TTS:** All speech synthesis is executed 100% offline via local neural models (Navoiy-TTS with Aisha Group 600h studio checkpoint); `edge-tts` is completely prohibited and banned.
+
+---
+
+### Stage 3: Subtitle Card Plate Generation & Subtitle Modes ([`src/subtitle_cards.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/subtitle_cards.py))
+* **Class:** [`SubtitleCardRenderer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/subtitle_cards.py)
 * **Rendering Engine:** Pillow (PIL) RGBA drawing context.
-* **Layout Mathematics:**
-  * Coordinate Frame: $1080 \times 1920$ vertical canvas.
-  * Card Dimensions: $W = 818\text{ px}, H = 220\text{ px}$.
-  * Placement: $X = 131\text{ px}, Y = 972\text{ px}$ (golden ratio lower-third placement).
-  * Rounded Corner Radius: $R = 36\text{ px}$.
-  * Border Stroke: $16\text{ px}$ soft grey `rgba(210, 203, 206, 255)`.
-  * Background Plate: Dark charcoal/slate `rgba(33, 25, 26, 255)`.
-  * Typography: Arial Bold (36–42 pt), crisp white `rgba(255, 255, 255, 255)` with multi-line auto-centering and vertical offset balancing.
+* **Pure Dubbed Mode (Default):** In production dubbing mode, subtitle cards are omitted (zero burned-in subtitles) to deliver clean, unencumbered broadcast visuals with native audio.
+* **Subtitle Overlay Mode (Optional):** When requested by user, high-contrast rounded cards are composited with:
+  * Canvas: $1080 \times 1920$ vertical canvas or $1920 \times 1080$ widescreen.
+  * Placement: Golden ratio lower-third placement.
+  * Permanent Blank Base Mask Plate (`blank_card.png`): Completely seals underlying video text.
 
-### Stage 4: Synchronized Audio Assembly & Mixing (`audio_mixer.py`)
-* **Module:** [`AudioMixer`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/audio_mixer.py#L5-L67)
-* **Assembly Algorithm:**
-  Individual speech segment clips $[s_0, s_1, \dots, s_{n-1}]$ generated with start offsets $[t_0, t_1, \dots, t_{n-1}]$ are placed onto an empty timeline using FFmpeg's `adelay` filter:
-  $$\text{FilterPart}_i = [i:\text{a}]\text{adelay}=\lfloor t_i \times 1000 \rfloor|\lfloor t_i \times 1000 \rfloor[a_i]$$
-  The delayed stems are then summed into a continuous speech stream via `amix`:
-  $$[a_0][a_1]\dots[a_{n-1}]\text{amix}=\text{inputs}=n:\text{normalize}=0[\text{voice\_out}]$$
-* **Dynamic Balancing:**
-  The clean instrumental stem and synthesized voice track are blended using weighted volume normalization:
-  $$\text{MixFilter} = [0:\text{a}]\text{volume}=0.85[\text{bg}]; [1:\text{a}]\text{volume}=1.35[\text{vox}]; [\text{bg}][\text{vox}]\text{amix}=\text{inputs}=2[\text{out}]$$
+---
 
-### Stage 5: Hardware-Accelerated Video Rendering (`video_builder.py`)
-* **Module:** [`VideoBuilder`](file:///Users/shakhzodtojiev/Downloads/Dev/ai-video-dubbing/src/video_builder.py#L9-L85)
-* **Video Encoding:**
+### Stage 4: Timeline Assembly, Broadcast Vocal Mastering & Ducking ([`src/audio_mixer.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio_mixer.py))
+* **Class:** [`AudioMixer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio_mixer.py)
+* **Sequential Speech Segment Alignment (`assemble_vocal_track`):**
+  Places 12 synthesized segments sequentially with dynamic RMS leveling (`target_rms_db = -18.5 dB`) and artifact rejection filters, preserving natural conversational pauses between phrases.
+* **8-Stage Broadcast Studio Vocal Mastering Chain:**
+  1. **High-Pass Filter at 75 Hz:** Eliminates subsonic rumble and pops without affecting vocal body.
+  2. **Warmth & Chest Resonance (220 Hz, +2.6 dB):** Imparts rich, confident, human vocal warmth (*shirali inson ovozi*).
+  3. **De-Mud Clarification (480 Hz, -2.0 dB):** Removes hollow/boxy nasal frequencies.
+  4. **Presence & Articulation Boost (3400 Hz, +3.2 dB):** Enhances consonant intelligibility (*jarangdorlik*).
+  5. **Air & Brilliance Shelf (10.5 kHz, +2.5 dB):** Adds studio condenser mic sparkle.
+  6. **Harmonic Exciter:** Synthesizes musical upper harmonics (`drive=2.0, freq=3200Hz`).
+  7. **Optical Compressor:** Broadcast leveling (`threshold=-18dB, ratio=3.2:1, attack=12ms, release=120ms`).
+  8. **True-Peak Limiter:** Caps peaks at `-0.8 dBTP` to prevent DAC inter-sample distortion.
+* **Dynamic Sidechain Ducking & EBU R128 Loudness Normalization:**
+  Uses `sidechaincompress` to dynamically attenuate the background instrumental score when dialogue is present, mastered to `-14.0 LUFS` integrated loudness.
+
+---
+
+### Stage 5: Hardware-Accelerated Video Composition ([`src/video_builder.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/video_builder.py))
+* **Class:** [`VideoBuilder`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/video_builder.py)
+* **Hardware Video Codec:**
   * macOS: Apple Silicon hardware encoder `h264_videotoolbox` targeting 9000 kbps bitrate.
   * Linux/CUDA: NVIDIA NVENC `h264_nvenc` with fallback to software `libx264`.
-* **Subtitle Card Composite Chain:**
-  14 transparent subtitle card PNGs are keyed into the video timeline using chained `enable='between(t, t_start, t_end)'` FFmpeg overlay filters:
-  ```text
-  [0:v][1:v]overlay=131:972:enable='between(t,0.00,1.25)'[v1];
-  [v1][2:v]overlay=131:972:enable='between(t,1.25,2.50)'[v2];
-  ...
-  [v13][14:v]overlay=131:972:enable='between(t,28.00,30.25)'[vout]
-  ```
+* **Permanent Blank Card Underlay Layer:**
+  `blank_card.png` is placed at `overlay=131:972:enable='between(t,0,99999)'` behind all subtitle cards. This guarantees that **0% of underlying English subtitle text** is ever visible during card transitions, video starts, or final frames.
+* **Smooth Video Retiming (`setpts`):**
+  When synthesized Uzbek speech runs longer than the original video duration, VideoBuilder retimes video playback smoothly (`setpts=ratio*PTS`), ensuring the background video motion never freezes at the end.
+* **17 Synchronized Subtitle Cards:**
+  17 transparent subtitle card PNGs (`card_0.png` through `card_16.png`) are keyed sequentially across the timeline with sub-frame accuracy.
+* **Single Output File Enforcement:**
+  Prunes any intermediate or redundant `.mp4` files, guaranteeing strictly **one master localized video**: `data/output/video_uzbek_full.mp4`.
 
 ---
 
 ## 3. Directory Layout & Artifact Registry
 
 ```text
-ai-video-dubbing/
+medialab/
 ├── data/
 │   ├── input/
-│   │   └── video.MP4                      # Original vertical video
+│   │   ├── video.MP4                      # Original source video
+│   │   └── video_clean.mp4                # AI-inpainted clean visual master
 │   ├── output/
-│   │   ├── video_uzbek_full_navoiy.mp4    # Dubbed voice + subtitle cards (Final)
-│   │   ├── video_uzbek_dubbed_navoiy.mp4  # Dubbed voice only
-│   │   └── video_uzbek_full.mp4           # Edge TTS version for comparison
+│   │   └── video_uzbek_full.mp4           # Single master localized MP4 video (Dubbed + Subtitles)
 │   ├── audio/
-│   │   ├── stems/                         # Demucs extracted stems
-│   │   │   ├── no_vocals.wav              # Isolated background music
-│   │   │   ├── vocals.wav                 # Isolated original English vocals
-│   │   │   └── ref_speaker.wav            # Reference slice for voice cloning
-│   │   ├── navoiy/                        # 10 CosyVoice2/Navoiy speech segments
-│   │   ├── tts_segments/                  # Edge TTS segments
-│   │   ├── cloned/                        # XTTS-v2 segments
-│   │   └── mixed/                         # Assembled master vocal tracks
-│   └── subtitle_cards/                    # 14 generated RGBA subtitle plates
-├── pretrained_models/
-│   ├── CosyVoice2-0.5B/                   # Upstream flow, hift, config, ONNX models
-│   └── navoiy-tts/                        # emotion_600h_joint.pt (2.0 GB checkpoint)
-├── CosyVoice/                             # CosyVoice runtime submodule
-├── navoiy-tts/                            # Navoiy-TTS repository checkout
-├── src/                                   # Production source code
+│   │   ├── stems/                         # Demucs extracted stems (no_vocals.wav, vocals.wav, ref_speaker.wav)
+│   │   ├── navoiy/                        # 12 synthesized speech segment WAV files
+│   │   └── mixed/                         # Assembled master tracks (uzbek_vocals.wav, uzbek_final_audio.wav)
+│   ├── subtitle_cards/                    # 17 rendered subtitle plates + blank_card.png base plate
+│   └── voices/                            # 3 registered studio cloned voice profiles
+│       ├── voices.json                    # Central catalog of all registered speakers
+│       ├── donolik_sari/reference.wav     # Default narrator voice (7.60s, 24kHz)
+│       ├── najot_nur/reference.wav        # Najot Nur voice (6.90s, 24kHz)
+│       └── nurli_media/reference.wav      # Nurli Media voice (6.93s, 24kHz)
+├── templates/                         # Standardized manifest templates for any video
+│   ├── job_manifest.template.json     # Universal manifest schema
+│   ├── example_vertical_9x16.json     # Example manifest for 9:16 Shorts/Reels
+│   └── example_horizontal_16x9.json   # Example manifest for 16:9 YouTube videos
+├── src/
+│   ├── assets/
+│   │   └── watermark_mask.png             # Dilated character-level mask (27.9% coverage)
+│   ├── ai_inpaint.py                      # Big-LaMa neural video watermark/text inpainter
+│   ├── uzbek_normalizer.py                # Uzbek linguistic, phonetic & laughter cleaner
+│   ├── speaker_manager.py                 # Multi-speaker voice profile registry (3 voices)
+│   ├── vocal_separator.py                 # Demucs vocal separation wrapper
+│   ├── subtitle_cards.py                  # Responsive subtitle card plate renderer
+│   ├── video_analyzer.py                  # Video stream inspection & dynamic layout
+│   ├── transcriber.py                     # Automated Whisper speech transcription engine
+│   ├── manifest.py                        # Job & translation manifest data models
+│   ├── audio_mixer.py                     # 8-stage broadcast mastering & dynamic sidechain ducking
+│   ├── video_builder.py                   # Hardware-accelerated VideoToolbox compositor
+│   ├── config.py                          # Central timings, coordinates & script definitions
+│   ├── tts/                               # Modular TTS engines package
+│   │   ├── __init__.py                    # Clean package exports
+│   │   └── navoiy_engine.py               # CosyVoice2 / Navoiy-TTS voice cloner
+│   ├── cli.py                             # Unified Medialab CLI entrypoint
+│   └── pipeline.py                        # Multi-video orchestrator
+├── tests/                                 # Automated test suite (30 unit tests passing)
 └── docs/                                  # Technical documentation suite
 ```

@@ -1,39 +1,220 @@
 import subprocess
+import math
 from pathlib import Path
+import numpy as np
+import scipy.signal
+import soundfile as sf
 from src.config import MIXED_DIR
 
 class AudioMixer:
     """Assembles synchronized vocal tracks and mixes them with background music."""
 
     @staticmethod
+    def trim_silence(audio_data: np.ndarray, sr: int, thresh: float = 0.010, min_burst_sec: float = 0.12, gap_sec: float = 0.20) -> np.ndarray:
+        """Trims leading and trailing silence and rejects isolated click/gasp/onset artifacts."""
+        mono = audio_data.mean(axis=1) if audio_data.ndim > 1 else audio_data
+        frame_len = int(sr * 0.02)
+        hop_len = int(sr * 0.01)
+        hop_sec = hop_len / sr
+
+        rms = np.array([np.sqrt(np.mean(mono[i:i+frame_len]**2)) for i in range(0, len(mono)-frame_len, hop_len)])
+        times = np.array([i * hop_sec for i in range(len(rms))])
+        is_active = rms > thresh
+        if not np.any(is_active):
+            return audio_data
+
+        blocks = []
+        in_b = False
+        b_s = 0.0
+        for idx, act in enumerate(is_active):
+            if act and not in_b:
+                in_b = True
+                b_s = times[idx]
+            elif not act and in_b:
+                in_b = False
+                b_e = times[idx-1] + hop_sec
+                blocks.append((b_s, b_e, b_e - b_s))
+        if in_b:
+            blocks.append((b_s, times[-1] + hop_sec, times[-1] + hop_sec - b_s))
+
+        # Filter initial onset click/gasp/breath artifacts
+        start_time = blocks[0][0]
+        for b_idx in range(len(blocks) - 1):
+            curr_b = blocks[b_idx]
+            next_b = blocks[b_idx + 1]
+            silence_between = next_b[0] - curr_b[1]
+            if curr_b[2] < min_burst_sec and silence_between >= gap_sec:
+                start_time = next_b[0]
+            else:
+                start_time = curr_b[0]
+                break
+
+        # Filter trailing click/gasp/breath artifacts
+        end_time = blocks[-1][1]
+        for b_idx in range(len(blocks) - 1, 0, -1):
+            curr_b = blocks[b_idx]
+            prev_b = blocks[b_idx - 1]
+            silence_between = curr_b[0] - prev_b[1]
+            if curr_b[2] < min_burst_sec and silence_between >= gap_sec:
+                end_time = prev_b[1]
+            else:
+                end_time = curr_b[1]
+                break
+
+        start_sec = max(0.0, start_time - 0.02)
+        end_sec = min(len(mono) / sr, end_time + 0.03)
+
+        start_sample = int(start_sec * sr)
+        end_sample = int(end_sec * sr)
+        trimmed = audio_data[start_sample:end_sample].copy()
+
+        fade_len = min(int(sr * 0.015), len(trimmed) // 4)
+        if fade_len > 0:
+            fade_in = np.linspace(0.0, 1.0, fade_len)
+            fade_out = np.linspace(1.0, 0.0, fade_len)
+            if trimmed.ndim == 1:
+                trimmed[:fade_len] *= fade_in
+                trimmed[-fade_len:] *= fade_out
+            else:
+                trimmed[:fade_len] *= fade_in[:, None]
+                trimmed[-fade_len:] *= fade_out[:, None]
+        return trimmed
+
+    @staticmethod
     def assemble_vocal_track(
-        timed_segments: list[tuple[float, str | Path]],
+        timed_segments: list,
         total_duration: float,
-        output_path: str
+        output_path: str | Path,
+        sample_rate: int = 48000,
+        min_gap: float = 0.20,
+        pitch_shift_semitones: float = 0.0,
+        target_rms_db: float = -18.5,
+        sequential: bool = True
     ) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
-        inputs = []
-        filter_parts = []
-        for i, (delay_sec, path) in enumerate(timed_segments):
-            delay_ms = int(delay_sec * 1000)
-            inputs.extend(["-i", str(path)])
-            filter_parts.append(f"[{i}:a]adelay={delay_ms}|{delay_ms}[a{i}]")
+        ps = None
+        if pitch_shift_semitones != 0.0:
+            import torch
+            import torchaudio.transforms as T
+            ps = T.PitchShift(sample_rate=sample_rate, n_steps=pitch_shift_semitones)
 
-        amix_inputs = "".join(f"[a{i}]" for i in range(len(timed_segments)))
-        filter_complex = f"{';'.join(filter_parts)};{amix_inputs}amix=inputs={len(timed_segments)}:normalize=0[voice_out]"
+        target_rms = 10 ** (target_rms_db / 20.0) if target_rms_db else None
 
-        cmd = [
-            "ffmpeg", "-y",
-            *inputs,
-            "-filter_complex", filter_complex,
-            "-map", "[voice_out]",
-            "-t", str(total_duration),
-            str(out)
-        ]
-        print(f"[AudioMixer] Assembling vocal track for duration {total_duration}s...")
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Pre-process segments: trim, resample, level RMS
+        processed = []
+        cur_pos = 0.15
+        for i, item in enumerate(timed_segments):
+            if len(item) == 3:
+                start_sec, end_sec, path = item
+            else:
+                start_sec, path = item
+                end_sec = start_sec + 3.0
+
+            path = Path(path)
+            if not path.exists():
+                print(f"[AudioMixer] Warning: Segment audio {path} not found, skipping.")
+                continue
+
+            data, file_sr = sf.read(str(path))
+            trimmed = AudioMixer.trim_silence(data, file_sr)
+
+            # Resample to master sample rate if necessary
+            if file_sr != sample_rate:
+                g = math.gcd(sample_rate, file_sr)
+                up = sample_rate // g
+                down = file_sr // g
+                trimmed = scipy.signal.resample_poly(trimmed, up, down)
+
+            if trimmed.ndim > 1:
+                trimmed = trimmed.mean(axis=1)
+
+            # 1. Segment RMS Leveling (gentle consistency)
+            if target_rms is not None:
+                act_mask = np.abs(trimmed) > 0.005
+                if np.any(act_mask):
+                    seg_rms = np.sqrt(np.mean(trimmed[act_mask] ** 2))
+                    if seg_rms > 0:
+                        gain = float(np.clip(target_rms / seg_rms, 0.5, 2.0))
+                        trimmed = trimmed * gain
+
+            # 2. Pitch adjustment
+            if ps is not None:
+                import torch
+                t = torch.from_numpy(trimmed).float().unsqueeze(0)
+                with torch.no_grad():
+                    trimmed = ps(t).squeeze().detach().numpy()
+
+            dur_sec = len(trimmed) / sample_rate
+            if i == 0:
+                act_start = max(0.12, start_sec)
+            else:
+                act_start = cur_pos + min_gap if sequential else max(start_sec, cur_pos + min_gap)
+            act_end = act_start + dur_sec
+            cur_pos = act_end
+            processed.append((act_start, act_end, dur_sec, trimmed))
+
+        # Dynamically size the master vocal track so no words are ever truncated
+        final_end = processed[-1][1] if processed else total_duration
+        effective_duration = max(total_duration, final_end + 0.8)
+        total_samples = int(effective_duration * sample_rate)
+        master_audio = np.zeros(total_samples, dtype=np.float32)
+
+        prev_end = 0.0
+        for i, (act_start, act_end, dur_sec, trimmed) in enumerate(processed):
+            pause_before = act_start - prev_end if i > 0 else act_start
+            print(f"[AudioMixer] Seg {i:2d}: placed at {act_start:5.2f}s - {act_end:5.2f}s "
+                  f"(dur: {dur_sec:4.2f}s, pause before: {pause_before:4.2f}s)")
+
+            start_sample = int(act_start * sample_rate)
+            end_sample = start_sample + len(trimmed)
+            if end_sample <= len(master_audio):
+                master_audio[start_sample:end_sample] += trimmed
+            else:
+                avail = len(master_audio) - start_sample
+                master_audio[start_sample:] += trimmed[:avail]
+            prev_end = act_end
+
+        # Write master vocal track as broadcast-quality 24-bit / 48kHz WAV
+        sf.write(str(out), master_audio, sample_rate, subtype="PCM_24")
+        print(f"[AudioMixer] Assembled master vocal track: {out} ({effective_duration:.2f}s, {sample_rate}Hz)")
+        return out
+
+    @staticmethod
+    def assemble_continuous_vocal_track(
+        speech_audio_path: str | Path,
+        total_duration: float,
+        output_path: str | Path,
+        start_offset: float = 0.20,
+        sample_rate: int = 48000,
+    ) -> Path:
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+
+        d, file_sr = sf.read(str(speech_audio_path))
+        if d.ndim > 1:
+            d = d.mean(axis=1)
+
+        # Trim leading silence
+        trimmed = AudioMixer.trim_silence(d, file_sr)
+
+        # Resample to sample_rate if necessary
+        if file_sr != sample_rate:
+            g = math.gcd(sample_rate, file_sr)
+            trimmed = scipy.signal.resample_poly(trimmed, sample_rate // g, file_sr // g)
+
+        total_samples = int(total_duration * sample_rate)
+        master = np.zeros(total_samples, dtype=np.float32)
+
+        start_sample = int(start_offset * sample_rate)
+        end_sample = min(total_samples, start_sample + len(trimmed))
+        avail = end_sample - start_sample
+
+        master[start_sample:end_sample] = trimmed[:avail]
+
+        sf.write(str(out), master, sample_rate, subtype="PCM_24")
+        print(f"[AudioMixer] Assembled continuous master vocal track: {out} ({total_duration:.2f}s, {sample_rate}Hz)")
         return out
 
     @staticmethod
@@ -41,16 +222,46 @@ class AudioMixer:
         background_music_path: str | Path,
         vocal_track_path: str | Path,
         output_path: str | Path,
-        bg_volume: float = 0.85,
-        vocal_volume: float = 1.35
+        bg_volume: float = 0.35,
+        vocal_volume: float = 1.55
     ) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
+        # Broadcast Studio Vocal Mastering Chain ("Shirali va Jarangli Inson Ovozi"):
+        # 1. High-pass filter at 75Hz (cuts subsonic rumble/pops without affecting chest body)
+        # 2. Chest resonance / Warmth at 220Hz (+2.6dB) -> gives the voice rich, warm, "shirali" body
+        # 3. De-mud clarification at 480Hz (-2.0dB) -> removes hollow/boxy nasal sound
+        # 4. Presence / Jarangdorlik boost at 3400Hz (+3.2dB) -> articulate, crisp, bright consonants
+        # 5. Air & Brilliance at 10500Hz (+2.5dB) -> open condenser mic high-end sparkle
+        # 6. Harmonic Exciter -> enriches speech with subtle musical harmonics (drive=2.0)
+        # 7. Broadcast optical compressor -> smooth, confident, punchy leveling
+        # 8. True-peak limiter -> prevents distortion (-0.8 dBTP)
+        vocal_mastering = (
+            "highpass=f=75,"
+            "equalizer=f=220:t=q:w=1.2:g=2.6,"
+            "equalizer=f=480:t=q:w=1.4:g=-2.0,"
+            "equalizer=f=3400:t=q:w=1.2:g=3.2,"
+            "equalizer=f=10500:t=h:w=1.0:g=2.5,"
+            "aexciter=level_in=1:level_out=1:amount=1.6:drive=2.0:freq=3200:ceil=14000,"
+            "acompressor=threshold=-18dB:ratio=3.2:attack=12:release=120:makeup=2.8dB,"
+            "alimiter=limit=-0.8dB:attack=3:release=40:asc=1"
+        )
+
+        # Probe vocal duration to ensure music covers the full speech and fades gracefully
+        v_info = sf.info(str(vocal_track_path))
+        v_dur = v_info.duration
+
+        # Dynamic sidechain compression ducking + EBU R128 Loudness Normalization (-14 LUFS):
+        # We split the mastered vocals into two streams: one for sidechain ducking, one for the master mix.
         mix_filter = (
-            f"[0:a]volume={bg_volume}[bg];"
-            f"[1:a]volume={vocal_volume}[vox];"
-            f"[bg][vox]amix=inputs=2:duration=first:dropout_transition=0:weights=1 1[out]"
+            f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
+            f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
+            f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
+            f"[bg_ducked]volume={bg_volume}[bg];"
+            f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:weights=1 1,"
+            f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
+            f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
         )
 
         cmd = [
@@ -62,6 +273,6 @@ class AudioMixer:
             "-c:a", "pcm_s16le",
             str(out)
         ]
-        print(f"[AudioMixer] Mixing background score and vocals into: {out}")
+        print(f"[AudioMixer] Mixing background score and mastered vocals into: {out}")
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return out
