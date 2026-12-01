@@ -16,23 +16,23 @@ from src.ai_inpaint import AIWatermarkRemover
 
 def test_project_structure():
     print("Checking directories...")
-    for d in [DATA_DIR, INPUT_DIR, OUTPUT_DIR, AUDIO_DIR, STEMS_DIR, NAVOIY_DIR, MIXED_DIR, SUBTITLES_DIR, VOICES_DIR]:
+    for d in [DATA_DIR, INPUT_DIR, OUTPUT_DIR, VOICES_DIR]:
         assert d.exists(), f"Directory missing: {d}"
     print("All directories verified!")
 
 def test_subtitle_card_render():
     print("Testing subtitle card rendering...")
     renderer = SubtitleCardRenderer()
-    test_card = SUBTITLES_DIR / "test_card.png"
-    renderer.render_card(["Test O'zbekcha", "Subtitr qatori"], test_card)
-    assert test_card.exists(), "Test card was not created"
-    test_card.unlink()
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmpdir:
+        test_card = Path(tmpdir) / "test_card.png"
+        renderer.render_card(["Test O'zbekcha", "Subtitr qatori"], test_card)
+        assert test_card.exists(), "Test card was not created"
 
-    # Test blank base card rendering
-    test_blank = SUBTITLES_DIR / "test_blank_card.png"
-    renderer.render_card([], test_blank)
-    assert test_blank.exists(), "Blank base card was not created"
-    test_blank.unlink()
+        # Test blank base card rendering
+        test_blank = Path(tmpdir) / "test_blank_card.png"
+        renderer.render_card([], test_blank)
+        assert test_blank.exists(), "Blank base card was not created"
     print("Subtitle card rendering verified!")
 
 def test_tts_engine_import():

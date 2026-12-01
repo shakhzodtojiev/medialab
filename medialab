@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Medialab - Professional AI Video Dubbing & Localization Software for Uzbek
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$DIR/.venv/bin/python" ]; then
+    PYTHON="$DIR/.venv/bin/python"
+else
+    PYTHON="python3"
+fi
+exec "$PYTHON" -m src.cli "$@"

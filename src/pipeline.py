@@ -7,7 +7,6 @@ and dynamic multi-video job manifest orchestration.
 
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -21,7 +20,6 @@ from src.audio_mixer import AudioMixer
 from src.config import (
     DEFAULT_CLEAN_VIDEO,
     DEFAULT_INPUT_VIDEO,
-    DEFAULT_OUTPUT_DUBBED,
     DEFAULT_OUTPUT_FULL,
     DEFAULT_SPEAKER,
     MIXED_DIR,
@@ -45,6 +43,7 @@ def run_pipeline(
     input_video: Optional[Path | str] = None,
     manifest_path: Optional[Path | str] = None,
     mode: str = "all",
+    burn_subtitles: bool = False,
     speaker: str = DEFAULT_SPEAKER,
     emotion: str = "calm",
     speed: float = 1.0,
@@ -53,7 +52,17 @@ def run_pipeline(
     force_tts: bool = False,
     output_path: Optional[Path | str] = None,
     job_dir: Optional[Path | str] = None,
-):
+) -> Path:
+    """
+    Executes the end-to-end video localization pipeline:
+    1. Resolve manifest and working directories
+    2. Optional Big-LaMa watermark/title removal (zero blur, zero flicker)
+    3. Demucs neural vocal isolation and clean instrumental score preservation
+    4. Navoiy-TTS native Uzbek speech synthesis with automated Whisper QC loop
+    5. Frame-locked audio timeline assembly and broadcast EBU R128 mastering
+    6. Video rendering (Pure Dubbing by default per PROJECT_RULES.md)
+    7. Single output cleanup guarantee
+    """
     # 1. Resolve Manifest and Job Configuration
     manifest: Optional[JobManifest] = None
     if manifest_path:
@@ -116,7 +125,6 @@ def run_pipeline(
         work_mixed_dir = MIXED_DIR
         work_subtitles_dir = SUBTITLES_DIR
         out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
-        out_dubbed = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_dubbed.mp4")
         clean_target = DEFAULT_CLEAN_VIDEO
     else:
         j_dir = Path(job_dir) if job_dir else (ROOT_DIR / "data" / "jobs" / input_video.stem)
@@ -124,9 +132,7 @@ def run_pipeline(
         work_navoiy_dir = j_dir / "audio" / "navoiy"
         work_mixed_dir = j_dir / "audio" / "mixed"
         work_subtitles_dir = j_dir / "subtitle_cards"
-        out_dir = j_dir / "output"
-        out_master = Path(output_path) if output_path else (out_dir / f"{input_video.stem}_uzbek_full.mp4")
-        out_dubbed = Path(output_path) if output_path else (out_dir / f"{input_video.stem}_uzbek_dubbed.mp4")
+        out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
         clean_target = j_dir / f"{input_video.stem}_clean.mp4"
 
     for d in [work_stems_dir, work_navoiy_dir, work_mixed_dir, work_subtitles_dir, out_master.parent]:
@@ -135,6 +141,7 @@ def run_pipeline(
     print("=" * 65)
     print(f"🎬 AI Video Localization Pipeline: {input_video.name}")
     print(f"Job: {manifest.name} | Speaker: {speaker} | Emotion: {emotion} | CleanWatermark: {clean_watermark}")
+    print(f"Subtitles: {'Burned-in' if burn_subtitles else 'Zero Burned-in (Pure Dubbing)'}")
     print("=" * 65)
 
     # Step 0: Clean Watermark / Hardcoded text using AI Inpainting
@@ -162,7 +169,7 @@ def run_pipeline(
 
     if mode == "separate":
         print(f"Separation complete! Stems saved in: {work_stems_dir}")
-        return
+        return no_vocals
 
     # Determine reference prompt audio for voice cloning
     if ref_wav and Path(ref_wav).exists():
@@ -192,17 +199,19 @@ def run_pipeline(
         overwrite=force_tts,
     )
 
-    # Step 3: Render Subtitle Cards
+    # Step 3: Render Subtitle Cards (if needed)
     cards_data = manifest.subtitle_cards if manifest.subtitle_cards else SUBTITLE_CARDS_DATA
-    if manifest.layout:
-        renderer = SubtitleCardRenderer.from_layout(manifest.layout)
+    if burn_subtitles:
+        if manifest.layout:
+            renderer = SubtitleCardRenderer.from_layout(manifest.layout)
+        else:
+            renderer = SubtitleCardRenderer()
+        print(f"\n[Step 3/5] Rendering {len(cards_data)} subtitle cards...")
+        renderer.render_all(cards_data, work_subtitles_dir)
     else:
-        renderer = SubtitleCardRenderer()
+        print("\n[Step 3/5] Skipping subtitle cards render (Pure Dubbing mode).")
 
-    print(f"\n[Step 3/5] Rendering {len(cards_data)} subtitle cards...")
-    renderer.render_all(cards_data, work_subtitles_dir)
-
-    # Step 4: Audio Mixing
+    # Step 4: Audio Mixing & Broadcast Mastering
     print("\n[Step 4/5] Assembling synchronized audio track & broadcast mastering...")
     v_dur = VideoBuilder._get_video_duration(input_video)
     AudioMixer.assemble_vocal_track(
@@ -214,17 +223,18 @@ def run_pipeline(
     )
     AudioMixer.mix(no_vocals, vocal_track, final_audio, bg_volume=0.35, vocal_volume=1.55)
 
-    # Step 5: Render Localized Video
+    # Step 5: Render Final Video (Rule 4: Zero burned-in subtitles by default)
     print("\n[Step 5/5] Building localized video...")
     layout_d = manifest.layout or {}
     overlay_x = layout_d.get("overlay_x")
     overlay_y = layout_d.get("overlay_y")
 
-    if mode == "dubbed":
-        VideoBuilder.build_dubbed(visual_video, final_audio, out_dubbed)
-        active_target = out_dubbed
-        print(f"🎬 Dubbed Video (Visuals + Audio): {out_dubbed}")
+    should_burn = burn_subtitles or (mode == "subtitles")
+    if not should_burn:
+        print("[Pipeline] Rendering pure dubbed video (Visuals + Master Uzbek Audio)...")
+        VideoBuilder.build_dubbed(visual_video, final_audio, out_master)
     else:
+        print("[Pipeline] Rendering full video with subtitle cards overlay...")
         VideoBuilder.build_full(
             video_path=visual_video,
             audio_path=final_audio,
@@ -235,92 +245,58 @@ def run_pipeline(
             overlay_y=overlay_y,
             mask_underlying=clean_watermark,
         )
-        active_target = out_master
-        print(f"🎬 Master Localized Video (Dubbed + Subtitles): {out_master}")
 
-    # For default video, enforce single output file rule in data/output/
-    if is_default_short:
-        for old_file in OUTPUT_DIR.glob("*.mp4"):
-            if old_file.resolve() != active_target.resolve():
-                try:
-                    old_file.unlink()
-                    print(f"[Cleanup] Removed extra video: {old_file.name}")
-                except OSError:
-                    pass
+    # Step 6: Automated Thumbnail Generation (Rule 8 in PROJECT_RULES.md)
+    print("\n[Step 6/6] Generating automated master thumbnail...")
+    from src.thumbnail_generator import ThumbnailGenerator, PRESET_VARIANTS
+    master_thumb = OUTPUT_DIR / "thumbnail.jpg"
+    candidate_img = ROOT_DIR / "data" / "input" / "thumbnail_maxres.jpg"
+    thumb_src = candidate_img if candidate_img.exists() else visual_video
+
+    try:
+        var_conf = PRESET_VARIANTS.get("1")
+        ThumbnailGenerator.render_uzbek_thumbnail(
+            base_image_path=thumb_src,
+            output_path=master_thumb,
+            text1=var_conf["t1"],
+            text2=var_conf["t2"],
+            text3=var_conf["t3"],
+            f1_size=var_conf["f1_size"],
+            f2_size=var_conf["f2_size"],
+            f3_size=var_conf["f3_size"],
+        )
+        print(f"🖼️ Master Localized Thumbnail: {master_thumb}")
+        # Embed thumbnail into MP4 as official cover art
+        VideoBuilder.embed_cover_art(out_master, master_thumb)
+    except Exception as e:
+        print(f"[Warning] Automated thumbnail generation notice: {e}")
+
+    # Step 7: Single Output Guarantee (Rule 5 in PROJECT_RULES.md)
+    extra_thumb_dir = OUTPUT_DIR / "thumbnails"
+    if extra_thumb_dir.exists():
+        import shutil
+        shutil.rmtree(extra_thumb_dir, ignore_errors=True)
+
+    for old_file in OUTPUT_DIR.glob("*.mp4"):
+        if old_file.resolve() != out_master.resolve():
+            try:
+                old_file.unlink()
+                print(f"[Cleanup] Removed obsolete video: {old_file.name}")
+            except OSError:
+                pass
 
     print("\n" + "=" * 65)
     print("✅ Localization Pipeline Completed Successfully!")
-    print(f"📁 Master Output Video: {active_target}")
+    print(f"📁 Master Output Video:     {out_master}")
+    print(f"🖼️ Master Output Thumbnail: {master_thumb}")
     print("=" * 65)
-    return active_target
+    return out_master
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="AI Video Dubbing & Localization Software (Medialab)",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    parser.add_argument("subcommand", nargs="?", choices=["init", "run"], help="Optional command: 'init' to setup new video, 'run' to execute manifest")
-    parser.add_argument("target", nargs="?", help="Path to video (for 'init') or manifest JSON (for 'run')")
-    parser.add_argument("--input", type=Path, default=None, help=f"Path to input MP4 video (default: {DEFAULT_INPUT_VIDEO})")
-    parser.add_argument("--manifest", type=Path, default=None, help="Path to custom JobManifest JSON file")
-    parser.add_argument("--output", type=Path, default=None, help="Custom output video MP4 file path")
-    parser.add_argument("--mode", choices=["all", "separate", "subtitles", "dubbed"], default="all")
-    parser.add_argument("--speaker", default=DEFAULT_SPEAKER, help=f"Cloned speaker voice name or ID (default: {DEFAULT_SPEAKER})")
-    parser.add_argument("--list-speakers", action="store_true", help="List all registered speaker voice profiles and exit")
-    parser.add_argument("--emotion", default="calm", help="Emotion preset for Navoiy-TTS (calm, warm, happy, etc.)")
-    parser.add_argument("--speed", type=float, default=1.0, help="Speech speed multiplier")
-    parser.add_argument("--ref-wav", type=Path, default=None, help="Custom reference speaker prompt audio WAV (overrides --speaker)")
-    parser.add_argument("--clean-watermark", action="store_true", default=None, help="Remove hardcoded top watermark via AI inpainting")
-    parser.add_argument("--no-clean-watermark", dest="clean_watermark", action="store_false", help="Skip watermark removal")
-    parser.add_argument("--force-tts", action="store_true", default=False, help="Force re-generation of TTS audio segments even if existing")
-    args = parser.parse_args()
-
-    if args.list_speakers:
-        SpeakerManager.print_speakers()
-        sys.exit(0)
-
-    # Subcommand routing
-    if args.subcommand == "init":
-        v_target = args.target or args.input or DEFAULT_INPUT_VIDEO
-        from src.cli import cmd_init
-        c_args = argparse.Namespace(
-            video=str(v_target),
-            speaker=args.speaker,
-            model="tiny",
-            no_transcribe=False,
-        )
-        cmd_init(c_args)
-        sys.exit(0)
-
-    if args.subcommand == "run":
-        m_target = args.target or args.manifest
-        if not m_target:
-            print("Error: Please provide manifest JSON path: python src/pipeline.py run <path/to/manifest.json>")
-            sys.exit(1)
-        run_pipeline(
-            manifest_path=Path(m_target),
-            speaker=args.speaker,
-            emotion=args.emotion,
-            speed=args.speed,
-            force_tts=args.force_tts,
-            output_path=args.output,
-        )
-        sys.exit(0)
-
-    # Standard / Default execution
-    run_pipeline(
-        input_video=args.input,
-        manifest_path=args.manifest,
-        mode=args.mode,
-        speaker=args.speaker,
-        emotion=args.emotion,
-        speed=args.speed,
-        ref_wav=args.ref_wav,
-        clean_watermark=args.clean_watermark,
-        force_tts=args.force_tts,
-        output_path=args.output,
-    )
+    """Delegates execution to unified Medialab CLI."""
+    from src.cli import main as cli_main
+    cli_main()
 
 
 if __name__ == "__main__":

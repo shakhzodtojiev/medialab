@@ -136,7 +136,7 @@ class JobManifest:
 
         return cls(
             name=data.get("name", path.stem),
-            input_video=data.get("input_video", "data/input/video.MP4"),
+            input_video=data.get("input_video", "data/input/why_algorithms.mp4"),
             speaker=data.get("speaker", "donolik_sari"),
             default_emotion=data.get("default_emotion", "calm"),
             clean_watermark=bool(data.get("clean_watermark", False)),

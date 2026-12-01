@@ -19,8 +19,13 @@ navoiy-tts/
 *.onnx
 *.safetensors
 data/output/*.mp4
+data/output/*.jpg
+data/output/thumbnails/
 data/input/*.MP4
 data/input/*.mp4
+data/input/*.webp
+data/input/*.jpg
+data/input/*.jpeg
 data/audio/
 data/subtitle_cards/
 data/jobs/

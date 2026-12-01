@@ -7,8 +7,8 @@ This document provides a comprehensive technical guide to the text-to-speech (TT
 > In accordance with core user rules, `edge-tts` is **completely banned and purged** from this project. All voice synthesis must use offline, authentic neural models (Navoiy-TTS with human speaker profiles).
 
 > [!NOTE]
-> For an exhaustive, ecosystem-wide research benchmark covering all available offline Uzbek TTS models (*Navoiy-TTS, Sayro-TTS 1.7B, Silero TTS v4/v5, Meta MMS, and Piper*), see the dedicated report: **[`docs/uzbek_tts_models_benchmark.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/uzbek_tts_models_benchmark.md)**.
-> For the mandatory rules and dubbing standards, see: **[`docs/uzbek_dubbing_standards_and_rules.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/uzbek_dubbing_standards_and_rules.md)**.
+> For an exhaustive, ecosystem-wide research benchmark covering all available offline Uzbek TTS models (*Navoiy-TTS, Sayro-TTS 1.7B, Silero TTS v4/v5, Meta MMS, and Piper*), see the dedicated report: **[`docs/UZBEK_TTS_MODELS_BENCHMARK.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/UZBEK_TTS_MODELS_BENCHMARK.md)**.
+> For the mandatory rules and dubbing standards, see: **[`docs/UZBEK_DUBBING_STANDARDS_AND_RULES.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/UZBEK_DUBBING_STANDARDS_AND_RULES.md)**.
 
 ---
 

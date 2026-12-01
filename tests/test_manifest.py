@@ -24,7 +24,7 @@ class TestJobManifest(unittest.TestCase):
             file_path = Path(tmpdir) / "test_manifest.json"
             original = JobManifest(
                 name="custom_video",
-                input_video="data/input/video.MP4",
+                input_video="data/input/why_algorithms.mp4",
                 speaker="najot_nur",
                 default_emotion="calm",
                 clean_watermark=True,
@@ -48,7 +48,7 @@ class TestJobManifest(unittest.TestCase):
     def test_auto_generate_subtitle_cards(self):
         m = JobManifest(
             name="auto_test",
-            input_video="data/input/video.MP4",
+            input_video="data/input/why_algorithms.mp4",
             speech_segments=[
                 SpeechSegment(0.0, 3.5, "Jimlik orzularni asraydi, hech kimga aytmang."),
                 SpeechSegment(3.8, 8.0, "Ba'zilar yuzingizga kuladi, ammo qalbida hasad saqlaydi.")

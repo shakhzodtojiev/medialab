@@ -1,66 +1,102 @@
 # 📜 Project Rules & Standards: Professional Uzbek AI Video Dubbing
 
-> **MANDATORY RULES FOR ALL AGENTS AND DEVELOPERS IN THIS REPOSITORY.**
-> Ushbu qoidalar foydalanuvchining qat'iy talablari asosida shakllantirilgan bo'lib, kelajakdagi barcha topshiriqlarda to'liq va istisnosiz amal qilinishi shart.
+> **MANDATORY INVARIANTS FOR ALL AGENTS AND DEVELOPERS IN THIS REPOSITORY.**
+> These rules have been formulated based on strict user requirements and project invariants. Compliance across all present and future development tasks is absolute and mandatory with zero exceptions.
 
 ---
 
-## 🚫 1. Strict Prohibition of `edge-tts` (Umuman Taqiqlangan)
-* **Qoida:** Loyihada `edge-tts` (Microsoft Edge TTS / Azure online cloud TTS) dan foydalanish **qat'iyan taqiqlanadi**.
-* **Sababi:** Foydalanuvchi talabi bo'yicha loyihadan to'liq chiqarib tashlangan; sun'iy/robot ovozdan saqlanish va to'liq mahalliy (offline) xavfsiz neyrotarmoq modeliga tayanish talab etiladi.
-* **Yechim:** Dublyaj va ovoz sintezi uchun faqat mahalliy **Navoiy-TTS (CosyVoice2 0.5B + 600h studio `emotion_600h_joint.pt`)** neyrotarmoq modeli va tabiiy inson ovozi profillaridan (`nurli_media`, `donolik_sari`, `najot_nur`) foydalaniladi.
+## 🚫 1. Strict Prohibition of `edge-tts` (Zero Cloud Fallback)
+* **Rule:** The usage of `edge-tts` (Microsoft Edge TTS / Azure online cloud speech services) is **strictly prohibited**.
+* **Rationale:** Cloud and synthetic voices lack authentic human emotional depth, exhibit robotic pacing, and violate the project's requirement for a 100% offline, privacy-safe, and self-hosted neural architecture.
+* **Solution:** Speech synthesis and voice cloning must exclusively use the local **Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h studio `emotion_600h_joint.pt`)** neural network along with registered human voice profiles (`donolik_sari`, `najot_nur`, `nurli_media`).
 
 ---
 
-## 🗣️ 2. Authentic Native Uzbek Spoken Speech (Sof va Tabiiy O'zbekcha Nutq)
-* **Qoida:** Har bir so'z xalqimiz real hayotda qanday gapirsa, shunday jonli, tabiiy va sof o'zbekcha talaffuz qilinishi shart. Ruscha, inglizcha yoki sun'iy mexanik buzilishlarga yo'l qo'yilmaydi.
-* **Maxsus atamalarning fonetik qoidalari:**
-  * **«al-Xorazmiy»**: Defislarsiz, ravon fonetik bo'laklar bilan yoziladi.
-  * **«Xorazm»**: Model affikslar (`-dan`) qo'shilganda tovushni yutib yoki slurlab (`haramden` deb) yubormasligi uchun sintaktik ravon iboralar bilan (masalan: *«Xorazm diyoridan»*) beriladi.
-  * **«algebra»**: Qwen2 tokenizatori inglizcha /dʒ/ («aljebra») yoki arabcha buzilish bermasligi uchun qat'iy fonetik subword ajratish (`al geb ra`) bilan kiritiladi, bu esa asl jarangdor qattiq /ɡ/ portlovchi tovushini ta'minlaydi.
-  * **«algoritm»**: O'zbek tili talaffuz me'yorlariga moslab, toza va jarangdor talaffuz etiladi.
-* **Neyrosintez konfiguratsiyasi:**
-  * Tokenlarni sun'iy jazolash (haddan tashqari yuqori repetition penalty) taqiqlanadi — aks holda model boshqa tillarga (ibroniy, urdu, xitoy, inglizcha so'zlar) chalg'ib ketadi.
-  * Har bir segment uchun ko'p urug'li (multi-seed search) saralash qo'llaniladi: `seeds = [1986, 2024, 42, 100, 777, 314, 555]`.
+## 🗣️ 2. Authentic Native Uzbek Spoken Speech & Phonetics
+* **Rule:** Every word must be pronounced naturally and colloquially as native Uzbek speakers talk in real life. Distortions originating from Russian reductions, English phonemes, or robotic cadence are strictly prohibited.
+* **Special Terminology Phonetic Rules:**
+  * **"al-Xorazmiy"**: Written in fluent phonetic syllables without hyphens.
+  * **"Xorazm"**: To prevent tokenizers from slurring the affix `-dan` into distorted sounds (`haramden`), phrasing must use natural syntactic flow (e.g. *"Xorazm diyoridan"*).
+  * **"algebra"**: To prevent the Qwen2 multilingual tokenizer from defaulting to English /dʒ/ ("aljebra") or Arabic gutturals, strict subword splitting (`al geb ra`) is applied, ensuring an authentic hard plosive /ɡ/.
+  * **"algoritm"**: Follows standard Uzbek phonetic harmony with crisp, resonant pronunciation.
+* **Neural Generation Configuration:**
+  * Artificial penalty over-tuning (excessive repetition penalty) is forbidden to prevent cross-lingual token bleeding (into Hebrew, Urdu, Chinese, or English).
+  * Multi-seed deterministic search is enforced for every segment: `seeds = [1986, 2024, 42, 100, 777, 314, 555]`.
 
 ---
 
-## ⏱️ 3. Visual Scene Synchronization (Kadrlarga 100% Sinxronizatsiya)
-* **Qoida:** Har bir so'z ekrandagi tasvirga original videodagidek aniq mos kelishi shart. Ovoz kechikib, tasvir oldinlab ketishiga (Lag/Cumulative Drift) aslo yo'l qo'yilmaydi.
-* **Ovozni tezlashtirmaslik sharti:** *«Ovoz tezlashib ketishi kerak emas, tabiiy va original video kabi chiqsin.»*
-* **Professional yechim metodologiyasi (ADR / Dubbing Standards):**
-  1. **Dramaturgik matn adaptatsiyasi:** Inglizcha qisqa jumlalarni so'zma-so'z ko'p bo'g'inli qilib tarjima qilmasdan, asl ma'noni to'liq saqlagan holda ixcham, adabiy va ayni shu kadr davomiyligiga tabiiy ravishda sig'adigan qilib o'zbekchalashtirish.
-  2. **Vizual kadrlarga qat'iy bog'lash (Frame Anchor Lock):** Segment boshlanishi videodagi tegishli sahna boshlanadigan soniyaga (`seg.start`) qulflanadi. Bitta gapning cho'zilishi keyingi barcha gaplarni zanjirli ravishda surib ketmasligi shart.
-  3. **Vokal buferi va bo'shliqlarni tozalash:** Har bir audio boshidagi va oxiridagi keraksiz jimliklar (`trim_silence`) tozalanadi. Har bir jumla kadr almashuvidan 0.3 – 0.8 soniya oldin tabiiy nafas va intonatsiya bilan yakunlanishi lozim.
+## ⏱️ 3. Visual Scene Synchronization (Frame Anchor ADR Lock)
+* **Rule:** Spoken dialogue must align precisely with visual scene cuts as in the original source video. Cumulative drift (audio lagging or preceding visuals) is unacceptable.
+* **Zero Speedup Constraint:** *"Speech must not be unnaturally accelerated; it must sound relaxed, natural, and identical in pacing to professional broadcast dubs."*
+* **Professional ADR & Dubbing Methodology:**
+  1. **Dramaturgic Text Adaptation:** Instead of literal, wordy translations that stretch syllables, adapt dialogue into concise, literary Uzbek that naturally fits the exact duration of the visual scene.
+  2. **Frame Anchor Locking:** Every speech segment start is hard-locked to the exact scene timestamp (`seg.start`). The duration of one segment must never cascade into or displace subsequent segments.
+  3. **Vocal Buffer & Silence Cleaning:** Pre- and post-speech acoustic silences are automatically stripped via `trim_silence`. Each sentence concludes with natural breath pacing 0.3 – 0.8 seconds before the visual scene transition.
 
 ---
 
-## 🚫 4. Subtitles Policy (Subtitrsizlik Qoidasi)
-* **Qoida:** Foydalanuvchi alohida va aniq talab qilmagan taqdirda, videoga **subtitr qo'yilmaydi** (zero burned-in subtitles).
-* **Natija:** Video faqat toza original tasvir va unga mukammal montaj qilingan o'zbekcha ovoz yo'lakchasidan (dublyaj) iborat bo'ladi.
+## 🚫 4. Subtitles Policy (Zero Burned-in Subtitles by Default)
+* **Rule:** Unless explicitly requested by the user, **no subtitles may be burned onto the video canvas**.
+* **Outcome:** The master video consists exclusively of pristine, unblemished visuals accompanied by the mastered Uzbek audio track.
 
 ---
 
-## 📁 5. Single Output Guarantee (Yagona Chiqish Fayli Kafolati)
-* **Qoida:** `data/output/` papkasida faqat va faqat **bitta yakuniy master video fayli** bo'lishi shart:
-  ```text
-  data/output/video_uzbek_full.mp4
-  ```
-* Barcha oraliq, test, qismlarga bo'lingan yoki render qilingan eski fayllar avtomatik ravishda o'chirilishi va tozalanib turilishi shart.
+## 📁 5. Single Output Guarantee (Strict Master Output Integrity)
+* **Rule:** The `data/output/` directory must strictly contain **only 2 final master files**:
+  1. `data/output/video_uzbek_full.mp4` — The complete professional Uzbek master video (with embedded 4K cover art).
+  2. `data/output/thumbnail.jpg` — The standalone Ultra HD master cover art image.
+* **Strict Prohibition:** No intermediate folders (such as `thumbnails/`), temporary clips, or stray files may exist in `data/output/`. All workflows must automatically prune transient artifacts upon completion.
 
 ---
 
-## 🔍 6. Automated Whisper Quality Control Loop (Sifat Nazorati)
-* **Qoida:** Ovoz sintez qilingandan keyin, uni montajga qo'shishdan oldin **Whisper neyrotarmog'i orqali avtomatik audit qilinishi shart**.
-* **Mezonlar:**
-  * Whisper matnida faqat toza o'zbekcha fonetika bo'lishi kerak.
-  * Chet tillari (inglizcha so'zlar, xitoy, arab, urdu, ibroniy yozuvlari) umuman uchramasligi shart.
-  * Agar biron segmentda xatolik aniqlansa, u avtomatik ravishda boshqa urug' (seed) yoki moslashtirilgan matn bilan qayta sintezlanadi.
+## 🔍 6. Automated Whisper Quality Control Loop
+* **Rule:** Every synthesized speech segment must pass an automated speech-to-text audit using OpenAI Whisper before final audio mastering.
+* **Evaluation Criteria:**
+  * Whisper transcription must match authentic Uzbek phonetic syntax.
+  * Zero foreign language leaks (English, Chinese, Arabic, Urdu, Hebrew characters) are permitted.
+  * Any detected anomaly triggers automatic re-synthesis using alternate seeds or adjusted phonetic orthography.
 
 ---
 
-## 🎚️ 7. Broadcast Audio Mastering Standards
-* **Vokal va musiqa balansi:**
-  * Meta Demucs `htdemucs` yordamida original nutq 100% tozalangan instrumental fon saqlanadi.
-  * Vokal trek xalqaro EBU R128 (-14 LUFS) eshittirish standartida masterlanadi.
-  * Chastota sozlamalari: 75 Hz yuqori chastotali filtr, 220 Hz iliq ko'krak rezonansi, 3400 Hz jarangdorlik va 10500 Hz kristall tiniqlik.
+## 🎚️ 7. Broadcast Audio & Video Mastering Standards (Max Quality / Zero Loss)
+* **Vocal & Background Balance:**
+  * Clean instrumental background music is isolated via Meta Demucs (`htdemucs`) with 100% voice removal.
+  * Vocal tracks are mastered to international broadcast standard EBU R128 (-14 LUFS).
+  * Equalization profile: 75 Hz high-pass filter, 220 Hz warm chest resonance, 3400 Hz vocal presence, and 10500 Hz air sparkle.
+  * **Audio Stream Bitrate:** Maximum **320 kbps Studio AAC (48,000 Hz Stereo)** — acoustically transparent and lossless to human hearing.
+* **Maximum Video Quality (Ultra Broadcast Standard):**
+  * Target resolution: **`3840x2160` (4K Ultra HD)**.
+  * Bitrate: **38,000–40,000 kbps (38–40 Mbps)** encoded via hardware-accelerated Apple Silicon VideoToolbox (`h264_videotoolbox`).
+  * 16x higher bitrate than typical YouTube 1080p source streams (2.4 Mbps), eliminating all compression banding, macroblocking, and noise.
+
+---
+
+## 🖼️ 8. Automated Video-Derived Multi-Platform Thumbnails & MP4 Cover Art
+* **Rule 8.1 (Autonomous Thumbnail Generation):** Never require manual image sourcing. The system extracts the optimal keyframe directly from the video using intelligent brightness and contrast scoring.
+* **Rule 8.2 (Primary Source Hierarchy):** When a user-approved high-resolution source image exists (such as `data/input/thumbnail_maxres.jpg`), it serves as the primary base.
+* **Rule 8.3 (MP4 Cover Art Integration):**
+  * The master thumbnail must be embedded directly into [`data/output/video_uzbek_full.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video_uzbek_full.mp4) as official container cover art (`attached_pic`).
+  * Enables instant visual preview in macOS Finder, Windows Explorer, Telegram, iPhone, and Android without playing the file.
+* **Rule 8.4 (Multi-Platform Canvas Standards):**
+  * **YouTube (16:9):** `3840x2160` (4K UHD) or `1280x720` with 3-line high-contrast localized headline plates.
+  * **Instagram Post (1:1):** `1080x1080` square with safe-zone typography.
+  * **Instagram Reels / TikTok / YouTube Shorts (9:16):** `1080x1920` vertical canvas with blurred ambient backdrop + sharp center video frame.
+  * **Instagram Portrait Feed (4:5):** `1080x1350` optimized for mobile feed feeds.
+* **Rule 8.5 (Directory Cleanliness):** No `thumbnails/` folder in `data/output/`. Transient social platform packs reside in `data/input/.social_thumbnails/` or system temp storage.
+
+---
+
+## 🚀 9. Neural & Broadcast 4K Super-Resolution Standards (Real-ESRGAN & VideoToolbox)
+* **Rule 9.1 (Dual-Track 4K Strategy):**
+  * **Track A — Real-Time Broadcast 4K (Apple VideoToolbox + Lanczos):** Renders a 3-minute video to `3840x2160` (4K UHD) in ~85 seconds at 38–40 Mbps with 320 kbps Studio AAC. Intended for fast daily uploads and immediate publishing.
+  * **Track B — Deep Neural AI 4K (Tencent ARC Lab Real-ESRGAN):** Frame-by-frame convolutional/transformer super-resolution. Executes in ~2.2 hours on Apple Silicon M2 GPU (~1.7s per 1080p frame) or 3–4 minutes on cloud GPU servers (NVIDIA RTX 4090).
+* **Rule 9.2 (YouTube 4K Codec Allocation — VP09 / AV01 vs AVC1):**
+  * Videos uploaded to YouTube in 1080p receive YouTube's lowest-quality, heavily compressed `avc1` (H.264) codec, resulting in pixelation and softness.
+  * By exporting in `3840x2160` (4K UHD), Medialab forces YouTube to assign its **premium, high-bitrate VP09 / AV01 codec stream** with a `2160p 4K` badge, guaranteeing razor-sharp playback even when downsampled on 1080p screens.
+* **Rule 9.3 (YouTube Immutable Video Stream Policy):**
+  * YouTube strictly prohibits replacing the video file of an already published video (retaining URL, views, and comments).
+  * If a video is published in hardware 4K, any future Real-ESRGAN AI re-render will be an entirely new video upload. Creators should either publish the hardware 4K master immediately or upload as "Unlisted / Scheduled" while awaiting deep AI rendering.
+* **Rule 9.4 (Master Thumbnail 4K AI Standard):**
+  * `data/output/thumbnail.jpg` is always upscaled to **3840x2160 (4K UHD)** using Real-ESRGAN neural super-resolution and embedded into the master MP4.
+* **Rule 9.5 (Cloud GPU Server Offloading):**
+  * For tight production deadlines, Real-ESRGAN inference can be offloaded to cloud NVIDIA RTX 4090 / A100 GPU servers (RunPod, Vast.ai), completing 4,700 frames in 3–4 minutes at ~$0.03 per video.

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""
+Audio Engine for Medialab Super App.
+Provides Demucs vocal separation, Whisper transcription, Navoiy-TTS voice synthesis,
+silence trimming, timeline assembly, and broadcast mastering (EBU R128 -14 LUFS).
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import soundfile as sf
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+from src.audio_mixer import AudioMixer
+from src.manifest import SpeechSegment
+from src.speaker_manager import SpeakerManager, SpeakerProfile
+from src.transcriber import AudioTranscriber
+from src.tts import NavoiyTTSEngine
+from src.vocal_separator import VocalSeparator
+
+
+class AudioEngine:
+    """Comprehensive neural and broadcast audio processing engine."""
+
+    @staticmethod
+    def separate(
+        media_path: str | Path,
+        output_dir: Optional[str | Path] = None,
+    ) -> Tuple[Path, Path]:
+        """
+        Isolates vocal stem and clean instrumental background music using Meta Demucs.
+        Returns: (no_vocals_path, vocals_path)
+        """
+        out_d = Path(output_dir) if output_dir else (ROOT_DIR / "data" / "audio" / "stems")
+        return VocalSeparator.separate(media_path, out_d)
+
+    @staticmethod
+    def transcribe(
+        media_path: str | Path,
+        model_size: str = "tiny",
+        language: Optional[str] = None,
+    ) -> List[SpeechSegment]:
+        """
+        Transcribes speech from audio/video file with timestamps using OpenAI Whisper.
+        """
+        transcriber = AudioTranscriber(model_size=model_size)
+        return transcriber.transcribe(media_path, language=language)
+
+    @staticmethod
+    def synthesize(
+        text: str,
+        speaker: str = "donolik_sari",
+        output_path: Optional[str | Path] = None,
+        emotion: str = "calm",
+        speed: float = 1.0,
+        seed: int = 1986,
+    ) -> Path:
+        """
+        Synthesizes authentic native Uzbek speech via Navoiy-TTS (CosyVoice2 0.5B).
+        """
+        speaker_profile = SpeakerManager.get_speaker(speaker)
+        ref_wav = speaker_profile.resolved_audio_path
+
+        if not output_path:
+            out_file = ROOT_DIR / "data" / "audio" / f"speech_{speaker_profile.id}_{int(speed*100)}.wav"
+        else:
+            out_file = Path(output_path)
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+
+        cloner = NavoiyTTSEngine()
+        cloner.synthesize(
+            text=text,
+            speaker_wav=ref_wav,
+            output_path=out_file,
+            emotion=emotion,
+            speed=speed,
+            seed=seed,
+        )
+        return out_file
+
+    @staticmethod
+    def master(
+        background_path: str | Path,
+        vocals_path: str | Path,
+        output_path: str | Path,
+        bg_volume: float = 0.35,
+        vocal_volume: float = 1.55,
+    ) -> Path:
+        """
+        Masters vocal and background stems into broadcast-grade EBU R128 (-14 LUFS)
+        audio track with dynamic sidechain ducking and parametric EQ.
+        """
+        return AudioMixer.mix(
+            background_music_path=background_path,
+            vocal_track_path=vocals_path,
+            output_path=output_path,
+            bg_volume=bg_volume,
+            vocal_volume=vocal_volume,
+        )
+
+    @staticmethod
+    def trim_silence(
+        audio_path: str | Path,
+        output_path: str | Path,
+    ) -> Path:
+        """Trims leading and trailing silence and breath artifacts from audio."""
+        data, sr = sf.read(str(audio_path))
+        trimmed = AudioMixer.trim_silence(data, sr)
+        out_p = Path(output_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(str(out_p), trimmed, sr)
+        return out_p

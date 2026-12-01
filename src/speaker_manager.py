@@ -451,7 +451,7 @@ class SpeakerManager:
             if s.description:
                 print(f"  Tavsif: {s.description}")
             print("-" * 80)
-        print("Foydalanish: python src/pipeline.py --speaker <id_yoki_ism>\n")
+        print("Foydalanish: medialab run <manifest_or_video> --speaker <id_yoki_ism>\n")
 
 
 def main():

@@ -20,7 +20,14 @@ class VideoBuilder:
         return float(res.stdout.strip())
 
     @staticmethod
-    def build_dubbed(video_path: str | Path, audio_path: str | Path, output_path: str | Path) -> Path:
+    def build_dubbed(
+        video_path: str | Path,
+        audio_path: str | Path,
+        output_path: str | Path,
+        video_bitrate: str = "20000k",
+        audio_bitrate: str = "320k",
+        resolution: Optional[str] = None,
+    ) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -28,7 +35,24 @@ class VideoBuilder:
         audio_dur = a_info.duration
         video_dur = VideoBuilder._get_video_duration(video_path)
 
-        if audio_dur > video_dur:
+        is_4k = resolution in ["4k", "2160p", "3840x2160"]
+        if is_4k and video_bitrate == "20000k":
+            video_bitrate = "40000k"
+
+        if is_4k:
+            scale_filter = "scale=3840:2160:flags=lanczos"
+            if audio_dur > video_dur:
+                ratio = (audio_dur + 0.15) / video_dur
+                if ratio <= 1.40:
+                    filter_complex = f"[0:v]setpts={ratio:.4f}*PTS,{scale_filter}[vout]"
+                else:
+                    filter_complex = f"[0:v]loop=loop=-1:size=32767:start=0,{scale_filter}[vout]"
+                v_map = "[vout]"
+                extra_args = ["-filter_complex", filter_complex, "-c:v", "h264_videotoolbox", "-b:v", video_bitrate, "-profile:v", "high", "-level:v", "5.1"]
+            else:
+                v_map = "0:v:0"
+                extra_args = ["-vf", scale_filter, "-c:v", "h264_videotoolbox", "-b:v", video_bitrate, "-profile:v", "high", "-level:v", "5.1"]
+        elif audio_dur > video_dur:
             ratio = (audio_dur + 0.15) / video_dur
             if ratio <= 1.40:
                 # Retime video smoothly so it plays continuously across full audio with zero freezing
@@ -37,10 +61,20 @@ class VideoBuilder:
                 # For much longer audio, loop video continuously rather than freezing
                 filter_complex = f"[0:v]loop=loop=-1:size=32767:start=0[vout]"
             v_map = "[vout]"
-            extra_args = ["-filter_complex", filter_complex, "-c:v", "h264_videotoolbox", "-b:v", "9000k"]
+            extra_args = ["-filter_complex", filter_complex, "-c:v", "h264_videotoolbox", "-b:v", video_bitrate]
         else:
-            v_map = "0:v:0"
-            extra_args = ["-c:v", "copy"]
+            # Check if input video is already H.264
+            probe_c = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "default=noprint_wrappers=1:nokey=1", str(video_path)],
+                capture_output=True, text=True
+            )
+            in_codec = probe_c.stdout.strip().lower()
+            if in_codec in ["h264", "avc1"]:
+                v_map = "0:v:0"
+                extra_args = ["-c:v", "copy"]
+            else:
+                v_map = "0:v:0"
+                extra_args = ["-c:v", "h264_videotoolbox", "-b:v", video_bitrate]
 
         cmd = [
             "ffmpeg", "-y",
@@ -50,14 +84,45 @@ class VideoBuilder:
             "-map", v_map,
             "-map", "1:a:0",
             "-c:a", "aac",
-            "-b:a", "192k",
+            "-b:a", audio_bitrate,
             "-ar", "48000",
             "-shortest",
             str(out)
         ]
-        print(f"[VideoBuilder] Rendering dubbed video to: {out}")
+        print(f"[VideoBuilder] Rendering dubbed video to: {out} (Video: {video_bitrate}, Audio: {audio_bitrate})")
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return out
+
+    @staticmethod
+    def embed_cover_art(
+        video_path: str | Path,
+        thumbnail_path: str | Path,
+        output_path: Optional[str | Path] = None,
+    ) -> Path:
+        """
+        Embeds a thumbnail image directly into the MP4 container as cover art / poster frame (attached_pic).
+        Zero re-encoding (stream copy) in ~0.2s.
+        """
+        v_in = Path(video_path).resolve()
+        thumb = Path(thumbnail_path).resolve()
+        temp_out = v_in.with_suffix(".cover_temp.mp4")
+        final_out = Path(output_path).resolve() if output_path else v_in
+
+        cmd = [
+            "ffmpeg", "-y",
+            "-i", str(v_in),
+            "-i", str(thumb),
+            "-map", "0:v:0",
+            "-map", "0:a:0",
+            "-map", "1:v:0",
+            "-c", "copy",
+            "-disposition:v:1", "attached_pic",
+            str(temp_out),
+        ]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        temp_out.replace(final_out)
+        print(f"[VideoBuilder] Embedded cover art thumbnail into: {final_out}")
+        return final_out
 
     @staticmethod
     def build_full(
@@ -66,7 +131,8 @@ class VideoBuilder:
         cards_dir: str | Path,
         output_path: str | Path,
         cards_timing: list = None,
-        video_bitrate: str = "9000k",
+        video_bitrate: str = "20000k",
+        audio_bitrate: str = "320k",
         overlay_x: int = None,
         overlay_y: int = None,
         mask_underlying: Optional[bool] = None,
@@ -141,7 +207,7 @@ class VideoBuilder:
             "-c:v", "h264_videotoolbox",
             "-b:v", video_bitrate,
             "-c:a", "aac",
-            "-b:a", "192k",
+            "-b:a", audio_bitrate,
             "-ar", "48000",
             "-shortest",
             str(out)

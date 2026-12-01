@@ -1,10 +1,59 @@
 # System Architecture & Technical Design
 
-This document provides a comprehensive technical overview of the architecture, mathematical formulations, and engineering workflows of the **AI Video Dubbing & Localization Pipeline** for Uzbek voice synthesis, neural inpainting, and video composition.
+This document provides a comprehensive technical overview of the architecture, mathematical formulations, and engineering workflows of the **Medialab Super App** for Uzbek voice synthesis, neural inpainting, video composition, and media engineering.
 
 ---
 
-## 1. High-Level System Architecture
+## 1. Unified Super App Architecture
+
+Medialab is built on a clean three-tier architecture:
+1. **Interface Layer:** Unified Bash CLI (`./medialab`) and Python SDK facade (`medialab.py`, `import medialab as ml`).
+2. **Domain Engine Layer:** Four specialized processing engines (`VideoEngine`, `AudioEngine`, `ImageEngine`, `LinguisticsEngine`).
+3. **Core Processing & Neural Pipeline Layer:** Low-level offline neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2, OpenAI Whisper, Pillow, FFmpeg EBU R128).
+
+```mermaid
+flowchart TD
+    subgraph UI_SDK["1. Unified Interface Layer"]
+        CLI["medialab (Root CLI Executable)"]
+        SDK["medialab.py (Python SDK Facade: ml.*)"]
+    end
+
+    subgraph ENGINES["2. Super App Domain Engines"]
+        VE["VideoEngine (ml.video)<br/>probe, trim, extract_audio, compress, inpaint, dub"]
+        AE["AudioEngine (ml.audio)<br/>separate, transcribe, synthesize, master, trim_silence"]
+        IE["ImageEngine (ml.image)<br/>thumbnail, optimize, crop_social"]
+        LE["LinguisticsEngine (ml.linguistics)<br/>normalize, apply_orthoepy, export_srt, export_vtt"]
+    end
+
+    subgraph PIPELINE["3. Deep Neural & Broadcast DSP Layer"]
+        LAMA["Big-LaMa (TorchScript on MPS)<br/>1:1 Native Resolution Inpainting"]
+        DEMUCS["Meta Demucs (htdemucs)<br/>Vocal & Instrumental Separation"]
+        NAVOIY["Navoiy-TTS (CosyVoice2 0.5B + 600h)<br/>Zero-Shot Uzbek Voice Cloning"]
+        WHISPER["OpenAI Whisper (tiny/base)<br/>Transcription & Automated QC Loop"]
+        MIXER["AudioMixer (FFmpeg EBU R128)<br/>Dynamic Sidechain Ducking (-14 LUFS)"]
+        BUILDER["VideoBuilder (Apple Silicon VideoToolbox)<br/>Hardware H.264 Remuxing"]
+    end
+
+    subgraph OUTPUT["4. Single Master Production Output"]
+        OUT_VID["data/output/video_uzbek_full.mp4 (200MB 1080p)"]
+        OUT_THUMB["data/output/thumbnail.jpg (378KB)"]
+    end
+
+    CLI --> ENGINES
+    SDK --> ENGINES
+    VE --> LAMA
+    VE --> BUILDER
+    AE --> DEMUCS
+    AE --> NAVOIY
+    AE --> WHISPER
+    AE --> MIXER
+    LE --> NAVOIY
+    ENGINES --> OUTPUT
+```
+
+---
+
+## 2. High-Level Streaming Localization Pipeline
 
 The pipeline is structured as an automated, five-stage streaming architecture designed to take foreign video content (such as vertical Reels, Shorts, and TikToks or horizontal YouTube videos) and produce broadcast-quality localized video with native Uzbek speech, original instrumental music preservation, and crisp subtitle card overlays.
 

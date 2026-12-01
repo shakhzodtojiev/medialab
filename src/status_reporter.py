@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""
+Status Reporter & System Health Auditor for Medialab.
+Displays model weights, voice profiles, active jobs, and pipeline outputs.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+import torch
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+class StatusReporter:
+    """Audits system setup, pretrained models, jobs, and output videos."""
+
+    @staticmethod
+    def report() -> None:
+        print("\n" + "=" * 68)
+        print("🎬 MEDIALAB SYSTEM STATUS & HEALTH REPORT")
+        print("=" * 68)
+
+        # 1. Hardware & Acceleration
+        device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+        print(f"• Compute Hardware:    Apple Silicon MPS ({device.upper()})" if device == "mps" else f"• Compute Hardware:    {device.upper()}")
+        print(f"• PyTorch Version:     {torch.__version__}")
+
+        # 2. Pretrained Models
+        cosy_dir = ROOT_DIR / "pretrained_models" / "CosyVoice2-0.5B"
+        navoiy_pt = ROOT_DIR / "pretrained_models" / "navoiy-tts" / "emotion_600h_joint.pt"
+        realesr_bin = ROOT_DIR / "pretrained_models" / "realesrgan" / "realesrgan-ncnn-vulkan"
+
+        cosy_ready = cosy_dir.exists() and (cosy_dir / "flow.pt").exists() and (cosy_dir / "hift.pt").exists()
+        navoiy_ready = navoiy_pt.exists() and navoiy_pt.stat().st_size > 1000000000
+        realesr_ready = realesr_bin.exists()
+
+        print("\n📦 Neural Models:")
+        print(f"• CosyVoice2 0.5B:     {'✅ Ready' if cosy_ready else '❌ Missing (run scripts/download_models.py)'}")
+        if navoiy_ready:
+            print(f"• Navoiy-TTS 600h:     ✅ Ready ({navoiy_pt.stat().st_size / 1e9:.2f} GB studio model)")
+        else:
+            print(f"• Navoiy-TTS 600h:     ❌ Missing")
+        print(f"• Real-ESRGAN 4K AI:   {'✅ Ready (Apple Silicon Vulkan FP16)' if realesr_ready else '❌ Missing'}")
+
+        # 3. Voice Profiles
+        voices_file = ROOT_DIR / "data" / "voices" / "voices.json"
+        print("\n🎙️ Studio Voice Profiles:")
+        if voices_file.exists():
+            with open(voices_file) as f:
+                v_data = json.load(f)
+            speakers = v_data.get("speakers", {})
+            def_spk = v_data.get("default_speaker", "")
+            for s_id, s_info in speakers.items():
+                is_def = " (Default)" if s_id == def_spk else ""
+                dur = s_info.get("duration", 0.0)
+                print(f"  - [{s_id}] {s_info.get('name')}{is_def} — {dur:.1f}s sample ({s_info.get('default_emotion')})")
+        else:
+            print("  ❌ No voice registry found.")
+
+        # 4. Jobs in data/jobs/
+        jobs_dir = ROOT_DIR / "data" / "jobs"
+        print("\n📁 Active Localization Jobs:")
+        if jobs_dir.exists():
+            jobs = [d for d in jobs_dir.iterdir() if d.is_dir() and not d.name.startswith(".")]
+            if jobs:
+                for j in jobs:
+                    m_file = j / "manifest.json"
+                    seg_count = 0
+                    if m_file.exists():
+                        try:
+                            with open(m_file) as f:
+                                m = json.load(f)
+                            seg_count = len(m.get("speech_segments", []))
+                        except Exception:
+                            pass
+                    stems_ready = (j / "audio" / "stems" / "no_vocals.wav").exists()
+                    navoiy_audios = list((j / "audio" / "navoiy").glob("*.wav")) if (j / "audio" / "navoiy").exists() else []
+                    print(f"  • Job '{j.name}':")
+                    print(f"    - Manifest: {'✅ Found (' + str(seg_count) + ' segments)' if m_file.exists() else '❌ Missing'}")
+                    print(f"    - Stems:    {'✅ Isolated' if stems_ready else '⏳ Not separated'}")
+                    print(f"    - Audios:   {'✅ ' + str(len(navoiy_audios)) + ' synthesized segments' if navoiy_audios else '⏳ Pending'}")
+            else:
+                print("  (No jobs in data/jobs/ yet)")
+        else:
+            print("  (Jobs directory empty)")
+
+        # 5. Output Video
+        out_master = ROOT_DIR / "data" / "output" / "video_uzbek_full.mp4"
+        out_thumb = ROOT_DIR / "data" / "output" / "thumbnail.jpg"
+        print("\n🎬 Final Outputs (data/output/):")
+        if out_master.exists():
+            mb = out_master.stat().st_size / (1024 * 1024)
+            print(f"  • Master Video:    ✅ video_uzbek_full.mp4 ({mb:.1f} MB)")
+        else:
+            print("  • Master Video:    ⏳ Not rendered yet")
+
+        if out_thumb.exists():
+            print("  • Master Thumbnail:✅ thumbnail.jpg")
+        else:
+            print("  • Master Thumbnail:⏳ Not generated yet")
+
+        print("=" * 68 + "\n")

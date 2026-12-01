@@ -180,8 +180,11 @@ Applies an 8-stage broadcast mastering chain (High-pass 75Hz, Warmth 220Hz, De-m
 
 Contains [`VideoBuilder`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/video_builder.py) for hardware-accelerated video rendering.
 
-### `VideoBuilder.build_dubbed(video_path, audio_path, output_path)`
-Combines video visuals with the new localized audio track (no subtitles). Retimes background video smoothly using `setpts` if audio duration exceeds video length.
+### `VideoBuilder.build_dubbed(video_path, audio_path, output_path, video_bitrate="20000k", audio_bitrate="320k", resolution=None)`
+Combines video visuals with the new localized audio track (no subtitles). Retimes background video smoothly using `setpts` if audio duration exceeds video length. Supports `resolution="4k"` for hardware Lanczos scaling to 3840x2160 at 40 Mbps.
+
+### `VideoBuilder.embed_cover_art(video_path, thumbnail_path, output_path=None)`
+Embeds a thumbnail image directly into the MP4 container as cover art / poster frame (`attached_pic`) using zero re-encoding stream copy in ~0.2s.
 
 ### `VideoBuilder.build_full(video_path, audio_path, cards_dir, output_path, cards_timing=None, video_bitrate="9000k")`
 Combines video visuals, localized audio, and time-enabled subtitle card overlays.
@@ -291,9 +294,188 @@ Probes video, calculates layout, transcribes foreign speech, and exports an edit
 ## 14. Module: `src.cli`
 
 Unified command-line interface:
-* `init`: Sets up workspace and manifest for a new video (`python -m src.cli init <video>`).
-* `run`: Executes localization from a manifest (`python -m src.cli run <manifest>`).
-* `probe`: Inspects video resolution and layout (`python -m src.cli probe <video>`).
-* `transcribe`: Transcribes foreign audio via Whisper (`python -m src.cli transcribe <media>`).
-* `auto-subtitles`: Regenerates subtitle plates from segments (`python -m src.cli auto-subtitles <manifest>`).
-* `voices`: Manages speaker voice profiles (`python -m src.cli voices list`).
+* `status`: Audits system health, neural models, voices, and active jobs.
+* `download`: Downloads YouTube videos in 4K or best available quality via `yt-dlp`.
+* `probe`: Inspects video resolution, orientation, and calculated subtitle layout.
+* `transcribe`: Transcribes foreign audio via Whisper into timestamps.
+* `init`: Sets up workspace and manifest for a new video (`./medialab init <video>`).
+* `auto-subtitles`: Regenerates subtitle plates from segments.
+* `run`: Executes full dubbing and localization from a manifest or video file.
+* `thumbnail`: Generates localized Uzbek YouTube thumbnails with custom typography.
+* `voices`: Manages speaker voice profiles (`./medialab voices list|add|from-video|test`).
+* `video`: Domain engine for probe, trim, extract-audio, and compress.
+* `audio`: Domain engine for stem separation, transcription, synthesis, and mastering.
+* `image`: Domain engine for thumbnail generation, optimization, and social aspect cropping.
+* `subtitles`: Domain engine for exporting manifest to SRT and WebVTT.
+
+---
+
+## 15. Module: `src.video_engine`
+
+Provides video manipulation, Apple Silicon VideoToolbox compression, zero-loss trimming, audio extraction, neural inpainting, and dubbing assembly.
+
+### Class: `VideoEngine`
+
+#### `VideoEngine.probe(video_path: str | Path) -> VideoMetadata`
+Inspects video resolution, duration, aspect ratio, frame rate, and audio stream properties via `VideoAnalyzer`.
+
+#### `VideoEngine.extract_frame(video_path: str | Path, output_path: str | Path, timestamp_sec: float = 0.0) -> Path`
+Extracts a pristine full-resolution video frame at specified timestamp.
+
+#### `VideoEngine.extract_best_frame(video_path: str | Path, output_path: str | Path | None = None, timestamp_sec: float | None = None) -> Path`
+Extracts the highest-quality, most visually dynamic keyframe from video using intelligent contrast & brightness scoring.
+
+#### `VideoEngine.extract_candidates(video_path: str | Path, output_dir: str | Path, count: int = 6) -> list[tuple[float, Path]]`
+Extracts multiple evenly-spaced candidate frames across video duration for preview/selection.
+
+#### `VideoEngine.trim(video_path: str | Path, output_path: str | Path, start_sec: float = 0.0, duration_sec: float | None = None) -> Path`
+Extracts a video clip instantly using zero-loss stream copy (`-c copy`, no re-encoding).
+
+#### `VideoEngine.extract_audio(video_path: str | Path, output_path: str | Path, sample_rate: int = 48000, channels: int = 2) -> Path`
+Extracts uncompressed WAV (`pcm_s16le`) or high-bitrate MP3 (`libmp3lame`) audio stream from video container.
+
+#### `VideoEngine.compress(video_path: str | Path, output_path: str | Path, quality: str = "medium", target_resolution: str | None = None) -> Path`
+Compresses video for web delivery using hardware-accelerated Apple Silicon VideoToolbox (`h264_videotoolbox`) or CPU fallback (`libx264`).
+
+#### `VideoEngine.inpaint(video_path: str | Path, output_path: str | Path, mask_path: str | Path | None = None) -> Path`
+Removes hardcoded text, watermarks, or titles using Big-LaMa neural large mask inpainting.
+
+#### `VideoEngine.dub(video_path: str | Path, audio_path: str | Path, output_path: str | Path, video_bitrate: str = "20000k", resolution: str | None = None) -> Path`
+Muxes master visual track with localized audio track into high-bitrate MP4 with zero burned-in subtitles. Supports `resolution="4k"` for hardware Lanczos scaling at 40 Mbps.
+
+#### `VideoEngine.upscale_ai(video_path: str | Path, output_path: str | Path, scale: int = 2, model_name: str = "realesr-animevideov3", audio_path: str | Path | None = None, bitrate: str = "35000k", start_sec: float | None = None, duration_sec: float | None = None) -> Path`
+Upscales video to 4K Ultra HD using Tencent ARC Lab's Real-ESRGAN neural network on Apple Silicon GPU/Metal via Vulkan. Extracts frames, applies super-resolution, and multiplexes into broadcast-grade 4K MP4 with master audio.
+
+---
+
+## 16. Module: `src.audio_engine`
+
+Comprehensive neural audio processing engine for separation, Whisper transcription, Navoiy-TTS voice synthesis, and broadcast mastering.
+
+### Class: `AudioEngine`
+
+#### `AudioEngine.separate(media_path: str | Path, output_dir: str | Path | None = None) -> tuple[Path, Path]`
+Isolates vocal stem and clean instrumental background music using Meta Demucs (`htdemucs`). Returns `(no_vocals_path, vocals_path)`.
+
+#### `AudioEngine.transcribe(media_path: str | Path, model_size: str = "tiny", language: str | None = None) -> list[SpeechSegment]`
+Transcribes speech from audio/video file with timestamps using OpenAI Whisper.
+
+#### `AudioEngine.synthesize(text: str, speaker: str = "donolik_sari", output_path: str | Path | None = None, emotion: str = "calm", speed: float = 1.0, seed: int = 1986) -> Path`
+Synthesizes authentic native Uzbek speech via Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h studio model).
+
+#### `AudioEngine.master(background_path: str | Path, vocals_path: str | Path, output_path: str | Path, bg_volume: float = 0.35, vocal_volume: float = 1.55) -> Path`
+Masters vocal and background stems into broadcast-grade EBU R128 (-14 LUFS) audio track with dynamic sidechain ducking and 8-stage parametric EQ.
+
+#### `AudioEngine.trim_silence(audio_path: str | Path, output_path: str | Path) -> Path`
+Trims leading and trailing silence and breath artifacts from audio clips.
+
+---
+
+## 17. Module: `src.image_engine`
+
+Graphic asset and image manipulation engine for YouTube thumbnail localization, aspect ratio cropping for social platforms, and compression.
+
+### Class: `ImageEngine`
+
+#### `ImageEngine.thumbnail(base_image: str | Path, output_path: str | Path, variant: str = "1", text1: str | None = None, text2: str | None = None, text3: str | None = None) -> Path`
+Renders localized Uzbek YouTube thumbnail with authentic high-contrast typography, drop shadows, and exact background clearing. Supports video files as input (automatically extracts best frame).
+
+#### `ImageEngine.thumbnail_from_video(video_path: str | Path, output_path: str | Path, platform: str = "youtube", variant: str = "1", timestamp_sec: float | None = None, text1: str | None = None, text2: str | None = None, text3: str | None = None) -> Path`
+Extracts optimal keyframe from video and renders platform-specific localized thumbnail (`youtube`, `instagram`, `reels`, `feed`).
+
+#### `ImageEngine.generate_multiplatform_pack(video_or_image: str | Path, output_dir: str | Path | None = None, variant: str = "1", timestamp_sec: float | None = None, text1: str | None = None, text2: str | None = None, text3: str | None = None) -> dict[str, Path]`
+Generates full social media thumbnail suite: YouTube (16:9), Instagram Post (1:1), Reels/Shorts (9:16), Portrait Feed (4:5).
+
+#### `ImageEngine.optimize(image_path: str | Path, output_path: str | Path, max_width: int = 1920, quality: int = 90) -> Path`
+Resizes image to max_width preserving aspect ratio and compresses to JPEG, WebP, or PNG with EXIF orientation correction.
+
+#### `ImageEngine.crop_social(image_path: str | Path, output_path: str | Path, aspect_ratio: str = "1:1") -> Path`
+Crops image centered to exact target social media aspect ratio (`"1:1"` square, `"16:9"` landscape, `"9:16"` vertical story/reel, `"4:5"` feed portrait).
+
+#### `ImageEngine.upscale_ai(image_path: str | Path, output_path: str | Path, scale: int = 2, model_name: str = "realesr-animevideov3") -> Path`
+Upscales image to Ultra HD (e.g. 720p/1080p -> 4K) using Tencent ARC Lab's Real-ESRGAN neural network with native Apple Silicon GPU acceleration. Supports `realesr-animevideov3` (animations/graphics), `realesrgan-x4plus-anime`, and `realesrgan-x4plus`.
+
+---
+
+## 18. Module: `src.linguistics_engine`
+
+Uzbek language normalizer, orthoepy anti-reduction engine, and subtitle serializer.
+
+### Class: `LinguisticsEngine`
+
+#### `LinguisticsEngine.normalize(text: str) -> str`
+Normalizes raw Uzbek text: expands numbers, ordinals, percentages, dates, units, currencies, abbreviations, fixes Cyrillic/Latin apostrophes, and tunes specialized phonetic subwords.
+
+#### `LinguisticsEngine.apply_orthoepy(text: str) -> str`
+Applies specialized phonetic subword tuning for Navoiy-TTS / CosyVoice2 to prevent Russian reduction (akanye) and English phoneme distortion.
+
+#### `LinguisticsEngine.export_srt(segments: list, output_path: str | Path) -> Path`
+Exports speech segments or subtitle cards into standard SubRip (`.srt`) file.
+
+#### `LinguisticsEngine.export_vtt(segments: list, output_path: str | Path) -> Path`
+Exports speech segments or subtitle cards into standard WebVTT (`.vtt`) file.
+
+---
+
+## 19. Module: `src.status_reporter`
+
+Comprehensive diagnostic tool for inspecting hardware acceleration (MPS/CUDA), neural model weights, studio voice profiles, active jobs, and output files.
+
+### Class: `StatusReporter`
+
+#### `StatusReporter.report() -> dict[str, Any]`
+Scans the environment and prints a formatted terminal audit report while returning structured health status dictionary.
+
+---
+
+## 20. Module: `src.thumbnail_generator`
+
+Generates localized Uzbek YouTube thumbnails by clearing original foreign text plates and rendering high-impact typography with drop shadows.
+
+### Class: `ThumbnailGenerator`
+
+#### `ThumbnailGenerator.extract_frame(video_path, output_path, timestamp_sec=0.0) -> Path`
+Extracts full-resolution frame from video at specified second timestamp.
+
+#### `ThumbnailGenerator.extract_best_frame(video_path, output_path=None, timestamp_sec=None) -> Path`
+Analyzes multiple candidate frames across timeline, scores brightness balance and contrast variance, and extracts the optimal keyframe.
+
+#### `ThumbnailGenerator.extract_candidates(video_path, output_dir, count=6) -> list[tuple[float, Path]]`
+Extracts multiple evenly-spaced frames across video for preview and selection.
+
+#### `ThumbnailGenerator.render_uzbek_thumbnail(...) -> Path`
+Main YouTube thumbnail rendering entrypoint with 3 headline plates. Automatically extracts frame if input is a video.
+
+#### `ThumbnailGenerator.render_social_thumbnail(base_image_path, output_path, platform="youtube", ...) -> Path`
+Composes and renders localized thumbnail for specific platform: `"youtube"` (16:9), `"instagram"` (1:1), `"reels"` (9:16), `"feed"` (4:5).
+
+#### `ThumbnailGenerator.generate_multiplatform_pack(base_image_or_video, output_dir=None, ...) -> dict[str, Path]`
+Generates full multi-platform suite and updates primary master at `data/output/thumbnail.jpg`.
+
+#### `PRESET_VARIANTS`
+Preconfigured typography and copy presets:
+* `Variant 1`: "ALGORITMLARNI" / "KIM O'YLAB" / "TOPGAN?"
+* `Variant 2`: "ALGORITM SO'ZI" / "QAYERDAN" / "PAYDO BO'LGAN?"
+* `Variant 3`: "AL-XORAZMIY" / "VA ZAMONAVIY" / "ALGORITMLAR"
+* `Variant 4`: "DAHIY BOBOMIZ" / "AL-XORAZMIY" / "MEROSI"
+
+---
+
+## 21. Python SDK Root: `medialab` (`medialab.py`)
+
+Top-level facade enabling clean `import medialab as ml` access:
+
+```python
+import medialab as ml
+
+# Core Engines
+ml.video         # VideoEngine
+ml.audio         # AudioEngine
+ml.image         # ImageEngine
+ml.linguistics   # LinguisticsEngine
+ml.voices        # SpeakerManager
+
+# Top-level functions
+ml.status()      # Runs StatusReporter.report()
+ml.dub(...)      # Runs run_pipeline(...)
+```

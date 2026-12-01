@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Medialab CLI - General-Purpose Video Translation & Localization Software.
-Supports initializing translation jobs, automated Whisper transcription,
-manifest editing, voice cloning management, and high-bitrate video dubbing.
+Medialab CLI - Unified AI Video Translation & Dubbing Software.
+Supports downloading, automated Whisper transcription, manifest editing,
+Navoiy-TTS voice cloning, broadcast audio mastering, and localized thumbnail generation.
 """
 
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -70,7 +71,7 @@ def cmd_download(args):
         )
         cmd_init(c_args)
     else:
-        print(f"To initialize translation: python -m src.cli init \"{downloaded_file}\" --transcribe")
+        print(f"To initialize translation: medialab init \"{downloaded_file}\"")
     print("=" * 65)
 
 
@@ -145,7 +146,7 @@ def cmd_init(args):
     print(f"📄 Translation Manifest: {manifest_path}")
     print("Next Steps:")
     print(f"1. Open '{manifest_path}' and insert Uzbek translations in 'text' fields.")
-    print(f"2. Run dubbing: python -m src.cli run {manifest_path} --speaker {args.speaker}")
+    print(f"2. Run dubbing: medialab run {manifest_path} --speaker {args.speaker}")
     print("=" * 65)
 
 
@@ -185,11 +186,148 @@ def cmd_run(args):
     run_pipeline(
         input_video=input_video,
         manifest_path=manifest_path,
+        burn_subtitles=args.burn_subtitles,
         speaker=args.speaker,
         emotion=args.emotion,
         speed=args.speed,
         force_tts=args.force_tts,
     )
+
+
+def cmd_thumbnail(args):
+    """
+    Generates localized Uzbek YouTube and social media thumbnails.
+    Supports automatic keyframe extraction directly from video without needing an external image,
+    and formats for YouTube (16:9), Instagram Post (1:1), Reels/Shorts (9:16), and Feed (4:5).
+    """
+    from src.thumbnail_generator import PRESET_VARIANTS, ThumbnailGenerator, VIDEO_EXTENSIONS
+
+    target = args.target
+    master_file = ROOT_DIR / "data" / "output" / "thumbnail.jpg"
+    master_file.parent.mkdir(parents=True, exist_ok=True)
+
+    base_thumb = None
+    is_video = False
+
+    if target:
+        t_path = Path(target)
+        if t_path.exists():
+            if t_path.suffix.lower() in [".jpg", ".jpeg", ".png", ".webp"]:
+                base_thumb = t_path
+            elif t_path.suffix.lower() in VIDEO_EXTENSIONS:
+                base_thumb = t_path
+                is_video = True
+        elif str(target).startswith("http"):
+            dl_path = ROOT_DIR / "data" / "input" / "downloaded_thumbnail.jpg"
+            base_thumb = ThumbnailGenerator.download_thumbnail(target, dl_path)
+
+    # If no target specified or not found, look for video or image in data/input/
+    if not base_thumb or not base_thumb.exists():
+        for cand in [
+            ROOT_DIR / "data" / "input" / "thumbnail_maxres.jpg",
+            ROOT_DIR / "data" / "input" / "why_algorithms.mp4",
+        ]:
+            if cand.exists():
+                base_thumb = cand
+                if cand.suffix.lower() in VIDEO_EXTENSIONS:
+                    is_video = True
+                break
+
+    if not base_thumb or not base_thumb.exists():
+        print("Error: No base image or video found. Provide video path, image path, or YouTube URL.")
+        sys.exit(1)
+
+    # Check if user requested candidate frames extraction
+    if getattr(args, "candidates", False) and is_video:
+        cand_dir = ROOT_DIR / "data" / "input" / "candidates"
+        print(f"\n[ThumbnailGenerator] Extracting candidate frames from video: {base_thumb.name}...")
+        cands = ThumbnailGenerator.extract_candidates(base_thumb, cand_dir, count=6)
+        print("✅ Candidate frames extracted:")
+        for ts, p in cands:
+            print(f"   • t = {ts:5.1f}s -> {p}")
+        return
+
+    # If video, extract keyframe
+    if is_video:
+        ts = getattr(args, "timestamp", None)
+        print(f"\n[ThumbnailGenerator] Extracting optimal keyframe from video ({base_thumb.name})...")
+        base_thumb = ThumbnailGenerator.extract_best_frame(base_thumb, timestamp_sec=ts)
+
+    print("\n" + "=" * 65)
+    print("🎨 Generating Localized Uzbek Thumbnails")
+    print(f"Base Source: {base_thumb}")
+    platform = getattr(args, "platform", "youtube")
+    print(f"Target Platform: {platform.upper()}")
+    print("=" * 65)
+
+    var_conf = PRESET_VARIANTS.get(args.variant, PRESET_VARIANTS["1"])
+    t1 = args.text1 or var_conf["t1"]
+    t2 = args.text2 or var_conf["t2"]
+    t3 = args.text3 or var_conf["t3"]
+
+    if platform == "all":
+        staging_dir = ROOT_DIR / "data" / "input" / ".social_thumbnails"
+        results = ThumbnailGenerator.generate_multiplatform_pack(
+            base_image_or_video=base_thumb,
+            output_dir=staging_dir,
+            variant=args.variant,
+            text1=t1,
+            text2=t2,
+            text3=t3,
+        )
+        print("✅ Multi-platform thumbnail pack generated:")
+        for plat, p in results.items():
+            print(f"   • {plat:10s}: {p}")
+        print(f"⭐ Master output thumbnail updated: {master_file}")
+    elif platform in ["instagram", "reels", "feed"]:
+        ThumbnailGenerator.render_social_thumbnail(
+            base_image_path=base_thumb,
+            output_path=master_file,
+            platform=platform,
+            text1=t1,
+            text2=t2,
+            text3=t3,
+        )
+        print(f"✅ Master {platform.upper()} thumbnail created: {master_file}")
+    elif args.all:
+        variants_dir = ROOT_DIR / "data" / "input" / ".variants"
+        results = ThumbnailGenerator.generate_variants(base_thumb, variants_dir, primary_variant=args.variant)
+        print(f"✅ Generated {len(results)} thumbnail variants in: {variants_dir}")
+        print(f"⭐ Master thumbnail set from variant {args.variant}: {master_file}")
+    else:
+        ThumbnailGenerator.render_uzbek_thumbnail(
+            base_image_path=base_thumb,
+            output_path=master_file,
+            text1=t1,
+            text2=t2,
+            text3=t3,
+            f1_size=var_conf["f1_size"],
+            f2_size=var_conf["f2_size"],
+            f3_size=var_conf["f3_size"],
+        )
+        print(f"✅ Master thumbnail variant {args.variant} created: {master_file}")
+
+    # Enforce Rule 5 & Rule 8: Strictly clean any extra thumbnails folder in data/output/
+    extra_dir = ROOT_DIR / "data" / "output" / "thumbnails"
+    if extra_dir.exists():
+        shutil.rmtree(extra_dir, ignore_errors=True)
+
+    # Automatically embed cover art if master video exists
+    master_video = ROOT_DIR / "data" / "output" / "video_uzbek_full.mp4"
+    if master_video.exists() and master_file.exists():
+        from src.video_builder import VideoBuilder
+        try:
+            VideoBuilder.embed_cover_art(master_video, master_file)
+            print(f"🎬 Synced and embedded cover art directly into: {master_video}")
+        except Exception as e:
+            print(f"[Warning] Could not re-embed cover art: {e}")
+
+
+def cmd_status(args):
+    """Audits system setup, models, voice profiles, jobs, and outputs."""
+    from src.status_reporter import StatusReporter
+
+    StatusReporter.report()
 
 
 def cmd_voices(args):
@@ -221,18 +359,159 @@ def cmd_voices(args):
         profile = SpeakerManager.get_speaker(args.speaker)
         out_wav = ROOT_DIR / "data" / "audio" / f"test_{profile.id}.wav"
         from src.tts import NavoiyTTSEngine
+
         engine = NavoiyTTSEngine()
         text = args.text or "Jimlik orzularni asraydi."
         engine.synthesize(text, profile.resolved_audio_path, out_wav, emotion=profile.default_emotion)
         print(f"✅ Test audio generated at: {out_wav}")
 
 
+def cmd_video(args):
+    """Video engine subcommands: probe, trim, extract-audio, extract-frame, extract-candidates, compress, upscale-ai."""
+    from src.video_engine import VideoEngine
+
+    sub = args.video_cmd
+    if not sub:
+        print("Usage: medialab video {probe,trim,extract-audio,extract-frame,extract-candidates,compress,upscale-ai} ...")
+        return
+
+    if sub == "probe":
+        cmd_probe(args)
+    elif sub == "trim":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_trimmed")
+        VideoEngine.trim(args.video, output_path=out, start_sec=args.start, duration_sec=args.duration)
+        print(f"✅ Video trimmed successfully to: {out}")
+    elif sub == "extract-audio":
+        out = args.output or Path(args.video).with_suffix(".wav")
+        VideoEngine.extract_audio(args.video, output_path=out, sample_rate=args.sample_rate)
+        print(f"✅ Extracted pristine audio to: {out}")
+    elif sub == "extract-frame":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_frame").with_suffix(".jpg")
+        VideoEngine.extract_best_frame(args.video, output_path=out, timestamp_sec=args.timestamp)
+        print(f"✅ Extracted video frame to: {out}")
+    elif sub == "extract-candidates":
+        out_d = args.output_dir or (Path(args.video).parent / f"{Path(args.video).stem}_candidates")
+        cands = VideoEngine.extract_candidates(args.video, output_dir=out_d, count=args.count)
+        print(f"✅ Extracted {len(cands)} candidate frames in: {out_d}")
+        for ts, p in cands:
+            print(f"   • t = {ts:5.1f}s -> {p.name}")
+    elif sub == "compress":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_compressed")
+        VideoEngine.compress(args.video, output_path=out, quality=args.quality, target_resolution=args.resolution)
+        print(f"✅ Compressed video saved to: {out}")
+    elif sub == "upscale-ai":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_4k_ai")
+        VideoEngine.upscale_ai(
+            args.video,
+            output_path=out,
+            scale=args.scale,
+            model_name=args.model,
+            audio_path=args.audio,
+            bitrate=args.bitrate,
+            start_sec=args.start,
+            duration_sec=args.duration,
+        )
+        print(f"✅ AI-upscaled 4K video saved to: {out}")
+
+
+def cmd_audio(args):
+    """Audio engine subcommands: separate, transcribe, synthesize, master."""
+    from src.audio_engine import AudioEngine
+
+    sub = args.audio_cmd
+    if not sub:
+        print("Usage: medialab audio {separate,transcribe,synthesize,master} ...")
+        return
+
+    if sub == "separate":
+        no_vox, vox = AudioEngine.separate(args.media, output_dir=args.output_dir)
+        print("✅ Separated stems:")
+        print(f"   • Instrumental: {no_vox}")
+        print(f"   • Vocals:       {vox}")
+    elif sub == "transcribe":
+        cmd_transcribe(args)
+    elif sub == "synthesize":
+        out = AudioEngine.synthesize(
+            text=args.text,
+            speaker=args.speaker,
+            output_path=args.output,
+            emotion=args.emotion,
+            speed=args.speed,
+        )
+        print(f"✅ Synthesized Uzbek speech audio saved to: {out}")
+    elif sub == "master":
+        out = AudioEngine.master(
+            background_path=args.background,
+            vocals_path=args.vocals,
+            output_path=args.output,
+            bg_volume=args.bg_volume,
+            vocal_volume=args.vocal_volume,
+        )
+        print(f"✅ Mastered EBU R128 (-14 LUFS) broadcast audio saved to: {out}")
+
+
+def cmd_image(args):
+    """Image engine subcommands: thumbnail, optimize, crop, upscale-ai."""
+    from src.image_engine import ImageEngine
+
+    sub = args.image_cmd
+    if not sub:
+        print("Usage: medialab image {thumbnail,optimize,crop,upscale-ai} ...")
+        return
+
+    if sub == "thumbnail":
+        cmd_thumbnail(args)
+    elif sub == "optimize":
+        out = args.output or Path(args.image).with_stem(f"{Path(args.image).stem}_optimized")
+        ImageEngine.optimize(args.image, output_path=out, max_width=args.max_width, quality=args.quality)
+        print(f"✅ Optimized image saved to: {out}")
+    elif sub == "crop":
+        out = args.output or Path(args.image).with_stem(f"{Path(args.image).stem}_{args.ratio.replace(':', '_')}")
+        ImageEngine.crop_social(args.image, output_path=out, aspect_ratio=args.ratio)
+        print(f"✅ Cropped image ({args.ratio}) saved to: {out}")
+    elif sub == "upscale-ai":
+        out = args.output or Path(args.image).with_stem(f"{Path(args.image).stem}_4k_ai")
+        ImageEngine.upscale_ai(
+            args.image,
+            output_path=out,
+            scale=args.scale,
+            model_name=args.model,
+        )
+        print(f"✅ AI-upscaled image saved to: {out}")
+
+
+def cmd_subtitles(args):
+    """Subtitles engine subcommands: export-srt, export-vtt."""
+    from src.linguistics_engine import LinguisticsEngine
+    from src.manifest import JobManifest
+
+    sub = args.subtitles_cmd
+    if not sub:
+        print("Usage: medialab subtitles {export-srt,export-vtt} ...")
+        return
+
+    manifest = JobManifest.load(args.manifest)
+    target_segments = manifest.subtitle_cards if manifest.subtitle_cards else manifest.segments
+
+    if sub == "export-srt":
+        out = args.output or Path(args.manifest).with_suffix(".srt")
+        LinguisticsEngine.export_srt(target_segments, out)
+        print(f"✅ Exported SRT subtitles to: {out}")
+    elif sub == "export-vtt":
+        out = args.output or Path(args.manifest).with_suffix(".vtt")
+        LinguisticsEngine.export_vtt(target_segments, out)
+        print(f"✅ Exported VTT subtitles to: {out}")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="medialab",
-        description="Medialab - Professional AI Video Translation & Dubbing Software",
+        description="Medialab - Professional AI Video Translation & Dubbing Software for Uzbek",
     )
     subparsers = parser.add_subparsers(dest="subcommand", help="Available Commands")
+
+    # Command: status
+    subparsers.add_parser("status", help="Inspect system health, neural models, voices, and active jobs")
 
     # Command: download
     p_dl = subparsers.add_parser("download", help="Download YouTube video in 4K or best quality")
@@ -271,6 +550,19 @@ def main():
     p_run.add_argument("--emotion", default="calm", help="Emotion preset (calm, warm, happy, etc.)")
     p_run.add_argument("--speed", type=float, default=1.0, help="Speech tempo multiplier")
     p_run.add_argument("--force-tts", action="store_true", help="Force re-synthesis of speech segments")
+    p_run.add_argument("--burn-subtitles", action="store_true", default=False, help="Burn subtitle cards onto video (default: False, pure dubbing)")
+
+    # Command: thumbnail
+    p_thumb = subparsers.add_parser("thumbnail", help="Generate localized Uzbek YouTube & social thumbnails")
+    p_thumb.add_argument("target", nargs="?", default=None, help="Base image, video, or YouTube URL")
+    p_thumb.add_argument("--platform", default="youtube", choices=["youtube", "instagram", "reels", "feed", "all"], help="Target platform (youtube, instagram, reels, feed, all)")
+    p_thumb.add_argument("--timestamp", type=float, default=None, help="Extract frame at specific timestamp from video")
+    p_thumb.add_argument("--candidates", action="store_true", help="Extract candidate frames across video duration")
+    p_thumb.add_argument("--variant", default="1", choices=["1", "2", "3", "4"], help="Preset layout variant (1-4, default: 1)")
+    p_thumb.add_argument("--all", action="store_true", help="Generate all 4 preset variants")
+    p_thumb.add_argument("--text1", default=None, help="Custom text for Box 1 (Orange)")
+    p_thumb.add_argument("--text2", default=None, help="Custom text for Box 2 (White)")
+    p_thumb.add_argument("--text3", default=None, help="Custom text for Box 3 (Orange)")
 
     # Command: voices
     p_v = subparsers.add_parser("voices", help="Manage multi-speaker voice profiles")
@@ -297,6 +589,120 @@ def main():
     v_test.add_argument("speaker", help="Speaker name or ID")
     v_test.add_argument("--text", default="Jimlik orzularni asraydi.", help="Test text to speak")
 
+    # Domain Group: video
+    p_video_group = subparsers.add_parser("video", help="Video engine: probe, trim, extract-audio, compress, upscale-ai")
+    video_subs = p_video_group.add_subparsers(dest="video_cmd")
+    p_vg_probe = video_subs.add_parser("probe", help="Inspect video metadata and layout")
+    p_vg_probe.add_argument("video", help="Path to video file")
+
+    p_vg_trim = video_subs.add_parser("trim", help="Zero-loss stream trimming")
+    p_vg_trim.add_argument("video", help="Path to input video")
+    p_vg_trim.add_argument("--start", type=float, default=0.0, help="Start time in seconds")
+    p_vg_trim.add_argument("--duration", type=float, default=None, help="Duration in seconds")
+    p_vg_trim.add_argument("--output", default=None, help="Output trimmed video path")
+
+    p_vg_ext = video_subs.add_parser("extract-audio", help="Extract pristine audio stream")
+    p_vg_ext.add_argument("video", help="Path to input video")
+    p_vg_ext.add_argument("--output", default=None, help="Output audio path (.wav or .mp3)")
+    p_vg_ext.add_argument("--sample-rate", type=int, default=48000, help="Audio sample rate (default 48000)")
+
+    p_vg_frame = video_subs.add_parser("extract-frame", help="Extract video frame at timestamp or auto-pick best")
+    p_vg_frame.add_argument("video", help="Path to input video")
+    p_vg_frame.add_argument("--timestamp", type=float, default=None, help="Timestamp in seconds (default: auto best)")
+    p_vg_frame.add_argument("--output", default=None, help="Output image path (.jpg)")
+
+    p_vg_cands = video_subs.add_parser("extract-candidates", help="Extract preview candidate frames across video")
+    p_vg_cands.add_argument("video", help="Path to input video")
+    p_vg_cands.add_argument("--count", type=int, default=6, help="Number of candidate frames")
+    p_vg_cands.add_argument("--output-dir", default=None, help="Output directory for candidate frames")
+
+    p_vg_comp = video_subs.add_parser("compress", help="Compress video for web/social")
+    p_vg_comp.add_argument("video", help="Path to input video")
+    p_vg_comp.add_argument("--output", default=None, help="Output compressed video path")
+    p_vg_comp.add_argument("--quality", choices=["high", "medium", "low"], default="medium", help="Compression quality")
+    p_vg_comp.add_argument("--resolution", choices=["1080p", "720p", "480p"], default=None, help="Target resolution")
+
+    p_vg_up = video_subs.add_parser("upscale-ai", help="AI Super-Resolution 4K upscaler via Real-ESRGAN")
+    p_vg_up.add_argument("video", help="Path to input video")
+    p_vg_up.add_argument("--output", default=None, help="Output 4K video path")
+    p_vg_up.add_argument("--scale", type=int, default=2, choices=[2, 3, 4], help="Upscaling factor (default: 2 for 1080p->4K)")
+    p_vg_up.add_argument("--model", default="realesr-animevideov3", choices=["realesr-animevideov3", "realesrgan-x4plus-anime", "realesrgan-x4plus"], help="Real-ESRGAN model architecture")
+    p_vg_up.add_argument("--bitrate", default="35000k", help="Video bitrate (default: 35000k for broadcast 4K)")
+    p_vg_up.add_argument("--audio", default=None, help="Optional external audio track to multiplex")
+    p_vg_up.add_argument("--start", type=float, default=None, help="Start offset in seconds (for clipping/preview)")
+    p_vg_up.add_argument("--duration", type=float, default=None, help="Duration in seconds (for clipping/preview)")
+
+    # Domain Group: audio
+    p_audio_group = subparsers.add_parser("audio", help="Audio engine: separate, transcribe, synthesize, master")
+    audio_subs = p_audio_group.add_subparsers(dest="audio_cmd")
+
+    p_ag_sep = audio_subs.add_parser("separate", help="Separate stems via Meta Demucs")
+    p_ag_sep.add_argument("media", help="Path to audio or video")
+    p_ag_sep.add_argument("--output-dir", default=None, help="Output stems directory")
+
+    p_ag_tra = audio_subs.add_parser("transcribe", help="Transcribe speech via Whisper")
+    p_ag_tra.add_argument("media", help="Path to audio or video")
+    p_ag_tra.add_argument("--model", default="tiny", choices=["tiny", "base", "small"], help="Whisper model")
+    p_ag_tra.add_argument("--lang", default=None, help="Language code")
+
+    p_ag_syn = audio_subs.add_parser("synthesize", help="Synthesize authentic Uzbek speech")
+    p_ag_syn.add_argument("text", help="Text to speak")
+    p_ag_syn.add_argument("--speaker", default=DEFAULT_SPEAKER, help=f"Voice profile (default {DEFAULT_SPEAKER})")
+    p_ag_syn.add_argument("--output", default=None, help="Output WAV path")
+    p_ag_syn.add_argument("--emotion", default="calm", help="Emotion preset")
+    p_ag_syn.add_argument("--speed", type=float, default=1.0, help="Speech tempo")
+
+    p_ag_mas = audio_subs.add_parser("master", help="Broadcast mastering (EBU R128 -14 LUFS)")
+    p_ag_mas.add_argument("--background", required=True, help="Background music WAV/MP3")
+    p_ag_mas.add_argument("--vocals", required=True, help="Dubbed vocal WAV")
+    p_ag_mas.add_argument("--output", required=True, help="Output mastered audio WAV")
+    p_ag_mas.add_argument("--bg-volume", type=float, default=0.35, help="Background music gain")
+    p_ag_mas.add_argument("--vocal-volume", type=float, default=1.55, help="Vocal gain")
+
+    # Domain Group: image
+    p_img_group = subparsers.add_parser("image", help="Image engine: thumbnail, optimize, crop, upscale-ai")
+    img_subs = p_img_group.add_subparsers(dest="image_cmd")
+
+    p_ig_th = img_subs.add_parser("thumbnail", help="Generate localized YouTube & social thumbnails")
+    p_ig_th.add_argument("target", nargs="?", default=None, help="Base image or video")
+    p_ig_th.add_argument("--platform", default="youtube", choices=["youtube", "instagram", "reels", "feed", "all"], help="Target platform (youtube, instagram, reels, feed, all)")
+    p_ig_th.add_argument("--timestamp", type=float, default=None, help="Extract frame at specific timestamp from video")
+    p_ig_th.add_argument("--candidates", action="store_true", help="Extract candidate frames across video duration")
+    p_ig_th.add_argument("--variant", default="1", choices=["1", "2", "3", "4"], help="Preset variant")
+    p_ig_th.add_argument("--all", action="store_true", help="Generate all 4 variants")
+    p_ig_th.add_argument("--text1", default=None, help="Box 1 text")
+    p_ig_th.add_argument("--text2", default=None, help="Box 2 text")
+    p_ig_th.add_argument("--text3", default=None, help="Box 3 text")
+
+    p_ig_opt = img_subs.add_parser("optimize", help="Compress and optimize image")
+    p_ig_opt.add_argument("image", help="Path to input image")
+    p_ig_opt.add_argument("--output", default=None, help="Output image path")
+    p_ig_opt.add_argument("--max-width", type=int, default=1920, help="Max image width")
+    p_ig_opt.add_argument("--quality", type=int, default=90, help="Image quality (1-100)")
+
+    p_ig_crop = img_subs.add_parser("crop", help="Crop image to social aspect ratio")
+    p_ig_crop.add_argument("image", help="Path to input image")
+    p_ig_crop.add_argument("--ratio", choices=["1:1", "16:9", "9:16", "4:5"], default="1:1", help="Aspect ratio")
+    p_ig_crop.add_argument("--output", default=None, help="Output cropped image path")
+
+    p_ig_up = img_subs.add_parser("upscale-ai", help="AI Super-Resolution upscaler via Real-ESRGAN")
+    p_ig_up.add_argument("image", help="Path to input image")
+    p_ig_up.add_argument("--output", default=None, help="Output upscaled image path")
+    p_ig_up.add_argument("--scale", type=int, default=2, choices=[2, 3, 4], help="Upscaling factor (default: 2)")
+    p_ig_up.add_argument("--model", default="realesr-animevideov3", choices=["realesr-animevideov3", "realesrgan-x4plus-anime", "realesrgan-x4plus"], help="Real-ESRGAN model architecture")
+
+    # Domain Group: subtitles
+    p_sub_group = subparsers.add_parser("subtitles", help="Subtitles engine: export-srt, export-vtt")
+    sub_subs = p_sub_group.add_subparsers(dest="subtitles_cmd")
+
+    p_sg_srt = sub_subs.add_parser("export-srt", help="Export manifest to standard SRT")
+    p_sg_srt.add_argument("manifest", help="Path to job manifest JSON")
+    p_sg_srt.add_argument("--output", default=None, help="Output .srt path")
+
+    p_sg_vtt = sub_subs.add_parser("export-vtt", help="Export manifest to standard WebVTT")
+    p_sg_vtt.add_argument("manifest", help="Path to job manifest JSON")
+    p_sg_vtt.add_argument("--output", default=None, help="Output .vtt path")
+
     args = parser.parse_args()
 
     if not args.subcommand:
@@ -304,13 +710,19 @@ def main():
         sys.exit(0)
 
     dispatch = {
+        "status": cmd_status,
         "download": cmd_download,
         "probe": cmd_probe,
         "transcribe": cmd_transcribe,
         "init": cmd_init,
         "auto-subtitles": cmd_auto_subtitles,
         "run": cmd_run,
+        "thumbnail": cmd_thumbnail,
         "voices": cmd_voices,
+        "video": cmd_video,
+        "audio": cmd_audio,
+        "image": cmd_image,
+        "subtitles": cmd_subtitles,
     }
 
     handler = dispatch.get(args.subcommand)

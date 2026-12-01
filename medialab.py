@@ -1,0 +1,62 @@
+"""
+Medialab - Professional AI Video Dubbing & Media Processing Super App for Uzbek.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+# Add project root to sys.path
+_ROOT = Path(__file__).resolve().parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from src.audio_engine import AudioEngine
+from src.image_engine import ImageEngine
+from src.linguistics_engine import LinguisticsEngine
+from src.pipeline import run_pipeline
+from src.speaker_manager import SpeakerManager
+from src.status_reporter import StatusReporter
+from src.video_engine import VideoEngine
+
+# Super App Core Engines
+video = VideoEngine
+audio = AudioEngine
+image = ImageEngine
+linguistics = LinguisticsEngine
+voices = SpeakerManager
+
+
+def dub(
+    video_path: str | Path,
+    manifest_path: str | Path | None = None,
+    speaker: str = "donolik_sari",
+    output_path: str | Path | None = None,
+    burn_subtitles: bool = False,
+) -> Path:
+    """One-line video dubbing and localization entrypoint."""
+    return run_pipeline(
+        input_video=video_path,
+        manifest_path=manifest_path,
+        speaker=speaker,
+        output_path=output_path,
+        burn_subtitles=burn_subtitles,
+    )
+
+
+def status() -> None:
+    """Audits system setup, pretrained models, voice profiles, and output media."""
+    StatusReporter.report()
+
+
+__version__ = "2.0.0"
+__all__ = [
+    "video",
+    "audio",
+    "image",
+    "linguistics",
+    "voices",
+    "dub",
+    "status",
+]

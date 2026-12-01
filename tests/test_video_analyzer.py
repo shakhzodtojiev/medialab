@@ -10,15 +10,15 @@ from src.video_analyzer import VideoAnalyzer, VideoMetadata
 
 class TestVideoAnalyzer(unittest.TestCase):
     def test_probe_default_video(self):
-        video_path = ROOT_DIR / "data" / "input" / "video.MP4"
+        video_path = ROOT_DIR / "data" / "input" / "why_algorithms.mp4"
         meta = VideoAnalyzer.probe(video_path)
 
-        self.assertEqual(meta.width, 1080)
-        self.assertEqual(meta.height, 1920)
-        self.assertEqual(meta.aspect_ratio, "9:16")
-        self.assertTrue(meta.is_vertical)
-        self.assertAlmostEqual(meta.duration, 30.23, delta=0.5)
-        self.assertEqual(meta.fps, 30.0)
+        self.assertEqual(meta.width, 1920)
+        self.assertEqual(meta.height, 1080)
+        self.assertEqual(meta.aspect_ratio, "16:9")
+        self.assertFalse(meta.is_vertical)
+        self.assertAlmostEqual(meta.duration, 188.0, delta=1.0)
+        self.assertEqual(meta.fps, 25.0)
 
     def test_calculate_layout_vertical(self):
         meta = VideoMetadata(
