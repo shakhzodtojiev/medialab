@@ -75,66 +75,58 @@ An end-to-end, automated AI localization and restoration system engineered to du
 medialab/
 ├── medialab                           # Root executable CLI wrapper (chmod +x)
 ├── medialab.py                        # Python SDK facade ('import medialab as ml')
-├── pyproject.toml                     # Package & test configuration
+├── pyproject.toml                     # Package, Ruff & pytest configuration
 ├── README.md                          # Master documentation (this file)
 ├── PROJECT_RULES.md                   # Mandatory user rules & dubbing standards
 ├── requirements.txt                   # Production Python dependencies
+├── scripts/
+│   └── download_models.py             # Offline AI weights downloader (CosyVoice2, Navoiy, Big-LaMa, Whisper)
 ├── docs/                              # Deep technical documentation suite
 │   ├── DEVELOPER_MANUAL.md            # ⭐ Master Developer & AI Agent Manual (Qomusiy Qo'llanma)
-│   ├── uzbek_dubbing_standards_and_rules.md # Full dubbing rules, phonetics & ADR sync guide
-│   ├── architecture.md                # System design, dataflow & inpainting math
-│   ├── api_reference.md               # Complete Python API & SDK documentation
-│   ├── cli_and_workflows.md           # CLI recipes & workflow guide
-│   ├── tts_and_voice_cloning.md       # CosyVoice analysis, benchmark & engine guide
-│   ├── uzbek_tts_models_benchmark.md  # Ecosystem benchmark of all offline & online TTS models
-│   ├── installation_and_hardware.md   # macOS (Apple Silicon) & Linux/CUDA deployment
-│   └── troubleshooting_and_faq.md     # Error resolutions, inpainting & memory FAQ
+│   ├── UZBEK_DUBBING_STANDARDS_AND_RULES.md # Full dubbing rules, phonetics & ADR sync guide
+│   ├── ARCHITECTURE.md                # System design, dataflow & inpainting math
+│   ├── API_REFERENCE.md               # Complete Python API & SDK documentation
+│   ├── CLI_AND_WORKFLOWS.md           # CLI recipes & workflow guide
+│   ├── TTS_AND_VOICE_CLONING.md       # CosyVoice analysis, benchmark & engine guide
+│   ├── UZBEK_TTS_MODELS_BENCHMARK.md  # Ecosystem benchmark of all offline & online TTS models
+│   ├── INSTALLATION_AND_HARDWARE.md   # macOS (Apple Silicon) & Linux/CUDA deployment
+│   └── TROUBLESHOOTING_AND_FAQ.md     # Error resolutions, inpainting & memory FAQ
 ├── src/                               # Modular application source code
-│   ├── video_engine.py                # VideoEngine (probe, trim, extract_audio, compress, inpaint, dub)
+│   ├── video_engine.py                # VideoEngine (probe, trim, extract_audio, compress, inpaint, dub, upscale_ai)
 │   ├── audio_engine.py                # AudioEngine (separate, transcribe, synthesize, master, trim_silence)
-│   ├── image_engine.py                # ImageEngine (thumbnail, optimize, crop_social)
+│   ├── image_engine.py                # ImageEngine (thumbnail, optimize, crop_social, upscale_ai)
 │   ├── linguistics_engine.py          # LinguisticsEngine (normalize, apply_orthoepy, export_srt, export_vtt)
+│   ├── media_utils.py                 # Cross-platform FFmpeg encoder detection, font fallback & checked subprocesses
 │   ├── status_reporter.py             # System status & health diagnostic reporter
-│   ├── thumbnail_generator.py         # YouTube thumbnail localization generator (4 variants)
-│   ├── speaker_manager.py             # Multi-speaker voice profile registry (3 voices)
+│   ├── thumbnail_generator.py         # YouTube & social thumbnail localization generator
+│   ├── speaker_manager.py             # Multi-speaker voice profile registry (3 studio voices)
 │   ├── uzbek_normalizer.py            # Uzbek linguistic, phonetic & laughter cleaner
 │   ├── vocal_separator.py             # Demucs vocal and background isolation
 │   ├── transcriber.py                 # Automated Whisper speech transcription engine
-│   ├── audio_mixer.py                 # 8-stage broadcast mastering & dynamic sidechain ducking
-│   ├── video_builder.py               # Hardware-accelerated VideoToolbox compositor
+│   ├── audio_mixer.py                 # Broadcast mastering & dynamic sidechain ducking
+│   ├── video_builder.py               # Hardware-accelerated VideoToolbox / NVENC / libx264 compositor
 │   ├── ai_inpaint.py                  # Big-LaMa neural video watermark/text inpainter
 │   ├── manifest.py                    # Structured job & translation manifest system
-│   ├── config.py                      # Central configuration, timing & coordinates
+│   ├── config.py                      # Central configuration & defaults
 │   ├── cli.py                         # Unified Medialab CLI entrypoint & argument parser
-│   ├── pipeline.py                    # Multi-video orchestrator
+│   ├── pipeline.py                    # Multi-video orchestrator with Whisper QC
+│   ├── animation/                     # Pure-Python 2D animation, SFX choreography & Remotion bridge
 │   └── tts/                           # Dedicated TTS models & engines package
 │       ├── __init__.py                # Package exports
-│       └── navoiy_engine.py           # CosyVoice2 / Navoiy-TTS voice cloner
+│       └── navoiy_engine.py           # CosyVoice2 / Navoiy-TTS voice cloner + multi-seed QC
+├── studio/                            # React + Remotion 2D documentary studio (16:9 & 9:16)
 ├── data/                              # Media assets & pipeline outputs
-│   ├── input/                         # Source video files (why_algorithms.mp4, etc.)
-│   ├── output/                        # Final single master exports
-│   │   ├── video_uzbek_full.mp4       # Single master localized video (200.2 MB)
-│   │   └── thumbnail.jpg              # Localized Uzbek YouTube thumbnail (378 KB)
-│   ├── voices/                        # Cloned speaker voice profiles (donolik_sari, najot_nur, nurli_media)
-│   └── jobs/                          # Isolated workspaces per video job (why_algorithms, etc.)
-└── tests/                             # Unit & integration test suite (38 tests, 100% pass)
-```
-│   └── voices/                        # 3 studio cloned voice profiles (donolik_sari, najot_nur, nurli_media)
-│       ├── voices.json                # Master voice profile registry
-│       ├── donolik_sari/reference.wav # Default voice reference (7.60s, 24kHz)
-│       ├── najot_nur/reference.wav    # Najot Nur voice reference (6.90s, 24kHz)
-│       └── nurli_media/reference.wav  # Nurli Media voice reference (6.93s, 24kHz)
-├── tests/                             # Automated test suite (30 unit tests passing)
-│   ├── test_manifest.py               # Tests for manifest models and auto-subtitles
-│   ├── test_video_analyzer.py         # Tests for video probing and dynamic layout
-│   ├── test_transcriber.py            # Tests for Whisper transcription
-│   ├── test_ai_inpaint.py             # Tests for inpainting engine and masking
-│   ├── test_uzbek_normalizer.py       # Tests for phonetic and text normalization
-│   ├── test_speaker_manager.py        # Tests for speaker registry and all 3 voice profiles
-│   ├── test_navoiy_engine.py          # Tests for Navoiy-TTS synthesis
-│   └── test_pipeline.py               # End-to-end integration and smoke tests
-├── pretrained_models/                 # Local AI model weights (CosyVoice2 & Navoiy)
-├── CosyVoice/                         # Upstream CosyVoice neural runtime submodule
+│   ├── input/                         # Source video files
+│   ├── output/                        # Final single master exports (video_uzbek_full.mp4, thumbnail.jpg)
+│   ├── voices/                        # 3 studio cloned voice profiles (donolik_sari, najot_nur, nurli_media)
+│   │   ├── voices.json                # Master voice profile registry
+│   │   ├── donolik_sari/reference.wav # Default voice reference (7.60s, 24kHz)
+│   │   ├── najot_nur/reference.wav    # Najot Nur voice reference (6.90s, 24kHz)
+│   │   └── nurli_media/reference.wav  # Nurli Media voice reference (6.93s, 24kHz)
+│   └── jobs/                          # Isolated workspaces per video job
+├── tests/                             # Automated unit & studio contract test suite
+├── pretrained_models/                 # Local AI model weights (CosyVoice2, Navoiy-TTS, Real-ESRGAN)
+├── CosyVoice/                         # Upstream CosyVoice neural runtime checkout
 └── navoiy-tts/                        # Upstream Navoiy-TTS checkout
 ```
 
@@ -217,12 +209,13 @@ Master output is guaranteed at: `data/output/video_uzbek_full.mp4`.
 | :--- | :--- | :--- |
 | `status` | `./medialab status` | Inspect hardware acceleration, neural models, voice registry, and job statuses. |
 | `download` | `./medialab download <url>` | Download YouTube video in 4K/1080p and optionally initialize job (`--init`). |
-| `init` | `./medialab init <video>` | Create job workspace, probe layout, isolate vocal stems, and transcribe dialogue. |
-| `run` | `./medialab run <manifest>` | Execute ADR dubbing, frame-locked audio sync, EBU R128 mastering, and video assembly. |
+| `init` | `./medialab init <video>` | Create job workspace, probe layout, and transcribe dialogue (`--lang`, `--clean-watermark`). |
+| `run` | `./medialab run <manifest>` | Execute ADR dubbing with Whisper QC, EBU R128 mastering, and assembly (`--resolution 4k`, `--output`). |
 | `studio` | `./medialab studio <storyboard>` | Render React/Remotion 4K/1080p 2D documentary motion graphics synced to Navoiy-TTS & SFX. |
 | `animate` | `./medialab animate <storyboard>` | Render pure-Python animated explainer video from a storyboard JSON. |
+| `subtitles`| `./medialab subtitles export-srt <manifest>` | Export manifest cards or speech segments to `.srt` / `.vtt` subtitle files. |
 | `thumbnail`| `./medialab thumbnail` | Download and render clean, high-resolution localized Uzbek YouTube thumbnails. |
-| `voices` | `./medialab voices list` | List, add, extract from video, or test studio voice profiles. |
+| `voices` | `./medialab voices list` | List, add, extract from video, set default, or test studio voice profiles. |
 | `probe` | `./medialab probe <video>` | Probe resolution, aspect ratio, frame rate, audio sample rate, and subtitle layout. |
 | `transcribe`| `./medialab transcribe <media>` | Transcribe foreign speech with Whisper (`tiny`, `base`, `small`). |
 
@@ -232,13 +225,14 @@ Master output is guaranteed at: `data/output/video_uzbek_full.mp4`.
 # 1. List all available cloned voices
 ./medialab voices list
 
-# 2. Add a new speaker voice from an audio file
-./medialab voices add --name "Alisher Valiyev" --id alisher --audio /path/to/sample.wav --emotion calm
+# 2. Add a new speaker voice from an audio file (with optional zero-shot transcript)
+./medialab voices add --name "Alisher Valiyev" --id alisher --audio /path/to/sample.wav --emotion calm --prompt-text "Assalomu alaykum."
 
 # 3. Extract and register a voice directly from a video file
 ./medialab voices from-video --video /path/to/interview.mp4 --name "Jasur" --start 12.0 --duration 6.0
 
-# 4. Test synthesize a voice sample
+# 4. Set default speaker or test synthesize a voice sample
+./medialab voices default najot_nur
 ./medialab voices test najot_nur --text "Assalomu alaykum, bu yangi ovoz sinovi."
 ```
 

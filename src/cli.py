@@ -65,8 +65,10 @@ def cmd_download(args):
         print(f"\n🚀 Initializing Translation Job for: {downloaded_file.name}")
         c_args = argparse.Namespace(
             video=str(downloaded_file),
-            speaker=args.speaker or DEFAULT_SPEAKER,
+            speaker=args.speaker,
             model="tiny",
+            lang=None,
+            clean_watermark=False,
             no_transcribe=False,
         )
         cmd_init(c_args)
@@ -133,12 +135,15 @@ def cmd_init(args):
 
     # 2. Transcribe dialogue
     transcribe = not args.no_transcribe
+    active_speaker = args.speaker or SpeakerManager.get_speaker(None).id
     manifest = AudioTranscriber.create_manifest_from_video(
         video_path=v_path,
         manifest_output_path=manifest_path,
-        speaker=args.speaker,
+        speaker=active_speaker,
         transcribe=transcribe,
         whisper_model=args.model,
+        language=getattr(args, "lang", None),
+        clean_watermark=bool(getattr(args, "clean_watermark", False)),
     )
 
     print("\n" + "=" * 65)
@@ -146,7 +151,7 @@ def cmd_init(args):
     print(f"📄 Translation Manifest: {manifest_path}")
     print("Next Steps:")
     print(f"1. Open '{manifest_path}' and insert Uzbek translations in 'text' fields.")
-    print(f"2. Run dubbing: medialab run {manifest_path} --speaker {args.speaker}")
+    print(f"2. Run dubbing: medialab run {manifest_path} --speaker {active_speaker}")
     print("=" * 65)
 
 
@@ -190,7 +195,11 @@ def cmd_run(args):
         speaker=args.speaker,
         emotion=args.emotion,
         speed=args.speed,
+        clean_watermark=args.clean_watermark,
         force_tts=args.force_tts,
+        output_path=args.output,
+        resolution=args.resolution,
+        qc_check=not args.no_qc,
     )
 
 
@@ -341,7 +350,9 @@ def cmd_voices(args):
             audio_path=args.audio,
             speaker_id=args.id,
             description=args.description or "",
+            prompt_text=getattr(args, "prompt_text", "") or "",
             default_emotion=args.emotion or "calm",
+            auto_transcribe=bool(getattr(args, "transcribe", False)),
         )
         print(f"✅ Voice profile '{args.name}' registered successfully!")
     elif sub == "from-video":
@@ -352,9 +363,14 @@ def cmd_voices(args):
             start_sec=args.start,
             duration_sec=args.duration,
             description=args.description or "",
+            prompt_text=getattr(args, "prompt_text", "") or "",
             default_emotion=args.emotion or "calm",
+            auto_transcribe=bool(getattr(args, "transcribe", False)),
         )
         print(f"✅ Voice profile '{args.name}' extracted and registered from video!")
+    elif sub == "default":
+        profile = SpeakerManager.set_default_speaker(args.speaker)
+        print(f"✅ Default speaker set to: {profile.name} ({profile.id})")
     elif sub == "test":
         profile = SpeakerManager.get_speaker(args.speaker)
         out_wav = ROOT_DIR / "data" / "audio" / f"test_{profile.id}.wav"
@@ -362,7 +378,13 @@ def cmd_voices(args):
 
         engine = NavoiyTTSEngine()
         text = args.text or "Jimlik orzularni asraydi."
-        engine.synthesize(text, profile.resolved_audio_path, out_wav, emotion=profile.default_emotion)
+        engine.synthesize(
+            text,
+            profile.resolved_audio_path,
+            out_wav,
+            emotion=profile.default_emotion,
+            prompt_text=profile.prompt_text,
+        )
         print(f"✅ Test audio generated at: {out_wav}")
 
 
@@ -491,7 +513,7 @@ def cmd_subtitles(args):
         return
 
     manifest = JobManifest.load(args.manifest)
-    target_segments = manifest.subtitle_cards if manifest.subtitle_cards else manifest.segments
+    target_segments = manifest.subtitle_cards if manifest.subtitle_cards else manifest.speech_segments
 
     if sub == "export-srt":
         out = args.output or Path(args.manifest).with_suffix(".srt")
@@ -549,7 +571,7 @@ def main():
     p_dl.add_argument("--quality", default="4k", choices=["4k", "2k", "1080", "best"], help="Maximum video quality")
     p_dl.add_argument("--output-dir", default=None, help="Output directory (default: data/input/)")
     p_dl.add_argument("--init", action="store_true", help="Automatically initialize translation job after download")
-    p_dl.add_argument("--speaker", default=DEFAULT_SPEAKER, help=f"Default voice profile if initializing (default: {DEFAULT_SPEAKER})")
+    p_dl.add_argument("--speaker", default=None, help=f"Default voice profile if initializing (default: active or {DEFAULT_SPEAKER})")
 
     # Command: probe
     p_probe = subparsers.add_parser("probe", help="Inspect video resolution, aspect ratio and layout")
@@ -564,8 +586,10 @@ def main():
     # Command: init
     p_init = subparsers.add_parser("init", help="Initialize a translation job for a new video")
     p_init.add_argument("video", help="Path to input video to translate")
-    p_init.add_argument("--speaker", default=DEFAULT_SPEAKER, help=f"Default voice profile (default: {DEFAULT_SPEAKER})")
+    p_init.add_argument("--speaker", default=None, help=f"Default voice profile (default: active or {DEFAULT_SPEAKER})")
     p_init.add_argument("--model", default="tiny", help="Whisper model size for transcription")
+    p_init.add_argument("--lang", default=None, help="Source audio language code (e.g. en, ru, tr)")
+    p_init.add_argument("--clean-watermark", action="store_true", help="Enable Big-LaMa watermark removal in manifest")
     p_init.add_argument("--no-transcribe", action="store_true", help="Skip automatic Whisper speech transcription")
 
     # Command: auto-subtitles
@@ -576,10 +600,14 @@ def main():
     # Command: run
     p_run = subparsers.add_parser("run", help="Run full dubbing & localization pipeline")
     p_run.add_argument("target", help="Path to job manifest JSON or input video MP4")
-    p_run.add_argument("--speaker", default=DEFAULT_SPEAKER, help=f"Voice profile (default: {DEFAULT_SPEAKER})")
-    p_run.add_argument("--emotion", default="calm", help="Emotion preset (calm, warm, happy, etc.)")
+    p_run.add_argument("--speaker", default=None, help=f"Override voice profile (default: manifest or {DEFAULT_SPEAKER})")
+    p_run.add_argument("--emotion", default=None, help="Override emotion preset (calm, warm, happy, etc.)")
     p_run.add_argument("--speed", type=float, default=1.0, help="Speech tempo multiplier")
+    p_run.add_argument("--resolution", default=None, choices=["1080p", "4k", "2160p"], help="Target video output resolution")
+    p_run.add_argument("--output", default=None, help="Custom output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_run.add_argument("--clean-watermark", action="store_true", default=None, help="Enable Big-LaMa watermark removal")
     p_run.add_argument("--force-tts", action="store_true", help="Force re-synthesis of speech segments")
+    p_run.add_argument("--no-qc", action="store_true", help="Skip automated Whisper QC loop (not recommended)")
     p_run.add_argument("--burn-subtitles", action="store_true", default=False, help="Burn subtitle cards onto video (default: False, pure dubbing)")
 
     # Command: thumbnail
@@ -604,6 +632,8 @@ def main():
     v_add.add_argument("--audio", required=True, help="Path to reference WAV/MP3")
     v_add.add_argument("--id", default=None, help="Unique slug ID")
     v_add.add_argument("--description", default="", help="Profile description")
+    v_add.add_argument("--prompt-text", default="", help="Transcript of reference audio for zero-shot cloning")
+    v_add.add_argument("--transcribe", action="store_true", help="Auto-transcribe prompt_text via Whisper if omitted")
     v_add.add_argument("--emotion", default="calm", help="Default emotion")
 
     v_vid = v_subs.add_parser("from-video", help="Extract voice from video clip")
@@ -613,7 +643,12 @@ def main():
     v_vid.add_argument("--duration", type=float, default=6.0, help="Duration in seconds")
     v_vid.add_argument("--id", default=None, help="Unique slug ID")
     v_vid.add_argument("--description", default="", help="Profile description")
+    v_vid.add_argument("--prompt-text", default="", help="Transcript of extracted clip for zero-shot cloning")
+    v_vid.add_argument("--transcribe", action="store_true", help="Auto-transcribe prompt_text via Whisper if omitted")
     v_vid.add_argument("--emotion", default="calm", help="Default emotion")
+
+    v_def = v_subs.add_parser("default", help="Set default speaker profile")
+    v_def.add_argument("speaker", help="Speaker name or ID")
 
     v_test = v_subs.add_parser("test", help="Synthesize test speech for speaker")
     v_test.add_argument("speaker", help="Speaker name or ID")
@@ -677,7 +712,7 @@ def main():
 
     p_ag_syn = audio_subs.add_parser("synthesize", help="Synthesize authentic Uzbek speech")
     p_ag_syn.add_argument("text", help="Text to speak")
-    p_ag_syn.add_argument("--speaker", default=DEFAULT_SPEAKER, help=f"Voice profile (default {DEFAULT_SPEAKER})")
+    p_ag_syn.add_argument("--speaker", default=None, help=f"Voice profile (default: active or {DEFAULT_SPEAKER})")
     p_ag_syn.add_argument("--output", default=None, help="Output WAV path")
     p_ag_syn.add_argument("--emotion", default="calm", help="Emotion preset")
     p_ag_syn.add_argument("--speed", type=float, default=1.0, help="Speech tempo")

@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """
 Status Reporter & System Health Auditor for Medialab.
-Displays model weights, voice profiles, active jobs, and pipeline outputs.
+Displays hardware/encoder capabilities, model weights, voice profiles, active jobs, and outputs.
 """
 
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
-from typing import Any, Dict, List
 
 import torch
+
+from src.media_utils import detect_h264_encoder, resolve_realesrgan_binary
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -28,29 +30,51 @@ class StatusReporter:
         device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
         print(f"• Compute Hardware:    Apple Silicon MPS ({device.upper()})" if device == "mps" else f"• Compute Hardware:    {device.upper()}")
         print(f"• PyTorch Version:     {torch.__version__}")
+        encoder, _ = detect_h264_encoder()
+        ffmpeg_ok = bool(shutil.which("ffmpeg"))
+        print(f"• FFmpeg & Encoder:    {'✅ ' + encoder if ffmpeg_ok else '❌ ffmpeg not found in PATH'}")
 
         # 2. Pretrained Models
         cosy_dir = ROOT_DIR / "pretrained_models" / "CosyVoice2-0.5B"
         navoiy_pt = ROOT_DIR / "pretrained_models" / "navoiy-tts" / "emotion_600h_joint.pt"
-        realesr_bin = ROOT_DIR / "pretrained_models" / "realesrgan" / "realesrgan-ncnn-vulkan"
 
         cosy_ready = cosy_dir.exists() and (cosy_dir / "flow.pt").exists() and (cosy_dir / "hift.pt").exists()
-        navoiy_ready = navoiy_pt.exists() and navoiy_pt.stat().st_size > 1000000000
-        realesr_ready = realesr_bin.exists()
+        navoiy_ready = navoiy_pt.exists() and navoiy_pt.stat().st_size > 1_000_000_000
+        try:
+            resolve_realesrgan_binary(ROOT_DIR)
+            realesr_ready = True
+        except FileNotFoundError:
+            realesr_ready = False
+
+        lama_ready = False
+        try:
+            from huggingface_hub import hf_hub_download
+
+            lama_path = Path(
+                hf_hub_download(
+                    repo_id="JosephCatrambone/big-lama-torchscript",
+                    filename="lama.pt",
+                    local_files_only=True,
+                )
+            )
+            lama_ready = lama_path.exists()
+        except Exception:
+            lama_ready = False
 
         print("\n📦 Neural Models:")
         print(f"• CosyVoice2 0.5B:     {'✅ Ready' if cosy_ready else '❌ Missing (run scripts/download_models.py)'}")
         if navoiy_ready:
             print(f"• Navoiy-TTS 600h:     ✅ Ready ({navoiy_pt.stat().st_size / 1e9:.2f} GB studio model)")
         else:
-            print(f"• Navoiy-TTS 600h:     ❌ Missing")
-        print(f"• Real-ESRGAN 4K AI:   {'✅ Ready (Apple Silicon Vulkan FP16)' if realesr_ready else '❌ Missing'}")
+            print("• Navoiy-TTS 600h:     ❌ Missing")
+        print(f"• Big-LaMa Inpaint:    {'✅ Cached (Offline Ready)' if lama_ready else '⏳ Not cached yet (run scripts/download_models.py)'}")
+        print(f"• Real-ESRGAN 4K AI:   {'✅ Ready (Vulkan FP16)' if realesr_ready else '❌ Missing'}")
 
         # 3. Voice Profiles
         voices_file = ROOT_DIR / "data" / "voices" / "voices.json"
         print("\n🎙️ Studio Voice Profiles:")
         if voices_file.exists():
-            with open(voices_file) as f:
+            with open(voices_file, encoding="utf-8") as f:
                 v_data = json.load(f)
             speakers = v_data.get("speakers", {})
             def_spk = v_data.get("default_speaker", "")
@@ -71,18 +95,16 @@ class StatusReporter:
                     m_file = j / "manifest.json"
                     sb_file = j / "storyboard.json"
                     seg_count = 0
-                    job_kind = "Manifest"
                     if sb_file.exists():
-                        job_kind = "Storyboard"
                         try:
-                            with open(sb_file) as f:
+                            with open(sb_file, encoding="utf-8") as f:
                                 sb = json.load(f)
                             seg_count = len(sb.get("scenes", []))
                         except Exception:
                             pass
                     elif m_file.exists():
                         try:
-                            with open(m_file) as f:
+                            with open(m_file, encoding="utf-8") as f:
                                 m = json.load(f)
                             seg_count = len(m.get("speech_segments", []))
                         except Exception:

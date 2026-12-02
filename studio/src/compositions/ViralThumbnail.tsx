@@ -7,17 +7,31 @@ import { TimelineData } from "../types";
 export const ViralThumbnail: React.FC<{ timeline?: TimelineData }> = ({ timeline }) => {
   const theme = resolveTheme(timeline?.theme);
   const firstVis = timeline?.scenes?.[0]?.visual || {};
-  const badgeText = firstVis.badge || "1200 YILLIK SIR";
-  const rawTitle = String(firstVis.title || "ALGORITM SIRI!");
+  const isAlgorithmCover = !timeline || timeline.name.includes("algoritm");
+  const badgeText = String(
+    firstVis.badge || (isAlgorithmCover ? "1200 YILLIK SIR" : (timeline?.theme || "MEDIALAB").toUpperCase())
+  );
+  const rawTitle = String(
+    firstVis.title || firstVis.heading || (isAlgorithmCover ? "ALGORITM SIRI!" : timeline?.title || "MEDIALAB")
+  );
   const titleWords = rawTitle.trim().split(/\s+/);
   const titleTop = titleWords.length > 1 ? titleWords.slice(0, -1).join(" ") : rawTitle;
   const titleHighlight = titleWords.length > 1 ? titleWords[titleWords.length - 1] : "";
-  const isAlgorithmCover = !timeline || timeline.name.includes("algoritm");
-  const headlineTop = isAlgorithmCover ? "ALGORITM" : titleTop.toUpperCase();
-  const headlineAccent = isAlgorithmCover ? "SIRI!" : titleHighlight.toUpperCase();
-  const subText = isAlgorithmCover
-    ? "Xorazmdan Sun'iy Intellektgacha"
-    : firstVis.subtitle || timeline?.title || "";
+  const headlineTop = isAlgorithmCover && !firstVis.title ? "ALGORITM" : titleTop.toUpperCase();
+  const headlineAccent = isAlgorithmCover && !firstVis.title ? "SIRI!" : titleHighlight.toUpperCase();
+  const subText =
+    isAlgorithmCover && !firstVis.subtitle
+      ? "Xorazmdan Sun'iy Intellektgacha"
+      : firstVis.subtitle || timeline?.title || "";
+  const emblemTop = String(
+    firstVis.emblemTop || (isAlgorithmCover ? "010110" : `${timeline?.scenes?.length || 1} SAHNA`)
+  );
+  const emblemTitle = String(
+    firstVis.emblemTitle || (isAlgorithmCover ? "AL-XORAZMIY" : (timeline?.title || headlineTop).toUpperCase().slice(0, 18))
+  );
+  const emblemMeta = String(
+    firstVis.emblemMeta || (isAlgorithmCover ? "780 — BUGUN" : badgeText)
+  );
 
   return (
     <AbsoluteFill
@@ -162,10 +176,10 @@ export const ViralThumbnail: React.FC<{ timeline?: TimelineData }> = ({ timeline
           }}
         >
           <div style={{ fontFamily: "monospace", fontSize: 108, fontWeight: 900, color: "#38bdf8", letterSpacing: "0.08em" }}>
-            010110
+            {emblemTop}
           </div>
-          <div style={{ fontSize: 82, fontWeight: 900, color: "#ffffff" }}>AL-XORAZMIY</div>
-          <div style={{ fontSize: 52, fontWeight: 700, color: "#fbbf24" }}>780 — BUGUN</div>
+          <div style={{ fontSize: 82, fontWeight: 900, color: "#ffffff" }}>{emblemTitle}</div>
+          <div style={{ fontSize: 52, fontWeight: 700, color: "#fbbf24" }}>{emblemMeta}</div>
         </div>
 
         {/* 4 Corner App Nodes */}

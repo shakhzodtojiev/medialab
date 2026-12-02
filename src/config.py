@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from src.media_utils import resolve_font_path
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -30,7 +31,7 @@ CARD_BG_COLOR = (33, 25, 26, 255)         # Dark grey/black
 CARD_TEXT_COLOR = (255, 255, 255, 255)     # Crisp white
 CARD_OVERLAY_X = 131
 CARD_OVERLAY_Y = 972
-CARD_FONT_PATH = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+CARD_FONT_PATH = resolve_font_path(style="bold") or "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 
 # Default TTS Synthesis Settings (Navoiy-TTS CosyVoice2)
 DEFAULT_EMOTION = "calm"

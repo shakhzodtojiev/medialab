@@ -16,6 +16,7 @@ from PIL import Image, ImageOps
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
+from src.media_utils import resolve_realesrgan_binary, run_checked
 from src.thumbnail_generator import PRESET_VARIANTS, ThumbnailGenerator
 
 
@@ -190,11 +191,7 @@ class ImageEngine:
         out_p = Path(output_path).resolve()
         out_p.parent.mkdir(parents=True, exist_ok=True)
 
-        realesr_bin = ROOT_DIR / "pretrained_models" / "realesrgan" / "realesrgan-ncnn-vulkan"
-        models_dir = ROOT_DIR / "pretrained_models" / "realesrgan" / "models"
-
-        if not realesr_bin.exists():
-            raise FileNotFoundError(f"Real-ESRGAN binary not found at {realesr_bin}")
+        realesr_bin, models_dir = resolve_realesrgan_binary(ROOT_DIR)
 
         cmd = [
             str(realesr_bin),
@@ -205,5 +202,5 @@ class ImageEngine:
             "-s", str(scale),
         ]
         print(f"[ImageEngine] Upscaling {in_p.name} with Real-ESRGAN ({model_name}, {scale}x) to {out_p.name}...")
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_checked(cmd, label="ImageEngine.upscale_ai")
         return out_p

@@ -59,9 +59,16 @@ if str(NAVOIY_DIR) not in sys.path:
     sys.path.insert(0, str(NAVOIY_DIR))
 
 from hyperpyyaml import load_hyperpyyaml
-from cosyvoice.cli.cosyvoice import CosyVoice2
-from cosyvoice.cli.frontend import CosyVoiceFrontEnd
-from cosyvoice.cli.model import CosyVoice2Model
+try:
+    from cosyvoice.cli.cosyvoice import CosyVoice2
+    from cosyvoice.cli.frontend import CosyVoiceFrontEnd
+    from cosyvoice.cli.model import CosyVoice2Model
+    _COSYVOICE_IMPORT_ERROR: Optional[Exception] = None
+except ImportError as _exc:  # Allows non-TTS tools & lightweight CI to import medialab cleanly
+    CosyVoice2 = object  # type: ignore[assignment,misc]
+    CosyVoiceFrontEnd = None  # type: ignore[assignment]
+    CosyVoice2Model = None  # type: ignore[assignment]
+    _COSYVOICE_IMPORT_ERROR = _exc
 from src.uzbek_normalizer import UzbekNormalizer, normalize
 
 
@@ -300,6 +307,11 @@ class NavoiyVoice2(CosyVoice2):
         checkpoint_path: str | Path,
         device: Optional[str] = None,
     ):
+        if _COSYVOICE_IMPORT_ERROR is not None:
+            raise RuntimeError(
+                "CosyVoice2 runtime is not installed/available under CosyVoice/. "
+                f"Original import error: {_COSYVOICE_IMPORT_ERROR}"
+            ) from _COSYVOICE_IMPORT_ERROR
         base_dir = Path(base_model_dir).resolve()
         ckpt_path = Path(checkpoint_path).resolve()
         self.model_dir = str(base_dir)
@@ -432,6 +444,8 @@ class NavoiyVoice2(CosyVoice2):
 
 class NavoiyTTSEngine:
     """High-level wrapper for Navoiy-TTS voice synthesis and cloning."""
+
+    QC_SEEDS = [1986, 2024, 42, 100, 777, 314, 555]
 
     def __init__(
         self,
@@ -594,6 +608,125 @@ class NavoiyTTSEngine:
         print(f"[NavoiyTTS] Output: {out_file.name} ({duration:.2f}s)")
         return out_file
 
+    def synthesize_with_qc(
+        self,
+        text: str,
+        speaker_wav: str | Path,
+        output_path: str | Path,
+        *,
+        caption_text: Optional[str] = None,
+        segment_start: float = 0.0,
+        emotion: str = "calm",
+        speed: float = 1.0,
+        seed: Optional[int] = None,
+        prompt_text: Optional[str] = None,
+        overwrite: bool = False,
+        use_whisper: bool = True,
+        min_gap_sec: float = 0.45,
+        seeds: Optional[List[int]] = None,
+    ) -> Tuple[Path, List[Any], str, float]:
+        """Synthesize Uzbek speech with multi-seed Whisper & internal-silence QC retries."""
+        from src.animation.word_aligner import WordAligner
+        from src.audio_mixer import AudioMixer
+
+        out_file = Path(output_path)
+        pool = list(seeds or self.QC_SEEDS)
+        candidate_seeds = ([int(seed)] if seed is not None else []) + [
+            s for s in pool if s != seed
+        ]
+        if not candidate_seeds:
+            candidate_seeds = [self.seed]
+
+        need_synth = overwrite or not out_file.exists()
+        cap_text = caption_text if caption_text is not None else text
+        norm_text = prepare_prosody_text(text)
+        words: List[Any] = []
+        transcript = ""
+        speech_dur = 0.0
+
+        best_score = -1
+        best_result: Optional[Tuple[List[Any], str, float]] = None
+        best_backup: Optional[Path] = None
+
+        try:
+            for attempt_idx, try_seed in enumerate(candidate_seeds):
+                if need_synth or attempt_idx > 0:
+                    self.synthesize(
+                        text=text,
+                        speaker_wav=speaker_wav,
+                        output_path=out_file,
+                        emotion=emotion,
+                        speed=speed,
+                        seed=try_seed,
+                        prompt_text=prompt_text,
+                    )
+
+                raw_data, sr = sf.read(str(out_file))
+                trimmed = AudioMixer.trim_silence(raw_data, sr)
+                speech_dur = len(trimmed) / float(sr)
+                internal_gaps = AudioMixer.find_internal_gaps(
+                    trimmed, sr, min_gap_sec=min_gap_sec
+                )
+
+                t0 = round(segment_start, 3)
+                words, transcript = WordAligner.align_segment(
+                    out_file,
+                    canonical_text=cap_text,
+                    segment_start=t0,
+                    segment_end=t0 + speech_dur,
+                    use_whisper=use_whisper,
+                )
+
+                if internal_gaps:
+                    if best_score < 0:
+                        best_score = 0
+                        best_result = (words, transcript, speech_dur)
+                    print(
+                        f"[NavoiyTTS] QC retry ({out_file.name}, seed={try_seed}): "
+                        f"Abnormal internal silence gap detected: {internal_gaps}"
+                    )
+                    need_synth = True
+                    continue
+                if not use_whisper or not transcript:
+                    best_score = 2
+                    best_result = (words, transcript, speech_dur)
+                    break
+                ok, msg = WordAligner.check_uzbek_qc(transcript, expected_text=norm_text)
+                if ok:
+                    print(
+                        f"[NavoiyTTS] Whisper QC OK ({out_file.name}, seed={try_seed}): {transcript}"
+                    )
+                    best_score = 2
+                    best_result = (words, transcript, speech_dur)
+                    break
+
+                # No internal silence gap; preserve cleanest fallback in case later seeds have gaps
+                if best_score < 1:
+                    best_score = 1
+                    best_result = (words, transcript, speech_dur)
+                    if len(candidate_seeds) > attempt_idx + 1 and out_file.exists():
+                        import shutil
+
+                        best_backup = out_file.with_suffix(".qc_best.wav")
+                        shutil.copy2(out_file, best_backup)
+                print(f"[NavoiyTTS] QC retry ({out_file.name}, seed={try_seed}): {msg}")
+                need_synth = True
+            else:
+                print(
+                    f"[NavoiyTTS] QC warning ({out_file.name}): exhausted {len(candidate_seeds)} seeds; "
+                    "retaining cleanest attempt."
+                )
+                if best_score == 1 and best_backup and best_backup.exists() and best_result is not None:
+                    import shutil
+
+                    shutil.copy2(best_backup, out_file)
+                    words, transcript, speech_dur = best_result
+        finally:
+            if best_backup is not None:
+                best_backup.unlink(missing_ok=True)
+
+        return out_file, words, transcript, speech_dur
+
     def generate_all_segments(
         self,
         segments_data: list,
@@ -603,19 +736,38 @@ class NavoiyTTSEngine:
         speed: float = 1.0,
         overwrite: bool = False,
         prompt_text: Optional[str] = None,
+        qc_check: bool = True,
+        use_whisper: bool = True,
     ) -> List[Tuple[float, float, Path]]:
         target_dir = Path(out_dir)
         target_dir.mkdir(parents=True, exist_ok=True)
         results = []
         for i, item in enumerate(segments_data):
+            seg_text = str(item.get("text", "")).strip()
+            if not seg_text:
+                print(f"[NavoiyTTS] Warning: Skipping empty segment {i}.")
+                continue
             out_file = target_dir / f"navoiy_seg_{i}.wav"
             seg_speed = float(item.get("speed", speed))
             seg_seed = item.get("seed", None)
             seg_emotion = item.get("emotion", emotion)
 
-            if not out_file.exists() or overwrite:
+            if qc_check:
+                self.synthesize_with_qc(
+                    text=seg_text,
+                    speaker_wav=speaker_wav,
+                    output_path=out_file,
+                    segment_start=float(item.get("start", 0.0)),
+                    emotion=seg_emotion,
+                    speed=seg_speed,
+                    seed=seg_seed,
+                    prompt_text=prompt_text,
+                    overwrite=overwrite,
+                    use_whisper=use_whisper,
+                )
+            elif not out_file.exists() or overwrite:
                 self.synthesize(
-                    text=item["text"],
+                    text=seg_text,
                     speaker_wav=speaker_wav,
                     output_path=out_file,
                     emotion=seg_emotion,

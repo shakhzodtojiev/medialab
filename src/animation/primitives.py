@@ -14,6 +14,8 @@ from typing import Dict, List, Sequence, Tuple
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from src.media_utils import load_truetype_font
+
 RGB = Tuple[int, int, int]
 RGBA = Tuple[int, int, int, int]
 
@@ -151,35 +153,8 @@ def blend_rgb(c1: RGB, c2: RGB, t: float) -> RGB:
     )
 
 
-_FONT_CANDIDATES = {
-    "sans": [
-        "/System/Library/Fonts/SFNS.ttf",
-        "/System/Library/Fonts/HelveticaNeue.ttc",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        "/System/Library/Fonts/Supplemental/Arial.ttf",
-    ],
-    "rounded": [
-        "/System/Library/Fonts/SFNSRounded.ttf",
-        "/System/Library/Fonts/SFNS.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    ],
-    "mono": [
-        "/System/Library/Fonts/SFNSMono.ttf",
-        "/System/Library/Fonts/Menlo.ttc",
-        "/System/Library/Fonts/Supplemental/Courier New Bold.ttf",
-    ],
-}
-
-
-@lru_cache(maxsize=64)
 def load_font(size: int, style: str = "sans") -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for p in _FONT_CANDIDATES.get(style, _FONT_CANDIDATES["sans"]):
-        if Path(p).exists():
-            try:
-                return ImageFont.truetype(p, size=max(10, int(size)))
-            except Exception:
-                continue
-    return ImageFont.load_default()
+    return load_truetype_font(size=size, style=style)
 
 
 @lru_cache(maxsize=8)

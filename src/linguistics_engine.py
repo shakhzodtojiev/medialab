@@ -57,7 +57,7 @@ class LinguisticsEngine:
             if isinstance(seg, SpeechSegment):
                 start = seg.start
                 end = seg.end
-                text = seg.text
+                text = seg.text.strip() or seg.source_text.strip()
             elif isinstance(seg, SubtitleCard):
                 start = seg.start
                 end = seg.end
@@ -90,7 +90,7 @@ class LinguisticsEngine:
             if isinstance(seg, SpeechSegment):
                 start = seg.start
                 end = seg.end
-                text = seg.text
+                text = seg.text.strip() or seg.source_text.strip()
             elif isinstance(seg, SubtitleCard):
                 start = seg.start
                 end = seg.end

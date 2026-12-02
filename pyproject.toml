@@ -4,10 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "medialab"
-version = "1.0.0"
+version = "2.0.0"
 description = "Professional AI Video Dubbing & Localization Software for Uzbek"
 readme = "README.md"
 requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
 
 [project.scripts]
 medialab = "src.cli:main"
@@ -19,3 +25,8 @@ include = ["src*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+exclude = ["CosyVoice", "navoiy-tts", "studio", "pretrained_models", ".venv"]

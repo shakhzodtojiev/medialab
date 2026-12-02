@@ -6,9 +6,29 @@ from typing import List, Optional, Tuple
 import numpy as np
 import soundfile as sf
 from src.config import CARD_OVERLAY_X, CARD_OVERLAY_Y, SUBTITLE_CARDS_DATA
+from src.media_utils import build_h264_encode_args, run_checked
+
+
+def _build_retime_chain(
+    audio_dur: float,
+    video_dur: float,
+    scale_filter: Optional[str] = None,
+) -> Optional[str]:
+    """Return FFmpeg filter expression to extend/scale video when audio exceeds video duration."""
+    parts: List[str] = []
+    if video_dur > 0 and audio_dur > video_dur:
+        ratio = (audio_dur + 0.15) / video_dur
+        if ratio <= 1.40:
+            parts.append(f"setpts={ratio:.4f}*PTS")
+        else:
+            parts.append("loop=loop=-1:size=32767:start=0")
+    if scale_filter:
+        parts.append(scale_filter)
+    return ",".join(parts) if parts else None
+
 
 class VideoBuilder:
-    """Builds final high-bitrate video with Apple Silicon hardware acceleration."""
+    """Builds final high-bitrate video with cross-platform hardware/software H.264 acceleration."""
 
     @staticmethod
     def _get_video_duration(video_path: str | Path) -> float:
@@ -16,9 +36,9 @@ class VideoBuilder:
             "ffprobe", "-v", "error",
             "-show_entries", "format=duration",
             "-of", "default=noprint_wrappers=1:nokey=1",
-            str(video_path)
+            str(video_path),
         ]
-        res = subprocess.run(probe_cmd, capture_output=True, text=True, check=True)
+        res = run_checked(probe_cmd, label="VideoBuilder.probe")
         return float(res.stdout.strip())
 
     @staticmethod
@@ -41,42 +61,40 @@ class VideoBuilder:
         if is_4k and video_bitrate == "20000k":
             video_bitrate = "40000k"
 
-        if is_4k:
-            scale_filter = "scale=3840:2160:flags=lanczos"
+        scale_filter = "scale=3840:2160:flags=lanczos" if is_4k else None
+        retime_expr = _build_retime_chain(audio_dur, video_dur, scale_filter=scale_filter)
+
+        if retime_expr:
             if audio_dur > video_dur:
-                ratio = (audio_dur + 0.15) / video_dur
-                if ratio <= 1.40:
-                    filter_complex = f"[0:v]setpts={ratio:.4f}*PTS,{scale_filter}[vout]"
-                else:
-                    filter_complex = f"[0:v]loop=loop=-1:size=32767:start=0,{scale_filter}[vout]"
                 v_map = "[vout]"
-                extra_args = ["-filter_complex", filter_complex, "-c:v", "h264_videotoolbox", "-b:v", video_bitrate, "-profile:v", "high", "-level:v", "5.1"]
+                extra_args = [
+                    "-filter_complex", f"[0:v]{retime_expr}[vout]",
+                    *build_h264_encode_args(video_bitrate, is_4k=is_4k),
+                ]
             else:
                 v_map = "0:v:0"
-                extra_args = ["-vf", scale_filter, "-c:v", "h264_videotoolbox", "-b:v", video_bitrate, "-profile:v", "high", "-level:v", "5.1"]
-        elif audio_dur > video_dur:
-            ratio = (audio_dur + 0.15) / video_dur
-            if ratio <= 1.40:
-                # Retime video smoothly so it plays continuously across full audio with zero freezing
-                filter_complex = f"[0:v]setpts={ratio:.4f}*PTS[vout]"
-            else:
-                # For much longer audio, loop video continuously rather than freezing
-                filter_complex = f"[0:v]loop=loop=-1:size=32767:start=0[vout]"
-            v_map = "[vout]"
-            extra_args = ["-filter_complex", filter_complex, "-c:v", "h264_videotoolbox", "-b:v", video_bitrate]
+                extra_args = [
+                    "-vf", retime_expr,
+                    *build_h264_encode_args(video_bitrate, is_4k=is_4k),
+                ]
         else:
-            # Check if input video is already H.264
             probe_c = subprocess.run(
-                ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "default=noprint_wrappers=1:nokey=1", str(video_path)],
-                capture_output=True, text=True
+                [
+                    "ffprobe", "-v", "error",
+                    "-select_streams", "v:0",
+                    "-show_entries", "stream=codec_name",
+                    "-of", "default=noprint_wrappers=1:nokey=1",
+                    str(video_path),
+                ],
+                capture_output=True,
+                text=True,
             )
             in_codec = probe_c.stdout.strip().lower()
+            v_map = "0:v:0"
             if in_codec in ["h264", "avc1"]:
-                v_map = "0:v:0"
                 extra_args = ["-c:v", "copy"]
             else:
-                v_map = "0:v:0"
-                extra_args = ["-c:v", "h264_videotoolbox", "-b:v", video_bitrate]
+                extra_args = build_h264_encode_args(video_bitrate, is_4k=is_4k)
 
         cmd = [
             "ffmpeg", "-y",
@@ -89,10 +107,10 @@ class VideoBuilder:
             "-b:a", audio_bitrate,
             "-ar", "48000",
             "-shortest",
-            str(out)
+            str(out),
         ]
         print(f"[VideoBuilder] Rendering dubbed video to: {out} (Video: {video_bitrate}, Audio: {audio_bitrate})")
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_checked(cmd, label="VideoBuilder.build_dubbed")
         return out
 
     @staticmethod
@@ -121,8 +139,12 @@ class VideoBuilder:
             "-disposition:v:1", "attached_pic",
             str(temp_out),
         ]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        temp_out.replace(final_out)
+        try:
+            run_checked(cmd, label="VideoBuilder.embed_cover_art")
+            temp_out.replace(final_out)
+        except Exception:
+            temp_out.unlink(missing_ok=True)
+            raise
         print(f"[VideoBuilder] Embedded cover art thumbnail into: {final_out}")
         return final_out
 
@@ -138,6 +160,7 @@ class VideoBuilder:
         overlay_x: int = None,
         overlay_y: int = None,
         mask_underlying: Optional[bool] = None,
+        resolution: Optional[str] = None,
     ) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -152,6 +175,10 @@ class VideoBuilder:
         audio_dur = a_info.duration
         video_dur = VideoBuilder._get_video_duration(video_path)
 
+        is_4k = resolution in ["4k", "2160p", "3840x2160"]
+        if is_4k and video_bitrate == "20000k":
+            video_bitrate = "40000k"
+
         blank_card_path = c_dir / "blank_card.png"
         if mask_underlying is None:
             use_blank_card = blank_card_path.exists()
@@ -161,20 +188,15 @@ class VideoBuilder:
         inputs = ["-i", str(video_path), "-i", str(audio_path)]
         filter_chains = []
 
-        # If audio is longer than video, retime/loop video so it never freezes
-        if audio_dur > video_dur:
-            ratio = (audio_dur + 0.15) / video_dur
-            if ratio <= 1.40:
-                # Retime video smoothly so background motion plays continuously without freezing
-                filter_chains.append(f"[0:v]setpts={ratio:.4f}*PTS[v_base]")
-            else:
-                filter_chains.append(f"[0:v]loop=loop=-1:size=32767:start=0[v_base]")
+        retime_only = _build_retime_chain(audio_dur, video_dur)
+        if retime_only:
+            filter_chains.append(f"[0:v]{retime_only}[v_base]")
             prev_v = "v_base"
         else:
             prev_v = "0:v"
 
         input_idx = 2
-        # Permanent blank card layer to eliminate ANY underlying English subtitle text
+        # Permanent blank card layer to eliminate ANY underlying foreign subtitle text
         if use_blank_card:
             inputs.extend(["-i", str(blank_card_path)])
             filter_chains.append(
@@ -191,12 +213,17 @@ class VideoBuilder:
             card_path = c_dir / card_filename
             inputs.extend(["-i", str(card_path)])
 
-            next_v = f"v{input_idx}" if i < total_cards - 1 else "vout"
+            is_final_card = i == total_cards - 1
+            next_v = "vout" if (is_final_card and not is_4k) else f"v{input_idx}"
             filter_chains.append(
                 f"[{prev_v}][{input_idx}:v]overlay={pos_x}:{pos_y}:enable='between(t,{start},{end})'[{next_v}]"
             )
             prev_v = next_v
             input_idx += 1
+
+        if is_4k:
+            filter_chains.append(f"[{prev_v}]scale=3840:2160:flags=lanczos[vout]")
+            prev_v = "vout"
 
         filter_complex = ";".join(filter_chains)
 
@@ -206,16 +233,15 @@ class VideoBuilder:
             "-filter_complex", filter_complex,
             "-map", f"[{prev_v}]",
             "-map", "1:a:0",
-            "-c:v", "h264_videotoolbox",
-            "-b:v", video_bitrate,
+            *build_h264_encode_args(video_bitrate, is_4k=is_4k),
             "-c:a", "aac",
             "-b:a", audio_bitrate,
             "-ar", "48000",
             "-shortest",
-            str(out)
+            str(out),
         ]
         print(f"[VideoBuilder] Rendering full video with subtitles to: {out}")
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_checked(cmd, label="VideoBuilder.build_full")
         return out
 
     @staticmethod
@@ -307,7 +333,11 @@ class VideoBuilder:
             "-vf", f"scale={width}:{height}",
             "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
         ]
-        raw = subprocess.check_output(cmd)
+        res = subprocess.run(cmd, capture_output=True)
+        if res.returncode != 0:
+            err = (res.stderr or b"").decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"[VideoBuilder.detect_video_flicker] ffmpeg failed (exit {res.returncode}):\n{err[-1200:]}")
+        raw = res.stdout
         frame_bytes = width * height * 3
         n_frames = len(raw) // frame_bytes
         if n_frames < 3:

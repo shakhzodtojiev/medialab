@@ -16,6 +16,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
 
+from src.media_utils import load_truetype_font, resolve_font_path, run_checked
+
 # Project root
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -24,8 +26,8 @@ ORANGE = (255, 140, 1)
 WHITE = (255, 255, 255)
 BLACK = (12, 12, 12)
 
-# Default system font on macOS
-DEFAULT_FONT_PATH = "/System/Library/Fonts/Supplemental/Arial Black.ttf"
+# Cross-platform headline font resolution
+DEFAULT_FONT_PATH = resolve_font_path(style="black") or "/System/Library/Fonts/Supplemental/Arial Black.ttf"
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 
@@ -95,7 +97,7 @@ class ThumbnailGenerator:
             "-q:v", "2",
             str(out),
         ]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_checked(cmd, label="ThumbnailGenerator.extract_frame")
         return out
 
     @staticmethod
@@ -239,6 +241,37 @@ class ThumbnailGenerator:
         raise FileNotFoundError(f"Could not download thumbnail from: {video_or_url}")
 
     @staticmethod
+    def derive_headline_lines(title: str) -> Tuple[str, str, str]:
+        """Split a job title or slug into 3 punchy uppercase headline lines."""
+        cleaned = title.replace("_", " ").replace("-", " ").strip().upper()
+        words = [w for w in cleaned.split() if w]
+        if not words:
+            return ("O'ZBEKCHA", "MAXSUS", "SON")
+        if len(words) == 1:
+            return (words[0], "O'ZBEK TILIDA", "TO'LIQ TAHLIL")
+        if len(words) == 2:
+            return (words[0], words[1], "O'ZBEK TILIDA")
+        third = max(1, len(words) // 3)
+        two_thirds = max(third + 1, (2 * len(words)) // 3)
+        return (
+            " ".join(words[:third]),
+            " ".join(words[third:two_thirds]),
+            " ".join(words[two_thirds:]),
+        )
+
+    @staticmethod
+    def _fit_font(text: str, preferred: Optional[str], start_size: int, max_width: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+        size = int(start_size)
+        font = load_truetype_font(size, preferred=preferred, style="black")
+        while size > 24:
+            font = load_truetype_font(size, preferred=preferred, style="black")
+            bb = font.getbbox(text)
+            if (bb[2] - bb[0]) <= max_width:
+                break
+            size -= 4
+        return font
+
+    @staticmethod
     def render_uzbek_thumbnail(
         base_image_path: str | Path,
         output_path: str | Path,
@@ -289,13 +322,9 @@ class ThumbnailGenerator:
         draw.rectangle([44, 246, 678, 344], fill=ORANGE)
 
         f_path = font_path or DEFAULT_FONT_PATH
-        if not Path(f_path).exists():
-            # Fallback to standard Arial Bold
-            f_path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-
-        f1 = ImageFont.truetype(f_path, f1_size)
-        f2 = ImageFont.truetype(f_path, f2_size)
-        f3 = ImageFont.truetype(f_path, f3_size)
+        f1 = ThumbnailGenerator._fit_font(text1, f_path, f1_size, 584)
+        f2 = ThumbnailGenerator._fit_font(text2, f_path, f2_size, 778)
+        f3 = ThumbnailGenerator._fit_font(text3, f_path, f3_size, 586)
 
         # Draw Box 1 (White on Orange)
         bb1 = f1.getbbox(text1)
@@ -367,8 +396,6 @@ class ThumbnailGenerator:
             )
 
         f_path = font_path or DEFAULT_FONT_PATH
-        if not Path(f_path).exists():
-            f_path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 
         if platform in ["instagram", "1:1", "square"]:
             target_w, target_h = 1080, 1080
@@ -405,9 +432,10 @@ class ThumbnailGenerator:
             raise ValueError(f"Unknown platform '{platform}'. Choose from: 'youtube', 'instagram', 'reels', 'feed'.")
 
         draw = ImageDraw.Draw(img)
-        f1 = ImageFont.truetype(f_path, font_s1)
-        f2 = ImageFont.truetype(f_path, font_s2)
-        f3 = ImageFont.truetype(f_path, font_s3)
+        max_plate_w = target_w - 148
+        f1 = ThumbnailGenerator._fit_font(text1, f_path, font_s1, max_plate_w)
+        f2 = ThumbnailGenerator._fit_font(text2, f_path, font_s2, max_plate_w)
+        f3 = ThumbnailGenerator._fit_font(text3, f_path, font_s3, max_plate_w)
 
         pad_x, pad_y = 24, 16
         curr_y = start_y

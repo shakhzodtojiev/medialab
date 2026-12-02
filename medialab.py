@@ -34,9 +34,12 @@ studio = RemotionStudioBridge
 def dub(
     video_path: str | Path,
     manifest_path: str | Path | None = None,
-    speaker: str = "donolik_sari",
+    speaker: str | None = None,
     output_path: str | Path | None = None,
     burn_subtitles: bool = False,
+    resolution: str | None = None,
+    clean_watermark: bool | None = None,
+    qc_check: bool = True,
 ) -> Path:
     """One-line video dubbing and localization entrypoint."""
     return run_pipeline(
@@ -45,6 +48,9 @@ def dub(
         speaker=speaker,
         output_path=output_path,
         burn_subtitles=burn_subtitles,
+        resolution=resolution,
+        clean_watermark=clean_watermark,
+        qc_check=qc_check,
     )
 
 

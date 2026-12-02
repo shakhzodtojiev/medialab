@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gc
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -20,17 +21,57 @@ import soundfile as sf
 
 from src.animation.audio_score import AmbientScoreGenerator
 from src.animation.engine import AnimationProject
-from src.animation.sfx import SFXCue, SFXGenerator
+from src.animation.sfx import SFXGenerator
 from src.animation.sfx_choreography import choreograph_timeline_sfx
-from src.animation.word_aligner import WordAligner, WordTiming
+from src.animation.word_aligner import WordAligner
 from src.audio_mixer import AudioMixer
 from src.config import OUTPUT_DIR, ROOT_DIR
+from src.media_utils import release_torch_memory
 from src.speaker_manager import SpeakerManager
 from src.uzbek_normalizer import UzbekNormalizer
 from src.video_builder import VideoBuilder
 
 STUDIO_DIR = ROOT_DIR / "studio"
 CHROME_MAC_PATH = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+
+def _recompute_scene_frames(scene_entries: List[Dict[str, Any]], fps: int) -> int:
+    """Keep scene 0 anchored at frame 0 with contiguous, gapless frame ranges."""
+    if not scene_entries:
+        return 0
+    running = 0
+    for idx, entry in enumerate(scene_entries):
+        entry["startFrame"] = running
+        entry["startSec"] = round(running / float(fps), 3)
+        dur_frames = max(fps, int(entry["durationFrames"]))
+        entry["durationFrames"] = dur_frames
+        running += dur_frames
+        entry["endSec"] = round(running / float(fps), 3)
+        if idx == 0:
+            entry["startFrame"] = 0
+    return running
+
+
+def _reproject_scene_words(
+    words: List[Dict[str, Any]],
+    orig_start: float,
+    orig_end: float,
+    act_start: float,
+    act_end: float,
+) -> None:
+    """Re-anchor word timings from pre-mix cursor span onto actual AudioMixer placement."""
+    if not words:
+        return
+    orig_dur = max(0.05, orig_end - orig_start)
+    act_dur = max(0.05, act_end - act_start)
+    scale = act_dur / orig_dur
+    for w in words:
+        ws = (float(w["start"]) - orig_start) * scale + act_start
+        we = (float(w["end"]) - orig_start) * scale + act_start
+        if we <= ws:
+            we = ws + 0.04
+        w["start"] = round(ws, 3)
+        w["end"] = round(we, 3)
 
 
 class RemotionStudioBridge:
@@ -46,7 +87,7 @@ class RemotionStudioBridge:
         sfx_gain: float = 0.85,
     ) -> Path:
         bg_data, sr = sf.read(str(bg_wav))
-        sfx_data, sfx_sr = sf.read(str(sfx_wav))
+        sfx_data, _sfx_sr = sf.read(str(sfx_wav))
         if bg_data.ndim == 1:
             bg_data = np.stack([bg_data, bg_data], axis=1)
         if sfx_data.ndim == 1:
@@ -71,10 +112,11 @@ class RemotionStudioBridge:
         vocal_volume: float = 1.60,
         timeline_output_path: Optional[str | Path] = None,
         studio_audio_path: Optional[str | Path] = None,
+        audio_public_rel: str = "audio/master_audio.wav",
     ) -> Tuple[Path, Dict[str, Any]]:
         """
         Synthesizes narration, extracts Whisper word timings + QC, builds SFX & ambient
-        audio bed, masters to EBU R128 (-14 LUFS), and exports studio/src/data/timeline.json.
+        audio bed, masters to EBU R128 (-14 LUFS), and exports isolated timeline payload JSON.
         """
         proj = AnimationProject.load(project) if isinstance(project, (str, Path)) else project
         job_dir = ROOT_DIR / "data" / "jobs" / proj.name
@@ -100,130 +142,137 @@ class RemotionStudioBridge:
                 cloner = NavoiyTTSEngine()
             return cloner, ref_wav, ref_prompt_text
 
-        cursor = 0.30
+        intro_pad_sec = 0.30
+        running_frame = 0
         timed_segments: List[Tuple[float, float, Path]] = []
+        orig_speech_bounds: List[Tuple[float, float]] = []
         scene_entries: List[Dict[str, Any]] = []
-        all_words: List[Dict[str, Any]] = []
 
-        for idx, scene in enumerate(proj.scenes):
-            seg_wav = navoiy_dir / f"scene_{idx:02d}_{scene.id}.wav"
-            clean_text = UzbekNormalizer.normalize(scene.narration)
-            caption_text = str(scene.visual.get("caption_text") or scene.narration)
+        try:
+            for idx, scene in enumerate(proj.scenes):
+                seg_wav = navoiy_dir / f"scene_{idx:02d}_{scene.id}.wav"
+                clean_text = UzbekNormalizer.normalize(scene.narration)
+                caption_text = str(scene.visual.get("caption_text") or scene.narration)
 
-            if use_tts:
-                candidate_seeds = [scene.seed] + [s for s in cls.QC_SEEDS if s != scene.seed]
-                need_synth = force_resynth or not seg_wav.exists()
-                words: List[WordTiming] = []
-                transcript = ""
-                speech_dur = scene.min_duration
+                speech_start = round((running_frame / float(fps)) + (intro_pad_sec if idx == 0 else 0.0), 3)
 
-                for attempt_idx, try_seed in enumerate(candidate_seeds):
-                    if need_synth or attempt_idx > 0:
-                        tts_engine, spk_wav, spk_prompt_text = _ensure_cloner()
-                        print(f"[RemotionBridge] Synthesizing beat {idx:02d} ({scene.id}, seed={try_seed}): {clean_text}")
-                        tts_engine.synthesize(
-                            text=clean_text,
-                            speaker_wav=spk_wav,
-                            output_path=seg_wav,
-                            emotion=scene.emotion,
-                            speed=scene.speed,
-                            seed=try_seed,
-                            prompt_text=spk_prompt_text,
-                        )
-                    raw_data, sr = sf.read(str(seg_wav))
-                    trimmed = AudioMixer.trim_silence(raw_data, sr)
-                    speech_dur = len(trimmed) / float(sr)
-                    internal_gaps = AudioMixer.find_internal_gaps(trimmed, sr, min_gap_sec=0.45)
-
-                    scene_start_tmp = round(cursor, 3)
-                    words, transcript = WordAligner.align_segment(
-                        seg_wav,
-                        canonical_text=caption_text,
-                        segment_start=scene_start_tmp,
-                        segment_end=scene_start_tmp + speech_dur,
+                if use_tts:
+                    tts_engine, spk_wav, spk_prompt_text = _ensure_cloner()
+                    _, words, _, speech_dur = tts_engine.synthesize_with_qc(
+                        text=clean_text,
+                        speaker_wav=spk_wav,
+                        output_path=seg_wav,
+                        caption_text=caption_text,
+                        segment_start=speech_start,
+                        emotion=scene.emotion,
+                        speed=scene.speed,
+                        seed=scene.seed,
+                        prompt_text=spk_prompt_text,
+                        overwrite=force_resynth,
                         use_whisper=use_whisper,
+                        seeds=cls.QC_SEEDS,
                     )
-                    if internal_gaps:
-                        msg = f"Abnormal internal silence gap detected: {internal_gaps}"
-                        print(f"[RemotionBridge] QC retry ({scene.id}, seed={try_seed}): {msg}")
-                        need_synth = True
-                        continue
-                    if not use_whisper or not transcript:
-                        break
-                    ok, msg = WordAligner.check_uzbek_qc(transcript, expected_text=clean_text)
-                    if ok:
-                        print(f"[RemotionBridge] Whisper QC OK ({scene.id}, seed={try_seed}): {transcript}")
-                        break
-                    print(f"[RemotionBridge] QC retry ({scene.id}, seed={try_seed}): {msg}")
-                    need_synth = True
-            else:
-                speech_dur = max(scene.min_duration, len(clean_text) / 14.0)
-                sr = 24000
-                sf.write(str(seg_wav), np.zeros(int(speech_dur * sr), dtype=np.float32), sr)
-                words = WordAligner.proportional_align(caption_text, round(cursor, 3), round(cursor + speech_dur, 3))
+                else:
+                    speech_dur = max(scene.min_duration, len(clean_text) / 14.0)
+                    sr = 24000
+                    sf.write(str(seg_wav), np.zeros(int(speech_dur * sr), dtype=np.float32), sr)
+                    words = WordAligner.proportional_align(
+                        caption_text, speech_start, round(speech_start + speech_dur, 3)
+                    )
 
-            scene_dur = max(scene.min_duration, speech_dur + scene.pause_after)
-            scene.start = round(cursor, 3)
-            scene.end = round(cursor + scene_dur, 3)
-            timed_segments.append((scene.start, scene.start + speech_dur, seg_wav))
+                speech_end = round(speech_start + speech_dur, 3)
+                timed_segments.append((speech_start, speech_end, seg_wav))
+                orig_speech_bounds.append((speech_start, speech_end))
 
-            # SFX cues are synthesized post-quantization via choreograph_timeline_sfx.
+                visual_start_sec = round(running_frame / float(fps), 3)
+                lead = intro_pad_sec if idx == 0 else 0.0
+                scene_dur = lead + max(scene.min_duration, speech_dur + scene.pause_after)
+                duration_frames = max(fps, int(round(scene_dur * fps)))
 
-            start_frame = int(round(scene.start * fps))
-            end_frame = int(round(scene.end * fps))
-            duration_frames = max(fps, end_frame - start_frame)
+                start_frame = running_frame
+                running_frame += duration_frames
+                visual_end_sec = round(running_frame / float(fps), 3)
 
-            word_dicts = [w.to_dict() for w in words]
-            all_words.extend(word_dicts)
+                scene.start = visual_start_sec
+                scene.end = visual_end_sec
 
-            scene_entries.append(
-                {
-                    "id": scene.id,
-                    "sceneType": scene.scene_type,
-                    "narration": scene.narration,
-                    "startSec": scene.start,
-                    "endSec": scene.end,
-                    "startFrame": start_frame,
-                    "durationFrames": duration_frames,
-                    "visual": scene.visual,
-                    "words": word_dicts,
-                }
-            )
-            cursor = scene.end
+                scene_entries.append(
+                    {
+                        "id": scene.id,
+                        "sceneType": scene.scene_type,
+                        "narration": scene.narration,
+                        "startSec": visual_start_sec,
+                        "endSec": visual_end_sec,
+                        "startFrame": start_frame,
+                        "durationFrames": duration_frames,
+                        "visual": scene.visual,
+                        "words": [w.to_dict() for w in words],
+                    }
+                )
+        finally:
+            # Release neural TTS & Whisper weights before launching Chrome for 4K Remotion render
+            if cloner is not None:
+                del cloner
+            WordAligner.unload()
+            release_torch_memory()
 
-        # Release neural TTS & Whisper weights before launching Chrome for 4K Remotion render
-        if cloner is not None:
-            del cloner
-        WordAligner.unload()
-        if "torch" in sys.modules:
-            import torch
+        total_frames = running_frame
+        total_duration = round(total_frames / float(fps), 3) if total_frames > 0 else 0.0
 
-            if hasattr(torch, "mps") and torch.backends.mps.is_available():
-                torch.mps.empty_cache()
-        gc.collect()
-
-        total_duration = round(cursor + 0.85, 3)
-        total_frames = int(round(total_duration * fps))
-
-        # Keep first scene starting cleanly at frame 0 (absorbing initial 0.30s intro breath)
-        if scene_entries:
-            first_end = scene_entries[0]["startFrame"] + scene_entries[0]["durationFrames"]
-            scene_entries[0]["startFrame"] = 0
-            scene_entries[0]["durationFrames"] = first_end
-            # Ensure contiguous frame coverage with zero gaps
-            running = 0
-            for entry in scene_entries:
-                entry["startFrame"] = running
-                running += entry["durationFrames"]
-            total_frames = running
-            total_duration = round(total_frames / float(fps), 3)
-
-        # Build audio stems and master mix
         vocal_track = mixed_dir / "vocals_master.wav"
         ambient_wav = mixed_dir / "ambient_score.wav"
         sfx_wav = mixed_dir / "sfx_track.wav"
         bed_wav = mixed_dir / "bed_plus_sfx.wav"
         master_audio = mixed_dir / "audio_master.wav"
+
+        if use_tts and scene_entries:
+            min_pause = min((s.pause_after for s in proj.scenes), default=0.18)
+            eff_min_gap = max(0.05, min(0.18, min_pause))
+            _, placements = AudioMixer.assemble_vocal_track_detailed(
+                timed_segments=timed_segments,
+                total_duration=total_duration,
+                output_path=vocal_track,
+                min_gap=eff_min_gap,
+                sequential=False,
+                tail_pad=0.10,
+            )
+            placed_by_idx = {seg_idx: (a_s, a_e) for seg_idx, a_s, a_e in placements}
+            running_frame = 0
+            for idx, entry in enumerate(scene_entries):
+                sc = proj.scenes[idx]
+                if idx in placed_by_idx:
+                    act_start, act_end = placed_by_idx[idx]
+                    orig_s, orig_e = orig_speech_bounds[idx]
+                    _reproject_scene_words(entry["words"], orig_s, orig_e, act_start, act_end)
+                    if idx > 0:
+                        target_start_frame = int(round(act_start * fps))
+                        extra_prev = target_start_frame - running_frame
+                        if extra_prev > 0:
+                            scene_entries[idx - 1]["durationFrames"] += extra_prev
+                            running_frame = target_start_frame
+                            prev_end = round(running_frame / float(fps), 3)
+                            scene_entries[idx - 1]["endSec"] = prev_end
+                            proj.scenes[idx - 1].end = prev_end
+
+                entry["startFrame"] = running_frame
+                entry["startSec"] = round(running_frame / float(fps), 3)
+                sc.start = entry["startSec"]
+
+                if idx in placed_by_idx:
+                    act_start, act_end = placed_by_idx[idx]
+                    min_end = (act_start + sc.min_duration) if idx == 0 else (entry["startSec"] + sc.min_duration)
+                    target_end = max(min_end, act_end + sc.pause_after)
+                    dur_frames = max(fps, int(round((target_end - entry["startSec"]) * fps)))
+                else:
+                    dur_frames = max(fps, int(entry["durationFrames"]))
+
+                entry["durationFrames"] = dur_frames
+                running_frame += dur_frames
+                entry["endSec"] = round(running_frame / float(fps), 3)
+                sc.end = entry["endSec"]
+
+            total_frames = _recompute_scene_frames(scene_entries, fps)
+            total_duration = round(total_frames / float(fps), 3)
 
         AmbientScoreGenerator.generate(total_duration + 0.5, ambient_wav)
         sfx_cues = choreograph_timeline_sfx(
@@ -235,13 +284,6 @@ class RemotionStudioBridge:
         cls._mix_bg_and_sfx(ambient_wav, sfx_wav, bed_wav, sfx_gain=0.90)
 
         if use_tts:
-            AudioMixer.assemble_vocal_track(
-                timed_segments=timed_segments,
-                total_duration=total_duration,
-                output_path=vocal_track,
-                min_gap=0.18,
-                sequential=False,
-            )
             AudioMixer.mix(
                 background_music_path=ambient_wav,
                 vocal_track_path=vocal_track,
@@ -250,12 +292,27 @@ class RemotionStudioBridge:
                 vocal_volume=vocal_volume,
                 sfx_track_path=sfx_wav,
                 sfx_volume=0.88,
+                target_duration=total_duration,
             )
+            master_dur = sf.info(str(master_audio)).duration
+            if master_dur > total_duration + (1.0 / fps) and scene_entries:
+                extra_frames = int(math.ceil((master_dur - total_duration) * fps))
+                scene_entries[-1]["durationFrames"] += extra_frames
+                total_frames = _recompute_scene_frames(scene_entries, fps)
+                total_duration = round(total_frames / float(fps), 3)
+                proj.scenes[-1].end = total_duration
         else:
             shutil.copy2(bed_wav, master_audio)
 
-        # Copy master audio into studio/public/audio/master_audio.wav for Remotion staticFile()
-        studio_audio = Path(studio_audio_path) if studio_audio_path else (STUDIO_DIR / "public" / "audio" / "master_audio.wav")
+        all_words: List[Dict[str, Any]] = []
+        for entry in scene_entries:
+            all_words.extend(entry.get("words", []))
+
+        studio_audio = (
+            Path(studio_audio_path)
+            if studio_audio_path
+            else (STUDIO_DIR / "public" / audio_public_rel)
+        )
         studio_audio.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(master_audio, studio_audio)
 
@@ -265,7 +322,7 @@ class RemotionStudioBridge:
             "fps": fps,
             "totalDurationSec": total_duration,
             "totalFrames": total_frames,
-            "audioFile": "audio/master_audio.wav",
+            "audioFile": audio_public_rel,
             "theme": proj.theme,
             "scenes": scene_entries,
             "sfxCues": [
@@ -281,7 +338,11 @@ class RemotionStudioBridge:
             "words": all_words,
         }
 
-        timeline_json = Path(timeline_output_path) if timeline_output_path else (STUDIO_DIR / "src" / "data" / "timeline.json")
+        timeline_json = (
+            Path(timeline_output_path)
+            if timeline_output_path
+            else (job_dir / "timeline.json")
+        )
         timeline_json.parent.mkdir(parents=True, exist_ok=True)
         with open(timeline_json, "w", encoding="utf-8") as f:
             json.dump(timeline_payload, f, ensure_ascii=False, indent=2)
@@ -310,6 +371,7 @@ class RemotionStudioBridge:
         gl: Optional[str] = None,
         concurrency: Optional[int] = None,
         verify_flicker: bool = True,
+        props_file: Optional[str | Path] = None,
     ) -> Path:
         """Executes npx remotion render inside studio/ with safe capture & flicker verification."""
         out = Path(output_path).resolve() if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4").resolve()
@@ -341,6 +403,8 @@ class RemotionStudioBridge:
                 cmd.extend(["--gl", run_gl])
             if run_concurrency is not None:
                 cmd.extend(["--concurrency", str(run_concurrency)])
+            if props_file is not None:
+                cmd.extend(["--props", str(Path(props_file).resolve())])
             cmd.extend(cls._remotion_browser_args())
 
             print(
@@ -369,8 +433,9 @@ class RemotionStudioBridge:
         output_path: Optional[str | Path] = None,
         composition_id: str = "ViralThumbnail4K",
         gl: Optional[str] = None,
+        props_file: Optional[str | Path] = None,
     ) -> Path:
-        """Renders the 4K high-contrast React/SVG or 3D Three.js thumbnail composition."""
+        """Renders the 4K high-contrast React/SVG thumbnail composition."""
         out = Path(output_path).resolve() if output_path else (OUTPUT_DIR / "thumbnail.jpg").resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
         eff_gl = gl if gl is not None else cls._default_gl()
@@ -385,6 +450,8 @@ class RemotionStudioBridge:
         ]
         if eff_gl:
             cmd.extend(["--gl", eff_gl])
+        if props_file is not None:
+            cmd.extend(["--props", str(Path(props_file).resolve())])
         cmd.extend(cls._remotion_browser_args())
 
         print(f"[RemotionBridge] Rendering 4K thumbnail {composition_id} -> {out}...")
@@ -403,13 +470,28 @@ class RemotionStudioBridge:
         use_whisper: bool = True,
         force_resynth: bool = False,
     ) -> Path:
-        """Full end-to-end 2D realistic documentary motion-graphics pipeline."""
-        cls.prepare_timeline(
-            project=project,
+        """Full end-to-end 2D realistic documentary motion-graphics pipeline (job-isolated via --props)."""
+        proj = AnimationProject.load(project) if isinstance(project, (str, Path)) else project
+        job_dir = ROOT_DIR / "data" / "jobs" / proj.name
+        job_dir.mkdir(parents=True, exist_ok=True)
+
+        audio_rel = f"audio/{proj.name}_master.wav"
+        studio_audio = STUDIO_DIR / "public" / audio_rel
+        job_timeline = job_dir / "timeline.json"
+
+        _, payload = cls.prepare_timeline(
+            project=proj,
             use_tts=use_tts,
             use_whisper=use_whisper,
             force_resynth=force_resynth,
+            timeline_output_path=job_timeline,
+            studio_audio_path=studio_audio,
+            audio_public_rel=audio_rel,
         )
+
+        props_file = job_dir / "remotion_props.json"
+        with open(props_file, "w", encoding="utf-8") as f:
+            json.dump({"timeline": payload, "showCaptions": False}, f, ensure_ascii=False, indent=2)
 
         is_reels = video_format.lower() in ("reels", "shorts", "9:16", "vertical")
         comp_id = "ViralShorts9x16" if is_reels else "ViralExplainer16x9"
@@ -418,8 +500,22 @@ class RemotionStudioBridge:
         out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
         out_thumb = Path(thumbnail_path) if thumbnail_path else (OUTPUT_DIR / "thumbnail.jpg")
 
-        cls.render_remotion(composition_id=comp_id, output_path=out_video, scale=scale)
-        cls.render_thumbnail_still(output_path=out_thumb, composition_id="ViralThumbnail4K")
+        try:
+            cls.render_remotion(
+                composition_id=comp_id,
+                output_path=out_video,
+                scale=scale,
+                props_file=props_file,
+            )
+            cls.render_thumbnail_still(
+                output_path=out_thumb,
+                composition_id="ViralThumbnail4K",
+                props_file=props_file,
+            )
+        finally:
+            studio_audio.unlink(missing_ok=True)
+
         VideoBuilder.embed_cover_art(out_video, out_thumb)
-        VideoBuilder.enforce_single_output_dir(OUTPUT_DIR, out_video, out_thumb)
+        if out_video.resolve().parent == OUTPUT_DIR.resolve():
+            VideoBuilder.enforce_single_output_dir(OUTPUT_DIR, out_video, out_thumb)
         return out_video

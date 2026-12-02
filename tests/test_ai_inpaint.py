@@ -7,7 +7,7 @@ from src.ai_inpaint import AIWatermarkRemover, NATIVE_X0, NATIVE_Y0, NATIVE_X1, 
 def test_ai_watermark_remover_init():
     remover = AIWatermarkRemover()
     assert remover.model is not None
-    assert remover.device.type in ["mps", "cpu"]
+    assert remover.device.type in ["cuda", "mps", "cpu"]
     assert remover.mask_np.shape == (160, 768)
 
 def test_inpaint_single_frame_native():

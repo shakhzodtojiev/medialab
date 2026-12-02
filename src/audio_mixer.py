@@ -1,10 +1,10 @@
-import subprocess
 import math
 from pathlib import Path
 import numpy as np
 import scipy.signal
 import soundfile as sf
 from src.config import MIXED_DIR
+from src.media_utils import run_checked
 
 class AudioMixer:
     """Assembles synchronized vocal tracks and mixes them with background music."""
@@ -115,7 +115,7 @@ class AudioMixer:
         return trimmed
 
     @staticmethod
-    def assemble_vocal_track(
+    def assemble_vocal_track_detailed(
         timed_segments: list,
         total_duration: float,
         output_path: str | Path,
@@ -123,8 +123,11 @@ class AudioMixer:
         min_gap: float = 0.20,
         pitch_shift_semitones: float = 0.0,
         target_rms_db: float = -18.5,
-        sequential: bool = True
-    ) -> Path:
+        sequential: bool = True,
+        strict_anchor: bool = False,
+        tail_pad: float = 0.8,
+    ) -> tuple[Path, list[tuple[int, float, float]]]:
+        """Assemble synchronized vocal track and return (output_path, [(seg_idx, act_start, act_end)])."""
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -181,24 +184,45 @@ class AudioMixer:
                     trimmed = ps(t).squeeze().detach().numpy()
 
             dur_sec = len(trimmed) / sample_rate
-            if i == 0:
+            if not processed:
                 act_start = max(0.12, start_sec)
+            elif sequential:
+                act_start = cur_pos + min_gap
             else:
-                act_start = cur_pos + min_gap if sequential else max(start_sec, cur_pos + min_gap)
+                # Rule 3 Frame Anchor Lock: keep exact scene anchor unless previous speech overlaps it
+                min_clear_gap = 0.04
+                if start_sec >= cur_pos + min_clear_gap:
+                    act_start = start_sec
+                else:
+                    print(
+                        f"[AudioMixer] ADR Warning: Seg {i:2d} anchor {start_sec:.2f}s overlapped "
+                        f"by previous segment ending at {cur_pos:.2f}s."
+                    )
+                    if strict_anchor:
+                        act_start = max(0.12, start_sec)
+                    else:
+                        act_start = cur_pos + min(min_gap, 0.08)
+
             act_end = act_start + dur_sec
+            if not sequential and end_sec > start_sec and act_end > end_sec + 0.08:
+                print(
+                    f"[AudioMixer] ADR Warning: Seg {i:2d} exceeded scene end "
+                    f"({act_end:.2f}s > {end_sec:.2f}s)."
+                )
             cur_pos = act_end
-            processed.append((act_start, act_end, dur_sec, trimmed))
+            processed.append((i, act_start, act_end, dur_sec, trimmed))
 
         # Dynamically size the master vocal track so no words are ever truncated
-        final_end = processed[-1][1] if processed else total_duration
-        effective_duration = max(total_duration, final_end + 0.8)
+        final_end = processed[-1][2] if processed else total_duration
+        effective_duration = max(total_duration, final_end + max(0.05, float(tail_pad)))
         total_samples = int(effective_duration * sample_rate)
         master_audio = np.zeros(total_samples, dtype=np.float32)
 
         prev_end = 0.0
-        for i, (act_start, act_end, dur_sec, trimmed) in enumerate(processed):
-            pause_before = act_start - prev_end if i > 0 else act_start
-            print(f"[AudioMixer] Seg {i:2d}: placed at {act_start:5.2f}s - {act_end:5.2f}s "
+        placements: list[tuple[int, float, float]] = []
+        for idx_p, (seg_idx, act_start, act_end, dur_sec, trimmed) in enumerate(processed):
+            pause_before = act_start - prev_end if idx_p > 0 else act_start
+            print(f"[AudioMixer] Seg {seg_idx:2d}: placed at {act_start:5.2f}s - {act_end:5.2f}s "
                   f"(dur: {dur_sec:4.2f}s, pause before: {pause_before:4.2f}s)")
 
             start_sample = int(act_start * sample_rate)
@@ -209,6 +233,7 @@ class AudioMixer:
                 avail = len(master_audio) - start_sample
                 master_audio[start_sample:] += trimmed[:avail]
             prev_end = act_end
+            placements.append((seg_idx, round(act_start, 3), round(act_end, 3)))
 
         # Add ultra-subtle warm studio room tone (-64 dBFS) across track so silent pauses sound natural
         rng = np.random.default_rng(1986)
@@ -221,6 +246,33 @@ class AudioMixer:
         # Write master vocal track as broadcast-quality 24-bit / 48kHz WAV
         sf.write(str(out), master_audio, sample_rate, subtype="PCM_24")
         print(f"[AudioMixer] Assembled master vocal track: {out} ({effective_duration:.2f}s, {sample_rate}Hz)")
+        return out, placements
+
+    @staticmethod
+    def assemble_vocal_track(
+        timed_segments: list,
+        total_duration: float,
+        output_path: str | Path,
+        sample_rate: int = 48000,
+        min_gap: float = 0.20,
+        pitch_shift_semitones: float = 0.0,
+        target_rms_db: float = -18.5,
+        sequential: bool = True,
+        strict_anchor: bool = False,
+        tail_pad: float = 0.8,
+    ) -> Path:
+        out, _ = AudioMixer.assemble_vocal_track_detailed(
+            timed_segments=timed_segments,
+            total_duration=total_duration,
+            output_path=output_path,
+            sample_rate=sample_rate,
+            min_gap=min_gap,
+            pitch_shift_semitones=pitch_shift_semitones,
+            target_rms_db=target_rms_db,
+            sequential=sequential,
+            strict_anchor=strict_anchor,
+            tail_pad=tail_pad,
+        )
         return out
 
     @staticmethod
@@ -268,6 +320,7 @@ class AudioMixer:
         vocal_volume: float = 1.55,
         sfx_track_path: str | Path | None = None,
         sfx_volume: float = 0.85,
+        target_duration: float | None = None,
     ) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -298,6 +351,10 @@ class AudioMixer:
         # Probe vocal duration to ensure music covers the full speech and fades gracefully
         v_info = sf.info(str(vocal_track_path))
         v_dur = v_info.duration
+        mix_dur = max(v_dur, float(target_duration)) if target_duration is not None else (v_dur + 0.8)
+        fade_dur = 1.2 if target_duration is not None else 2.0
+        fade_start = max(0.0, mix_dur - fade_dur)
+        post_trim = f",atrim=0:{mix_dur:.4f},asetpts=PTS-STARTPTS" if target_duration is not None else ""
 
         # Dynamic sidechain compression ducking + EBU R128 Loudness Normalization (-14 LUFS):
         # We split the mastered vocals into two streams: one for sidechain ducking the ambient bed,
@@ -311,23 +368,23 @@ class AudioMixer:
             cmd.extend(["-i", str(sfx_track_path)])
             mix_filter = (
                 f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
-                f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
+                f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{mix_dur:.4f},afade=t=out:st={fade_start:.4f}:d={fade_dur}[bg_looped];"
                 f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
                 f"[bg_ducked]volume={bg_volume}[bg];"
-                f"[2:a]atrim=0:{v_dur + 0.8},volume={sfx_volume}[sfx];"
+                f"[2:a]atrim=0:{mix_dur:.4f},volume={sfx_volume}[sfx];"
                 f"[bg][vox_mix][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
                 f"alimiter=limit=-0.8dB:attack=2:release=40:asc=1,"
-                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
+                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0{post_trim},"
                 f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
             )
         else:
             mix_filter = (
                 f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
-                f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
+                f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{mix_dur:.4f},afade=t=out:st={fade_start:.4f}:d={fade_dur}[bg_looped];"
                 f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
                 f"[bg_ducked]volume={bg_volume}[bg];"
                 f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:weights=1 1,"
-                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
+                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0{post_trim},"
                 f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
             )
 
@@ -338,5 +395,5 @@ class AudioMixer:
             str(out)
         ])
         print(f"[AudioMixer] Mixing background score and mastered vocals into: {out}")
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_checked(cmd, label="AudioMixer.mix")
         return out

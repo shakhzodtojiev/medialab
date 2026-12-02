@@ -15,6 +15,7 @@ from typing import List, Optional
 import torch
 
 from src.manifest import JobManifest, SpeechSegment
+from src.media_utils import release_torch_memory
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -28,8 +29,12 @@ class AudioTranscriber:
         self.model_size = model_size
         if device:
             self.device = device
+        elif torch.cuda.is_available():
+            self.device = "cuda"
+        elif torch.backends.mps.is_available():
+            self.device = "mps"
         else:
-            self.device = "mps" if torch.backends.mps.is_available() else "cpu"
+            self.device = "cpu"
 
         print(f"[AudioTranscriber] Loading Whisper ({model_size}) on {self.device}...")
         self.model = whisper.load_model(model_size, device=self.device)
@@ -98,6 +103,8 @@ class AudioTranscriber:
         speaker: str = "donolik_sari",
         transcribe: bool = True,
         whisper_model: str = "tiny",
+        language: Optional[str] = None,
+        clean_watermark: bool = False,
     ) -> JobManifest:
         """
         One-stop helper: probes video, transcribes dialogue, and writes a complete,
@@ -119,7 +126,7 @@ class AudioTranscriber:
             input_video=rel_vid,
             speaker=speaker,
             default_emotion="calm",
-            clean_watermark=False,
+            clean_watermark=clean_watermark,
             layout=layout.to_dict(),
             speech_segments=[],
             subtitle_cards=[],
@@ -127,9 +134,13 @@ class AudioTranscriber:
 
         if transcribe:
             transcriber = cls(model_size=whisper_model)
-            manifest.speech_segments = transcriber.transcribe(v_path)
-            # Pre-generate subtitle cards with source text placeholders
-            manifest.auto_generate_subtitle_cards()
+            try:
+                manifest.speech_segments = transcriber.transcribe(v_path, language=language)
+                # Pre-generate subtitle cards with source text placeholders
+                manifest.auto_generate_subtitle_cards()
+            finally:
+                del transcriber
+                release_torch_memory()
 
         manifest.save(manifest_output_path)
         print(f"[AudioTranscriber] Job manifest template successfully created at: {manifest_output_path}")

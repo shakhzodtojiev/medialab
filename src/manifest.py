@@ -86,7 +86,9 @@ class JobManifest:
     default_emotion: str = "calm"
     clean_watermark: bool = False
     watermark_bbox: Optional[list[int]] = None
+    watermark_mask: Optional[str] = None
     layout: Optional[Dict[str, Any]] = None
+    thumbnail: Optional[Dict[str, Any]] = None
     speech_segments: List[SpeechSegment] = field(default_factory=list)
     subtitle_cards: List[SubtitleCard] = field(default_factory=list)
 
@@ -107,8 +109,12 @@ class JobManifest:
         }
         if self.watermark_bbox:
             res["watermark_bbox"] = self.watermark_bbox
+        if self.watermark_mask:
+            res["watermark_mask"] = self.watermark_mask
         if self.layout:
             res["layout"] = self.layout
+        if self.thumbnail:
+            res["thumbnail"] = self.thumbnail
         res["speech_segments"] = [s.to_dict() for s in self.speech_segments]
         res["subtitle_cards"] = [c.to_dict() for c in self.subtitle_cards]
         return res
@@ -141,7 +147,9 @@ class JobManifest:
             default_emotion=data.get("default_emotion", "calm"),
             clean_watermark=bool(data.get("clean_watermark", False)),
             watermark_bbox=data.get("watermark_bbox"),
+            watermark_mask=data.get("watermark_mask"),
             layout=data.get("layout"),
+            thumbnail=data.get("thumbnail"),
             speech_segments=speech_segments,
             subtitle_cards=subtitle_cards,
         )

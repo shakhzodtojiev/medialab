@@ -213,10 +213,10 @@ export const HookScene: React.FC<SceneProps> = ({ scene, themeName }) => {
             </div>
             <div>
               <div style={{ fontSize: 12, fontWeight: 850, color: "#fb7185", letterSpacing: "0.08em" }}>
-                YURAK TIZIMI
+                {v.heart_tag || "YURAK TIZIMI"}
               </div>
               <div style={{ fontFamily: "monospace", fontSize: 16, fontWeight: 900, color: "#ffffff" }}>
-                010110 · ALGORITM
+                {v.heart_title || "010110 · ALGORITM"}
               </div>
             </div>
           </div>
@@ -268,17 +268,19 @@ export const HookScene: React.FC<SceneProps> = ({ scene, themeName }) => {
             <div style={{ fontFamily: "monospace", fontSize: 42, fontWeight: 950, color: "#fbbf24" }}>
               {yearVal}-YIL
             </div>
-            <div style={{ fontSize: 26, fontWeight: 900, color: "#ffffff" }}>XORAZM · IX ASR</div>
+            <div style={{ fontSize: 26, fontWeight: 900, color: "#ffffff" }}>
+              {origin.title || "XORAZM · IX ASR"}
+            </div>
             <div style={{ fontSize: 15, color: "#cbd5e1", marginTop: 4 }}>
-              1200+ yil oldin yaratilgan mantiqiy asos
+              {origin.subtitle || "1200+ yil oldin yaratilgan mantiqiy asos"}
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
             <span style={{ padding: "5px 12px", borderRadius: 99, border: "1px solid #fbbf24", color: "#fbbf24", fontSize: 13, fontWeight: 700 }}>
-              780–850 yillar
+              {origin.era_badge || "780–850 yillar"}
             </span>
             <span style={{ padding: "5px 12px", borderRadius: 99, border: "1px solid #38bdf8", color: "#7dd3fc", fontSize: 13, fontWeight: 700 }}>
-              Xiva / Bag'dod
+              {origin.place_badge || "Xiva / Bag'dod"}
             </span>
           </div>
         </div>
@@ -1063,8 +1065,12 @@ export const ModernAppsScene: React.FC<SceneProps> = ({ scene, themeName }) => {
   const f2 = interpolate(p, [0.66, 0.76, 1], [0, 1, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
 
   const routeDash = interpolate(p, [0.04, 0.44], [290, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.quad) });
-  const queryLen = Math.floor(interpolate(p, [0.42, 0.68], [0, 17], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
-  const queryStr = "Al-Xorazmiy siri".slice(0, queryLen);
+  const searchFull = String(v.search_query || "Al-Xorazmiy siri");
+  const queryLen = Math.floor(interpolate(p, [0.42, 0.68], [0, searchFull.length + 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const queryStr = searchFull.slice(0, queryLen);
+  const searchPlaceholder = String(v.search_placeholder || (v.search_query ? "..." : "Algoritm..."));
+  const searchResultTitle = String(v.search_result_title || "1. Al-Xorazmiy va Algoritmlar");
+  const searchResultDesc = String(v.search_result_desc || "100 mlrd+ indeksli sahifa ichidan");
   const aiPulse = 0.55 + 0.45 * Math.sin(frame * 0.16);
 
   return (
@@ -1178,11 +1184,11 @@ export const ModernAppsScene: React.FC<SceneProps> = ({ scene, themeName }) => {
               }}
             >
               <Search size={19} color="#fbbf24" />
-              <span>{queryStr || "Algoritm..."}</span>
+              <span>{queryStr || searchPlaceholder}</span>
             </div>
             <div style={{ padding: "10px 14px", borderRadius: 12, backgroundColor: "rgba(56,189,248,0.14)", border: "1px solid rgba(56,189,248,0.4)" }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: "#7dd3fc" }}>1. Al-Xorazmiy va Algoritmlar</div>
-              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>100 mlrd+ indeksli sahifa ichidan</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#7dd3fc" }}>{searchResultTitle}</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{searchResultDesc}</div>
             </div>
             <div style={{ height: 14, borderRadius: 6, backgroundColor: "rgba(148,163,184,0.2)", width: "78%" }} />
           </div>

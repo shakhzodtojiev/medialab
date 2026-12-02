@@ -3,6 +3,7 @@ import sys
 import shutil
 from pathlib import Path
 from src.config import STEMS_DIR
+from src.media_utils import run_checked
 
 class VocalSeparator:
     """Separates vocal and background music stems using Meta Demucs AI."""
@@ -30,7 +31,7 @@ class VocalSeparator:
             str(video_or_audio_path)
         ]
         print(f"[VocalSeparator] Running Demucs on: {video_or_audio_path}")
-        subprocess.run(cmd, check=True)
+        run_checked(cmd, label="VocalSeparator.separate")
 
         input_stem = Path(video_or_audio_path).stem
         demucs_res = out_path / "demucs_temp" / "htdemucs" / input_stem
@@ -60,6 +61,6 @@ class VocalSeparator:
             "-ac", "1",
             str(out)
         ]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_checked(cmd, label="VocalSeparator.extract_reference_clip")
         print(f"[VocalSeparator] Reference speaker clip extracted to: {out}")
         return out

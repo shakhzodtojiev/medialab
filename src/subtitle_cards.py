@@ -8,6 +8,7 @@ from src.config import (
     CARD_BORDER_COLOR, CARD_BG_COLOR, CARD_TEXT_COLOR,
     CARD_FONT_PATH, SUBTITLES_DIR, SUBTITLE_CARDS_DATA
 )
+from src.media_utils import load_truetype_font
 
 class SubtitleCardRenderer:
     """Renders pixel-perfect subtitle cards matching the aesthetic of the video."""
@@ -78,8 +79,9 @@ class SubtitleCardRenderer:
             # Dynamic font scaling to guarantee zero overflow
             font_size = self.base_font_size if len(lines) == 1 else max(24, int(self.base_font_size * 0.85))
             min_font_size = max(18, int(self.base_font_size * 0.55))
+            font = load_truetype_font(font_size, preferred=self.font_path, style="bold")
             while font_size >= min_font_size:
-                font = ImageFont.truetype(self.font_path, font_size)
+                font = load_truetype_font(font_size, preferred=self.font_path, style="bold")
                 widths = [draw.textbbox((0, 0), line, font=font)[2] - draw.textbbox((0, 0), line, font=font)[0] for line in lines]
                 if max(widths) <= max_avail_w:
                     break

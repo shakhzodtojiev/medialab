@@ -34,6 +34,7 @@ from src.config import (
     VOICES_DIR,
     DEFAULT_INPUT_VIDEO,
 )
+from src.media_utils import run_checked
 
 
 def slugify_speaker_id(text: str) -> str:
@@ -207,14 +208,38 @@ class SpeakerManager:
         return speakers
 
     @classmethod
-    def _save_registry(cls, speakers: Dict[str, SpeakerProfile], default_id: str = DEFAULT_SPEAKER):
+    def _get_default_speaker_id(cls) -> str:
+        if cls.REGISTRY_FILE.exists():
+            try:
+                with open(cls.REGISTRY_FILE, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                val = data.get("default_speaker")
+                if isinstance(val, str) and val.strip():
+                    return val.strip()
+            except Exception:
+                pass
+        return DEFAULT_SPEAKER
+
+    @classmethod
+    def _save_registry(cls, speakers: Dict[str, SpeakerProfile], default_id: Optional[str] = None):
         cls.VOICES_DIR.mkdir(parents=True, exist_ok=True)
+        resolved_default = default_id or cls._get_default_speaker_id()
+        if resolved_default not in speakers and speakers:
+            resolved_default = DEFAULT_SPEAKER if DEFAULT_SPEAKER in speakers else next(iter(speakers))
         payload = {
-            "default_speaker": default_id,
+            "default_speaker": resolved_default,
             "speakers": {k: v.to_dict() for k, v in speakers.items()},
         }
         with open(cls.REGISTRY_FILE, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, ensure_ascii=False)
+
+    @classmethod
+    def set_default_speaker(cls, name_or_id: str) -> SpeakerProfile:
+        """Persist a registered speaker as the default voice profile."""
+        speakers = cls._ensure_initialized()
+        profile = cls.get_speaker(name_or_id)
+        cls._save_registry(speakers, default_id=profile.id)
+        return profile
 
     @classmethod
     def list_speakers(cls) -> List[SpeakerProfile]:
@@ -230,7 +255,7 @@ class SpeakerManager:
         """
         speakers = cls._ensure_initialized()
         if not name_or_id or name_or_id.strip() == "":
-            name_or_id = DEFAULT_SPEAKER
+            name_or_id = cls._get_default_speaker_id()
 
         query = name_or_id.strip()
         slug = slugify_speaker_id(query)
@@ -278,7 +303,20 @@ class SpeakerManager:
         Converts input audio to 24kHz mono PCM WAV, trims silence,
         normalizes volume, and guarantees optimal prompt audio quality.
         """
-        data, sr = sf.read(str(input_audio))
+        try:
+            data, sr = sf.read(str(input_audio))
+        except Exception:
+            import tempfile
+            with tempfile.TemporaryDirectory(prefix="medialab_voice_") as tmp_dir:
+                decoded_wav = Path(tmp_dir) / "decoded.wav"
+                run_checked(
+                    [
+                        "ffmpeg", "-y", "-i", str(input_audio),
+                        "-ar", str(target_sr), "-ac", "1", str(decoded_wav),
+                    ],
+                    label="SpeakerManager.decode_audio",
+                )
+                data, sr = sf.read(str(decoded_wav))
         if data.ndim > 1:
             data = data.mean(axis=1)
 
@@ -317,15 +355,36 @@ class SpeakerManager:
         return duration, sr
 
     @classmethod
+    def transcribe_prompt(
+        cls,
+        audio_path: str | Path,
+        model_size: str = "tiny",
+        language: Optional[str] = None,
+    ) -> str:
+        """Transcribe reference speech via Whisper to populate prompt_text for zero-shot mode."""
+        from src.transcriber import AudioTranscriber
+
+        transcriber = AudioTranscriber(model_size=model_size)
+        try:
+            segs = transcriber.transcribe(audio_path, language=language)
+            return " ".join(s.source_text.strip() for s in segs if s.source_text.strip()).strip()
+        finally:
+            del transcriber
+
+    @classmethod
     def register_speaker(
         cls,
         name: str,
         audio_path: str | Path,
         speaker_id: Optional[str] = None,
         description: str = "",
+        prompt_text: str = "",
         default_emotion: str = "calm",
         engine: str = "navoiy",
         overwrite: bool = True,
+        auto_transcribe: bool = False,
+        whisper_model: str = "tiny",
+        language: Optional[str] = None,
     ) -> SpeakerProfile:
         """
         Registers a new speaker voice into the profile library.
@@ -335,6 +394,8 @@ class SpeakerManager:
         sid = slugify_speaker_id(speaker_id or name)
         if not sid:
             raise ValueError(f"Noto'g'ri spiker ID: '{speaker_id or name}'")
+        if not overwrite and sid in speakers:
+            raise FileExistsError(f"Spiker ID '{sid}' allaqachon mavjud (overwrite=False).")
 
         src_audio = Path(audio_path)
         if not src_audio.exists():
@@ -349,13 +410,27 @@ class SpeakerManager:
         if duration < 1.5:
             print(f"[SpeakerManager] Warning: Audio duration ({duration:.2f}s) is very short. 4-10s recommended.")
 
-        rel_path = str(target_wav.relative_to(ROOT_DIR))
+        resolved_prompt = prompt_text.strip()
+        if not resolved_prompt and auto_transcribe:
+            try:
+                resolved_prompt = cls.transcribe_prompt(
+                    target_wav, model_size=whisper_model, language=language
+                )
+            except Exception as exc:
+                print(f"[SpeakerManager] Warning: Could not auto-transcribe prompt_text: {exc}")
+
+        rel_path = (
+            str(target_wav.relative_to(ROOT_DIR))
+            if target_wav.is_relative_to(ROOT_DIR)
+            else str(target_wav)
+        )
 
         profile = SpeakerProfile(
             id=sid,
             name=name.strip(),
             audio_path=rel_path,
             description=description.strip(),
+            prompt_text=resolved_prompt,
             default_emotion=default_emotion.strip(),
             engine=engine.strip(),
             duration=round(duration, 2),
@@ -378,7 +453,11 @@ class SpeakerManager:
         start_sec: float = 0.0,
         duration_sec: float = 6.0,
         description: str = "",
+        prompt_text: str = "",
         default_emotion: str = "calm",
+        auto_transcribe: bool = False,
+        whisper_model: str = "tiny",
+        language: Optional[str] = None,
     ) -> SpeakerProfile:
         """
         Extracts vocal audio from a video, isolates speech, and registers a new speaker profile.
@@ -390,30 +469,35 @@ class SpeakerManager:
             raise FileNotFoundError(f"Video fayl topilmadi: {v_path}")
 
         sid = slugify_speaker_id(speaker_id or name)
+        if not sid:
+            raise ValueError(f"Noto'g'ri spiker ID: '{speaker_id or name}'")
         temp_dir = cls.VOICES_DIR / ".temp" / sid
         temp_dir.mkdir(parents=True, exist_ok=True)
 
-        print(f"[SpeakerManager] Videodan vokal ajratilmoqda: {v_path.name}...")
-        no_vocals, vocals = VocalSeparator.separate(v_path, temp_dir)
-
-        temp_ref = temp_dir / "extracted_clip.wav"
-        VocalSeparator.extract_reference_clip(vocals, start_sec, duration_sec, temp_ref)
-
-        profile = cls.register_speaker(
-            name=name,
-            audio_path=temp_ref,
-            speaker_id=sid,
-            description=description or f"Videodan ajratilgan ovoz: {v_path.name}",
-            default_emotion=default_emotion,
-        )
-
-        # Cleanup temp directory
         try:
-            shutil.rmtree(temp_dir)
-        except OSError:
-            pass
+            print(f"[SpeakerManager] Videodan vokal ajratilmoqda: {v_path.name}...")
+            no_vocals, vocals = VocalSeparator.separate(v_path, temp_dir)
 
-        return profile
+            temp_ref = temp_dir / "extracted_clip.wav"
+            VocalSeparator.extract_reference_clip(vocals, start_sec, duration_sec, temp_ref)
+
+            profile = cls.register_speaker(
+                name=name,
+                audio_path=temp_ref,
+                speaker_id=sid,
+                description=description or f"Videodan ajratilgan ovoz: {v_path.name}",
+                prompt_text=prompt_text,
+                default_emotion=default_emotion,
+                auto_transcribe=auto_transcribe,
+                whisper_model=whisper_model,
+                language=language,
+            )
+            return profile
+        finally:
+            try:
+                shutil.rmtree(temp_dir)
+            except OSError:
+                pass
 
     @classmethod
     def remove_speaker(cls, name_or_id: str, delete_files: bool = False) -> bool:
@@ -422,7 +506,7 @@ class SpeakerManager:
         profile = cls.get_speaker(name_or_id)
         sid = profile.id
 
-        if sid == DEFAULT_SPEAKER:
+        if sid == cls._get_default_speaker_id() or sid == DEFAULT_SPEAKER:
             raise ValueError(f"Asosiy standart spiker '{sid}' ni o'chirib bo'lmaydi!")
 
         del speakers[sid]
@@ -440,11 +524,12 @@ class SpeakerManager:
     def print_speakers(cls):
         """Prints a styled terminal table listing all registered speakers."""
         speakers = cls.list_speakers()
+        active_default = cls._get_default_speaker_id()
         print("\n" + "=" * 80)
         print("🎤 RO'YXATDAN O'TGAN DUB DVIJOK OVOZLARI (SPEAKER PROFILES)")
         print("=" * 80)
         for s in speakers:
-            is_default = " (DEFAULT)" if s.id == DEFAULT_SPEAKER else ""
+            is_default = " (DEFAULT)" if s.id == active_default else ""
             print(f"• ID: {s.id:<16} | Ism: {s.name}{is_default}")
             print(f"  Davomiyligi: {s.duration:.2f}s | Hissiyot: {s.default_emotion} | Dvijok: {s.engine}")
             print(f"  Fayl: {s.audio_path}")
@@ -472,6 +557,8 @@ def main():
     add_parser.add_argument("--id", default=None, help="Ixtiyoriy qisqa ID (agar berilmasa, ismdan olinadi)")
     add_parser.add_argument("--emotion", default="calm", help="Standart hissiyot (calm, happy, warm, etc.)")
     add_parser.add_argument("--description", default="", help="Spiker haqida qisqacha tavsif")
+    add_parser.add_argument("--prompt-text", default="", help="Zero-shot uchun namuna audio matni")
+    add_parser.add_argument("--transcribe", action="store_true", help="Whisper orqali prompt_text avtomatik aniqlash")
 
     # from-video
     video_parser = subparsers.add_parser("from-video", help="Videodan spiker ovozini ajratib ro'yxatdan o'tkazish")
@@ -482,6 +569,12 @@ def main():
     video_parser.add_argument("--duration", type=float, default=6.0, help="Ovoz namunasi davomiyligi (soniyalarda)")
     video_parser.add_argument("--emotion", default="calm", help="Standart hissiyot")
     video_parser.add_argument("--description", default="", help="Spiker haqida tavsif")
+    video_parser.add_argument("--prompt-text", default="", help="Zero-shot uchun namuna audio matni")
+    video_parser.add_argument("--transcribe", action="store_true", help="Whisper orqali prompt_text avtomatik aniqlash")
+
+    # default
+    def_parser = subparsers.add_parser("default", help="Standart spikerni o'rnatish")
+    def_parser.add_argument("speaker", help="Spiker nomi yoki ID si")
 
     # remove
     rm_parser = subparsers.add_parser("remove", help="Spikerni ro'yxatdan o'chirish")
@@ -507,7 +600,9 @@ def main():
             audio_path=args.audio,
             speaker_id=args.id,
             description=args.description,
+            prompt_text=args.prompt_text,
             default_emotion=args.emotion,
+            auto_transcribe=args.transcribe,
         )
     elif args.command == "from-video":
         SpeakerManager.register_from_video(
@@ -517,8 +612,13 @@ def main():
             start_sec=args.start,
             duration_sec=args.duration,
             description=args.description,
+            prompt_text=args.prompt_text,
             default_emotion=args.emotion,
+            auto_transcribe=args.transcribe,
         )
+    elif args.command == "default":
+        prof = SpeakerManager.set_default_speaker(args.speaker)
+        print(f"✅ Standart spiker o'rnatildi: {prof.name} ({prof.id})")
     elif args.command == "remove":
         SpeakerManager.remove_speaker(args.speaker, delete_files=args.delete_files)
     elif args.command == "test":
@@ -532,6 +632,7 @@ def main():
             speaker_wav=profile.resolved_audio_path,
             output_path=out_file,
             emotion=profile.default_emotion,
+            prompt_text=profile.prompt_text,
         )
         print(f"Test speech saved to: {out_file}")
 

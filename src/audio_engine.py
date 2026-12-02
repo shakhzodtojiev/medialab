@@ -26,6 +26,23 @@ from src.vocal_separator import VocalSeparator
 class AudioEngine:
     """Comprehensive neural and broadcast audio processing engine."""
 
+    _cached_tts_engine: Optional[NavoiyTTSEngine] = None
+
+    @classmethod
+    def get_tts_engine(cls) -> NavoiyTTSEngine:
+        """Return a cached NavoiyTTSEngine instance to avoid reloading ~2 GB weights."""
+        if cls._cached_tts_engine is None:
+            cls._cached_tts_engine = NavoiyTTSEngine()
+        return cls._cached_tts_engine
+
+    @classmethod
+    def unload_tts_engine(cls) -> None:
+        """Release cached Navoiy-TTS model weights from memory."""
+        import gc
+
+        cls._cached_tts_engine = None
+        gc.collect()
+
     @staticmethod
     def separate(
         media_path: str | Path,
@@ -53,11 +70,12 @@ class AudioEngine:
     @staticmethod
     def synthesize(
         text: str,
-        speaker: str = "donolik_sari",
+        speaker: Optional[str] = None,
         output_path: Optional[str | Path] = None,
         emotion: str = "calm",
         speed: float = 1.0,
         seed: int = 1986,
+        qc_check: bool = False,
     ) -> Path:
         """
         Synthesizes authentic native Uzbek speech via Navoiy-TTS (CosyVoice2 0.5B).
@@ -71,16 +89,28 @@ class AudioEngine:
             out_file = Path(output_path)
         out_file.parent.mkdir(parents=True, exist_ok=True)
 
-        cloner = NavoiyTTSEngine()
-        cloner.synthesize(
-            text=text,
-            speaker_wav=ref_wav,
-            output_path=out_file,
-            emotion=emotion,
-            speed=speed,
-            seed=seed,
-            prompt_text=speaker_profile.prompt_text,
-        )
+        cloner = AudioEngine.get_tts_engine()
+        if qc_check:
+            cloner.synthesize_with_qc(
+                text=text,
+                speaker_wav=ref_wav,
+                output_path=out_file,
+                emotion=emotion,
+                speed=speed,
+                seed=seed,
+                prompt_text=speaker_profile.prompt_text,
+                overwrite=True,
+            )
+        else:
+            cloner.synthesize(
+                text=text,
+                speaker_wav=ref_wav,
+                output_path=out_file,
+                emotion=emotion,
+                speed=speed,
+                seed=seed,
+                prompt_text=speaker_profile.prompt_text,
+            )
         return out_file
 
     @staticmethod

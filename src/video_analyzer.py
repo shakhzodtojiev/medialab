@@ -12,6 +12,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional, Tuple
 
+from src.media_utils import run_checked
+
 
 @dataclass
 class VideoMetadata:
@@ -62,7 +64,7 @@ class VideoAnalyzer:
             str(path)
         ]
 
-        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        res = run_checked(cmd, label="VideoAnalyzer.probe")
         data = json.loads(res.stdout)
 
         # Video stream

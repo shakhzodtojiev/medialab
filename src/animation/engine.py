@@ -23,6 +23,7 @@ from src.animation.primitives import THEMES, build_backdrop_array, clamp, ease_i
 from src.animation.scenes import SCENE_RENDERERS
 from src.audio_mixer import AudioMixer
 from src.config import DEFAULT_SPEAKER, OUTPUT_DIR, ROOT_DIR
+from src.media_utils import detect_h264_encoder, release_torch_memory
 from src.speaker_manager import SpeakerManager
 from src.uzbek_normalizer import UzbekNormalizer
 from src.video_builder import VideoBuilder
@@ -208,12 +209,15 @@ class AnimationEngine:
         force_resynth: bool = False,
         bg_volume: float = 0.24,
         vocal_volume: float = 1.55,
+        use_whisper: bool = True,
     ) -> Tuple[Path, float]:
         """
-        Synthesizes Uzbek narration for each scene (if use_tts=True), aligns scene
-        timings directly to spoken duration, generates ambient score, and mixes EBU R128 audio.
+        Synthesizes Uzbek narration for each scene (with Whisper QC if use_tts=True),
+        aligns scene timings directly to spoken duration, generates ambient score, and mixes EBU R128 audio.
         Returns (master_audio_path, total_duration_sec).
         """
+        from src.animation.word_aligner import WordAligner
+
         audio_dir = job_dir / "audio"
         navoiy_dir = audio_dir / "navoiy"
         mixed_dir = audio_dir / "mixed"
@@ -234,40 +238,41 @@ class AnimationEngine:
         cursor = 0.35  # Brief visual intro breath before first word
         timed_segments: List[Tuple[float, float, Path]] = []
 
-        for idx, scene in enumerate(project.scenes):
-            seg_wav = navoiy_dir / f"scene_{idx:02d}_{scene.id}.wav"
-            clean_text = UzbekNormalizer.normalize(scene.narration)
+        try:
+            for idx, scene in enumerate(project.scenes):
+                seg_wav = navoiy_dir / f"scene_{idx:02d}_{scene.id}.wav"
+                clean_text = UzbekNormalizer.normalize(scene.narration)
 
-            if use_tts:
-                if force_resynth or not seg_wav.exists():
-                    print(f"[AnimationEngine] Synthesizing scene {idx:02d} ({scene.id}): {clean_text}")
-                    cloner.synthesize(
+                if use_tts:
+                    assert cloner is not None and ref_wav is not None
+                    _, _, _, speech_dur = cloner.synthesize_with_qc(
                         text=clean_text,
                         speaker_wav=ref_wav,
                         output_path=seg_wav,
+                        segment_start=round(cursor, 3),
                         emotion=scene.emotion,
                         speed=scene.speed,
                         seed=scene.seed,
                         prompt_text=ref_prompt_text,
+                        overwrite=force_resynth,
+                        use_whisper=use_whisper,
                     )
-                raw_data, sr = sf.read(str(seg_wav))
-                trimmed = AudioMixer.trim_silence(raw_data, sr)
-                speech_dur = len(trimmed) / float(sr)
-            else:
-                # Deterministic dry-run duration estimate (~13 chars/sec in Uzbek speech)
-                speech_dur = max(scene.min_duration, len(clean_text) / 13.5)
-                sr = 24000
-                sf.write(str(seg_wav), np.zeros(int(speech_dur * sr), dtype=np.float32), sr)
+                else:
+                    # Deterministic dry-run duration estimate (~13 chars/sec in Uzbek speech)
+                    speech_dur = max(scene.min_duration, len(clean_text) / 13.5)
+                    sr = 24000
+                    sf.write(str(seg_wav), np.zeros(int(speech_dur * sr), dtype=np.float32), sr)
 
-            scene_dur = max(scene.min_duration, speech_dur + scene.pause_after)
-            scene.start = round(cursor, 3)
-            scene.end = round(cursor + scene_dur, 3)
-            timed_segments.append((scene.start, scene.start + speech_dur, seg_wav))
-            cursor = scene.end
-
-        if cloner is not None:
-            del cloner
-            gc.collect()
+                scene_dur = max(scene.min_duration, speech_dur + scene.pause_after)
+                scene.start = round(cursor, 3)
+                scene.end = round(cursor + scene_dur, 3)
+                timed_segments.append((scene.start, scene.start + speech_dur, seg_wav))
+                cursor = scene.end
+        finally:
+            if cloner is not None:
+                del cloner
+            WordAligner.unload()
+            release_torch_memory()
 
         total_duration = round(cursor + 0.85, 3)
 
@@ -306,14 +311,7 @@ class AnimationEngine:
 
     @staticmethod
     def _detect_video_encoder() -> Tuple[str, List[str]]:
-        res = subprocess.run(
-            ["ffmpeg", "-hide_banner", "-encoders"],
-            capture_output=True,
-            text=True,
-        )
-        if "h264_videotoolbox" in res.stdout:
-            return "h264_videotoolbox", ["-pix_fmt", "yuv420p", "-profile:v", "high"]
-        return "libx264", ["-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18"]
+        return detect_h264_encoder()
 
     @classmethod
     def render_video(
@@ -341,7 +339,7 @@ class AnimationEngine:
             video_bitrate = "38000k" if width >= 3840 else "16000k"
 
         cmd = [
-            "ffmpeg", "-y",
+            "ffmpeg", "-y", "-nostats", "-loglevel", "error",
             "-f", "rawvideo",
             "-vcodec", "rawvideo",
             "-s", f"{width}x{height}",
