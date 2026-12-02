@@ -3,6 +3,7 @@
 venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Mac files
 .DS_Store
@@ -28,5 +29,16 @@ data/input/*.jpg
 data/input/*.jpeg
 data/audio/
 data/subtitle_cards/
-data/jobs/
+data/jobs/*
+!data/jobs/*/
+data/jobs/*/*
+!data/jobs/*/storyboard.json
 data/test_*.wav
+
+# Remotion Studio build/deps
+studio/node_modules/
+studio/out/
+studio/public/audio/
+studio/.remotion/
+.remotion/
+medialab.egg-info/

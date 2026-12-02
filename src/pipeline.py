@@ -172,12 +172,14 @@ def run_pipeline(
         return no_vocals
 
     # Determine reference prompt audio for voice cloning
+    active_prompt_text = None
     if ref_wav and Path(ref_wav).exists():
         active_ref = Path(ref_wav)
         print(f"[Voice] Using explicit reference audio: {active_ref.name}")
     else:
         speaker_profile = SpeakerManager.get_speaker(speaker)
         active_ref = speaker_profile.resolved_audio_path
+        active_prompt_text = speaker_profile.prompt_text
         print(f"[Voice] Active Voice Profile: '{speaker_profile.name}' (ID: {speaker_profile.id})")
         print(f"[Voice] Reference Audio: {active_ref} ({speaker_profile.duration:.2f}s)")
         if emotion == "default" and speaker_profile.default_emotion != "default":
@@ -197,6 +199,7 @@ def run_pipeline(
         emotion=emotion,
         speed=speed,
         overwrite=force_tts,
+        prompt_text=active_prompt_text,
     )
 
     # Step 3: Render Subtitle Cards (if needed)
@@ -272,18 +275,7 @@ def run_pipeline(
         print(f"[Warning] Automated thumbnail generation notice: {e}")
 
     # Step 7: Single Output Guarantee (Rule 5 in PROJECT_RULES.md)
-    extra_thumb_dir = OUTPUT_DIR / "thumbnails"
-    if extra_thumb_dir.exists():
-        import shutil
-        shutil.rmtree(extra_thumb_dir, ignore_errors=True)
-
-    for old_file in OUTPUT_DIR.glob("*.mp4"):
-        if old_file.resolve() != out_master.resolve():
-            try:
-                old_file.unlink()
-                print(f"[Cleanup] Removed obsolete video: {old_file.name}")
-            except OSError:
-                pass
+    VideoBuilder.enforce_single_output_dir(OUTPUT_DIR, out_master, master_thumb)
 
     print("\n" + "=" * 65)
     print("✅ Localization Pipeline Completed Successfully!")

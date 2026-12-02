@@ -58,6 +58,11 @@ An end-to-end, automated AI localization and restoration system engineered to du
   * **Complete Social Media Suite:** Automatically formats for **YouTube (16:9)**, **Instagram Feed (1:1)**, **Reels/Shorts/TikTok (9:16)** with ambient blurred background fill, and **Portrait Feed (4:5)**.
   * **Zero Manual Effort:** Every dubbing run automatically generates the master localized thumbnail (`data/output/thumbnail.jpg`) and social pack.
 
+* **Remotion 2D Motion Graphics Studio & Animation-Locked SFX ([`studio/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/), [`src/animation/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/)):**
+  * React + Remotion GPU documentary engine (`16:9` 4K YouTube & `9:16` Shorts/Reels) with custom 2D SVG scenes, animated data charts, terminal code reveals, and 4K stills.
+  * **Animation-Locked SFX Choreography (`src/animation/sfx_choreography.py`):** Maps every UI spring, progress ramp, binary tape bit tick, and `SLIDE_FRAMES` transition peak post-quantization with horizontal stereo panning and intelligibility headroom.
+  * **Zero-Flicker Chrome Guard (`src/video_builder.py`):** Captures headless Chrome frames safely (`--disable-shared-memory-capture`) and runs `VideoBuilder.detect_video_flicker()` with automatic software-GL single-worker retry.
+
 * **Hardware Acceleration & Single Output Guarantee:**
   * Native support for Apple Silicon VideoToolbox (`h264_videotoolbox`) on macOS and NVIDIA NVENC on Linux.
   * Guarantees strictly **one master localized video** is maintained in `data/output/` (`video_uzbek_full.mp4`).
@@ -214,6 +219,8 @@ Master output is guaranteed at: `data/output/video_uzbek_full.mp4`.
 | `download` | `./medialab download <url>` | Download YouTube video in 4K/1080p and optionally initialize job (`--init`). |
 | `init` | `./medialab init <video>` | Create job workspace, probe layout, isolate vocal stems, and transcribe dialogue. |
 | `run` | `./medialab run <manifest>` | Execute ADR dubbing, frame-locked audio sync, EBU R128 mastering, and video assembly. |
+| `studio` | `./medialab studio <storyboard>` | Render React/Remotion 4K/1080p 2D documentary motion graphics synced to Navoiy-TTS & SFX. |
+| `animate` | `./medialab animate <storyboard>` | Render pure-Python animated explainer video from a storyboard JSON. |
 | `thumbnail`| `./medialab thumbnail` | Download and render clean, high-resolution localized Uzbek YouTube thumbnails. |
 | `voices` | `./medialab voices list` | List, add, extract from video, or test studio voice profiles. |
 | `probe` | `./medialab probe <video>` | Probe resolution, aspect ratio, frame rate, audio sample rate, and subtitle layout. |
@@ -267,14 +274,10 @@ The project utilizes Aisha Group's Navoiy-TTS checkpoint built upon CosyVoice2:
 
 ## 🧪 Testing & Verification
 
-The project includes automated test coverage across all modules:
+The project includes automated unit and studio contract tests across Python engines and Remotion TSX components:
 ```bash
-# Run the entire unit test suite
-PYTHONPATH=. uv run python -m pytest tests/
-```
-Output:
-```text
-======================== 30 passed, 2 warnings in 6.52s ========================
+# Run the entire Python unit test suite & Remotion TypeScript checks
+.venv/bin/pytest -q && (cd studio && npx tsc --noEmit)
 ```
 
 ---

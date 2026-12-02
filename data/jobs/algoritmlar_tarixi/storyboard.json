@@ -1,0 +1,226 @@
+{
+  "name": "algoritmlar_tarixi",
+  "title": "Algoritm nima? Xorazmdan sun'iy intellektgacha",
+  "speaker": "donolik_sari",
+  "theme": "midnight",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "intro",
+      "scene_type": "title",
+      "narration": "Biz algoritm so'zini zamonaviy texnologiyalarga xos deb o'ylaymiz, ammo uning ildizi ming yillik tarixga borib taqaladi.",
+      "visual": {
+        "badge": "Ilm-fan va Texnologiya",
+        "title": "ALGORITM NIMA?",
+        "subtitle": "Xorazm zaminidan zamonaviy sun'iy intellektgacha bo'lgan sayohat"
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.5,
+      "min_duration": 4.5,
+      "start": 0.35,
+      "end": 9.7
+    },
+    {
+      "id": "etymology",
+      "scene_type": "etymology",
+      "narration": "Algoritm atamasi buyuk matematik olim Muhammad ibn Muso al Xorazmiy nomining lotincha talaffuzidan kelib chiqqan.",
+      "visual": {
+        "badge": "Etimologiya",
+        "heading": "Bir nomning asrlar osha evolyutsiyasi",
+        "steps": [
+          {
+            "era": "IX ASR",
+            "term": "Al-Xorazmiy",
+            "note": "Xorazm diyoridan chiqqan buyuk matematik va olim"
+          },
+          {
+            "era": "XII ASR",
+            "term": "Algoritmi",
+            "note": "Asarlari lotin tiliga tarjima qilingandagi shakli"
+          },
+          {
+            "era": "O'RTA ASRLAR",
+            "term": "Algorismus",
+            "note": "O'nlik sanoq tizimi va hisoblash qoidalari nomi"
+          },
+          {
+            "era": "BUGUN",
+            "term": "Algoritm",
+            "note": "Muammoni bosqichma-bosqich yechish mantiqiy tartibi"
+          }
+        ]
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.5,
+      "min_duration": 5.0,
+      "start": 9.7,
+      "end": 18.88
+    },
+    {
+      "id": "numerals",
+      "scene_type": "comparison",
+      "narration": "Uning asarlari G'arbga hind arab raqamlarini hamda o'nlik sanoq tizimini tanitib, noqulay rim raqamlarining o'rnini egalladi.",
+      "visual": {
+        "badge": "Sanoq inqilobi",
+        "heading": "Nima uchun o'nlik tizim dunyoni o'zgartirdi?",
+        "left": {
+          "tag": "AVVALGI TIZIM",
+          "title": "Rim raqamlari",
+          "hero": "MCMXCIV",
+          "desc": "Nol raqami yo'q, katta sonlarni ko'paytirish va bo'lish nihoyatda murakkab"
+        },
+        "right": {
+          "tag": "AL-XORAZMIY TIZIMI",
+          "title": "O'nlik sanoq tizimi",
+          "hero": "1994",
+          "desc": "Nol va o'rin qiymati orqali algebra hamda tezkor hisob-kitobga yo'l ochdi"
+        }
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.5,
+      "min_duration": 5.0,
+      "start": 18.88,
+      "end": 27.95
+    },
+    {
+      "id": "timeline",
+      "scene_type": "timeline",
+      "narration": "Xorazm diyoridan boshlangan bu ilmiy meros Bag'doddagi Donolik uyidan Alan Tyuringning hisoblash mashinalarigacha yetib keldi.",
+      "visual": {
+        "badge": "Tarixiy xronologiya",
+        "heading": "To'qqiz yuz yillik ilmiy zanjir",
+        "milestones": [
+          {
+            "year": "780",
+            "title": "Xorazm",
+            "desc": "Al-Xorazmiy tug'ilgan ilm maskani"
+          },
+          {
+            "year": "820",
+            "title": "Bayt al-Hikma",
+            "desc": "Algebra faniga asos solingan davr"
+          },
+          {
+            "year": "1140",
+            "title": "Lotin tarjimasi",
+            "desc": "Yevropaga o'nlik tizim kirib kelishi"
+          },
+          {
+            "year": "1936",
+            "title": "Alan Tyuring",
+            "desc": "Zamonaviy kompyuterlar nazariyasi"
+          }
+        ]
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.5,
+      "min_duration": 5.5,
+      "start": 27.95,
+      "end": 36.94
+    },
+    {
+      "id": "how_it_works",
+      "scene_type": "flowchart",
+      "narration": "Aslida algoritm juda oddiy: u kiruvchi ma'lumotni olib, aniq mantiqiy qadamlar orqali kerakli natijaga olib boruvchi dasturdir.",
+      "visual": {
+        "badge": "Ishlash tamoyili",
+        "heading": "Har qanday algoritmning to'rt asosiy bosqichi",
+        "nodes": [
+          {
+            "title": "Kirish",
+            "desc": "Boshlang'ich ma'lumot va shartlar qabul qilinadi"
+          },
+          {
+            "title": "Tahlil",
+            "desc": "Masala kichik va tushunarli bo'laklarga ajratiladi"
+          },
+          {
+            "title": "Qadamlar",
+            "desc": "Aniq ketma-ketlik va takroriy qoidalar bajariladi"
+          },
+          {
+            "title": "Natija",
+            "desc": "Tezkor va xatosiz yakuniy yechim chiqariladi"
+          }
+        ]
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.5,
+      "min_duration": 5.0,
+      "start": 36.94,
+      "end": 46.38
+    },
+    {
+      "id": "modern_world",
+      "scene_type": "grid",
+      "narration": "Bugun esa algoritmlar yo'l xaritalarida, internet qidiruvida, tavsiya tizimlarida va sun'iy intellektda tinimsiz ishlamoqda.",
+      "visual": {
+        "badge": "Zamonaviy dunyo",
+        "heading": "Bugun algoritmlar hayotimizning har bir qismida",
+        "items": [
+          {
+            "tag": "NAVIGATSIYA",
+            "title": "Yo'l xaritalari",
+            "desc": "Tirbandliklarni chetlab, eng qisqa marshrutni soniyalarda topadi"
+          },
+          {
+            "tag": "QIDIRUV",
+            "title": "Internet qidiruvi",
+            "desc": "Milliardslab sahifalar ichidan eng aniq javobni saralaydi"
+          },
+          {
+            "tag": "TAVSIYA",
+            "title": "Aqlli tasmalar",
+            "desc": "Qiziqishlaringizga mos bilim, video va kontentni tanlab beradi"
+          },
+          {
+            "tag": "KELAJAK",
+            "title": "Sun'iy intellekt",
+            "desc": "Tibbiyot, tarjima va ilmiy kashfiyotlarni tezlashtiradi"
+          }
+        ]
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.5,
+      "min_duration": 5.0,
+      "start": 46.38,
+      "end": 55.9
+    },
+    {
+      "id": "outro",
+      "scene_type": "outro",
+      "narration": "Qadim Sharqda tug'ilgan birgina g'oya bugun butun insoniyatning raqamli kelajagini harakatga keltirmoqda.",
+      "visual": {
+        "badge": "Xulosa",
+        "title": "Mantiq — kelajak tili",
+        "subtitle": "Murakkab muammolarni oddiy qadamlarga bo'lish san'ati ming yillar davomida dunyoni o'zgartirdi.",
+        "takeaways": [
+          "Al-Xorazmiy merosi",
+          "Aniq qadamlar",
+          "Raqamli kelajak"
+        ]
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.8,
+      "min_duration": 4.5,
+      "start": 55.9,
+      "end": 64.43
+    }
+  ]
+}

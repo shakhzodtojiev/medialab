@@ -69,8 +69,18 @@ class StatusReporter:
             if jobs:
                 for j in jobs:
                     m_file = j / "manifest.json"
+                    sb_file = j / "storyboard.json"
                     seg_count = 0
-                    if m_file.exists():
+                    job_kind = "Manifest"
+                    if sb_file.exists():
+                        job_kind = "Storyboard"
+                        try:
+                            with open(sb_file) as f:
+                                sb = json.load(f)
+                            seg_count = len(sb.get("scenes", []))
+                        except Exception:
+                            pass
+                    elif m_file.exists():
                         try:
                             with open(m_file) as f:
                                 m = json.load(f)
@@ -80,9 +90,12 @@ class StatusReporter:
                     stems_ready = (j / "audio" / "stems" / "no_vocals.wav").exists()
                     navoiy_audios = list((j / "audio" / "navoiy").glob("*.wav")) if (j / "audio" / "navoiy").exists() else []
                     print(f"  • Job '{j.name}':")
-                    print(f"    - Manifest: {'✅ Found (' + str(seg_count) + ' segments)' if m_file.exists() else '❌ Missing'}")
-                    print(f"    - Stems:    {'✅ Isolated' if stems_ready else '⏳ Not separated'}")
-                    print(f"    - Audios:   {'✅ ' + str(len(navoiy_audios)) + ' synthesized segments' if navoiy_audios else '⏳ Pending'}")
+                    if sb_file.exists():
+                        print(f"    - Storyboard: ✅ Found ({seg_count} animated scenes)")
+                    else:
+                        print(f"    - Manifest:   {'✅ Found (' + str(seg_count) + ' segments)' if m_file.exists() else '❌ Missing'}")
+                        print(f"    - Stems:      {'✅ Isolated' if stems_ready else '⏳ Not separated'}")
+                    print(f"    - Audios:     {'✅ ' + str(len(navoiy_audios)) + ' synthesized segments' if navoiy_audios else '⏳ Pending'}")
             else:
                 print("  (No jobs in data/jobs/ yet)")
         else:

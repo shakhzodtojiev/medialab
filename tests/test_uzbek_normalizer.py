@@ -100,6 +100,10 @@ class TestUzbekNormalizer(unittest.TestCase):
         self.assertIn("algoritmlar", normalize("algoritmlar", mode="infer"))
         self.assertIn("algorizmus", normalize("algorismus", mode="infer"))
         self.assertEqual("algoritm", normalize("«algoritm»", mode="infer"))
+        # Repair accidental space-split pseudo-syllables while preserving natural inflected Uzbek
+        self.assertEqual("va algebra faniga", normalize("va al geb ra faniga", mode="infer"))
+        self.assertEqual("algebraga", normalize("algebraga", mode="infer"))
+        self.assertEqual("al-Xorazmiy", normalize("al-Xorazmiy", mode="infer"))
 
 
 if __name__ == "__main__":

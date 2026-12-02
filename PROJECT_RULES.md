@@ -15,9 +15,10 @@
 ## 🗣️ 2. Authentic Native Uzbek Spoken Speech & Phonetics
 * **Rule:** Every word must be pronounced naturally and colloquially as native Uzbek speakers talk in real life. Distortions originating from Russian reductions, English phonemes, or robotic cadence are strictly prohibited.
 * **Special Terminology Phonetic Rules:**
-  * **"al-Xorazmiy"**: Written in fluent phonetic syllables without hyphens.
-  * **"Xorazm"**: To prevent tokenizers from slurring the affix `-dan` into distorted sounds (`haramden`), phrasing must use natural syntactic flow (e.g. *"Xorazm diyoridan"*).
-  * **"algebra"**: To prevent the Qwen2 multilingual tokenizer from defaulting to English /dʒ/ ("aljebra") or Arabic gutturals, strict subword splitting (`al geb ra`) is applied, ensuring an authentic hard plosive /ɡ/.
+  * **"al-Xorazmiy"**: Use clean hyphenated spelling `al-Xorazmiy` (matching natural Uzbek syllabification).
+  * **"Xorazm"**: Keep inside a natural syntactic phrase (e.g. *"Bu ilmiy kashfiyot Xorazm diyoridan..."*) rather than chunk-initial position (`Xorazm ...`), where Qwen2 pinyin priors soften leading capital `X` toward `sh`.
+  * **"algebra"**: NEVER inject space-separated pseudo-syllables like `al geb ra` (which causes mid-word breaks and choppy synthesis in Navoiy-TTS), and avoid `/l/` liquid assimilation right before/after `algebra` (`bilan algebraga yo'l` -> `algebla`). Prefer crisp `/r/` priming like `"Shu tariqa, algebraning asosini yaratdi"` or `"algebraning"` (`['al', 'ge', 'br', 'aning']`), which enforces hard `/g/` and clear `/r/`.
+  * **Render Stability (Zero Flicker)**: Remotion 4K Chrome renders must disable POSIX shared-memory capture (`--disable-shared-memory-capture`) and use deterministic ANGLE (`--gl angle`) on macOS, verified post-render by `VideoBuilder.detect_video_flicker` so compositor tiling glitches never ship.
   * **"algoritm"**: Follows standard Uzbek phonetic harmony with crisp, resonant pronunciation.
 * **Neural Generation Configuration:**
   * Artificial penalty over-tuning (excessive repetition penalty) is forbidden to prevent cross-lingual token bleeding (into Hebrew, Urdu, Chinese, or English).
@@ -35,9 +36,9 @@
 
 ---
 
-## 🚫 4. Subtitles Policy (Zero Burned-in Subtitles by Default)
-* **Rule:** Unless explicitly requested by the user, **no subtitles may be burned onto the video canvas**.
-* **Outcome:** The master video consists exclusively of pristine, unblemished visuals accompanied by the mastered Uzbek audio track.
+## 🚫 4. Clean Canvas & Concise Narration Policy (No Unsolicited Subtitles or Subscribe CTAs)
+* **Rule:** Unless explicitly requested by the user, **no subtitles or live caption bars may be burned onto the video canvas** across any pipeline (`showCaptions: false` by default), AND **no filler calls-to-action** (*"Obuna bo'ling!"*, *"Obuna bo'lishni unutmang!"*, *"Layk bosing!"*, *"Qo'ng'iroqchani bosing!"*) may appear in narration or outro visuals.
+* **Outcome:** The master video delivers pure, focused educational storytelling and clean centered motion graphics without clutter.
 
 ---
 
@@ -100,3 +101,20 @@
   * `data/output/thumbnail.jpg` is always upscaled to **3840x2160 (4K UHD)** using Real-ESRGAN neural super-resolution and embedded into the master MP4.
 * **Rule 9.5 (Cloud GPU Server Offloading):**
   * For tight production deadlines, Real-ESRGAN inference can be offloaded to cloud NVIDIA RTX 4090 / A100 GPU servers (RunPod, Vast.ai), completing 4,700 frames in 3–4 minutes at ~$0.03 per video.
+
+---
+
+## 🔊 10. Animation-Locked SFX Choreography & Audio-Visual Synchronization
+* **Rule 10.1 (Post-Quantization Frame Lock — Zero Arbitrary `sfx_offsets`):**
+  * Never schedule SFX cues inside TTS synthesis loops using pre-quantization float cursors or hardcoded static `sfx_offsets` lists (`[0.25, 1.4]`, `[0.2, 1.2]`).
+  * All sound effects MUST be generated **after** scene boundaries are quantized to exact Remotion frames (`startSec = entry["startFrame"] / fps`, `durSec = entry["durationFrames"] / fps`) via `choreograph_timeline_sfx` ([`src/animation/sfx_choreography.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/sfx_choreography.py)).
+  * Opening Scene 0 visually starts at `frame = 0` (`startSec = 0.0`); its SFX MUST anchor to `startFrame / fps = 0.0`, never shifted by vocal leading padding.
+* **Rule 10.2 (Exact TSX Spring & Progress Curve Parity + Envelope Peak Alignment):**
+  * Built-in `STUDIO_SCENE_TYPES` scenes derive cues directly from exact React/Remotion animation timings: frame springs (`delayFrames / fps`), scene progress `p = frame / durationFrames` ramps (`HookScene` heart `0.36`, path `0.48`, Xorazm `0.68`; `NumeralClashScene` `X`-slash `0.42..0.52`, Al-Jabr `0.62`; `RouteMapScene` stops `[0.42, 0.64, 0.78]`; `TuringBinaryScene` `76 / (2.2 * fps)` bit ticks; `ModernAppsScene` Maps/Search/AI `0.08..0.76`; `OutroScene` resolve `0.58`), `StatChartScene` bar completions, and `CodeDemoScene` line typing/output reveals.
+  * Envelope-shaped transitions align their **acoustic peak**, not file start, to visual motion: `riser` crests (`+0.677s`) at `t_cut`, and `whoosh` peaks (`+0.185s`) at `t_cut + (SLIDE_TRANSITION_FRAMES / 2) / fps` (exact `SLIDE_FRAMES = 12` slide midpoint in [`ViralExplainer.tsx`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/compositions/ViralExplainer.tsx)).
+* **Rule 10.3 (Stereo Spatial Panning & Intelligibility Headroom):**
+  * Horizontal screen placement mirrors stereo `pan` (`-0.55 .. +0.55`, left -> center -> right).
+  * Keep rapid repetitive mechanical/typing `tick` cues subtle (`gain <= 0.28`) so Uzbek speech stays crystal clear, never stack identical SFX kinds within `60ms`, and stop tape ticks before transition `riser` swells (`total_duration_sec - 0.14` clip guard).
+* **Rule 10.4 (Future Scene Contract & Mandatory Verification):**
+  * Every future scene added to Remotion MUST either register its formula-matched choreographer in `src/animation/sfx_choreography.py` OR declare normalized progress/frame `sfx_events` (`{"p" | "frame" | "offset", "kind", "gain", "pan"}`) validated by `validate_storyboard()`.
+  * Export `sfxCues` metadata in `timeline.json` for auditability and keep [`tests/test_remotion_studio.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/tests/test_remotion_studio.py) verifying every `STUDIO_SCENE_TYPES` choreography curve and slide-midpoint peak alignment.

@@ -10,18 +10,24 @@ class AudioMixer:
     """Assembles synchronized vocal tracks and mixes them with background music."""
 
     @staticmethod
-    def trim_silence(audio_data: np.ndarray, sr: int, thresh: float = 0.010, min_burst_sec: float = 0.12, gap_sec: float = 0.20) -> np.ndarray:
-        """Trims leading and trailing silence and rejects isolated click/gasp/onset artifacts."""
+    def _rms_active_blocks(audio_data: np.ndarray, sr: int, thresh: float = 0.010) -> tuple:
+        """Compute active non-silent speech intervals [(start_sec, end_sec, dur_sec)] via vectorized RMS."""
         mono = audio_data.mean(axis=1) if audio_data.ndim > 1 else audio_data
-        frame_len = int(sr * 0.02)
-        hop_len = int(sr * 0.01)
-        hop_sec = hop_len / sr
+        dur_sec = len(mono) / float(sr)
+        frame_len = max(1, int(sr * 0.02))
+        hop_len = max(1, int(sr * 0.01))
+        if len(mono) <= frame_len:
+            return [], dur_sec
+        hop_sec = hop_len / float(sr)
 
-        rms = np.array([np.sqrt(np.mean(mono[i:i+frame_len]**2)) for i in range(0, len(mono)-frame_len, hop_len)])
-        times = np.array([i * hop_sec for i in range(len(rms))])
+        sq = np.concatenate(([0.0], np.cumsum(mono.astype(np.float64) ** 2)))
+        starts = np.arange(0, len(mono) - frame_len, hop_len)
+        window_energy = (sq[starts + frame_len] - sq[starts]) / float(frame_len)
+        rms = np.sqrt(np.maximum(0.0, window_energy))
+        times = starts * (1.0 / float(sr))
         is_active = rms > thresh
         if not np.any(is_active):
-            return audio_data
+            return [], dur_sec
 
         blocks = []
         in_b = False
@@ -29,13 +35,41 @@ class AudioMixer:
         for idx, act in enumerate(is_active):
             if act and not in_b:
                 in_b = True
-                b_s = times[idx]
+                b_s = float(times[idx])
             elif not act and in_b:
                 in_b = False
-                b_e = times[idx-1] + hop_sec
+                b_e = float(times[idx - 1]) + hop_sec
                 blocks.append((b_s, b_e, b_e - b_s))
         if in_b:
-            blocks.append((b_s, times[-1] + hop_sec, times[-1] + hop_sec - b_s))
+            b_e = float(times[-1]) + hop_sec
+            blocks.append((b_s, b_e, b_e - b_s))
+        return blocks, dur_sec
+
+    @staticmethod
+    def find_internal_gaps(
+        audio_data: np.ndarray,
+        sr: int,
+        thresh: float = 0.008,
+        min_gap_sec: float = 0.45,
+    ) -> list:
+        """Return unexpected internal silent gaps [(gap_start, gap_dur)] inside spoken audio."""
+        blocks, _ = AudioMixer._rms_active_blocks(audio_data, sr, thresh=thresh)
+        if len(blocks) < 2:
+            return []
+        gaps = []
+        for idx in range(len(blocks) - 1):
+            gap_start = blocks[idx][1]
+            gap_dur = blocks[idx + 1][0] - gap_start
+            if gap_dur >= min_gap_sec:
+                gaps.append((round(gap_start, 3), round(gap_dur, 3)))
+        return gaps
+
+    @staticmethod
+    def trim_silence(audio_data: np.ndarray, sr: int, thresh: float = 0.010, min_burst_sec: float = 0.12, gap_sec: float = 0.20) -> np.ndarray:
+        """Trims leading and trailing silence using O(N) vectorized RMS and rejects onset clicks/breaths."""
+        blocks, dur_sec = AudioMixer._rms_active_blocks(audio_data, sr, thresh=thresh)
+        if not blocks:
+            return audio_data
 
         # Filter initial onset click/gasp/breath artifacts
         start_time = blocks[0][0]
@@ -62,7 +96,7 @@ class AudioMixer:
                 break
 
         start_sec = max(0.0, start_time - 0.02)
-        end_sec = min(len(mono) / sr, end_time + 0.03)
+        end_sec = min(dur_sec, end_time + 0.03)
 
         start_sample = int(start_sec * sr)
         end_sample = int(end_sec * sr)
@@ -176,6 +210,14 @@ class AudioMixer:
                 master_audio[start_sample:] += trimmed[:avail]
             prev_end = act_end
 
+        # Add ultra-subtle warm studio room tone (-64 dBFS) across track so silent pauses sound natural
+        rng = np.random.default_rng(1986)
+        room_noise = rng.normal(0.0, 1.0, total_samples).astype(np.float32)
+        sos_room = scipy.signal.butter(2, 420.0, btype="low", fs=sample_rate, output="sos")
+        room_floor = scipy.signal.sosfilt(sos_room, room_noise)
+        room_floor *= 0.0006  # ~ -64 dBFS warm close-mic air floor
+        master_audio = np.clip(master_audio + room_floor, -0.98, 0.98)
+
         # Write master vocal track as broadcast-quality 24-bit / 48kHz WAV
         sf.write(str(out), master_audio, sample_rate, subtype="PCM_24")
         print(f"[AudioMixer] Assembled master vocal track: {out} ({effective_duration:.2f}s, {sample_rate}Hz)")
@@ -223,28 +265,33 @@ class AudioMixer:
         vocal_track_path: str | Path,
         output_path: str | Path,
         bg_volume: float = 0.35,
-        vocal_volume: float = 1.55
+        vocal_volume: float = 1.55,
+        sfx_track_path: str | Path | None = None,
+        sfx_volume: float = 0.85,
     ) -> Path:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
-        # Broadcast Studio Vocal Mastering Chain ("Shirali va Jarangli Inson Ovozi"):
-        # 1. High-pass filter at 75Hz (cuts subsonic rumble/pops without affecting chest body)
-        # 2. Chest resonance / Warmth at 220Hz (+2.6dB) -> gives the voice rich, warm, "shirali" body
-        # 3. De-mud clarification at 480Hz (-2.0dB) -> removes hollow/boxy nasal sound
-        # 4. Presence / Jarangdorlik boost at 3400Hz (+3.2dB) -> articulate, crisp, bright consonants
-        # 5. Air & Brilliance at 10500Hz (+2.5dB) -> open condenser mic high-end sparkle
-        # 6. Harmonic Exciter -> enriches speech with subtle musical harmonics (drive=2.0)
-        # 7. Broadcast optical compressor -> smooth, confident, punchy leveling
-        # 8. True-peak limiter -> prevents distortion (-0.8 dBTP)
+        # Human-Like Studio Vocal Mastering Chain (Rule 7 EBU R128 + Natural Warmth & De-Esser):
+        # 1. High-pass filter at 75Hz (clean sub-rumble removal without thinning voice chest)
+        # 2. Chest resonance at 220Hz (+2.2dB) -> rich, natural human body
+        # 3. De-mud clarification at 480Hz (-2.2dB) -> clean midrange focus
+        # 4. Balanced Presence at 3400Hz (+1.6dB, wide Q) -> crisp consonants without synthetic bite
+        # 5. Native FFmpeg De-Esser -> smooths sharp AI sibilants ("s/sh/ch")
+        # 6. Air & Brilliance at 10500Hz (+1.4dB) -> natural open condenser air
+        # 7. Mild analog harmonic warmth -> subtle 2nd/3rd harmonics without vocoder buzz
+        # 8. Subtle studio close-mic early-reflection air -> avoids sterile vacuum boxiness
+        # 9. Natural optical compressor + True-peak limiter (-0.8 dBTP)
         vocal_mastering = (
             "highpass=f=75,"
-            "equalizer=f=220:t=q:w=1.2:g=2.6,"
-            "equalizer=f=480:t=q:w=1.4:g=-2.0,"
-            "equalizer=f=3400:t=q:w=1.2:g=3.2,"
-            "equalizer=f=10500:t=h:w=1.0:g=2.5,"
-            "aexciter=level_in=1:level_out=1:amount=1.6:drive=2.0:freq=3200:ceil=14000,"
-            "acompressor=threshold=-18dB:ratio=3.2:attack=12:release=120:makeup=2.8dB,"
+            "equalizer=f=220:t=q:w=1.1:g=2.2,"
+            "equalizer=f=480:t=q:w=1.4:g=-2.2,"
+            "equalizer=f=3400:t=q:w=0.9:g=1.6,"
+            "deesser=i=0.22:m=0.45:f=0.5:s=o,"
+            "equalizer=f=10500:t=h:w=1.0:g=1.4,"
+            "aexciter=level_in=1:level_out=1:amount=0.45:drive=1.15:freq=3200:ceil=12500,"
+            "aecho=0.88:0.90:14|29:0.045|0.022,"
+            "acompressor=threshold=-19dB:ratio=2.6:attack=14:release=135:makeup=2.3dB,"
             "alimiter=limit=-0.8dB:attack=3:release=40:asc=1"
         )
 
@@ -253,26 +300,43 @@ class AudioMixer:
         v_dur = v_info.duration
 
         # Dynamic sidechain compression ducking + EBU R128 Loudness Normalization (-14 LUFS):
-        # We split the mastered vocals into two streams: one for sidechain ducking, one for the master mix.
-        mix_filter = (
-            f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
-            f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
-            f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
-            f"[bg_ducked]volume={bg_volume}[bg];"
-            f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:weights=1 1,"
-            f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
-            f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
-        )
-
+        # We split the mastered vocals into two streams: one for sidechain ducking the ambient bed,
+        # one for the master mix. Optional SFX stems bypass ducking so transitions remain punchy.
         cmd = [
             "ffmpeg", "-y",
             "-i", str(background_music_path),
             "-i", str(vocal_track_path),
+        ]
+        if sfx_track_path is not None:
+            cmd.extend(["-i", str(sfx_track_path)])
+            mix_filter = (
+                f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
+                f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
+                f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
+                f"[bg_ducked]volume={bg_volume}[bg];"
+                f"[2:a]atrim=0:{v_dur + 0.8},volume={sfx_volume}[sfx];"
+                f"[bg][vox_mix][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
+                f"alimiter=limit=-0.8dB:attack=2:release=40:asc=1,"
+                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
+                f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
+            )
+        else:
+            mix_filter = (
+                f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
+                f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
+                f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
+                f"[bg_ducked]volume={bg_volume}[bg];"
+                f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:weights=1 1,"
+                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
+                f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
+            )
+
+        cmd.extend([
             "-filter_complex", mix_filter,
             "-map", "[out]",
             "-c:a", "pcm_s16le",
             str(out)
-        ]
+        ])
         print(f"[AudioMixer] Mixing background score and mastered vocals into: {out}")
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return out

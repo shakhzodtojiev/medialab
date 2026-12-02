@@ -503,6 +503,36 @@ def cmd_subtitles(args):
         print(f"✅ Exported VTT subtitles to: {out}")
 
 
+def cmd_animate(args):
+    """Renders an informational animated video from a storyboard JSON with Navoiy-TTS."""
+    from src.animation import AnimationEngine
+
+    out_vid = AnimationEngine.build(
+        project=args.storyboard,
+        output_path=args.output,
+        resolution=args.resolution,
+        use_tts=not args.no_tts,
+        force_resynth=args.force_resynth,
+    )
+    print(f"✅ Animated video rendered to: {out_vid}")
+
+
+def cmd_studio(args):
+    """Renders a viral React/Remotion 2D documentary motion-graphics video synced to Navoiy-TTS & Whisper."""
+    from src.animation import RemotionStudioBridge
+
+    out_vid = RemotionStudioBridge.build(
+        project=args.storyboard,
+        video_format=args.format,
+        resolution=args.resolution,
+        output_path=args.output,
+        use_tts=not args.no_tts,
+        use_whisper=not args.no_whisper,
+        force_resynth=args.force_resynth,
+    )
+    print(f"✅ Viral Remotion Studio video rendered to: {out_vid}")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="medialab",
@@ -703,6 +733,24 @@ def main():
     p_sg_vtt.add_argument("manifest", help="Path to job manifest JSON")
     p_sg_vtt.add_argument("--output", default=None, help="Output .vtt path")
 
+    # Command: animate
+    p_anim = subparsers.add_parser("animate", help="Render 2D animated explainer video from storyboard JSON")
+    p_anim.add_argument("storyboard", help="Path to storyboard.json")
+    p_anim.add_argument("--resolution", default=None, choices=["720p", "1080p", "4k", "reels"], help="Target resolution")
+    p_anim.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_anim.add_argument("--no-tts", action="store_true", help="Skip TTS and render visual preview with ambient score")
+    p_anim.add_argument("--force-resynth", action="store_true", help="Re-synthesize all scene narrations")
+
+    # Command: studio (Remotion viral 2D documentary motion graphics)
+    p_studio = subparsers.add_parser("studio", help="Render viral React/Remotion 2D documentary motion graphics with Navoiy-TTS & Whisper")
+    p_studio.add_argument("storyboard", help="Path to storyboard.json")
+    p_studio.add_argument("--format", default="youtube", choices=["youtube", "reels"], help="Canvas format: youtube (16:9) or reels (9:16)")
+    p_studio.add_argument("--resolution", default="1080p", choices=["1080p", "4k"], help="Resolution for youtube format (default: 1080p)")
+    p_studio.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_studio.add_argument("--no-tts", action="store_true", help="Skip TTS and render visual preview with SFX + ambient score")
+    p_studio.add_argument("--no-whisper", action="store_true", help="Use proportional word alignment instead of Whisper")
+    p_studio.add_argument("--force-resynth", action="store_true", help="Re-synthesize all scene narrations")
+
     args = parser.parse_args()
 
     if not args.subcommand:
@@ -723,6 +771,8 @@ def main():
         "audio": cmd_audio,
         "image": cmd_image,
         "subtitles": cmd_subtitles,
+        "animate": cmd_animate,
+        "studio": cmd_studio,
     }
 
     handler = dispatch.get(args.subcommand)

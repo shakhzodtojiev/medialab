@@ -1,7 +1,9 @@
 from __future__ import annotations
+import shutil
 import subprocess
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional, Tuple
+import numpy as np
 import soundfile as sf
 from src.config import CARD_OVERLAY_X, CARD_OVERLAY_Y, SUBTITLE_CARDS_DATA
 
@@ -215,3 +217,105 @@ class VideoBuilder:
         print(f"[VideoBuilder] Rendering full video with subtitles to: {out}")
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return out
+
+    @staticmethod
+    def enforce_single_output_dir(
+        output_dir: Path,
+        keep_video: Path,
+        keep_thumb: Optional[Path] = None,
+    ) -> None:
+        """Enforces PROJECT_RULES.md Rule 5: only the master MP4 and thumbnail may live in output_dir."""
+        resolved_dir = Path(output_dir).resolve()
+        if not resolved_dir.exists() or Path(keep_video).resolve().parent != resolved_dir:
+            return
+        keep_paths = {Path(keep_video).resolve()}
+        if keep_thumb is not None:
+            keep_paths.add(Path(keep_thumb).resolve())
+        for item in resolved_dir.iterdir():
+            resolved_item = item.resolve()
+            if resolved_item in keep_paths:
+                continue
+            if item.is_dir():
+                shutil.rmtree(item, ignore_errors=True)
+            else:
+                try:
+                    item.unlink()
+                except OSError:
+                    pass
+
+    @staticmethod
+    def find_frame_flickers(
+        frames: np.ndarray,
+        fps: float = 30.0,
+        reversal_threshold: float = 9.5,
+        mad_threshold: float = 12.0,
+    ) -> List[Tuple[int, float, float, float]]:
+        """Detect isolated single-frame visual glitches / flashes via bidirectional diff reversal.
+
+        Returns list of (frame_idx, time_sec, mad, reversal_amp) where a sudden frame jump
+        immediately reverses on the next frame (characteristic of compositor tiling or flash).
+        """
+        if frames.ndim != 4 or frames.shape[0] < 3:
+            return []
+        arr = frames.astype(np.float32, copy=False)
+        anomalies: List[Tuple[int, float, float, float]] = []
+        safe_fps = float(fps) if fps > 0 else 30.0
+        for i in range(1, arr.shape[0] - 1):
+            d1 = arr[i] - arr[i - 1]
+            d2 = arr[i + 1] - arr[i]
+            mad = float(np.mean(np.abs(d1)))
+            if mad <= mad_threshold:
+                continue
+            rev = float(np.mean(np.minimum(np.abs(d1), np.abs(d2)) * (d1 * d2 < -9.0)))
+            if rev > reversal_threshold:
+                anomalies.append((i, round(i / safe_fps, 3), round(mad, 2), round(rev, 2)))
+        return anomalies
+
+    @staticmethod
+    def detect_video_flicker(
+        video_path: str | Path,
+        reversal_threshold: float = 9.5,
+        mad_threshold: float = 12.0,
+        width: int = 320,
+        height: int = 180,
+    ) -> List[Tuple[int, float, float, float]]:
+        """Decode video at lightweight proxy resolution and flag single-frame compositor glitches."""
+        v_path = Path(video_path)
+        if not v_path.exists():
+            return []
+
+        fps_cmd = [
+            "ffprobe", "-v", "error",
+            "-select_streams", "v:0",
+            "-show_entries", "stream=r_frame_rate",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(v_path),
+        ]
+        fps = 30.0
+        try:
+            fps_str = subprocess.check_output(fps_cmd, text=True).strip()
+            if "/" in fps_str:
+                num, den = fps_str.split("/", 1)
+                fps = float(num) / float(den) if float(den) > 0 else 30.0
+            elif fps_str:
+                fps = float(fps_str)
+        except Exception:
+            fps = 30.0
+
+        cmd = [
+            "ffmpeg", "-v", "error", "-i", str(v_path),
+            "-vf", f"scale={width}:{height}",
+            "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+        ]
+        raw = subprocess.check_output(cmd)
+        frame_bytes = width * height * 3
+        n_frames = len(raw) // frame_bytes
+        if n_frames < 3:
+            return []
+        arr = np.frombuffer(raw[: n_frames * frame_bytes], dtype=np.uint8).reshape(n_frames, height, width, 3)
+        return VideoBuilder.find_frame_flickers(
+            arr,
+            fps=fps,
+            reversal_threshold=reversal_threshold,
+            mad_threshold=mad_threshold,
+        )

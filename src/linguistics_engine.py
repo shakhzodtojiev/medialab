@@ -19,11 +19,11 @@ from src.uzbek_normalizer import UzbekNormalizer
 
 
 def _format_timestamp(seconds: float, separator: str = ",") -> str:
-    """Formats seconds into HH:MM:SS,mmm or HH:MM:SS.mmm format."""
-    hrs = int(seconds // 3600)
-    mins = int((seconds % 3600) // 60)
-    secs = int(seconds % 60)
-    millis = int(round((seconds - int(seconds)) * 1000))
+    """Formats seconds into HH:MM:SS,mmm or HH:MM:SS.mmm without ms overflow."""
+    total_ms = max(0, int(round(seconds * 1000)))
+    hrs, rem_ms = divmod(total_ms, 3_600_000)
+    mins, rem_ms = divmod(rem_ms, 60_000)
+    secs, millis = divmod(rem_ms, 1000)
     return f"{hrs:02d}:{mins:02d}:{secs:02d}{separator}{millis:03d}"
 
 

@@ -55,6 +55,25 @@ class TestSuperAppEngines(unittest.TestCase):
         self.assertIn("WEBVTT", vtt_content)
         self.assertIn("00:00:01.000 --> 00:00:03.500", vtt_content)
 
+        # Ensure millisecond carry-over near whole second never outputs ",1000"
+        from src.linguistics_engine import _format_timestamp
+        self.assertEqual(_format_timestamp(1.9999), "00:00:02,000")
+
+    def test_video_engine_typing_and_vectorized_trim_silence(self):
+        import typing
+        import numpy as np
+        from src.audio_mixer import AudioMixer
+
+        hints = typing.get_type_hints(ml.video.extract_candidates)
+        self.assertIn("return", hints)
+
+        sr = 24000
+        sig = np.zeros(sr * 2, dtype=np.float32)
+        sig[sr // 2 : sr + sr // 2] = 0.25 * np.sin(2.0 * np.pi * 220.0 * np.linspace(0, 1, sr))
+        trimmed = AudioMixer.trim_silence(sig, sr)
+        self.assertLess(len(trimmed), len(sig))
+        self.assertGreater(len(trimmed), int(sr * 0.9))
+
     def test_image_crop_and_optimize(self):
         # Create a mock 1200x800 image
         mock_img = Image.new("RGB", (1200, 800), color=(100, 150, 200))

@@ -12,6 +12,7 @@ _ROOT = Path(__file__).resolve().parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from src.animation import AnimationEngine, AnimationProject, AnimationScene, RemotionStudioBridge, StoryboardBuilder
 from src.audio_engine import AudioEngine
 from src.image_engine import ImageEngine
 from src.linguistics_engine import LinguisticsEngine
@@ -26,6 +27,8 @@ audio = AudioEngine
 image = ImageEngine
 linguistics = LinguisticsEngine
 voices = SpeakerManager
+animation = AnimationEngine
+studio = RemotionStudioBridge
 
 
 def dub(
@@ -57,6 +60,11 @@ __all__ = [
     "image",
     "linguistics",
     "voices",
+    "animation",
+    "studio",
+    "AnimationProject",
+    "AnimationScene",
+    "StoryboardBuilder",
     "dub",
     "status",
 ]

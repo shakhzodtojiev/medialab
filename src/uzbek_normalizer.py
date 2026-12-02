@@ -124,6 +124,7 @@ _COLLOQUIAL_MAP = [
 
 # Orthoepic adaptation for loanwords and specific pronunciation corrections
 _ORTHOEPY_ANTI_REDUCTION = [
+    (r"\bal\s+geb\s+ra\b", "algebra"),
     (r"\balgorismus\b", "algorizmus"),
     (r"\bdokumentatsiya([a-z']*)", r"dokumentatsiya\1"),
     (r"\bkompyuter([a-z']*)", r"kompyuter\1"),

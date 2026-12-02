@@ -10,15 +10,36 @@ from src.video_analyzer import VideoAnalyzer, VideoMetadata
 
 class TestVideoAnalyzer(unittest.TestCase):
     def test_probe_default_video(self):
-        video_path = ROOT_DIR / "data" / "input" / "why_algorithms.mp4"
-        meta = VideoAnalyzer.probe(video_path)
+        import subprocess
+        import tempfile
 
-        self.assertEqual(meta.width, 1920)
-        self.assertEqual(meta.height, 1080)
-        self.assertEqual(meta.aspect_ratio, "16:9")
-        self.assertFalse(meta.is_vertical)
-        self.assertAlmostEqual(meta.duration, 188.0, delta=1.0)
-        self.assertEqual(meta.fps, 25.0)
+        video_path = ROOT_DIR / "data" / "input" / "why_algorithms.mp4"
+        if video_path.exists():
+            meta = VideoAnalyzer.probe(video_path)
+            self.assertEqual(meta.width, 1920)
+            self.assertEqual(meta.height, 1080)
+            self.assertEqual(meta.aspect_ratio, "16:9")
+            self.assertFalse(meta.is_vertical)
+            self.assertAlmostEqual(meta.duration, 188.0, delta=1.0)
+            self.assertEqual(meta.fps, 25.0)
+        else:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                sample = Path(tmpdir) / "sample_1080p.mp4"
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:r=25:d=1",
+                        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                        "-shortest", "-c:v", "libx264", "-c:a", "aac", str(sample),
+                    ],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                meta = VideoAnalyzer.probe(sample)
+                self.assertEqual(meta.width, 1920)
+                self.assertEqual(meta.height, 1080)
+                self.assertEqual(meta.aspect_ratio, "16:9")
+                self.assertFalse(meta.is_vertical)
+                self.assertAlmostEqual(meta.duration, 1.0, delta=0.3)
+                self.assertEqual(meta.fps, 25.0)
 
     def test_calculate_layout_vertical(self):
         meta = VideoMetadata(

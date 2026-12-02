@@ -79,6 +79,7 @@ class AudioEngine:
             emotion=emotion,
             speed=speed,
             seed=seed,
+            prompt_text=speaker_profile.prompt_text,
         )
         return out_file
 

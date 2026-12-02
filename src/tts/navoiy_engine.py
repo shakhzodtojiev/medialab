@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import random
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -61,6 +63,216 @@ from cosyvoice.cli.cosyvoice import CosyVoice2
 from cosyvoice.cli.frontend import CosyVoiceFrontEnd
 from cosyvoice.cli.model import CosyVoice2Model
 from src.uzbek_normalizer import UzbekNormalizer, normalize
+
+
+_EMOTION_ALIASES: Dict[str, str] = {
+    "neutral": "calm",
+    "serious": "calm",
+    "authoritative": "calm",
+    "focused": "calm",
+    "documentary": "calm",
+    "curious": "surprised",
+    "hook": "surprised",
+    "wonder": "surprised",
+    "energetic": "happy",
+    "dynamic": "happy",
+    "enthusiastic": "happy",
+    "inspiring": "warm",
+    "storytelling": "warm",
+    "narrative": "warm",
+    "friendly": "warm",
+}
+
+_ZERO_SHOT_MODES = {"zero_shot", "natural", "clone"}
+
+
+def sampling_for_stability(stability: float) -> Tuple[float, int]:
+    """Map emotion stability (0.25..0.55) to razor-sharp Uzbek nucleus sampling (top_p, top_k)."""
+    s = max(0.20, min(0.60, float(stability)))
+    # Higher stability tightens diction on calm/warm delivery; slightly wider nucleus keeps
+    # curious/excited pitch lively while staying strictly within clean Uzbek phoneme mass.
+    t = (0.55 - s) / 0.30
+    t = max(0.0, min(1.0, t))
+    top_p = round(0.68 + t * 0.07, 3)   # 0.68 (calm) -> 0.75 (excited/surprised)
+    top_k = int(round(16 + t * 4))      # 16 (calm)   -> 20 (excited/surprised)
+    return top_p, top_k
+
+
+def apply_stutter_guard(
+    weighted_scores: torch.Tensor,
+    decoded_tokens: List[int],
+    max_consec: int = 10,
+    win_size: int = 20,
+    max_win_repeats: int = 14,
+) -> torch.Tensor:
+    """Prevent infinite frozen/oscillating speech-token loops without breaking sustained vowels.
+
+    Natural sustained vowels/sonorants repeat 2-5 frames at 25 Hz (80-200 ms). Penalizing
+    short repeats forces glottal drops inside words; this guard only blocks true stuck loops.
+    """
+    n = len(decoded_tokens)
+    if n == 0:
+        return weighted_scores
+
+    if n >= max_consec:
+        last_tok = decoded_tokens[-1]
+        if all(tok == last_tok for tok in decoded_tokens[-max_consec:]):
+            weighted_scores[last_tok] = -float("inf")
+
+    if n >= max_win_repeats:
+        recent = decoded_tokens[-win_size:]
+        counts: Dict[int, int] = {}
+        for tok in recent:
+            counts[tok] = counts.get(tok, 0) + 1
+        for tok, count in counts.items():
+            if count >= max_win_repeats:
+                weighted_scores[tok] = -float("inf")
+    return weighted_scores
+
+
+def prepare_prosody_text(text: str) -> str:
+    """Normalize Uzbek text while preserving expressive punctuation for prosody."""
+    normalized = normalize(text, mode="infer")
+    # Convert literary em-dash/en-dash pauses into comma phrasing CosyVoice respects cleanly
+    normalized = re.sub(r"\s+[—–]\s+", ", ", normalized)
+    normalized = re.sub(r"\s+([,.!?])", r"\1", normalized)
+    normalized = re.sub(r"\s{2,}", " ", normalized).strip()
+    return normalized
+
+
+def split_prosody_chunks(text: str, max_chars: int = 85) -> List[str]:
+    """Split Uzbek narration on natural sentence boundaries and balanced comma clauses."""
+    cleaned = text.strip()
+    if not cleaned:
+        return []
+
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", cleaned) if s.strip()]
+    chunks: List[str] = []
+    for sent in sentences:
+        if len(sent) <= max_chars:
+            chunks.append(sent)
+            continue
+
+        # Break long multi-clause sentences at commas while keeping >= 3-word phrases intact
+        parts = [p.strip() for p in re.split(r"(?<=,)\s+", sent) if p.strip()]
+        buf = ""
+        for part in parts:
+            candidate = f"{buf} {part}".strip() if buf else part
+            if len(candidate) <= max_chars or len(buf.split()) < 3:
+                buf = candidate
+            else:
+                chunks.append(buf)
+                buf = part
+        if buf:
+            # Avoid leaving an orphaned 1-2 word tail chunk when possible
+            if chunks and len(buf.split()) < 3 and (len(chunks[-1]) + len(buf) + 1) <= int(max_chars * 1.25):
+                chunks[-1] = f"{chunks[-1]} {buf}".strip()
+            else:
+                chunks.append(buf)
+    return chunks or [cleaned]
+
+
+def _trim_chunk_silence(wav: torch.Tensor, sample_rate: int, rms_threshold: float) -> torch.Tensor:
+    """Trim leading/trailing dead air & stray breath clicks via 20ms sliding RMS."""
+    mono = wav.abs().mean(dim=0) if wav.shape[0] > 1 else wav[0]
+    win = max(1, int(sample_rate * 0.02))
+    step = max(1, int(sample_rate * 0.01))
+    if mono.numel() <= win * 3:
+        return wav
+
+    peak = float(mono.max().item())
+    if peak <= 1e-4:
+        return wav
+    eff_thr = min(rms_threshold, peak * 0.08)
+    frames = mono.unfold(0, win, step)
+    rms = torch.sqrt((frames ** 2).mean(dim=1) + 1e-12)
+    active = rms > eff_thr
+
+    # Require >= 2 adjacent active windows (~30 ms) so isolated boundary clicks still trim cleanly
+    n_frames = int(active.numel())
+    runs = [i for i in range(max(0, n_frames - 1)) if bool(active[i]) and bool(active[i + 1])]
+    if not runs:
+        runs = [i for i in range(n_frames) if bool(active[i])]
+    if not runs:
+        return wav
+
+    pad_head = int(sample_rate * 0.018)
+    pad_tail = int(sample_rate * 0.025)
+    start = max(0, runs[0] * step - pad_head)
+    end = min(wav.shape[-1], (runs[-1] + 2) * step + win + pad_tail)
+    if end - start < int(sample_rate * 0.04):
+        return wav
+    return wav[:, start:end]
+
+
+def polish_speech_chunk(
+    audio: torch.Tensor,
+    sample_rate: int = 24000,
+    fade_ms: float = 10.0,
+    trim_silence: bool = True,
+    rms_threshold: float = 0.010,
+) -> torch.Tensor:
+    """Trim edge silence, remove DC offset, apply cosine fades, and guard against clipping."""
+    wav = audio.detach().cpu().float()
+    if wav.ndim == 1:
+        wav = wav.unsqueeze(0)
+
+    wav = wav - wav.mean(dim=-1, keepdim=True)
+    if trim_silence and wav.shape[-1] > 0:
+        wav = _trim_chunk_silence(wav, sample_rate=sample_rate, rms_threshold=rms_threshold)
+
+    peak = float(wav.abs().max().item())
+    if peak > 0.92:
+        wav = wav * (0.92 / peak)
+
+    fade_samples = min(int(sample_rate * (fade_ms / 1000.0)), wav.shape[-1] // 6)
+    if fade_samples > 1:
+        t = torch.linspace(0.0, math.pi / 2.0, fade_samples, dtype=wav.dtype)
+        fade_in = torch.sin(t) ** 2
+        fade_out = torch.cos(t) ** 2
+        wav[:, :fade_samples] = wav[:, :fade_samples] * fade_in
+        wav[:, -fade_samples:] = wav[:, -fade_samples:] * fade_out
+    return wav
+
+
+def _chunk_pause_seconds(chunk_text: str, base_pause: float) -> float:
+    """Vary inter-chunk breath timing naturally by punctuation cue."""
+    stripped = chunk_text.strip()
+    if stripped.endswith(("?", "!")):
+        return base_pause + 0.05
+    if stripped.endswith(","):
+        return max(0.06, base_pause * 0.55)
+    return base_pause
+
+
+def stitch_speech_chunks(
+    chunks: List[torch.Tensor],
+    sample_rate: int = 24000,
+    pause_sec: float = 0.16,
+    chunk_texts: Optional[List[str]] = None,
+) -> torch.Tensor:
+    """Concatenate polished sentence chunks with punctuation-aware breath pauses."""
+    valid_pairs: List[Tuple[torch.Tensor, str]] = []
+    for i, chunk in enumerate(chunks):
+        if chunk.numel() > 0:
+            c_text = chunk_texts[i] if (chunk_texts and i < len(chunk_texts)) else ""
+            valid_pairs.append((polish_speech_chunk(chunk, sample_rate=sample_rate), c_text))
+
+    if not valid_pairs:
+        raise RuntimeError("No non-empty speech chunks to stitch.")
+    if len(valid_pairs) == 1:
+        return valid_pairs[0][0]
+
+    joined: List[torch.Tensor] = []
+    for idx, (chunk, _) in enumerate(valid_pairs):
+        if idx > 0:
+            prev_text = valid_pairs[idx - 1][1]
+            p_sec = _chunk_pause_seconds(prev_text, pause_sec) if prev_text else pause_sec
+            pause_samples = max(0, int(round(sample_rate * p_sec)))
+            if pause_samples > 0:
+                joined.append(torch.zeros((chunk.shape[0], pause_samples), dtype=chunk.dtype))
+        joined.append(chunk)
+    return torch.cat(joined, dim=1)
 
 
 def unwrap_state_dict(value: Any) -> Any:
@@ -162,24 +374,60 @@ class NavoiyVoice2(CosyVoice2):
                 f"[NavoiyVoice2] {len(incompatible.unexpected_keys)} unexpected checkpoint keys"
             )
         self.model.llm.to(self.device).eval()
-        # Enforce safe nucleus sampling with multi-token repetition penalty to eliminate ras_sampling foreign language hallucinations & repetition stutters
+        self.active_top_p: float = 0.71
+        self.active_top_k: int = 18
+        # Guard against frozen/oscillating stutter loops while letting natural sustained vowels flow seamlessly
         from cosyvoice.utils.common import nucleus_sampling
 
+        engine_ref = self
+
         def robust_sampling(weighted_scores, decoded_tokens, sampling):
-            if len(decoded_tokens) > 0:
-                recent = decoded_tokens[-15:]
-                counts = {}
-                for tok in recent:
-                    counts[tok] = counts.get(tok, 0) + 1
-                for tok, count in counts.items():
-                    if count >= 2:
-                        weighted_scores[tok] -= 2.0 * count
-                    if count >= 3:
-                        weighted_scores[tok] = -float("inf")
-            return nucleus_sampling(weighted_scores, top_p=0.8, top_k=25)
+            apply_stutter_guard(weighted_scores, decoded_tokens)
+            return nucleus_sampling(
+                weighted_scores,
+                top_p=engine_ref.active_top_p,
+                top_k=engine_ref.active_top_k,
+            )
 
         self.model.llm.sampling = robust_sampling
-        print("[NavoiyVoice2] Model ready with robust anti-stutter nucleus sampling.")
+        self._install_speaker_feature_cache()
+        print("[NavoiyVoice2] Model ready with stability-calibrated sampling & speaker cache.")
+
+    def _install_speaker_feature_cache(self, max_entries: int = 8) -> None:
+        """Cache extracted ONNX/Mel speaker features per (wav_path, mtime) to save ~1s/chunk."""
+        fe = getattr(self, "frontend", None)
+        if fe is None:
+            return
+
+        cache: Dict[Tuple[str, str, float], Any] = {}
+
+        def _clone_cached(val: Any) -> Any:
+            if isinstance(val, tuple):
+                return tuple(t.clone() if isinstance(t, torch.Tensor) else t for t in val)
+            return val.clone() if isinstance(val, torch.Tensor) else val
+
+        def _make_cached(kind: str, orig_fn):
+            def _wrapped(prompt_wav: str, *args, **kwargs):
+                p = Path(prompt_wav).resolve()
+                try:
+                    mtime = p.stat().st_mtime
+                except OSError:
+                    mtime = 0.0
+                key = (kind, str(p), mtime)
+                val = cache.get(key)
+                if val is None:
+                    if len(cache) >= max_entries * 3:
+                        cache.clear()
+                    val = orig_fn(prompt_wav, *args, **kwargs)
+                    cache[key] = _clone_cached(val)
+                return _clone_cached(val)
+
+            return _wrapped
+
+        fe._extract_speech_token = _make_cached("token", fe._extract_speech_token)
+        fe._extract_speech_feat = _make_cached("feat", fe._extract_speech_feat)
+        fe._extract_spk_embedding = _make_cached("emb", fe._extract_spk_embedding)
+        self._speaker_feature_cache = cache
 
 
 class NavoiyTTSEngine:
@@ -235,11 +483,32 @@ class NavoiyTTSEngine:
                 lookup[tag.lower()] = entry
         return entries, lookup
 
-    def get_instruction(self, emotion: str) -> str:
-        entry = self.emotion_lookup.get(emotion.lower().strip("[]"))
+    def get_emotion_spec(self, emotion: str) -> Tuple[str, float, str]:
+        """Resolve an emotion preset or alias into (instruct_with_eop, stability, canonical_key)."""
+        raw = (emotion or "calm").strip()
+        key = raw.lower().strip("[]")
+        if "<|endofprompt|>" in raw or len(key.split()) > 3:
+            instruct = raw if raw.endswith("<|endofprompt|>") else f"{raw}<|endofprompt|>"
+            return instruct, 0.42, "custom"
+
+        canonical = _EMOTION_ALIASES.get(key, key)
+        entry = self.emotion_lookup.get(canonical) or self.emotion_lookup.get(key)
         if entry:
-            return entry["instruct"].strip() + "<|endofprompt|>"
-        return "Speak in a calm, steady, neutral voice with even pacing and relaxed intonation.<|endofprompt|>"
+            stability = float(entry.get("stability", 0.45))
+            # Slightly soften stability for curious hooks so pitch remains controlled yet inquiring
+            if key in ("curious", "hook", "wonder"):
+                stability = 0.34
+            return entry["instruct"].strip() + "<|endofprompt|>", stability, canonical
+
+        return (
+            "Speak in a calm, steady, neutral voice with even pacing and relaxed intonation.<|endofprompt|>",
+            0.55,
+            "calm",
+        )
+
+    def get_instruction(self, emotion: str) -> str:
+        instruct, _, _ = self.get_emotion_spec(emotion)
+        return instruct
 
     def synthesize(
         self,
@@ -250,38 +519,76 @@ class NavoiyTTSEngine:
         speed: float = 1.0,
         seed: Optional[int] = None,
         prompt_text: Optional[str] = None,
+        mode: str = "auto",
+        inter_sentence_pause: float = 0.16,
     ) -> Path:
         out_file = Path(output_path)
         out_file.parent.mkdir(parents=True, exist_ok=True)
 
-        # Set seed for reproducible generation
         eff_seed = seed if seed is not None else self.seed
         self._set_seed(eff_seed)
 
-        # Normalize Uzbek text (numbers to words, Cyrillic -> Latin, etc.)
-        norm_text = normalize(text, mode="infer")
+        norm_text = prepare_prosody_text(text)
+        text_chunks = split_prosody_chunks(norm_text)
+        resolved_wav = str(Path(speaker_wav).resolve())
 
-        chunks = []
+        emo_key = (emotion or "calm").lower().strip("[]")
+        use_zero_shot = bool(
+            prompt_text
+            and prompt_text.strip()
+            and (mode == "zero_shot" or emo_key in _ZERO_SHOT_MODES)
+        )
+
+        if use_zero_shot:
+            norm_prompt = prepare_prosody_text(prompt_text)
+            top_p, top_k = sampling_for_stability(0.45)
+            label = "zero_shot"
+        else:
+            instruction, stability, canonical = self.get_emotion_spec(emotion)
+            top_p, top_k = sampling_for_stability(stability)
+            label = f"{emotion}->{canonical}, top_p={top_p}, top_k={top_k}"
+
+        if hasattr(self.model, "active_top_p"):
+            self.model.active_top_p = top_p
+            self.model.active_top_k = top_k
+
+        sentence_audios: List[torch.Tensor] = []
         with torch.inference_mode():
-            # Navoiy-TTS (emotion_600h_joint.pt) is specifically instruction-tuned.
-            # Official inference (see navoiy-tts/inference.py) uses inference_instruct2.
-            instruction = self.get_instruction(emotion)
-            print(f"[NavoiyTTS] Synthesizing ({emotion} via instruct2): '{norm_text}'")
-            for result in self.model.inference_instruct2(
-                tts_text=norm_text,
-                instruct_text=instruction,
-                prompt_wav=str(Path(speaker_wav).resolve()),
-                stream=False,
-                speed=speed,
-                text_frontend=True,
-            ):
-                chunks.append(result["tts_speech"].detach().cpu())
+            print(f"[NavoiyTTS] Synthesizing ({label}, chunks={len(text_chunks)}): '{norm_text}'")
+            for chunk_text in text_chunks:
+                sub_chunks: List[torch.Tensor] = []
+                if use_zero_shot:
+                    iterator = self.model.inference_zero_shot(
+                        tts_text=chunk_text,
+                        prompt_text=norm_prompt,
+                        prompt_wav=resolved_wav,
+                        stream=False,
+                        speed=speed,
+                        text_frontend=False,
+                    )
+                else:
+                    iterator = self.model.inference_instruct2(
+                        tts_text=chunk_text,
+                        instruct_text=instruction,
+                        prompt_wav=resolved_wav,
+                        stream=False,
+                        speed=speed,
+                        text_frontend=False,
+                    )
+                for result in iterator:
+                    sub_chunks.append(result["tts_speech"].detach().cpu())
+                if sub_chunks:
+                    sentence_audios.append(torch.cat(sub_chunks, dim=1))
 
-        if not chunks:
+        if not sentence_audios:
             raise RuntimeError("Navoiy model produced no audio.")
 
-        audio = torch.cat(chunks, dim=1)
-        # Save output WAV at 24kHz
+        audio = stitch_speech_chunks(
+            sentence_audios,
+            sample_rate=self.model.sample_rate,
+            pause_sec=inter_sentence_pause,
+            chunk_texts=text_chunks,
+        )
         torchaudio.save(str(out_file), audio, self.model.sample_rate)
         duration = audio.shape[-1] / self.model.sample_rate
         print(f"[NavoiyTTS] Output: {out_file.name} ({duration:.2f}s)")
@@ -295,6 +602,7 @@ class NavoiyTTSEngine:
         emotion: str = "calm",
         speed: float = 1.0,
         overwrite: bool = False,
+        prompt_text: Optional[str] = None,
     ) -> List[Tuple[float, float, Path]]:
         target_dir = Path(out_dir)
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -303,15 +611,17 @@ class NavoiyTTSEngine:
             out_file = target_dir / f"navoiy_seg_{i}.wav"
             seg_speed = float(item.get("speed", speed))
             seg_seed = item.get("seed", None)
+            seg_emotion = item.get("emotion", emotion)
 
             if not out_file.exists() or overwrite:
                 self.synthesize(
                     text=item["text"],
                     speaker_wav=speaker_wav,
                     output_path=out_file,
-                    emotion=emotion,
+                    emotion=seg_emotion,
                     speed=seg_speed,
                     seed=seg_seed,
+                    prompt_text=prompt_text,
                 )
             else:
                 print(f"[NavoiyTTS] Using existing clean segment: {out_file.name}")

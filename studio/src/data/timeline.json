@@ -1,0 +1,1559 @@
+{
+  "name": "algoritmlar_tarixi_viral",
+  "title": "Algoritm Siri: Xorazmdan Sun'iy Intellektgacha",
+  "fps": 30,
+  "totalDurationSec": 59.633,
+  "totalFrames": 1789,
+  "audioFile": "audio/master_audio.wav",
+  "theme": "midnight",
+  "scenes": [
+    {
+      "id": "hook",
+      "sceneType": "hook",
+      "narration": "Har kuni telefon va ilovalardan foydalanasiz, lekin ularning yuragi, ming ikki yuz yil oldin, Xorazmda tug'ilganini bilarmidingiz?",
+      "startSec": 0.3,
+      "endSec": 9.27,
+      "startFrame": 0,
+      "durationFrames": 278,
+      "visual": {
+        "badge": "1200 YILLIK SIR",
+        "title": "ALGORITM NIMA?",
+        "subtitle": "Har bir ilova ortidagi buyuk o'zbek kashfiyoti",
+        "caption_text": "Har kuni telefon va ilovalardan foydalanasiz, lekin ularning yuragi 1200 yil oldin Xorazmda tug'ilganini bilarmidingiz?"
+      },
+      "words": [
+        {
+          "word": "Har",
+          "start": 0.3,
+          "end": 0.906
+        },
+        {
+          "word": "kuni",
+          "start": 0.3,
+          "end": 1.632
+        },
+        {
+          "word": "telefon",
+          "start": 1.107,
+          "end": 2.42
+        },
+        {
+          "word": "va",
+          "start": 1.632,
+          "end": 2.965
+        },
+        {
+          "word": "ilovalardan",
+          "start": 2.42,
+          "end": 3.328
+        },
+        {
+          "word": "foydalanasiz,",
+          "start": 2.965,
+          "end": 4.055
+        },
+        {
+          "word": "lekin",
+          "start": 3.611,
+          "end": 4.519
+        },
+        {
+          "word": "ularning",
+          "start": 4.055,
+          "end": 4.963
+        },
+        {
+          "word": "yuragi",
+          "start": 4.519,
+          "end": 5.448
+        },
+        {
+          "word": "1200",
+          "start": 5.306,
+          "end": 6.033
+        },
+        {
+          "word": "yil",
+          "start": 5.448,
+          "end": 6.598
+        },
+        {
+          "word": "oldin",
+          "start": 6.033,
+          "end": 7.305
+        },
+        {
+          "word": "Xorazmda",
+          "start": 6.921,
+          "end": 8.435
+        },
+        {
+          "word": "tug'ilganini",
+          "start": 7.305,
+          "end": 8.92
+        },
+        {
+          "word": "bilarmidingiz?",
+          "start": 8.435,
+          "end": 8.92
+        }
+      ]
+    },
+    {
+      "id": "etymology",
+      "sceneType": "etymology",
+      "narration": "Algoritm so'zi, buyuk bobomiz Muhammad ibn Muso al-Xorazmiy nomidan kelib chiqqan.",
+      "startSec": 9.27,
+      "endSec": 15.88,
+      "startFrame": 278,
+      "durationFrames": 198,
+      "visual": {
+        "badge": "ETIMOLOGIYA",
+        "heading": "Bir nom — to'rt davr",
+        "steps": [
+          {
+            "era": "IX ASR",
+            "term": "Al-Xorazmiy",
+            "note": "Xorazm diyoridan chiqqan buyuk matematik daho"
+          },
+          {
+            "era": "XII ASR",
+            "term": "Algoritmi",
+            "note": "Asarlari lotin tiliga tarjima qilingan shakli"
+          },
+          {
+            "era": "O'RTA ASRLAR",
+            "term": "Algorismus",
+            "note": "Yevropada o'nlik hisoblash san'ati nomi"
+          },
+          {
+            "era": "BUGUN",
+            "term": "Algoritm",
+            "note": "Har bir dastur va sun'iy intellekt asosi"
+          }
+        ]
+      },
+      "words": [
+        {
+          "word": "Algoritm",
+          "start": 9.27,
+          "end": 10.334
+        },
+        {
+          "word": "so'zi,",
+          "start": 9.925,
+          "end": 11.091
+        },
+        {
+          "word": "buyuk",
+          "start": 10.682,
+          "end": 11.745
+        },
+        {
+          "word": "bobomiz",
+          "start": 11.091,
+          "end": 12.686
+        },
+        {
+          "word": "Muhammad",
+          "start": 12.236,
+          "end": 13.014
+        },
+        {
+          "word": "ibn",
+          "start": 12.686,
+          "end": 13.709
+        },
+        {
+          "word": "Muso",
+          "start": 13.402,
+          "end": 14.118
+        },
+        {
+          "word": "al-Xorazmiy",
+          "start": 13.709,
+          "end": 14.323
+        },
+        {
+          "word": "nomidan",
+          "start": 14.118,
+          "end": 14.834
+        },
+        {
+          "word": "kelib",
+          "start": 14.323,
+          "end": 15.162
+        },
+        {
+          "word": "chiqqan.",
+          "start": 14.834,
+          "end": 15.53
+        }
+      ]
+    },
+    {
+      "id": "numeral_clash",
+      "sceneType": "numeral_clash",
+      "narration": "Uning asarlari G'arbga o'nlik sanoq tizimini tanitib, noqulay rim raqamlarining o'rnini egalladi. Shu tariqa, algebraning asosini yaratdi.",
+      "startSec": 15.88,
+      "endSec": 25.94,
+      "startFrame": 476,
+      "durationFrames": 302,
+      "visual": {
+        "badge": "SANOQ INQILOBI",
+        "heading": "Nima uchun o'nlik tizim g'alaba qozondi?",
+        "caption_text": "Uning asarlari G'arbga o'nlik sanoq tizimini tanitib, noqulay rim raqamlarining o'rnini egalladi. Shu tariqa, algebraning asosini yaratdi.",
+        "left": {
+          "tag": "AVVALGI TIZIM",
+          "title": "Rim raqamlari",
+          "hero": "MCMXCIV + XLII",
+          "desc": "Nol raqami yo'q, murakkab hisob-kitob deyarli imkonsiz"
+        },
+        "right": {
+          "tag": "AL-XORAZMIY TIZIMI",
+          "title": "O'nlik sanoq va Algebra",
+          "hero": "1994 + 42",
+          "desc": "Nol va o'nlik tizim zamonaviy matematika eshigini ochdi"
+        }
+      },
+      "words": [
+        {
+          "word": "Uning",
+          "start": 15.88,
+          "end": 16.592
+        },
+        {
+          "word": "asarlari",
+          "start": 16.185,
+          "end": 16.776
+        },
+        {
+          "word": "G'arbga",
+          "start": 16.592,
+          "end": 17.0
+        },
+        {
+          "word": "o'nlik",
+          "start": 16.776,
+          "end": 17.407
+        },
+        {
+          "word": "sanoq",
+          "start": 17.0,
+          "end": 17.671
+        },
+        {
+          "word": "tizimini",
+          "start": 17.407,
+          "end": 19.503
+        },
+        {
+          "word": "tanitib,",
+          "start": 18.058,
+          "end": 20.134
+        },
+        {
+          "word": "noqulay",
+          "start": 19.503,
+          "end": 20.44
+        },
+        {
+          "word": "rim",
+          "start": 20.134,
+          "end": 20.766
+        },
+        {
+          "word": "raqamlarining",
+          "start": 20.44,
+          "end": 21.132
+        },
+        {
+          "word": "o'rnini",
+          "start": 20.766,
+          "end": 21.641
+        },
+        {
+          "word": "egalladi.",
+          "start": 21.132,
+          "end": 22.984
+        },
+        {
+          "word": "Shu",
+          "start": 22.598,
+          "end": 23.33
+        },
+        {
+          "word": "tariqa,",
+          "start": 22.984,
+          "end": 24.104
+        },
+        {
+          "word": "algebraning",
+          "start": 23.738,
+          "end": 24.45
+        },
+        {
+          "word": "asosini",
+          "start": 24.104,
+          "end": 25.101
+        },
+        {
+          "word": "yaratdi.",
+          "start": 24.45,
+          "end": 25.59
+        }
+      ]
+    },
+    {
+      "id": "route_map",
+      "sceneType": "route_map",
+      "narration": "Bu ilmiy kashfiyot Xorazm diyoridan boshlanib, Bag'doddagi Donolik uyidan Yevropaga, va butun dunyoga yoyildi.",
+      "startSec": 25.94,
+      "endSec": 34.53,
+      "startFrame": 778,
+      "durationFrames": 258,
+      "visual": {
+        "badge": "TARIXIY YO'NALISH",
+        "heading": "Xorazmdan butun dunyoga",
+        "stops": [
+          {
+            "year": "780",
+            "city": "Xorazm",
+            "desc": "Al-Xorazmiy tavallud topgan zamin"
+          },
+          {
+            "year": "820",
+            "city": "Bag'dod",
+            "desc": "Bayt al-Hikma va Algebra kitobi"
+          },
+          {
+            "year": "1140",
+            "city": "Yevropa",
+            "desc": "Lotin tarjimalari va ilmiy uyg'onish"
+          },
+          {
+            "year": "BUGUN",
+            "city": "Global tarmoq",
+            "desc": "Milliardslab qurilmalarda ishlaydi"
+          }
+        ]
+      },
+      "words": [
+        {
+          "word": "Bu",
+          "start": 25.94,
+          "end": 26.762
+        },
+        {
+          "word": "ilmiy",
+          "start": 26.14,
+          "end": 27.223
+        },
+        {
+          "word": "kashfiyot",
+          "start": 26.762,
+          "end": 28.025
+        },
+        {
+          "word": "Xorazm",
+          "start": 27.223,
+          "end": 28.306
+        },
+        {
+          "word": "diyoridan",
+          "start": 28.025,
+          "end": 29.749
+        },
+        {
+          "word": "boshlanib,",
+          "start": 28.987,
+          "end": 30.17
+        },
+        {
+          "word": "Bag'doddagi",
+          "start": 29.749,
+          "end": 30.772
+        },
+        {
+          "word": "Donolik",
+          "start": 30.17,
+          "end": 31.032
+        },
+        {
+          "word": "uyidan",
+          "start": 30.772,
+          "end": 31.534
+        },
+        {
+          "word": "Yevropaga,",
+          "start": 31.032,
+          "end": 32.757
+        },
+        {
+          "word": "va",
+          "start": 32.295,
+          "end": 32.937
+        },
+        {
+          "word": "butun",
+          "start": 32.757,
+          "end": 33.157
+        },
+        {
+          "word": "dunyoga",
+          "start": 32.937,
+          "end": 33.779
+        },
+        {
+          "word": "yoyildi.",
+          "start": 33.157,
+          "end": 34.18
+        }
+      ]
+    },
+    {
+      "id": "turing_binary",
+      "sceneType": "turing_binary",
+      "narration": "Yigirmanchi asrda esa, Alan Tyuring bu g'oyani, nol va birlardan iborat zamonaviy kompyuter tiliga aylantirdi.",
+      "startSec": 34.53,
+      "endSec": 43.07,
+      "startFrame": 1036,
+      "durationFrames": 256,
+      "visual": {
+        "badge": "KOMPYUTER DAVRI",
+        "heading": "Alan Tyuring va 0/1 mantiq tasmasi",
+        "caption_text": "20-asrda esa Alan Tyuring bu g'oyani 0 va 1 lardan iborat zamonaviy kompyuter tiliga aylantirdi.",
+        "nodes": [
+          {
+            "title": "Kirish",
+            "desc": "Ma'lumot va shartlar kiritiladi"
+          },
+          {
+            "title": "Mantiq",
+            "desc": "Bosqichma-bosqich tekshiruv"
+          },
+          {
+            "title": "Natija",
+            "desc": "Soniyalarda aniq yechim"
+          }
+        ]
+      },
+      "words": [
+        {
+          "word": "20-asrda",
+          "start": 34.53,
+          "end": 35.262
+        },
+        {
+          "word": "esa",
+          "start": 34.693,
+          "end": 35.953
+        },
+        {
+          "word": "Alan",
+          "start": 35.262,
+          "end": 36.765
+        },
+        {
+          "word": "Tyuring",
+          "start": 35.953,
+          "end": 37.294
+        },
+        {
+          "word": "bu",
+          "start": 36.765,
+          "end": 37.924
+        },
+        {
+          "word": "g'oyani",
+          "start": 37.294,
+          "end": 38.391
+        },
+        {
+          "word": "0",
+          "start": 37.924,
+          "end": 38.635
+        },
+        {
+          "word": "va",
+          "start": 38.391,
+          "end": 39.651
+        },
+        {
+          "word": "1",
+          "start": 38.635,
+          "end": 40.159
+        },
+        {
+          "word": "lardan",
+          "start": 39.651,
+          "end": 40.911
+        },
+        {
+          "word": "iborat",
+          "start": 40.159,
+          "end": 41.135
+        },
+        {
+          "word": "zamonaviy",
+          "start": 40.911,
+          "end": 41.643
+        },
+        {
+          "word": "kompyuter",
+          "start": 41.236,
+          "end": 42.11
+        },
+        {
+          "word": "tiliga",
+          "start": 41.643,
+          "end": 42.375
+        },
+        {
+          "word": "aylantirdi.",
+          "start": 42.11,
+          "end": 42.72
+        }
+      ]
+    },
+    {
+      "id": "modern_apps",
+      "sceneType": "modern_apps",
+      "narration": "Bugun algoritmlar xaritalarda eng qisqa yo'lni topadi. Ular internet qidiruvini boshqaradi, va sun'iy intellektni harakatga keltiradi.",
+      "startSec": 43.07,
+      "endSec": 53.18,
+      "startFrame": 1292,
+      "durationFrames": 303,
+      "visual": {
+        "badge": "ZAMONAVIY DUNYO",
+        "heading": "Hayotimizni boshqarayotgan to'rt kuch",
+        "items": [
+          {
+            "tag": "NAVIGATSIYA",
+            "title": "Yo'l xaritalari",
+            "desc": "Eng tez va tirbandliksiz marshrut"
+          },
+          {
+            "tag": "QIDIRUV",
+            "title": "Internet qidiruvi",
+            "desc": "Milliardslab sahifadan aniq javob"
+          },
+          {
+            "tag": "TAVSIYA",
+            "title": "Aqlli tasmalar",
+            "desc": "Sizga mos kontent va bilimlar"
+          },
+          {
+            "tag": "KELAJAK",
+            "title": "Sun'iy intellekt",
+            "desc": "Tibbiyot, tarjima va kashfiyotlar"
+          }
+        ]
+      },
+      "words": [
+        {
+          "word": "Bugun",
+          "start": 43.07,
+          "end": 44.277
+        },
+        {
+          "word": "algoritmlar",
+          "start": 43.295,
+          "end": 44.932
+        },
+        {
+          "word": "xaritalarda",
+          "start": 44.277,
+          "end": 45.894
+        },
+        {
+          "word": "eng",
+          "start": 45.464,
+          "end": 46.303
+        },
+        {
+          "word": "qisqa",
+          "start": 45.894,
+          "end": 46.446
+        },
+        {
+          "word": "yo'lni",
+          "start": 46.303,
+          "end": 46.814
+        },
+        {
+          "word": "topadi.",
+          "start": 46.446,
+          "end": 47.571
+        },
+        {
+          "word": "Ular",
+          "start": 47.224,
+          "end": 49.004
+        },
+        {
+          "word": "internet",
+          "start": 48.206,
+          "end": 49.433
+        },
+        {
+          "word": "qidiruvini",
+          "start": 49.004,
+          "end": 49.618
+        },
+        {
+          "word": "boshqaradi,",
+          "start": 49.433,
+          "end": 50.211
+        },
+        {
+          "word": "va",
+          "start": 50.088,
+          "end": 50.62
+        },
+        {
+          "word": "sun'iy",
+          "start": 50.211,
+          "end": 50.907
+        },
+        {
+          "word": "intellektni",
+          "start": 50.62,
+          "end": 51.664
+        },
+        {
+          "word": "harakatga",
+          "start": 50.907,
+          "end": 52.134
+        },
+        {
+          "word": "keltiradi.",
+          "start": 51.664,
+          "end": 52.83
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "sceneType": "outro",
+      "narration": "Qadimiy Sharqda tug'ilgan bu mantiq, bugun butun insoniyat kelajagini qurmoqda!",
+      "startSec": 53.18,
+      "endSec": 59.618,
+      "startFrame": 1595,
+      "durationFrames": 194,
+      "visual": {
+        "badge": "XULOSA",
+        "title": "MANTIQ — KELAJAK TILI",
+        "subtitle": "Murakkab muammolarni oddiy qadamlarga bo'lish san'ati dunyoni o'zgartirdi.",
+        "takeaways": [
+          "Al-Xorazmiy merosi",
+          "Aniq qadamlar",
+          "Raqamli kelajak"
+        ]
+      },
+      "words": [
+        {
+          "word": "Qadimiy",
+          "start": 53.18,
+          "end": 54.111
+        },
+        {
+          "word": "Sharqda",
+          "start": 53.909,
+          "end": 54.556
+        },
+        {
+          "word": "tug'ilgan",
+          "start": 54.111,
+          "end": 54.84
+        },
+        {
+          "word": "bu",
+          "start": 54.556,
+          "end": 55.528
+        },
+        {
+          "word": "mantiq,",
+          "start": 54.84,
+          "end": 56.722
+        },
+        {
+          "word": "bugun",
+          "start": 56.601,
+          "end": 56.965
+        },
+        {
+          "word": "butun",
+          "start": 56.722,
+          "end": 57.694
+        },
+        {
+          "word": "insoniyat",
+          "start": 56.965,
+          "end": 58.24
+        },
+        {
+          "word": "kelajagini",
+          "start": 57.694,
+          "end": 58.483
+        },
+        {
+          "word": "qurmoqda!",
+          "start": 58.24,
+          "end": 58.868
+        }
+      ]
+    }
+  ],
+  "sfxCues": [
+    {
+      "kind": "sub_drop",
+      "timeSec": 0.02,
+      "frame": 1,
+      "gain": 0.58,
+      "pan": 0.0
+    },
+    {
+      "kind": "pop",
+      "timeSec": 0.22,
+      "frame": 7,
+      "gain": 0.38,
+      "pan": -0.45
+    },
+    {
+      "kind": "pop",
+      "timeSec": 0.487,
+      "frame": 15,
+      "gain": 0.38,
+      "pan": -0.45
+    },
+    {
+      "kind": "tick",
+      "timeSec": 0.633,
+      "frame": 19,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "chime",
+      "timeSec": 3.336,
+      "frame": 100,
+      "gain": 0.45,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 4.448,
+      "frame": 133,
+      "gain": 0.48,
+      "pan": 0.15
+    },
+    {
+      "kind": "shimmer",
+      "timeSec": 6.301,
+      "frame": 189,
+      "gain": 0.52,
+      "pan": 0.45
+    },
+    {
+      "kind": "riser",
+      "timeSec": 8.59,
+      "frame": 258,
+      "gain": 0.4,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 9.282,
+      "frame": 278,
+      "gain": 0.6,
+      "pan": 0.0
+    },
+    {
+      "kind": "pop",
+      "timeSec": 9.687,
+      "frame": 291,
+      "gain": 0.42,
+      "pan": -0.16
+    },
+    {
+      "kind": "pop",
+      "timeSec": 10.087,
+      "frame": 303,
+      "gain": 0.42,
+      "pan": 0.16
+    },
+    {
+      "kind": "shimmer",
+      "timeSec": 10.487,
+      "frame": 315,
+      "gain": 0.52,
+      "pan": 0.48
+    },
+    {
+      "kind": "riser",
+      "timeSec": 15.19,
+      "frame": 456,
+      "gain": 0.4,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 15.882,
+      "frame": 476,
+      "gain": 0.6,
+      "pan": 0.0
+    },
+    {
+      "kind": "pop",
+      "timeSec": 16.087,
+      "frame": 483,
+      "gain": 0.44,
+      "pan": 0.48
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 19.91,
+      "frame": 597,
+      "gain": 0.52,
+      "pan": -0.45
+    },
+    {
+      "kind": "impact",
+      "timeSec": 21.101,
+      "frame": 633,
+      "gain": 0.58,
+      "pan": -0.45
+    },
+    {
+      "kind": "shimmer",
+      "timeSec": 22.108,
+      "frame": 663,
+      "gain": 0.5,
+      "pan": 0.0
+    },
+    {
+      "kind": "chime",
+      "timeSec": 22.611,
+      "frame": 678,
+      "gain": 0.4,
+      "pan": 0.25
+    },
+    {
+      "kind": "riser",
+      "timeSec": 25.256,
+      "frame": 758,
+      "gain": 0.4,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 25.948,
+      "frame": 778,
+      "gain": 0.6,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 27.296,
+      "frame": 819,
+      "gain": 0.42,
+      "pan": -0.25
+    },
+    {
+      "kind": "pop",
+      "timeSec": 29.545,
+      "frame": 886,
+      "gain": 0.48,
+      "pan": -0.18
+    },
+    {
+      "kind": "pop",
+      "timeSec": 31.437,
+      "frame": 943,
+      "gain": 0.48,
+      "pan": 0.18
+    },
+    {
+      "kind": "shimmer",
+      "timeSec": 32.641,
+      "frame": 979,
+      "gain": 0.54,
+      "pan": 0.55
+    },
+    {
+      "kind": "chime",
+      "timeSec": 32.899,
+      "frame": 987,
+      "gain": 0.4,
+      "pan": 0.55
+    },
+    {
+      "kind": "riser",
+      "timeSec": 33.856,
+      "frame": 1016,
+      "gain": 0.4,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 34.548,
+      "frame": 1036,
+      "gain": 0.6,
+      "pan": 0.0
+    },
+    {
+      "kind": "pop",
+      "timeSec": 34.887,
+      "frame": 1047,
+      "gain": 0.38,
+      "pan": 0.0
+    },
+    {
+      "kind": "pop",
+      "timeSec": 35.22,
+      "frame": 1057,
+      "gain": 0.38,
+      "pan": 0.48
+    },
+    {
+      "kind": "tick",
+      "timeSec": 35.685,
+      "frame": 1071,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 36.836,
+      "frame": 1105,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 37.988,
+      "frame": 1140,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 39.139,
+      "frame": 1174,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 40.291,
+      "frame": 1209,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 41.442,
+      "frame": 1243,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "riser",
+      "timeSec": 42.39,
+      "frame": 1272,
+      "gain": 0.4,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 43.082,
+      "frame": 1292,
+      "gain": 0.6,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 43.875,
+      "frame": 1316,
+      "gain": 0.42,
+      "pan": -0.5
+    },
+    {
+      "kind": "pop",
+      "timeSec": 47.006,
+      "frame": 1410,
+      "gain": 0.46,
+      "pan": -0.5
+    },
+    {
+      "kind": "pop",
+      "timeSec": 47.612,
+      "frame": 1428,
+      "gain": 0.44,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 48.117,
+      "frame": 1444,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 48.622,
+      "frame": 1459,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "tick",
+      "timeSec": 49.127,
+      "frame": 1474,
+      "gain": 0.22,
+      "pan": 0.0
+    },
+    {
+      "kind": "chime",
+      "timeSec": 49.733,
+      "frame": 1492,
+      "gain": 0.44,
+      "pan": 0.0
+    },
+    {
+      "kind": "shimmer",
+      "timeSec": 50.339,
+      "frame": 1510,
+      "gain": 0.55,
+      "pan": 0.52
+    },
+    {
+      "kind": "chime",
+      "timeSec": 50.743,
+      "frame": 1522,
+      "gain": 0.4,
+      "pan": 0.52
+    },
+    {
+      "kind": "riser",
+      "timeSec": 52.49,
+      "frame": 1575,
+      "gain": 0.4,
+      "pan": 0.0
+    },
+    {
+      "kind": "whoosh",
+      "timeSec": 53.182,
+      "frame": 1595,
+      "gain": 0.6,
+      "pan": 0.0
+    },
+    {
+      "kind": "chime",
+      "timeSec": 53.587,
+      "frame": 1608,
+      "gain": 0.52,
+      "pan": 0.0
+    },
+    {
+      "kind": "shimmer",
+      "timeSec": 56.917,
+      "frame": 1708,
+      "gain": 0.5,
+      "pan": 0.0
+    }
+  ],
+  "words": [
+    {
+      "word": "Har",
+      "start": 0.3,
+      "end": 0.906
+    },
+    {
+      "word": "kuni",
+      "start": 0.3,
+      "end": 1.632
+    },
+    {
+      "word": "telefon",
+      "start": 1.107,
+      "end": 2.42
+    },
+    {
+      "word": "va",
+      "start": 1.632,
+      "end": 2.965
+    },
+    {
+      "word": "ilovalardan",
+      "start": 2.42,
+      "end": 3.328
+    },
+    {
+      "word": "foydalanasiz,",
+      "start": 2.965,
+      "end": 4.055
+    },
+    {
+      "word": "lekin",
+      "start": 3.611,
+      "end": 4.519
+    },
+    {
+      "word": "ularning",
+      "start": 4.055,
+      "end": 4.963
+    },
+    {
+      "word": "yuragi",
+      "start": 4.519,
+      "end": 5.448
+    },
+    {
+      "word": "1200",
+      "start": 5.306,
+      "end": 6.033
+    },
+    {
+      "word": "yil",
+      "start": 5.448,
+      "end": 6.598
+    },
+    {
+      "word": "oldin",
+      "start": 6.033,
+      "end": 7.305
+    },
+    {
+      "word": "Xorazmda",
+      "start": 6.921,
+      "end": 8.435
+    },
+    {
+      "word": "tug'ilganini",
+      "start": 7.305,
+      "end": 8.92
+    },
+    {
+      "word": "bilarmidingiz?",
+      "start": 8.435,
+      "end": 8.92
+    },
+    {
+      "word": "Algoritm",
+      "start": 9.27,
+      "end": 10.334
+    },
+    {
+      "word": "so'zi,",
+      "start": 9.925,
+      "end": 11.091
+    },
+    {
+      "word": "buyuk",
+      "start": 10.682,
+      "end": 11.745
+    },
+    {
+      "word": "bobomiz",
+      "start": 11.091,
+      "end": 12.686
+    },
+    {
+      "word": "Muhammad",
+      "start": 12.236,
+      "end": 13.014
+    },
+    {
+      "word": "ibn",
+      "start": 12.686,
+      "end": 13.709
+    },
+    {
+      "word": "Muso",
+      "start": 13.402,
+      "end": 14.118
+    },
+    {
+      "word": "al-Xorazmiy",
+      "start": 13.709,
+      "end": 14.323
+    },
+    {
+      "word": "nomidan",
+      "start": 14.118,
+      "end": 14.834
+    },
+    {
+      "word": "kelib",
+      "start": 14.323,
+      "end": 15.162
+    },
+    {
+      "word": "chiqqan.",
+      "start": 14.834,
+      "end": 15.53
+    },
+    {
+      "word": "Uning",
+      "start": 15.88,
+      "end": 16.592
+    },
+    {
+      "word": "asarlari",
+      "start": 16.185,
+      "end": 16.776
+    },
+    {
+      "word": "G'arbga",
+      "start": 16.592,
+      "end": 17.0
+    },
+    {
+      "word": "o'nlik",
+      "start": 16.776,
+      "end": 17.407
+    },
+    {
+      "word": "sanoq",
+      "start": 17.0,
+      "end": 17.671
+    },
+    {
+      "word": "tizimini",
+      "start": 17.407,
+      "end": 19.503
+    },
+    {
+      "word": "tanitib,",
+      "start": 18.058,
+      "end": 20.134
+    },
+    {
+      "word": "noqulay",
+      "start": 19.503,
+      "end": 20.44
+    },
+    {
+      "word": "rim",
+      "start": 20.134,
+      "end": 20.766
+    },
+    {
+      "word": "raqamlarining",
+      "start": 20.44,
+      "end": 21.132
+    },
+    {
+      "word": "o'rnini",
+      "start": 20.766,
+      "end": 21.641
+    },
+    {
+      "word": "egalladi.",
+      "start": 21.132,
+      "end": 22.984
+    },
+    {
+      "word": "Shu",
+      "start": 22.598,
+      "end": 23.33
+    },
+    {
+      "word": "tariqa,",
+      "start": 22.984,
+      "end": 24.104
+    },
+    {
+      "word": "algebraning",
+      "start": 23.738,
+      "end": 24.45
+    },
+    {
+      "word": "asosini",
+      "start": 24.104,
+      "end": 25.101
+    },
+    {
+      "word": "yaratdi.",
+      "start": 24.45,
+      "end": 25.59
+    },
+    {
+      "word": "Bu",
+      "start": 25.94,
+      "end": 26.762
+    },
+    {
+      "word": "ilmiy",
+      "start": 26.14,
+      "end": 27.223
+    },
+    {
+      "word": "kashfiyot",
+      "start": 26.762,
+      "end": 28.025
+    },
+    {
+      "word": "Xorazm",
+      "start": 27.223,
+      "end": 28.306
+    },
+    {
+      "word": "diyoridan",
+      "start": 28.025,
+      "end": 29.749
+    },
+    {
+      "word": "boshlanib,",
+      "start": 28.987,
+      "end": 30.17
+    },
+    {
+      "word": "Bag'doddagi",
+      "start": 29.749,
+      "end": 30.772
+    },
+    {
+      "word": "Donolik",
+      "start": 30.17,
+      "end": 31.032
+    },
+    {
+      "word": "uyidan",
+      "start": 30.772,
+      "end": 31.534
+    },
+    {
+      "word": "Yevropaga,",
+      "start": 31.032,
+      "end": 32.757
+    },
+    {
+      "word": "va",
+      "start": 32.295,
+      "end": 32.937
+    },
+    {
+      "word": "butun",
+      "start": 32.757,
+      "end": 33.157
+    },
+    {
+      "word": "dunyoga",
+      "start": 32.937,
+      "end": 33.779
+    },
+    {
+      "word": "yoyildi.",
+      "start": 33.157,
+      "end": 34.18
+    },
+    {
+      "word": "20-asrda",
+      "start": 34.53,
+      "end": 35.262
+    },
+    {
+      "word": "esa",
+      "start": 34.693,
+      "end": 35.953
+    },
+    {
+      "word": "Alan",
+      "start": 35.262,
+      "end": 36.765
+    },
+    {
+      "word": "Tyuring",
+      "start": 35.953,
+      "end": 37.294
+    },
+    {
+      "word": "bu",
+      "start": 36.765,
+      "end": 37.924
+    },
+    {
+      "word": "g'oyani",
+      "start": 37.294,
+      "end": 38.391
+    },
+    {
+      "word": "0",
+      "start": 37.924,
+      "end": 38.635
+    },
+    {
+      "word": "va",
+      "start": 38.391,
+      "end": 39.651
+    },
+    {
+      "word": "1",
+      "start": 38.635,
+      "end": 40.159
+    },
+    {
+      "word": "lardan",
+      "start": 39.651,
+      "end": 40.911
+    },
+    {
+      "word": "iborat",
+      "start": 40.159,
+      "end": 41.135
+    },
+    {
+      "word": "zamonaviy",
+      "start": 40.911,
+      "end": 41.643
+    },
+    {
+      "word": "kompyuter",
+      "start": 41.236,
+      "end": 42.11
+    },
+    {
+      "word": "tiliga",
+      "start": 41.643,
+      "end": 42.375
+    },
+    {
+      "word": "aylantirdi.",
+      "start": 42.11,
+      "end": 42.72
+    },
+    {
+      "word": "Bugun",
+      "start": 43.07,
+      "end": 44.277
+    },
+    {
+      "word": "algoritmlar",
+      "start": 43.295,
+      "end": 44.932
+    },
+    {
+      "word": "xaritalarda",
+      "start": 44.277,
+      "end": 45.894
+    },
+    {
+      "word": "eng",
+      "start": 45.464,
+      "end": 46.303
+    },
+    {
+      "word": "qisqa",
+      "start": 45.894,
+      "end": 46.446
+    },
+    {
+      "word": "yo'lni",
+      "start": 46.303,
+      "end": 46.814
+    },
+    {
+      "word": "topadi.",
+      "start": 46.446,
+      "end": 47.571
+    },
+    {
+      "word": "Ular",
+      "start": 47.224,
+      "end": 49.004
+    },
+    {
+      "word": "internet",
+      "start": 48.206,
+      "end": 49.433
+    },
+    {
+      "word": "qidiruvini",
+      "start": 49.004,
+      "end": 49.618
+    },
+    {
+      "word": "boshqaradi,",
+      "start": 49.433,
+      "end": 50.211
+    },
+    {
+      "word": "va",
+      "start": 50.088,
+      "end": 50.62
+    },
+    {
+      "word": "sun'iy",
+      "start": 50.211,
+      "end": 50.907
+    },
+    {
+      "word": "intellektni",
+      "start": 50.62,
+      "end": 51.664
+    },
+    {
+      "word": "harakatga",
+      "start": 50.907,
+      "end": 52.134
+    },
+    {
+      "word": "keltiradi.",
+      "start": 51.664,
+      "end": 52.83
+    },
+    {
+      "word": "Qadimiy",
+      "start": 53.18,
+      "end": 54.111
+    },
+    {
+      "word": "Sharqda",
+      "start": 53.909,
+      "end": 54.556
+    },
+    {
+      "word": "tug'ilgan",
+      "start": 54.111,
+      "end": 54.84
+    },
+    {
+      "word": "bu",
+      "start": 54.556,
+      "end": 55.528
+    },
+    {
+      "word": "mantiq,",
+      "start": 54.84,
+      "end": 56.722
+    },
+    {
+      "word": "bugun",
+      "start": 56.601,
+      "end": 56.965
+    },
+    {
+      "word": "butun",
+      "start": 56.722,
+      "end": 57.694
+    },
+    {
+      "word": "insoniyat",
+      "start": 56.965,
+      "end": 58.24
+    },
+    {
+      "word": "kelajagini",
+      "start": 57.694,
+      "end": 58.483
+    },
+    {
+      "word": "qurmoqda!",
+      "start": 58.24,
+      "end": 58.868
+    }
+  ]
+}
