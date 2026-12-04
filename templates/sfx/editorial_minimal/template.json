@@ -1,0 +1,20 @@
+{
+  "id": "editorial_minimal",
+  "label": "Editorial Studio Minimal",
+  "category": "Psychology / Minimalist / Corporate",
+  "description": "Muloyim qog'oz varaqlash, yumshoq pop, yozuv kliklari va toza chime akkordlari.",
+  "best_for": "editorial_white, corporate_clean, apple_keynote va psixologik esselar",
+  "gain_scale": 0.82,
+  "kind_map": {
+    "sub_drop": "page_flip",
+    "impact": "stamp",
+    "whoosh": "page_flip",
+    "tick": "typewriter"
+  },
+  "paired_designs": [
+    "editorial_white",
+    "corporate_clean",
+    "apple_keynote"
+  ],
+  "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/editorial_minimal"
+}

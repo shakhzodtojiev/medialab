@@ -58,11 +58,64 @@ export const RemotionRoot: React.FC = () => {
           showCaptions: false,
         }}
       />
+      <Composition<any, ExplainerProps>
+        id="InstagramFeed4x5"
+        component={ViralExplainer}
+        durationInFrames={totalFrames}
+        fps={fps}
+        width={1080}
+        height={1350}
+        calculateMetadata={calculateTimelineMetadata}
+        defaultProps={{
+          timeline,
+          showCaptions: false,
+        }}
+      />
+      <Composition<any, ExplainerProps>
+        id="InstagramSquare1x1"
+        component={ViralExplainer}
+        durationInFrames={totalFrames}
+        fps={fps}
+        width={1080}
+        height={1080}
+        calculateMetadata={calculateTimelineMetadata}
+        defaultProps={{
+          timeline,
+          showCaptions: false,
+        }}
+      />
       <Still<any, ThumbnailProps>
         id="ViralThumbnail4K"
         component={ViralThumbnail}
         width={3840}
         height={2160}
+        defaultProps={{
+          timeline,
+        }}
+      />
+      <Still<any, ThumbnailProps>
+        id="ViralThumbnail9x16"
+        component={ViralThumbnail}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          timeline,
+        }}
+      />
+      <Still<any, ThumbnailProps>
+        id="ViralThumbnail4x5"
+        component={ViralThumbnail}
+        width={1080}
+        height={1350}
+        defaultProps={{
+          timeline,
+        }}
+      />
+      <Still<any, ThumbnailProps>
+        id="ViralThumbnail1x1"
+        component={ViralThumbnail}
+        width={1080}
+        height={1080}
         defaultProps={{
           timeline,
         }}

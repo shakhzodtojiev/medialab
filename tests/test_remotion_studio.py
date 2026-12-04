@@ -180,7 +180,7 @@ class TestRemotionStudio(unittest.TestCase):
     def test_viral_storyboard_timeline_prepare_dry_run(self):
         import shutil
 
-        sb = ROOT_DIR / "data" / "jobs" / "algoritmlar_tarixi_viral" / "storyboard.json"
+        sb = ROOT_DIR / "templates" / "example_viral_storyboard.json"
         self.assertTrue(sb.exists(), "Viral storyboard missing")
         proj = AnimationProject.load(sb)
         self.assertEqual(len(proj.scenes), 7)
@@ -240,11 +240,13 @@ class TestRemotionStudio(unittest.TestCase):
             {"id": "s10", "sceneType": "title", "startFrame": 2340, "durationFrames": 180, "visual": {"metrics": [{}, {}]}},
             {"id": "s11", "sceneType": "stat_chart", "startFrame": 2520, "durationFrames": 210, "visual": {"metrics": [{}, {}], "bars": [{}, {}], "insight": "ok"}},
             {"id": "s12", "sceneType": "code_demo", "startFrame": 2730, "durationFrames": 210, "visual": {"lines": [{}, {}, {}], "output": "42"}},
-            {"id": "s13", "sceneType": "outro", "startFrame": 2940, "durationFrames": 180, "visual": {"takeaways": ["A", "B"]}},
+            {"id": "s13", "sceneType": "concept", "startFrame": 2940, "durationFrames": 180, "visual": {"object": "mind", "title": "Inson Aqli"}},
+            {"id": "s14", "sceneType": "broll", "startFrame": 3120, "durationFrames": 120, "visual": {"broll_mode": "pip", "broll_label": "B-ROLL", "title": "Demo"}},
+            {"id": "s15", "sceneType": "outro", "startFrame": 3240, "durationFrames": 180, "visual": {"takeaways": ["A", "B"]}},
         ]
         self.assertEqual({e["sceneType"] for e in sample_entries}, set(STUDIO_SCENE_TYPES))
 
-        total_dur = 3120 / fps
+        total_dur = 3420 / fps
         cues = choreograph_timeline_sfx(sample_entries, fps=fps, total_duration_sec=total_dur)
         self.assertGreater(len(cues), 40)
 
@@ -311,6 +313,52 @@ class TestRemotionStudio(unittest.TestCase):
             text=True,
         )
         self.assertEqual(res.returncode, 0, msg=res.stderr + res.stdout)
+
+    def test_pro_editor_tts_cache_jcut_and_theme_transitions(self):
+        import numpy as np
+        import soundfile as sf
+
+        themes_ts = (ROOT_DIR / "studio" / "src" / "themes.ts").read_text(encoding="utf-8")
+        self.assertIn("transitionStyle:", themes_ts)
+        for did in (
+            "tech_neon",
+            "editorial_gold",
+            "corporate_clean",
+            "viral_kinetic",
+            "apple_keynote",
+            "emerald_heritage",
+            "editorial_white",
+            "brand_story",
+            "crimson_collage",
+        ):
+            self.assertIn(f"{did}:", themes_ts)
+        self.assertGreaterEqual(themes_ts.count("transitionStyle:"), 13)
+
+        # Verify J-Cut anticipation cue before incoming concept/stat_chart cuts
+        entries = [
+            {"id": "s0", "sceneType": "title", "startFrame": 0, "durationFrames": 60, "visual": {}},
+            {"id": "s1", "sceneType": "concept", "startFrame": 60, "durationFrames": 60, "visual": {"object": "brain"}},
+        ]
+        cues = choreograph_timeline_sfx(entries, fps=30, total_duration_sec=4.0)
+        self.assertTrue(
+            any(c.kind == "shimmer" and 1.65 <= c.time_sec < 2.0 for c in cues),
+            "Expected J-Cut pre-roll shimmer right before t_cut=2.0s",
+        )
+
+        # Verify custom _prepare_music_bed generates exact stereo WAV and TTS cache key is deterministic
+        k1 = RemotionStudioBridge._tts_cache_key("Salom dunyo", "Salom dunyo", "shakhzod", "warm", 1.0, 1986)
+        k2 = RemotionStudioBridge._tts_cache_key("Salom dunyo", "Salom dunyo", "shakhzod", "warm", 1.0, 1986)
+        self.assertEqual(k1, k2)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            raw_music = tmp / "loop.wav"
+            bed_out = tmp / "bed.wav"
+            sf.write(str(raw_music), np.zeros((24000, 1), dtype=np.float32), 24000)
+            RemotionStudioBridge._prepare_music_bed(raw_music, 2.5, bed_out)
+            self.assertTrue(bed_out.exists())
+            info = sf.info(str(bed_out))
+            self.assertEqual(info.channels, 2)
+            self.assertGreaterEqual(info.duration, 2.4)
 
 
 if __name__ == "__main__":

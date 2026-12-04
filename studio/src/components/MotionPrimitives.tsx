@@ -1,7 +1,7 @@
 import React from "react";
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { ArrowDown, ArrowRight, MapPin, Terminal } from "lucide-react";
-import { resolveTheme } from "../themes";
+import { getCardSurface, resolveTheme } from "../themes";
 
 export const CardSurface: React.CSSProperties = {
   backgroundColor: "rgba(11, 18, 38, 0.94)",
@@ -31,7 +31,7 @@ export const SceneHeader: React.FC<{
   const enter = spring({
     frame,
     fps,
-    config: { damping: 22, stiffness: 120 },
+    config: { damping: theme.springDamping, stiffness: theme.springStiffness },
   });
   const lineW = interpolate(enter, [0, 1], [60, isVertical ? 140 : 210]);
 
@@ -54,7 +54,7 @@ export const SceneHeader: React.FC<{
             padding: "7px 24px",
             borderRadius: 999,
             border: `2px solid ${col}`,
-            backgroundColor: "rgba(15, 25, 52, 0.94)",
+            backgroundColor: theme.badgeBg,
             color: col,
             fontSize: isVertical ? 20 : 17,
             fontWeight: 850,
@@ -69,6 +69,7 @@ export const SceneHeader: React.FC<{
       {heading && (
         <div
           style={{
+            fontFamily: theme.headingFont,
             fontSize: isVertical ? 40 : 48,
             fontWeight: 850,
             color: theme.textPrimary,
@@ -114,7 +115,17 @@ export const AnimatedCounter: React.FC<{
   suffix = "",
   style,
 }) => {
-  const val = interpolate(progress, [startP, endP], [from, to], {
+  const safeFrom = Number.isFinite(from) ? from : 0;
+  if (!Number.isFinite(to)) {
+    return (
+      <span style={style}>
+        {prefix}
+        {String(to)}
+        {suffix}
+      </span>
+    );
+  }
+  const val = interpolate(progress, [startP, endP], [safeFrom, to], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
@@ -247,7 +258,9 @@ export const AnimatedBarChart: React.FC<{
   bars: BarDatum[];
   progress: number;
   palette?: string[];
-}> = ({ bars, progress, palette = ["#38bdf8", "#fbbf24", "#34d399", "#a78bfa"] }) => {
+  themeName?: string;
+}> = ({ bars, progress, palette = ["#38bdf8", "#fbbf24", "#34d399", "#a78bfa"], themeName }) => {
+  const theme = resolveTheme(themeName);
   const maxVal = Math.max(1, ...bars.map((b) => b.max ?? b.value));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18, width: "100%" }}>
@@ -261,9 +274,9 @@ export const AnimatedBarChart: React.FC<{
           <div key={`${bar.label}-${idx}`} style={{ opacity: fade }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
               <div>
-                <span style={{ fontSize: 19, fontWeight: 850, color: "#ffffff" }}>{bar.label}</span>
+                <span style={{ fontSize: 19, fontWeight: 850, color: theme.textPrimary }}>{bar.label}</span>
                 {bar.note && (
-                  <span style={{ fontSize: 14, color: "#94a3b8", marginLeft: 10 }}>{bar.note}</span>
+                  <span style={{ fontSize: 14, color: theme.textMuted, marginLeft: 10 }}>{bar.note}</span>
                 )}
               </div>
               <AnimatedCounter
@@ -274,7 +287,7 @@ export const AnimatedBarChart: React.FC<{
                 endP={0.55 + idx * 0.08}
                 decimals={Number.isInteger(bar.value) ? 0 : 1}
                 suffix={bar.suffix || ""}
-                style={{ fontFamily: "monospace", fontSize: 22, fontWeight: 950, color: col }}
+                style={{ fontFamily: theme.monoFont, fontSize: 22, fontWeight: 950, color: col }}
               />
             </div>
             <div
@@ -282,8 +295,8 @@ export const AnimatedBarChart: React.FC<{
                 width: "100%",
                 height: 22,
                 borderRadius: 999,
-                backgroundColor: "rgba(15, 23, 42, 0.9)",
-                border: "1.5px solid rgba(148, 163, 184, 0.28)",
+                backgroundColor: theme.isLight ? "rgba(226, 232, 240, 0.9)" : "rgba(15, 23, 42, 0.9)",
+                border: `1.5px solid ${theme.cardBorder}`,
                 overflow: "hidden",
                 padding: 3,
                 boxSizing: "border-box",
@@ -315,9 +328,11 @@ export const FlowPipelineDiagram: React.FC<{
   nodes: FlowNodeDatum[];
   isVertical: boolean;
   palette?: string[];
-}> = ({ nodes, isVertical, palette = ["#a78bfa", "#38bdf8", "#fbbf24", "#34d399"] }) => {
+  themeName?: string;
+}> = ({ nodes, isVertical, palette = ["#a78bfa", "#38bdf8", "#fbbf24", "#34d399"], themeName }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = resolveTheme(themeName);
 
   return (
     <div
@@ -348,12 +363,10 @@ export const FlowPipelineDiagram: React.FC<{
           <React.Fragment key={`${nd.title}-${idx}`}>
             <div
               style={{
-                ...CardSurface,
+                ...getCardSurface(theme, col),
                 flex: isVertical ? undefined : 1,
                 width: isVertical ? "92%" : undefined,
                 minWidth: 0,
-                borderRadius: 24,
-                border: `2.5px solid ${col}`,
                 padding: isVertical ? "20px 24px" : "26px 24px",
                 textAlign: "center",
                 opacity: 0.35 + enter * 0.65,
@@ -377,10 +390,10 @@ export const FlowPipelineDiagram: React.FC<{
               >
                 0{idx + 1} · {(nd.tag || "BOSQICH").toUpperCase()}
               </div>
-              <div style={{ fontSize: isVertical ? 24 : 26, fontWeight: 900, color: "#ffffff", marginTop: 12 }}>
+              <div style={{ fontFamily: theme.headingFont, fontSize: isVertical ? 24 : 26, fontWeight: 900, color: theme.textPrimary, marginTop: 12 }}>
                 {nd.title}
               </div>
-              <div style={{ fontSize: 16, color: "#cbd5e1", marginTop: 8, lineHeight: 1.4 }}>
+              <div style={{ fontSize: 16, color: theme.textMuted, marginTop: 8, lineHeight: 1.4 }}>
                 {nd.desc}
               </div>
             </div>
@@ -419,19 +432,20 @@ export const CodeTerminalCard: React.FC<{
   output?: string;
   progress: number;
   accent?: string;
-}> = ({ filename = "algorithm.py", lines, output, progress, accent = "#38bdf8" }) => {
+  themeName?: string;
+}> = ({ filename = "algorithm.py", lines, output, progress, accent = "#38bdf8", themeName }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const cardEnter = spring({ frame, fps, config: { damping: 20, stiffness: 115 } });
+  const theme = resolveTheme(themeName);
+  const cardEnter = spring({ frame, fps, config: { damping: theme.springDamping, stiffness: theme.springStiffness } });
 
   return (
     <div
       style={{
-        ...CardSurface,
+        ...getCardSurface(theme, accent),
+        backgroundColor: theme.codeBg,
         width: "100%",
         maxWidth: 1120,
-        borderRadius: 24,
-        border: `2.5px solid ${accent}`,
         overflow: "hidden",
         opacity: 0.45 + cardEnter * 0.55,
         transform: `scale(${0.95 + cardEnter * 0.05})`,
@@ -527,8 +541,10 @@ export const TimelineTrack: React.FC<{
   stops: TimelineStopDatum[];
   progress: number;
   isVertical: boolean;
-}> = ({ stops, progress, isVertical }) => {
-  const palette = ["#fbbf24", "#38bdf8", "#a78bfa", "#34d399", "#fb7185"];
+  themeName?: string;
+}> = ({ stops, progress, isVertical, themeName }) => {
+  const theme = resolveTheme(themeName);
+  const palette = [theme.accentGold, theme.accentPrimary, theme.accentSecondary, theme.accentSuccess, theme.accentDanger];
   const count = Math.max(1, stops.length);
   const pts = stops.map((_, idx) => {
     const x = count === 1 ? 620 : 120 + (idx / (count - 1)) * 1000;
@@ -556,23 +572,21 @@ export const TimelineTrack: React.FC<{
   return (
     <div
       style={{
-        ...CardSurface,
+        ...getCardSurface(theme, theme.accentPrimary),
         width: "100%",
         maxWidth: 1380,
-        borderRadius: 28,
-        border: "2.5px solid rgba(56,189,248,0.55)",
         padding: isVertical ? "20px 22px" : "26px 32px",
       }}
     >
       <svg viewBox="0 0 1240 310" style={{ width: "100%", height: isVertical ? 200 : 280 }}>
         {[80, 160, 240].map((y) => (
-          <line key={y} x1="20" y1={y} x2="1220" y2={y} stroke="rgba(148,163,184,0.12)" strokeWidth="1.5" strokeDasharray="6 6" />
+          <line key={y} x1="20" y1={y} x2="1220" y2={y} stroke={theme.gridColor} strokeWidth="1.5" strokeDasharray="6 6" />
         ))}
-        <path d={pathD} fill="none" stroke="rgba(148,163,184,0.25)" strokeWidth="5" strokeDasharray="10 8" />
+        <path d={pathD} fill="none" stroke={theme.cardBorder} strokeWidth="5" strokeDasharray="10 8" />
         <path
           d={pathD}
           fill="none"
-          stroke="#fbbf24"
+          stroke={theme.accentGold}
           strokeWidth="6"
           strokeLinecap="round"
           strokeDasharray={routeLen}
@@ -585,9 +599,9 @@ export const TimelineTrack: React.FC<{
           const lit = idx === 0 ? 1 : smoothRamp(progress, th, th + 0.14, 0.35, 1);
           return (
             <g key={idx} opacity={lit}>
-              <circle cx={pt.x} cy={pt.y} r="22" fill="rgba(8,13,28,0.94)" stroke={col} strokeWidth="4" />
+              <circle cx={pt.x} cy={pt.y} r="22" fill={theme.cardBg} stroke={col} strokeWidth="4" />
               <circle cx={pt.x} cy={pt.y} r="8" fill={col} />
-              <text x={pt.x} y={pt.y - 34} textAnchor="middle" fill="#ffffff" fontSize="18" fontWeight="900">
+              <text x={pt.x} y={pt.y - 34} textAnchor="middle" fill={theme.textPrimary} fontSize="18" fontWeight="900">
                 {(st.city || st.title || "").toUpperCase()}
               </text>
               <text x={pt.x} y={pt.y + 44} textAnchor="middle" fill={col} fontSize="15" fontWeight="800">
@@ -616,10 +630,10 @@ export const TimelineTrack: React.FC<{
                 <MapPin size={15} />
                 {st.year}
               </div>
-              <div style={{ fontSize: 22, fontWeight: 900, color: "#ffffff", marginTop: 4 }}>
+              <div style={{ fontFamily: theme.headingFont, fontSize: 22, fontWeight: 900, color: theme.textPrimary, marginTop: 4 }}>
                 {st.city || st.title}
               </div>
-              <div style={{ fontSize: 14, color: "#cbd5e1", marginTop: 4, lineHeight: 1.35 }}>{st.desc}</div>
+              <div style={{ fontSize: 14, color: theme.textMuted, marginTop: 4, lineHeight: 1.35 }}>{st.desc}</div>
             </div>
           );
         })}

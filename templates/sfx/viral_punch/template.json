@@ -1,0 +1,14 @@
+{
+  "id": "viral_punch",
+  "label": "Viral Shorts & Reels Punch",
+  "category": "Shorts / Reels / High Retention",
+  "description": "Diqqatni darhol ushlab oladigan baland sub-drop, zarba va tezkor swipe effektlari.",
+  "best_for": "viral_kinetic, YouTube Shorts, dinamik Reels va tezkor faktlar",
+  "gain_scale": 1.12,
+  "kind_map": {},
+  "paired_designs": [
+    "viral_kinetic",
+    "crimson"
+  ],
+  "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/viral_punch"
+}

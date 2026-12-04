@@ -1,0 +1,11 @@
+{
+  "id": "silent",
+  "label": "Silent (Zero SFX)",
+  "category": "Pure Voice / Clean Audio",
+  "description": "Hech qanday sound effect qo'shmaydi — faqat nutq va fon ovozi qoladi.",
+  "best_for": "Faqat toza nutq yoki asl video audio saqlanishi kerak bo'lgan loyihalar",
+  "gain_scale": 0.0,
+  "kind_map": {},
+  "paired_designs": [],
+  "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/silent"
+}

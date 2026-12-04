@@ -244,7 +244,28 @@ graph TD
 ./medialab subtitles export-srt data/jobs/why_algorithms/manifest.json --output data/output/subtitles.srt
 ./medialab subtitles export-vtt data/jobs/why_algorithms/manifest.json --output data/output/subtitles.vtt
 
-# 15. Execute full dubbing pipeline
+# 15. Inspect canonical YouTube & Instagram format presets
+./medialab formats
+
+# 16. Browse & initialize UI/UX motion design templates, SFX packs & semantic objects
+./medialab designs list
+./medialab designs init crimson_collage --format instagram --name demo_reel
+./medialab sfx list
+./medialab concepts
+
+# 17. Render Remotion Motion Studio & Video-to-Motion Overlay videos (with optional music/B-Roll/captions)
+./medialab studio data/jobs/demo_reel/storyboard.json --format instagram --sfx collage_studio --music bg.mp3
+./medialab overlay auto data/input/video.mp4 --design brand_story --format instagram --broll-dir ./broll_clips
+
+# 18. Pro NLE Editing Suite: B-Roll, Jump-Cut, Concat, Color Grade, Speed & Reframe
+./medialab video broll speaker.mp4 cutaway.mp4 --start 4.0 --duration 3.0 --mode pip
+./medialab video jumpcut raw.mp4 --threshold -34dB --min-silence 0.45
+./medialab video concat clip1.mp4 clip2.mp4 --transition fade --fade-sec 0.4
+./medialab video grade clip.mp4 --preset cinematic
+./medialab video reframe clip_16x9.mp4 --platform instagram --smart-track
+./medialab audio enhance raw_voice.wav
+
+# 19. Execute full dubbing pipeline
 ./medialab run data/jobs/why_algorithms/manifest.json
 ```
 
@@ -412,13 +433,19 @@ Linguistic normalization and subtitle serialization ([`src/linguistics_engine.py
 
 ## 11. Testing & Quality Assurance
 
-Medialab maintains a strict automated test suite of **42 unit and integration tests** with 100% pass guarantee:
+Medialab maintains a comprehensive automated test suite + Remotion TypeScript checks with 100% pass guarantee:
 
 ```bash
-.venv/bin/pytest tests/
+.venv/bin/pytest -q && (cd studio && npx tsc --noEmit)
 ```
 
 ### Test Suites:
+* `tests/test_video_editor.py`: Pro NLE suite (`insert_broll` fullscreen/PiP, `remove_silences`, `concat_clips`, `color_grade`, `change_speed`, `reframe`, `enhance_voice`, `fade_audio`, storyboard B-Roll).
+* `tests/test_designs.py`: 9 UI/UX design templates parity across Python, TSX, JSONs, semantic objects, and 16:9 / 9:16 voiced previews.
+* `tests/test_platforms.py`: Canonical YouTube (`16:9` / `9:16`) & Instagram (`9:16` / `4:5` / `1:1`) specs, compositions, and CLI `formats`.
+* `tests/test_sfx_templates.py`: 14 studio WAV sounds, 7 SFX templates, custom WAV override, and CLI `sfx`.
+* `tests/test_semantic_objects.py`: 12 spoken semantic concepts (`mind`, `idea`, `money`, etc.), Remotion SVG parity, and SFX choreography.
+* `tests/test_remotion_studio.py`: Remotion frame alignment, scene choreography curves, and flicker guard.
 * `tests/test_super_app_engines.py`: All 4 core engines, SDK exports, and Real-ESRGAN 4K AI upscaler.
 * `tests/test_thumbnail_generator.py`: Multi-platform rendering and layout metrics.
 * `tests/test_status_reporter.py`: System diagnostic auditor.
@@ -430,6 +457,7 @@ Medialab maintains a strict automated test suite of **42 unit and integration te
 * `tests/test_ai_inpaint.py`: Big-LaMa inpainting.
 * `tests/test_manifest.py`: JobManifest serialization.
 * `tests/test_navoiy_engine.py`: Navoiy-TTS CosyVoice2 integration.
+* `tests/test_animation_engine.py`: Storyboard builder, primitives, and validation.
 
 ---
 
@@ -489,6 +517,20 @@ To execute near real-time 3-minute 4K AI upscaling:
 * The master thumbnail is upscaled to **`3840x2160` (4K UHD)** via Real-ESRGAN neural super-resolution in ~3 seconds.
 * Embedded directly into `data/output/video_uzbek_full.mp4` as `attached_pic` cover art.
 * Enables native high-res poster frames in macOS Finder, Windows Explorer, Telegram, and mobile devices.
+
+---
+
+## 13. Motion Design System, Semantic Objects & Multi-Format Architecture
+
+1. **9 UI/UX Design Templates (`templates/designs/`):** Selectable presets (`tech_neon`, `editorial_gold`, `corporate_clean`, `viral_kinetic`, `apple_keynote`, `emerald_heritage`, `editorial_white`, `brand_story`, `crimson_collage`) synchronized across Python (`src/animation/designs.py`, `primitives.py`, `toolkit.py`) and Remotion (`themes.ts`, `Backdrop.tsx`, `ProScenes.tsx`, `ViralScenes.tsx`, `ConceptScene.tsx`).
+2. **YouTube & Instagram Platform Matrix (`src/platforms.py`):**
+   - `youtube`: `1920x1080` / `3840x2160` (`ViralExplainer16x9` + `ViralThumbnail4K`)
+   - `instagram` / `reels` / `shorts`: `1080x1920` / `2160x3840` (`ViralShorts9x16` + `ViralThumbnail9x16` + mobile safe zones)
+   - `feed`: `1080x1350` (`InstagramFeed4x5` + `ViralThumbnail4x5`)
+   - `square`: `1080x1080` (`InstagramSquare1x1` + `ViralThumbnail1x1`)
+3. **12 Semantic Visual Objects (`src/animation/semantic_objects.py`):** Maps spoken Uzbek/English topics (`mind` / "inson aqli", `idea`, `money`, `growth`, `strategy`, `audience`, `time`, `problem`, `success`, `camera_media`, `security`, `rocket_launch`) into animated 2D SVGs ([`SemanticObjectSvg.tsx`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/components/SemanticObjectSvg.tsx)) in both full-screen/split scenes and floating overlay HUD cards.
+4. **7 SFX Templates & 14 Studio WAVs (`templates/sfx/`):** Curated sound templates (`collage_studio`, `brand_cinema`, `editorial_minimal`, `cyber_hud`, `documentary_warm`, `viral_punch`, `silent`) automatically paired to designs via `DEFAULT_SFX_BY_DESIGN`, with custom `.wav` drop-in override support.
+5. **B-Roll & Pro Video/Audio Editing Super App (`src/video_editor.py`):** Native B-Roll compositing (`fullscreen` / `pip` / `split` across Remotion `BRollLayer` and FFmpeg), `remove_silences` auto jump-cut, multi-clip `xfade` concat, cinematic color grading presets, pitch-safe speed ramps, YouTube/Instagram smart reframing, and `-14 LUFS` vocal polish.
 
 ---
 > **Summary:** This manual is the definitive engineering reference for Medialab, ensuring uncompromising broadcast quality, reproducibility, and architectural excellence! 🚀

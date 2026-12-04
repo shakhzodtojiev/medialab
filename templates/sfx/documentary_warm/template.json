@@ -1,0 +1,19 @@
+{
+  "id": "documentary_warm",
+  "label": "Documentary & Heritage Warm",
+  "category": "History / Philosophy / Storytelling",
+  "description": "Issiq simfonik sub-drop, chime, varaq ochilishi va tarixiy shimmer ohanglari.",
+  "best_for": "editorial_gold, emerald_heritage, tarix va ma'rifiy hujjatli hikoyalar",
+  "gain_scale": 0.9,
+  "kind_map": {
+    "pop": "page_flip",
+    "tick": "typewriter"
+  },
+  "paired_designs": [
+    "editorial_gold",
+    "emerald_heritage",
+    "midnight",
+    "emerald"
+  ],
+  "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/documentary_warm"
+}

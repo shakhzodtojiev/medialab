@@ -1,0 +1,153 @@
+{
+  "name": "demo_crimson_collage",
+  "title": "Asosiy Qoida Strategiya",
+  "speaker": "donolik_sari",
+  "theme": "crimson_collage",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Kontent yaratishda asosiy qoida — tasodif emas, balki aniq strategiyadir.",
+      "visual": {
+        "badge": "STRATEGIYA",
+        "title": "Asosiy Qoida Strategiya",
+        "subtitle": "Qisqa Reels/Shorts roliklar, marketing fikrlar, kontent strategiya va kollaj uslubidagi tushuntirish videolari",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Crimson Kinetic Collage"
+          },
+          {
+            "label": "SFX",
+            "value": "COLLAGE_STUDIO"
+          },
+          {
+            "label": "FON",
+            "value": "PINBOARD"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "Yangi g'oya va vizual kollaj tomoshabin diqqatini darhol o'ziga tortadi.",
+      "visual": {
+        "object": "idea",
+        "badge": "G'OYA VA KONTENT",
+        "title": "Kuchli G'oya — Yarim Natija",
+        "subtitle": "Tomoshabin avval g'oyani, keyin vizual shaklini his qiladi.",
+        "bullets": [
+          "Kuchli Hook",
+          "Aniq G'oya",
+          "Toza Montaj"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Strategik kontent qamrovi va saqlash ko'rsatkichini sezilarli oshiradi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "O'SISH",
+            "value": 4,
+            "prefix": "",
+            "suffix": "x"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Qamrov",
+            "value": 96,
+            "suffix": "%"
+          },
+          {
+            "label": "Saqlash",
+            "value": 89,
+            "suffix": "%"
+          },
+          {
+            "label": "Faollik",
+            "value": 93,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Crimson Kinetic Collage shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "concept",
+      "narration": "Auditoriyasiz kontent shunchaki shovqin, auditoriya bilan esa kuchli qiymatdir.",
+      "visual": {
+        "object": "audience",
+        "badge": "AUDITORIYA VA QIYMAT",
+        "title": "Auditoriya — Asosiy Qiymat",
+        "subtitle": "Har bir kadr tomoshabin uchun qiymat yaratishi kerak.",
+        "bullets": [
+          "Diqqat",
+          "Ta'sir",
+          "Daromad"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "G'oya, auditoriya va strategiyani birlashtiring — natija uzoq kuttirmaydi.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "Asosiy Qoida Strategiya",
+        "subtitle": "Crimson Kinetic Collage · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Qog'oz Kollaj",
+          "Pushpin Kartalar",
+          "Kamera & Marker SFX"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

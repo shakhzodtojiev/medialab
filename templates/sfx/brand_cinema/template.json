@@ -1,0 +1,17 @@
+{
+  "id": "brand_cinema",
+  "label": "Brand Story Noir Cinema",
+  "category": "Case Study / Agency / Documentary",
+  "description": "Chuqur sub-drop, pechat urg'usi, kuchli riser va tez whoosh lar — biznes tarixi va keys-stadiylar uchun.",
+  "best_for": "brand_story, biznes keys-stadiylar, brend hujjatli videolar",
+  "gain_scale": 1.08,
+  "kind_map": {
+    "tick": "typewriter",
+    "chime": "stamp"
+  },
+  "paired_designs": [
+    "brand_story",
+    "obsidian"
+  ],
+  "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/brand_cinema"
+}

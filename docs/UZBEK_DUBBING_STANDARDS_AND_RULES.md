@@ -51,7 +51,7 @@ Multilingual foundation models (specifically CosyVoice2 powered by Qwen2 LLM) ca
 | :--- | :--- | :--- | :--- |
 | **al-Xorazmiy** | *al-Horazmiy*, unnatural pause | Hyphen (`-`) causes an artificial hesitation in LLM tokenizers | Written without hyphens or with natural phrasing: `al-Xorazmiy` |
 | **Xorazm** | *haramden*, *harazand* | Adding affix `-dan` (`Xorazmdan`) triggers consonant cluster `zmd` which collapses into token 2277 (`md`) | Substituted with fluent syntactic phrasing: **"Xorazm diyoridan ekanini bildiradi"** |
-| **algebra** | *aldrbā*, *aljebra* | Qwen2 tokenizer parses this as English `[al, gebra]`, emitting soft /dʒ/ | **Phonetic subword segmentation:** Input as `al geb ra`, strictly enforcing hard plosive /ɡ/ |
+| **algebra** | *aldrbā*, *aljebra*, *algebla* | Tokenizes with soft /dʒ/ or mid-word pauses if split as `al geb ra` | **Zero space-splitting** — keep intact `"algebra"` or `/r/`-primed inflections like `"algebraning"` ([`PROJECT_RULES.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/PROJECT_RULES.md)) |
 | **algoritm** | *elgorithm*, *al-g'oritm* | Foreign intonation drift | Normalized to authentic literary Uzbek vowel harmony |
 
 ### 2.2. Neural Generation Hyperparameters
@@ -150,4 +150,4 @@ def verify_segment_whisper(audio_path, language="uz", expected_keywords=[]):
    * Air EQ: 10500 Hz (+2.5 dB) — silky treble extension.
    * Compressor & True-Peak Limiter: -0.8 dBTP ceiling.
 3. **Integrated Loudness Target:** Standardized to EBU R128 (**-14 LUFS**).
-4. **Master Container:** H.264 / HEVC (High Profile, 4K UHD / 1080p), AAC 48 kHz stereo (320 kbps), MP4 with embedded cover art.
+4. **Master Container (YouTube & Instagram):** H.264 / HEVC (`youtube` 16:9 `1080p`/`4K`, `instagram`/`reels`/`shorts` 9:16 `1080x1920`, `feed` 4:5 `1080x1350`, `square` 1:1 `1080x1080`), AAC 48 kHz stereo (320 kbps), MP4 with orientation-matched embedded cover art.

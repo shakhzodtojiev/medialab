@@ -1,0 +1,20 @@
+{
+  "id": "collage_studio",
+  "label": "Crimson Collage & Paper",
+  "category": "Creator / Pinterest Collage / Reels",
+  "description": "Kamera bosishi, marker chizishi, pechat zarbasi va qog'oz varaqlash effektlari to'plami.",
+  "best_for": "crimson_collage, marketing roliklar, eslatma kartalari va Instagram Reels",
+  "gain_scale": 0.96,
+  "kind_map": {
+    "sub_drop": "stamp",
+    "pop": "camera_shutter",
+    "impact": "stamp",
+    "whoosh": "marker_swipe",
+    "tick": "typewriter",
+    "chime": "page_flip"
+  },
+  "paired_designs": [
+    "crimson_collage"
+  ],
+  "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/collage_studio"
+}

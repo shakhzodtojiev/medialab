@@ -268,17 +268,20 @@ class AIWatermarkRemover:
             print(f"[AIWatermarkRemover] Cleaned video already exists: {out_p}")
             return out_p
 
+        import json as _json
+
         probe_cmd = [
             "ffprobe", "-v", "error",
             "-select_streams", "v:0",
             "-show_entries", "stream=width,height,avg_frame_rate,nb_frames:format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
+            "-of", "json",
             str(in_p),
         ]
-        probe_out = run_checked(probe_cmd, label="AIWatermarkRemover.probe").stdout.split()
-        width = int(probe_out[0])
-        height = int(probe_out[1])
-        fps_expr = probe_out[2]
+        probe_data = _json.loads(run_checked(probe_cmd, label="AIWatermarkRemover.probe").stdout)
+        v_stream = (probe_data.get("streams") or [{}])[0]
+        width = int(v_stream["width"])
+        height = int(v_stream["height"])
+        fps_expr = str(v_stream.get("avg_frame_rate") or "30/1")
 
         if "/" in fps_expr:
             num, den = fps_expr.split("/")
@@ -286,13 +289,14 @@ class AIWatermarkRemover:
         else:
             fps = float(fps_expr)
 
-        nb_raw = probe_out[3] if len(probe_out) > 3 else ""
+        nb_raw = str(v_stream.get("nb_frames") or "")
+        dur_raw = probe_data.get("format", {}).get("duration")
         if nb_raw.isdigit():
             total_frames = int(nb_raw)
-        elif len(probe_out) > 4:
+        elif dur_raw is not None:
             try:
-                total_frames = max(1, int(round(float(probe_out[4]) * fps)))
-            except ValueError:
+                total_frames = max(1, int(round(float(dur_raw) * fps)))
+            except (TypeError, ValueError):
                 total_frames = 0
         else:
             total_frames = 0
@@ -320,11 +324,12 @@ class AIWatermarkRemover:
             "-i", "-",
         ]
         if preserve_audio:
+            audio_codec_args = ["-c:a", "copy"] if in_p.suffix.lower() == out_p.suffix.lower() else ["-c:a", "aac", "-b:a", "192k"]
             cmd_out.extend([
                 "-i", str(in_p),
                 "-map", "0:v:0",
                 "-map", "1:a:0?",
-                "-c:a", "copy",
+                *audio_codec_args,
                 "-shortest",
             ])
         cmd_out.extend([

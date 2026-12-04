@@ -207,7 +207,21 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 * **17 Synchronized Subtitle Cards:**
   17 transparent subtitle card PNGs (`card_0.png` through `card_16.png`) are keyed sequentially across the timeline with sub-frame accuracy.
 * **Single Output File Enforcement:**
-  Prunes any intermediate or redundant `.mp4` files, guaranteeing strictly **one master localized video**: `data/output/video_uzbek_full.mp4`.
+  Prunes any intermediate or redundant `.mp4` files, guaranteeing strictly **one master localized video**: `data/output/video_uzbek_full.mp4` (+ `thumbnail.jpg`).
+
+---
+
+### Stage 6: Remotion Motion Studio, Semantic Objects, Overlays & SFX Templates ([`src/animation/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/), [`studio/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/))
+* **UI/UX Design Templates ([`src/animation/designs.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/designs.py), [`studio/src/themes.ts`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/themes.ts)):**
+  9 cohesive design systems (`tech_neon`, `editorial_gold`, `corporate_clean`, `viral_kinetic`, `apple_keynote`, `emerald_heritage`, `editorial_white`, `brand_story`, `crimson_collage`) paired across Python storyboards, Backdrop SVGs (`BrandEditorialFrame`, `CollagePinboardFrame`, `RedPushpin`), and React spring scenes.
+* **Canonical YouTube & Instagram Formats ([`src/platforms.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/platforms.py), [`studio/src/Root.tsx`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/Root.tsx)):**
+  Unifies 4 platform presets (`youtube` 16:9 `1920x1080` / 4K `3840x2160`, `instagram` / `reels` / `shorts` 9:16 `1080x1920` / 4K `2160x3840`, `feed` 4:5 `1080x1350`, `square` 1:1 `1080x1080`) with orientation-matched cover stills (`ViralThumbnail4K`, `ViralThumbnail9x16`, `ViralThumbnail4x5`, `ViralThumbnail1x1`) and 9:16 mobile safe zones.
+* **Video-to-Motion Overlay Pipeline ([`src/animation/video_overlay.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/video_overlay.py)):**
+  Transcribes source video via Whisper (`TranscriptMotionAnalyzer`), auto-detects aspect ratio, and composites `hud`, `split`, `cutaway`, or `clean` Remotion layers over `<OffthreadVideo>` with original or Navoiy-TTS dubbed audio.
+* **Semantic Visual Object Engine ([`src/animation/semantic_objects.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/semantic_objects.py), [`SemanticObjectSvg.tsx`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/components/SemanticObjectSvg.tsx)):**
+  Maps spoken Uzbek/English concepts (`mind`, `idea`, `money`, `growth`, `strategy`, `audience`, `time`, `problem`, `success`, `camera_media`, `security`, `rocket_launch`) into custom stroke-drawn & spring-animated 2D SVGs across both `ConceptScene` and `VideoOverlayHud`.
+* **SFX Effect Templates & 48kHz Packs ([`src/animation/sfx.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/sfx.py), [`src/animation/sfx_templates.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/sfx_templates.py), [`src/animation/sfx_choreography.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/sfx_choreography.py)):**
+  14 procedural 48kHz stereo sound effects grouped into 7 templates (`collage_studio`, `brand_cinema`, `editorial_minimal`, `cyber_hud`, `documentary_warm`, `viral_punch`, `silent`) with custom `.wav` override directories inside `templates/sfx/`.
 
 ---
 
@@ -231,14 +245,18 @@ medialab/
 │       ├── donolik_sari/reference.wav     # Default narrator voice (7.60s, 24kHz)
 │       ├── najot_nur/reference.wav        # Najot Nur voice (6.90s, 24kHz)
 │       └── nurli_media/reference.wav      # Nurli Media voice (6.93s, 24kHz)
-├── templates/                         # Standardized manifest templates for any video
+├── templates/                         # Standardized manifests, UI/UX designs & SFX packs
 │   ├── job_manifest.template.json     # Universal manifest schema
+│   ├── designs/                       # 9 starter storyboards + 16:9 / 9:16 preview MP4/JPG files
+│   ├── sfx/                           # catalog.json, core_pack/ (14 WAVs) + 7 template directories
 │   ├── example_vertical_9x16.json     # Example manifest for 9:16 Shorts/Reels
 │   └── example_horizontal_16x9.json   # Example manifest for 16:9 YouTube videos
+├── studio/                            # React + Remotion compositions (`16:9`, `9:16`, `4:5`, `1:1`)
 ├── src/
 │   ├── assets/
 │   │   └── watermark_mask.png             # Dilated character-level mask (27.9% coverage)
 │   ├── ai_inpaint.py                      # Big-LaMa neural video watermark/text inpainter
+│   ├── platforms.py                       # Canonical YouTube & Instagram format specs
 │   ├── uzbek_normalizer.py                # Uzbek linguistic, phonetic & laughter cleaner
 │   ├── speaker_manager.py                 # Multi-speaker voice profile registry (3 voices)
 │   ├── vocal_separator.py                 # Demucs vocal separation wrapper
@@ -248,12 +266,13 @@ medialab/
 │   ├── manifest.py                        # Job & translation manifest data models
 │   ├── audio_mixer.py                     # 8-stage broadcast mastering & dynamic sidechain ducking
 │   ├── video_builder.py                   # Hardware-accelerated VideoToolbox compositor
+│   ├── animation/                         # Designs, overlays, semantic objects, SFX templates & Remotion bridge
 │   ├── config.py                          # Central timings, coordinates & script definitions
 │   ├── tts/                               # Modular TTS engines package
 │   │   ├── __init__.py                    # Clean package exports
 │   │   └── navoiy_engine.py               # CosyVoice2 / Navoiy-TTS voice cloner
 │   ├── cli.py                             # Unified Medialab CLI entrypoint
 │   └── pipeline.py                        # Multi-video orchestrator
-├── tests/                                 # Automated test suite (30 unit tests passing)
+├── tests/                                 # Automated test suite (112 unit & integration tests passing)
 └── docs/                                  # Technical documentation suite
 ```

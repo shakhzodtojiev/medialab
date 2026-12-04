@@ -8,6 +8,7 @@ Remotion's React/SVG/Spring motion graphics renderer.
 from __future__ import annotations
 
 import gc
+import hashlib
 import json
 import math
 import shutil
@@ -23,7 +24,7 @@ from src.animation.audio_score import AmbientScoreGenerator
 from src.animation.engine import AnimationProject
 from src.animation.sfx import SFXGenerator
 from src.animation.sfx_choreography import choreograph_timeline_sfx
-from src.animation.word_aligner import WordAligner
+from src.animation.word_aligner import WordAligner, WordTiming
 from src.audio_mixer import AudioMixer
 from src.config import OUTPUT_DIR, ROOT_DIR
 from src.media_utils import release_torch_memory
@@ -32,6 +33,7 @@ from src.uzbek_normalizer import UzbekNormalizer
 from src.video_builder import VideoBuilder
 
 STUDIO_DIR = ROOT_DIR / "studio"
+TTS_CACHE_DIR = ROOT_DIR / "data" / "cache" / "tts"
 CHROME_MAC_PATH = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
@@ -101,6 +103,57 @@ class RemotionStudioBridge:
         sf.write(str(out_wav), mixed, sr, subtype="PCM_16")
         return out_wav
 
+    @staticmethod
+    def _tts_cache_key(
+        clean_text: str,
+        caption_text: str,
+        speaker: str,
+        emotion: str,
+        speed: float,
+        seed: int,
+    ) -> str:
+        raw = json.dumps(
+            [clean_text, caption_text, speaker, emotion, round(float(speed), 3), int(seed)],
+            ensure_ascii=False,
+        )
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+    @staticmethod
+    def _prepare_music_bed(
+        music_path: str | Path,
+        duration_sec: float,
+        output_wav: Path,
+        sample_rate: int = 48000,
+    ) -> Path:
+        """Loop/trim custom music track to 48kHz stereo WAV with smooth fade-out."""
+        from src.media_utils import run_checked
+
+        src = Path(music_path).resolve()
+        if not src.exists():
+            raise FileNotFoundError(f"Music track not found: {src}")
+        fo_start = max(0.0, float(duration_sec) - 0.8)
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(src),
+            "-t",
+            f"{duration_sec:.3f}",
+            "-af",
+            f"aformat=sample_rates={sample_rate}:channel_layouts=stereo,afade=t=in:st=0:d=0.35,afade=t=out:st={fo_start:.3f}:d=0.75",
+            "-ar",
+            str(sample_rate),
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_s16le",
+            str(output_wav),
+        ]
+        run_checked(cmd, label="RemotionBridge.prepare_music")
+        return output_wav
+
     @classmethod
     def prepare_timeline(
         cls,
@@ -113,6 +166,10 @@ class RemotionStudioBridge:
         timeline_output_path: Optional[str | Path] = None,
         studio_audio_path: Optional[str | Path] = None,
         audio_public_rel: str = "audio/master_audio.wav",
+        sfx_preset: Optional[str] = None,
+        sfx_custom_dir: Optional[str | Path] = None,
+        music_path: Optional[str | Path] = None,
+        tts_engine: Any = None,
     ) -> Tuple[Path, Dict[str, Any]]:
         """
         Synthesizes narration, extracts Whisper word timings + QC, builds SFX & ambient
@@ -127,18 +184,20 @@ class RemotionStudioBridge:
         mixed_dir.mkdir(parents=True, exist_ok=True)
 
         fps = max(24, int(proj.fps))
-        cloner = None
+        owns_cloner = tts_engine is None
+        cloner = tts_engine
         ref_wav = None
         ref_prompt_text = None
 
         def _ensure_cloner():
             nonlocal cloner, ref_wav, ref_prompt_text
-            if cloner is None:
-                from src.tts import NavoiyTTSEngine
-
+            if ref_wav is None:
                 spk = SpeakerManager.get_speaker(proj.speaker)
                 ref_wav = spk.resolved_audio_path
                 ref_prompt_text = spk.prompt_text
+            if cloner is None:
+                from src.tts import NavoiyTTSEngine
+
                 cloner = NavoiyTTSEngine()
             return cloner, ref_wav, ref_prompt_text
 
@@ -147,6 +206,7 @@ class RemotionStudioBridge:
         timed_segments: List[Tuple[float, float, Path]] = []
         orig_speech_bounds: List[Tuple[float, float]] = []
         scene_entries: List[Dict[str, Any]] = []
+        TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
         try:
             for idx, scene in enumerate(proj.scenes):
@@ -157,21 +217,58 @@ class RemotionStudioBridge:
                 speech_start = round((running_frame / float(fps)) + (intro_pad_sec if idx == 0 else 0.0), 3)
 
                 if use_tts:
-                    tts_engine, spk_wav, spk_prompt_text = _ensure_cloner()
-                    _, words, _, speech_dur = tts_engine.synthesize_with_qc(
-                        text=clean_text,
-                        speaker_wav=spk_wav,
-                        output_path=seg_wav,
-                        caption_text=caption_text,
-                        segment_start=speech_start,
-                        emotion=scene.emotion,
-                        speed=scene.speed,
-                        seed=scene.seed,
-                        prompt_text=spk_prompt_text,
-                        overwrite=force_resynth,
-                        use_whisper=use_whisper,
-                        seeds=cls.QC_SEEDS,
+                    cache_key = cls._tts_cache_key(
+                        clean_text, caption_text, proj.speaker, scene.emotion, scene.speed, scene.seed
                     )
+                    c_wav = TTS_CACHE_DIR / f"{cache_key}.wav"
+                    c_meta = TTS_CACHE_DIR / f"{cache_key}.json"
+                    if not force_resynth and c_wav.exists() and c_meta.exists():
+                        shutil.copy2(c_wav, seg_wav)
+                        meta_obj = json.loads(c_meta.read_text(encoding="utf-8"))
+                        speech_dur = float(meta_obj["duration"])
+                        words = [
+                            WordTiming(
+                                word=str(w["word"]),
+                                start=round(speech_start + float(w["relStart"]), 3),
+                                end=round(speech_start + float(w["relEnd"]), 3),
+                            )
+                            for w in meta_obj.get("words", [])
+                        ]
+                    else:
+                        eng, spk_wav, spk_prompt_text = _ensure_cloner()
+                        _, words, _, speech_dur = eng.synthesize_with_qc(
+                            text=clean_text,
+                            speaker_wav=spk_wav,
+                            output_path=seg_wav,
+                            caption_text=caption_text,
+                            segment_start=speech_start,
+                            emotion=scene.emotion,
+                            speed=scene.speed,
+                            seed=scene.seed,
+                            prompt_text=spk_prompt_text,
+                            overwrite=force_resynth,
+                            use_whisper=use_whisper,
+                            seeds=cls.QC_SEEDS,
+                        )
+                        if seg_wav.exists():
+                            shutil.copy2(seg_wav, c_wav)
+                            c_meta.write_text(
+                                json.dumps(
+                                    {
+                                        "duration": float(speech_dur),
+                                        "words": [
+                                            {
+                                                "word": w.word,
+                                                "relStart": round(w.start - speech_start, 3),
+                                                "relEnd": round(w.end - speech_start, 3),
+                                            }
+                                            for w in words
+                                        ],
+                                    },
+                                    ensure_ascii=False,
+                                ),
+                                encoding="utf-8",
+                            )
                 else:
                     speech_dur = max(scene.min_duration, len(clean_text) / 14.0)
                     sr = 24000
@@ -211,10 +308,10 @@ class RemotionStudioBridge:
                 )
         finally:
             # Release neural TTS & Whisper weights before launching Chrome for 4K Remotion render
-            if cloner is not None:
+            if owns_cloner and cloner is not None:
                 del cloner
-            WordAligner.unload()
-            release_torch_memory()
+                WordAligner.unload()
+                release_torch_memory()
 
         total_frames = running_frame
         total_duration = round(total_frames / float(fps), 3) if total_frames > 0 else 0.0
@@ -274,13 +371,27 @@ class RemotionStudioBridge:
             total_frames = _recompute_scene_frames(scene_entries, fps)
             total_duration = round(total_frames / float(fps), 3)
 
-        AmbientScoreGenerator.generate(total_duration + 0.5, ambient_wav)
+        if music_path:
+            cls._prepare_music_bed(music_path, total_duration + 0.5, ambient_wav)
+        else:
+            AmbientScoreGenerator.generate(total_duration + 0.5, ambient_wav)
+        from src.animation.sfx_templates import SFX_TEMPLATES_DIR, resolve_sfx_template
+
+        eff_tpl = resolve_sfx_template(sfx_preset=sfx_preset, design_name=proj.theme)
+        eff_custom_dir = sfx_custom_dir or (SFX_TEMPLATES_DIR / eff_tpl.id if eff_tpl else None)
         sfx_cues = choreograph_timeline_sfx(
             scene_entries,
             fps=fps,
             total_duration_sec=total_duration,
+            sfx_preset=sfx_preset,
+            design_name=proj.theme,
         )
-        SFXGenerator.assemble_sfx_track(sfx_cues, total_duration + 0.5, sfx_wav)
+        SFXGenerator.assemble_sfx_track(
+            sfx_cues,
+            total_duration + 0.5,
+            sfx_wav,
+            custom_dir=eff_custom_dir,
+        )
         cls._mix_bg_and_sfx(ambient_wav, sfx_wav, bed_wav, sfx_gain=0.90)
 
         if use_tts:
@@ -458,20 +569,65 @@ class RemotionStudioBridge:
         subprocess.run(cmd, cwd=str(STUDIO_DIR), check=True)
         return out
 
+    @staticmethod
+    def stage_broll_videos(payload: Dict[str, Any], project_slug: str) -> List[Path]:
+        """Copy/transcode any scene.visual.broll_video into studio/public/videos/ and return temp paths."""
+        from src.media_utils import run_checked
+
+        staged: List[Path] = []
+        videos_dir = STUDIO_DIR / "public" / "videos"
+        videos_dir.mkdir(parents=True, exist_ok=True)
+        for idx, entry in enumerate(payload.get("scenes") or []):
+            vis = entry.get("visual") or {}
+            raw_broll = vis.get("broll_video") or entry.get("brollVideo")
+            if not raw_broll:
+                continue
+            src = Path(str(raw_broll))
+            if not src.is_absolute():
+                src = ROOT_DIR / src
+            if not src.exists():
+                raise FileNotFoundError(f"B-Roll video not found for scene '{entry.get('id')}': {src}")
+            rel = f"videos/{project_slug}_broll_{idx:02d}.mp4"
+            dest = STUDIO_DIR / "public" / rel
+            if src.suffix.lower() == ".mp4":
+                shutil.copy2(src, dest)
+            else:
+                run_checked(
+                    ["ffmpeg", "-y", "-i", str(src), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-an", str(dest)],
+                    label="RemotionBridge.stage_broll",
+                )
+            entry["brollVideo"] = rel
+            if "broll_mode" in vis:
+                entry["brollMode"] = str(vis["broll_mode"])
+            if "broll_label" in vis:
+                entry["brollLabel"] = str(vis["broll_label"])
+            staged.append(dest)
+        return staged
+
     @classmethod
     def build(
         cls,
         project: AnimationProject | str | Path,
-        video_format: str = "youtube",  # "youtube" (16:9) | "reels" (9:16)
+        video_format: str = "youtube",  # "youtube" | "instagram" | "reels" | "shorts" | "feed" | "square"
         resolution: str = "1080p",       # "1080p" | "4k"
         output_path: Optional[str | Path] = None,
         thumbnail_path: Optional[str | Path] = None,
         use_tts: bool = True,
         use_whisper: bool = True,
         force_resynth: bool = False,
+        design: Optional[str] = None,
+        sfx_preset: Optional[str] = None,
+        sfx_custom_dir: Optional[str | Path] = None,
+        music_path: Optional[str | Path] = None,
+        show_captions: bool = False,
     ) -> Path:
         """Full end-to-end 2D realistic documentary motion-graphics pipeline (job-isolated via --props)."""
+        from src.animation.designs import resolve_theme_name
+        from src.platforms import resolve_platform
+
         proj = AnimationProject.load(project) if isinstance(project, (str, Path)) else project
+        if design is not None:
+            proj.theme = resolve_theme_name(design)
         job_dir = ROOT_DIR / "data" / "jobs" / proj.name
         job_dir.mkdir(parents=True, exist_ok=True)
 
@@ -487,18 +643,28 @@ class RemotionStudioBridge:
             timeline_output_path=job_timeline,
             studio_audio_path=studio_audio,
             audio_public_rel=audio_rel,
+            sfx_preset=sfx_preset,
+            sfx_custom_dir=sfx_custom_dir,
+            music_path=music_path,
         )
 
+        staged_broll = cls.stage_broll_videos(payload, proj.name)
         props_file = job_dir / "remotion_props.json"
         with open(props_file, "w", encoding="utf-8") as f:
-            json.dump({"timeline": payload, "showCaptions": False}, f, ensure_ascii=False, indent=2)
+            json.dump({"timeline": payload, "showCaptions": bool(show_captions)}, f, ensure_ascii=False, indent=2)
 
-        is_reels = video_format.lower() in ("reels", "shorts", "9:16", "vertical")
-        comp_id = "ViralShorts9x16" if is_reels else "ViralExplainer16x9"
-        scale = 2.0 if (not is_reels and resolution.lower() in ("4k", "2160p")) else 1.0
+        plat = resolve_platform(video_format)
+        comp_id = plat.composition_id
+        thumb_comp_id = plat.thumbnail_composition_id
+        scale = plat.remotion_scale(resolution)
 
         out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
-        out_thumb = Path(thumbnail_path) if thumbnail_path else (OUTPUT_DIR / "thumbnail.jpg")
+        if thumbnail_path is not None:
+            out_thumb = Path(thumbnail_path)
+        elif out_video.resolve().parent == OUTPUT_DIR.resolve():
+            out_thumb = OUTPUT_DIR / "thumbnail.jpg"
+        else:
+            out_thumb = out_video.with_suffix(".jpg")
 
         try:
             cls.render_remotion(
@@ -509,11 +675,13 @@ class RemotionStudioBridge:
             )
             cls.render_thumbnail_still(
                 output_path=out_thumb,
-                composition_id="ViralThumbnail4K",
+                composition_id=thumb_comp_id,
                 props_file=props_file,
             )
         finally:
             studio_audio.unlink(missing_ok=True)
+            for bp in staged_broll:
+                bp.unlink(missing_ok=True)
 
         VideoBuilder.embed_cover_art(out_video, out_thumb)
         if out_video.resolve().parent == OUTPUT_DIR.resolve():

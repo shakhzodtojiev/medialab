@@ -31,10 +31,19 @@ from src.video_builder import VideoBuilder
 RESOLUTION_PRESETS: Dict[str, Tuple[int, int]] = {
     "720p": (1280, 720),
     "1080p": (1920, 1080),
+    "youtube": (1920, 1080),
     "4k": (3840, 2160),
     "2160p": (3840, 2160),
+    "youtube_4k": (3840, 2160),
     "reels": (1080, 1920),
     "shorts": (1080, 1920),
+    "instagram": (1080, 1920),
+    "4k_vertical": (2160, 3840),
+    "2160p_vertical": (2160, 3840),
+    "feed": (1080, 1350),
+    "instagram_feed": (1080, 1350),
+    "square": (1080, 1080),
+    "instagram_post": (1080, 1080),
 }
 
 
@@ -428,9 +437,14 @@ class AnimationEngine:
         resolution: Optional[str] = None,
         use_tts: bool = True,
         force_resynth: bool = False,
+        design: Optional[str] = None,
     ) -> Path:
         """End-to-end animated explainer pipeline: TTS + score + render + cover art."""
+        from src.animation.designs import resolve_theme_name
+
         proj = AnimationProject.load(project) if isinstance(project, (str, Path)) else project
+        if design is not None:
+            proj.theme = resolve_theme_name(design)
         job_dir = ROOT_DIR / "data" / "jobs" / proj.name
         job_dir.mkdir(parents=True, exist_ok=True)
 
@@ -442,16 +456,24 @@ class AnimationEngine:
         )
 
         out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
-        out_thumb = Path(thumbnail_path) if thumbnail_path else (OUTPUT_DIR / "thumbnail.jpg")
+        if thumbnail_path is not None:
+            out_thumb = Path(thumbnail_path)
+        elif out_video.resolve().parent == OUTPUT_DIR.resolve():
+            out_thumb = OUTPUT_DIR / "thumbnail.jpg"
+        else:
+            out_thumb = out_video.with_suffix(".jpg")
 
+        eff_res = resolution or proj.resolution
         cls.render_video(
             proj,
             audio_path=audio_path,
             output_path=out_video,
             total_duration=total_dur,
-            resolution=resolution or proj.resolution,
+            resolution=eff_res,
         )
-        cls.render_thumbnail(proj, out_thumb, resolution="4k" if (resolution or proj.resolution) != "reels" else "reels")
+        res_key = eff_res.lower().strip()
+        thumb_res = res_key if res_key in ("reels", "shorts", "instagram", "feed", "instagram_feed", "square", "instagram_post") else "4k"
+        cls.render_thumbnail(proj, out_thumb, resolution=thumb_res)
         VideoBuilder.embed_cover_art(out_video, out_thumb)
         VideoBuilder.enforce_single_output_dir(OUTPUT_DIR, out_video, out_thumb)
         return out_video

@@ -257,3 +257,107 @@ class VideoEngine:
 
         print(f"[VideoEngine] Successfully upscaled {v_in.name} to 4K Ultra HD: {v_out}")
         return v_out
+
+    @staticmethod
+    def insert_broll(
+        a_roll_video: str | Path,
+        b_roll_video: str | Path,
+        output_path: str | Path,
+        *,
+        start_sec: float = 0.0,
+        duration_sec: Optional[float] = None,
+        mode: str = "fullscreen",
+        pip_position: str = "top-right",
+        bitrate: str = "16000k",
+    ) -> Path:
+        """Composite B-Roll footage over A-Roll while keeping A-Roll audio intact."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.insert_broll(
+            a_roll_video,
+            b_roll_video,
+            output_path,
+            start_sec=start_sec,
+            duration_sec=duration_sec,
+            mode=mode,
+            pip_position=pip_position,
+            bitrate=bitrate,
+        )
+
+    @staticmethod
+    def remove_silences(
+        video_path: str | Path,
+        output_path: str | Path,
+        *,
+        noise_db: str = "-34dB",
+        min_silence_sec: float = 0.45,
+        pad_sec: float = 0.08,
+    ) -> Path:
+        """Auto jump-cut quiet pauses from a video while keeping clean A/V sync."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.remove_silences(
+            video_path,
+            output_path,
+            noise_db=noise_db,
+            min_silence_sec=min_silence_sec,
+            pad_sec=pad_sec,
+        )
+
+    @staticmethod
+    def concat_clips(
+        clips: List[str | Path],
+        output_path: str | Path,
+        *,
+        transition: str = "fade",
+        transition_sec: float = 0.4,
+    ) -> Path:
+        """Concatenate multiple video clips with smooth xfade transitions and audio crossfade."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.concat_clips(
+            clips,
+            output_path,
+            transition=transition,
+            transition_sec=transition_sec,
+        )
+
+    @staticmethod
+    def color_grade(
+        video_path: str | Path,
+        output_path: str | Path,
+        *,
+        preset: str = "cinematic",
+    ) -> Path:
+        """Apply cinematic LUT/EQ preset to video while preserving original audio."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.color_grade(video_path, output_path, preset=preset)
+
+    @staticmethod
+    def change_speed(
+        video_path: str | Path,
+        output_path: str | Path,
+        *,
+        factor: float = 1.25,
+    ) -> Path:
+        """Adjust video playback speed (0.25x..4.0x) with pitch-preserved audio tempo."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.change_speed(video_path, output_path, factor=factor)
+
+    @staticmethod
+    def reframe(
+        video_path: str | Path,
+        output_path: str | Path,
+        *,
+        platform: str = "instagram",
+        blur_bg: bool = True,
+        smart_track: bool = False,
+    ) -> Path:
+        """Smart reframe video for YouTube (16:9) or Instagram (9:16 Reels, 4:5 Feed, 1:1 Square)."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.reframe(
+            video_path, output_path, platform=platform, blur_bg=blur_bg, smart_track=smart_track
+        )

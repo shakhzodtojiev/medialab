@@ -1,0 +1,195 @@
+{
+  "core_pack_dir": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack",
+  "sounds": {
+    "whoosh": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/whoosh.wav",
+      "description": "Stereo Doppler sahna almashinuvi / obyekt uchishi"
+    },
+    "pop": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/pop.wav",
+      "description": "Yumshoq UI karta va tugma ochilishi"
+    },
+    "impact": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/impact.wav",
+      "description": "Kuchli urg'u va X-slash zarbasi"
+    },
+    "chime": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/chime.wav",
+      "description": "Sof harmonik xulosa / formula ochilishi"
+    },
+    "tick": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/tick.wav",
+      "description": "Mexanik klik va jadval/kod qatorlari"
+    },
+    "riser": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/riser.wav",
+      "description": "Kadr kesilishidan oldingi kuchayuvchi tension ko'tarilishi"
+    },
+    "sub_drop": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/sub_drop.wav",
+      "description": "Chuqur kino 808 sub-bass kirish zarbasi"
+    },
+    "shimmer": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/shimmer.wav",
+      "description": "Yulduzsimon / golografik yorqin ochilish"
+    },
+    "camera_shutter": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/camera_shutter.wav",
+      "description": "DSLR kamera shtorkasi (kollaj / rasm chiqishi)"
+    },
+    "typewriter": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/typewriter.wav",
+      "description": "Yozuv mashinkasi / klaviatura zarbasi (matn harflari)"
+    },
+    "marker_swipe": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/marker_swipe.wav",
+      "description": "Qog'oz ustidan marker chizish tovushi (highlight)"
+    },
+    "stamp": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/stamp.wav",
+      "description": "Qalin studio pechat / urg'u bloki tushishi"
+    },
+    "glitch_blip": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/glitch_blip.wav",
+      "description": "Kiberpunk / AI HUD raqamli signal"
+    },
+    "page_flip": {
+      "file": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/core_pack/page_flip.wav",
+      "description": "Qalin qog'oz / eslatma varag'i ag'darilishi"
+    }
+  },
+  "templates": {
+    "collage_studio": {
+      "id": "collage_studio",
+      "label": "Crimson Collage & Paper",
+      "category": "Creator / Pinterest Collage / Reels",
+      "description": "Kamera bosishi, marker chizishi, pechat zarbasi va qog'oz varaqlash effektlari to'plami.",
+      "best_for": "crimson_collage, marketing roliklar, eslatma kartalari va Instagram Reels",
+      "gain_scale": 0.96,
+      "kind_map": {
+        "sub_drop": "stamp",
+        "pop": "camera_shutter",
+        "impact": "stamp",
+        "whoosh": "marker_swipe",
+        "tick": "typewriter",
+        "chime": "page_flip"
+      },
+      "paired_designs": [
+        "crimson_collage"
+      ],
+      "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/collage_studio"
+    },
+    "brand_cinema": {
+      "id": "brand_cinema",
+      "label": "Brand Story Noir Cinema",
+      "category": "Case Study / Agency / Documentary",
+      "description": "Chuqur sub-drop, pechat urg'usi, kuchli riser va tez whoosh lar — biznes tarixi va keys-stadiylar uchun.",
+      "best_for": "brand_story, biznes keys-stadiylar, brend hujjatli videolar",
+      "gain_scale": 1.08,
+      "kind_map": {
+        "tick": "typewriter",
+        "chime": "stamp"
+      },
+      "paired_designs": [
+        "brand_story",
+        "obsidian"
+      ],
+      "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/brand_cinema"
+    },
+    "editorial_minimal": {
+      "id": "editorial_minimal",
+      "label": "Editorial Studio Minimal",
+      "category": "Psychology / Minimalist / Corporate",
+      "description": "Muloyim qog'oz varaqlash, yumshoq pop, yozuv kliklari va toza chime akkordlari.",
+      "best_for": "editorial_white, corporate_clean, apple_keynote va psixologik esselar",
+      "gain_scale": 0.82,
+      "kind_map": {
+        "sub_drop": "page_flip",
+        "impact": "stamp",
+        "whoosh": "page_flip",
+        "tick": "typewriter"
+      },
+      "paired_designs": [
+        "editorial_white",
+        "corporate_clean",
+        "apple_keynote"
+      ],
+      "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/editorial_minimal"
+    },
+    "cyber_hud": {
+      "id": "cyber_hud",
+      "label": "Tech & AI Cyber HUD",
+      "category": "IT / AI / Software HUD",
+      "description": "Raqamli glitch signal, mexanik kod kliki, futuristik shimmer va tezkor Doppler whoosh.",
+      "best_for": "tech_neon, sun'iy intellekt, kod darsliklar va texnologik tahlillar",
+      "gain_scale": 0.98,
+      "kind_map": {
+        "pop": "glitch_blip",
+        "tick": "typewriter"
+      },
+      "paired_designs": [
+        "tech_neon"
+      ],
+      "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/cyber_hud"
+    },
+    "documentary_warm": {
+      "id": "documentary_warm",
+      "label": "Documentary & Heritage Warm",
+      "category": "History / Philosophy / Storytelling",
+      "description": "Issiq simfonik sub-drop, chime, varaq ochilishi va tarixiy shimmer ohanglari.",
+      "best_for": "editorial_gold, emerald_heritage, tarix va ma'rifiy hujjatli hikoyalar",
+      "gain_scale": 0.9,
+      "kind_map": {
+        "pop": "page_flip",
+        "tick": "typewriter"
+      },
+      "paired_designs": [
+        "editorial_gold",
+        "emerald_heritage",
+        "midnight",
+        "emerald"
+      ],
+      "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/documentary_warm"
+    },
+    "viral_punch": {
+      "id": "viral_punch",
+      "label": "Viral Shorts & Reels Punch",
+      "category": "Shorts / Reels / High Retention",
+      "description": "Diqqatni darhol ushlab oladigan baland sub-drop, zarba va tezkor swipe effektlari.",
+      "best_for": "viral_kinetic, YouTube Shorts, dinamik Reels va tezkor faktlar",
+      "gain_scale": 1.12,
+      "kind_map": {},
+      "paired_designs": [
+        "viral_kinetic",
+        "crimson"
+      ],
+      "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/viral_punch"
+    },
+    "silent": {
+      "id": "silent",
+      "label": "Silent (Zero SFX)",
+      "category": "Pure Voice / Clean Audio",
+      "description": "Hech qanday sound effect qo'shmaydi — faqat nutq va fon ovozi qoladi.",
+      "best_for": "Faqat toza nutq yoki asl video audio saqlanishi kerak bo'lgan loyihalar",
+      "gain_scale": 0.0,
+      "kind_map": {},
+      "paired_designs": [],
+      "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/silent"
+    }
+  },
+  "design_defaults": {
+    "crimson_collage": "collage_studio",
+    "brand_story": "brand_cinema",
+    "editorial_white": "editorial_minimal",
+    "corporate_clean": "editorial_minimal",
+    "apple_keynote": "editorial_minimal",
+    "tech_neon": "cyber_hud",
+    "editorial_gold": "documentary_warm",
+    "emerald_heritage": "documentary_warm",
+    "viral_kinetic": "viral_punch",
+    "midnight": "documentary_warm",
+    "obsidian": "brand_cinema",
+    "emerald": "documentary_warm",
+    "crimson": "viral_punch"
+  }
+}

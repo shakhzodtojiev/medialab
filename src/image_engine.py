@@ -170,6 +170,8 @@ class ImageEngine:
                 y0 = (h - new_h) // 2
                 cropped = img.crop((0, y0, w, y0 + new_h))
 
+            if out_p.suffix.lower() in {".jpg", ".jpeg"} and cropped.mode not in ("RGB", "L"):
+                cropped = cropped.convert("RGB")
             cropped.save(out_p, quality=95)
 
         print(f"[ImageEngine] Cropped {in_p.name} ({aspect_ratio}) -> {out_p.name}")

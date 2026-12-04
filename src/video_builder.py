@@ -31,6 +31,32 @@ class VideoBuilder:
     """Builds final high-bitrate video with cross-platform hardware/software H.264 acceleration."""
 
     @staticmethod
+    def _probe_dimensions(video_path: str | Path) -> Tuple[int, int]:
+        probe_cmd = [
+            "ffprobe", "-v", "error",
+            "-select_streams", "v:0",
+            "-show_entries", "stream=width,height",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(video_path),
+        ]
+        res = subprocess.run(probe_cmd, capture_output=True, text=True)
+        parts = (res.stdout or "").split()
+        if res.returncode == 0 and len(parts) >= 2:
+            try:
+                return int(parts[0]), int(parts[1])
+            except ValueError:
+                pass
+        return 1920, 1080
+
+    @staticmethod
+    def _resolve_4k_scale_filter(video_path: str | Path) -> str:
+        """Preserve landscape (3840x2160) vs portrait (2160x3840) orientation for 4K upscaling."""
+        w, h = VideoBuilder._probe_dimensions(video_path)
+        if h > w:
+            return "scale=2160:3840:flags=lanczos"
+        return "scale=3840:2160:flags=lanczos"
+
+    @staticmethod
     def _get_video_duration(video_path: str | Path) -> float:
         probe_cmd = [
             "ffprobe", "-v", "error",
@@ -61,7 +87,7 @@ class VideoBuilder:
         if is_4k and video_bitrate == "20000k":
             video_bitrate = "40000k"
 
-        scale_filter = "scale=3840:2160:flags=lanczos" if is_4k else None
+        scale_filter = VideoBuilder._resolve_4k_scale_filter(video_path) if is_4k else None
         retime_expr = _build_retime_chain(audio_dur, video_dur, scale_filter=scale_filter)
 
         if retime_expr:
@@ -133,7 +159,7 @@ class VideoBuilder:
             "-i", str(v_in),
             "-i", str(thumb),
             "-map", "0:v:0",
-            "-map", "0:a:0",
+            "-map", "0:a:0?",
             "-map", "1:v:0",
             "-c", "copy",
             "-disposition:v:1", "attached_pic",
@@ -165,7 +191,7 @@ class VideoBuilder:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
-        cards = cards_timing or SUBTITLE_CARDS_DATA
+        cards = SUBTITLE_CARDS_DATA if cards_timing is None else cards_timing
         c_dir = Path(cards_dir)
 
         pos_x = overlay_x if overlay_x is not None else CARD_OVERLAY_X
@@ -184,6 +210,16 @@ class VideoBuilder:
             use_blank_card = blank_card_path.exists()
         else:
             use_blank_card = mask_underlying and blank_card_path.exists()
+
+        if not cards and not use_blank_card:
+            return VideoBuilder.build_dubbed(
+                video_path=video_path,
+                audio_path=audio_path,
+                output_path=out,
+                video_bitrate=video_bitrate,
+                audio_bitrate=audio_bitrate,
+                resolution=resolution,
+            )
 
         inputs = ["-i", str(video_path), "-i", str(audio_path)]
         filter_chains = []
@@ -222,7 +258,8 @@ class VideoBuilder:
             input_idx += 1
 
         if is_4k:
-            filter_chains.append(f"[{prev_v}]scale=3840:2160:flags=lanczos[vout]")
+            scale_4k = VideoBuilder._resolve_4k_scale_filter(video_path)
+            filter_chains.append(f"[{prev_v}]{scale_4k}[vout]")
             prev_v = "vout"
 
         filter_complex = ";".join(filter_chains)

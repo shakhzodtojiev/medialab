@@ -12,23 +12,47 @@ _ROOT = Path(__file__).resolve().parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.animation import AnimationEngine, AnimationProject, AnimationScene, RemotionStudioBridge, StoryboardBuilder
+from src.animation import (
+    DESIGN_TEMPLATES,
+    SEMANTIC_OBJECTS,
+    SFX_TEMPLATES,
+    AnimationEngine,
+    AnimationProject,
+    AnimationScene,
+    OverlayProject,
+    OverlayScene,
+    RemotionStudioBridge,
+    StoryboardBuilder,
+    VideoOverlayPipeline,
+    detect_semantic_object,
+    init_project_from_design,
+    list_designs,
+    list_semantic_objects,
+    list_sfx_templates,
+    render_design_preview,
+    render_sfx_demo,
+    scaffold_sfx_templates,
+)
 from src.audio_engine import AudioEngine
 from src.image_engine import ImageEngine
 from src.linguistics_engine import LinguisticsEngine
 from src.pipeline import run_pipeline
+from src.platforms import FORMAT_CHOICES, PLATFORM_SPECS, resolve_platform
 from src.speaker_manager import SpeakerManager
 from src.status_reporter import StatusReporter
+from src.video_editor import COLOR_PRESETS, XFADE_TRANSITIONS, VideoEditor
 from src.video_engine import VideoEngine
 
 # Super App Core Engines
 video = VideoEngine
+editor = VideoEditor
 audio = AudioEngine
 image = ImageEngine
 linguistics = LinguisticsEngine
 voices = SpeakerManager
 animation = AnimationEngine
 studio = RemotionStudioBridge
+overlay = VideoOverlayPipeline
 
 
 def dub(
@@ -61,7 +85,10 @@ def status() -> None:
 
 __version__ = "2.0.0"
 __all__ = [
+    "COLOR_PRESETS",
+    "XFADE_TRANSITIONS",
     "video",
+    "editor",
     "audio",
     "image",
     "linguistics",
@@ -70,7 +97,24 @@ __all__ = [
     "studio",
     "AnimationProject",
     "AnimationScene",
+    "DESIGN_TEMPLATES",
+    "FORMAT_CHOICES",
+    "OverlayProject",
+    "OverlayScene",
+    "PLATFORM_SPECS",
+    "SEMANTIC_OBJECTS",
+    "SFX_TEMPLATES",
     "StoryboardBuilder",
+    "detect_semantic_object",
     "dub",
+    "init_project_from_design",
+    "list_designs",
+    "list_semantic_objects",
+    "list_sfx_templates",
+    "overlay",
+    "render_design_preview",
+    "render_sfx_demo",
+    "resolve_platform",
+    "scaffold_sfx_templates",
     "status",
 ]

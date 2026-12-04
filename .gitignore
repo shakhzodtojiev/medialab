@@ -34,11 +34,13 @@ data/jobs/*
 data/jobs/*/*
 !data/jobs/*/storyboard.json
 data/test_*.wav
+data/cache/
 
 # Remotion Studio build/deps
 studio/node_modules/
 studio/out/
 studio/public/audio/
+studio/public/videos/
 studio/.remotion/
 .remotion/
 medialab.egg-info/

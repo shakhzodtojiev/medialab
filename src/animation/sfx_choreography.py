@@ -310,6 +310,42 @@ def _choreograph_code_demo(
     return cues
 
 
+def _choreograph_concept(
+    t0: float, dur: float, _fps: int, scene_idx: int, vis: Mapping[str, Any], total: float
+) -> List[SFXCue]:
+    from src.animation.semantic_objects import SEMANTIC_OBJECTS
+
+    cues: List[SFXCue] = []
+    obj_id = str(vis.get("object", "mind")).lower()
+    spec = SEMANTIC_OBJECTS.get(obj_id, SEMANTIC_OBJECTS["mind"])
+    for idx, (kind, p, gain, pan) in enumerate(spec.sfx_pattern):
+        if scene_idx > 0 and idx == 0 and p < 0.14:
+            p = 0.16
+        rel = p * dur
+        if rel < dur - 0.18:
+            _add_cue(cues, kind=kind, time_sec=t0 + rel, total_dur=total, gain=gain, pan=pan)
+    return cues
+
+
+def _choreograph_broll(
+    t0: float, dur: float, _fps: int, scene_idx: int, vis: Mapping[str, Any], total: float
+) -> List[SFXCue]:
+    cues: List[SFXCue] = []
+    mode = str(vis.get("broll_mode", "fullscreen")).lower()
+    _add_cue(
+        cues,
+        kind="whoosh" if mode == "fullscreen" else "pop",
+        time_sec=t0 + (0.04 if scene_idx == 0 else 0.14),
+        total_dur=total,
+        gain=0.48,
+        pan=0.25 if mode == "pip" else 0.0,
+    )
+    if vis.get("title") or vis.get("broll_label"):
+        if dur >= 2.0:
+            _add_cue(cues, kind="tick", time_sec=t0 + 0.35 * dur, total_dur=total, gain=0.25, pan=0.0)
+    return cues
+
+
 def _choreograph_outro(
     t0: float, dur: float, _fps: int, scene_idx: int, _vis: Mapping[str, Any], total: float
 ) -> List[SFXCue]:
@@ -341,6 +377,8 @@ _SCENE_CHOREOGRAPHERS = {
     "grid": _choreograph_grid,
     "stat_chart": _choreograph_stat_chart,
     "code_demo": _choreograph_code_demo,
+    "concept": _choreograph_concept,
+    "broll": _choreograph_broll,
     "outro": _choreograph_outro,
 }
 
@@ -391,11 +429,24 @@ def choreograph_scene_sfx(
     return legacy_cues + explicit_cues
 
 
+def _jcut_anticipation_spec(scene_type: str) -> Optional[tuple]:
+    """Return subtle J-Cut audio pre-roll `(kind, lead_sec, gain)` before scene visual cuts."""
+    if scene_type in ("stat_chart", "timeline", "comparison", "route_map"):
+        return ("page_flip", 0.26, 0.22)
+    if scene_type in ("concept", "turing_binary", "title", "hook", "etymology"):
+        return ("shimmer", 0.24, 0.20)
+    if scene_type in ("broll", "code_demo", "modern_apps", "numeral_clash", "generic_grid"):
+        return ("tick", 0.20, 0.20)
+    return None
+
+
 def choreograph_timeline_sfx(
     scene_entries: Sequence[Mapping[str, Any]],
     *,
     fps: int = 30,
     total_duration_sec: Optional[float] = None,
+    sfx_preset: Optional[str] = None,
+    design_name: Optional[str] = None,
 ) -> List[SFXCue]:
     """Build full video SFX score aligned to quantized scene frames and SLIDE_FRAMES cuts."""
     if not scene_entries:
@@ -438,6 +489,18 @@ def choreograph_timeline_sfx(
                 gain=0.60,
                 pan=0.0,
             )
+            # Subtle J-Cut audio lead-in before incoming visual beat.
+            jcut = _jcut_anticipation_spec(str(entry.get("sceneType", "")).lower())
+            if jcut is not None and prev_dur >= 1.2:
+                j_kind, j_lead, j_gain = jcut
+                _add_cue(
+                    raw_cues,
+                    kind=j_kind,
+                    time_sec=max(0.05, t_cut - j_lead),
+                    total_dur=total_duration_sec,
+                    gain=j_gain,
+                    pan=-0.12 if (idx % 2 == 0) else 0.12,
+                )
 
     # Sort deterministically and guard against duplicate same-kind stacking within 60ms.
     raw_cues.sort(key=lambda c: (c.time_sec, c.kind))
@@ -449,4 +512,11 @@ def choreograph_timeline_sfx(
             continue
         last_by_kind[cue.kind] = cue.time_sec
         deduped.append(cue)
+
+    if sfx_preset is not None or design_name is not None:
+        from src.animation.sfx_templates import apply_sfx_template, resolve_sfx_template
+
+        tpl = resolve_sfx_template(sfx_preset=sfx_preset, design_name=design_name)
+        if tpl is not None:
+            return apply_sfx_template(deduped, tpl)
     return deduped

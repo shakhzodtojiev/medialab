@@ -119,7 +119,7 @@ class TestAnimationEngine(unittest.TestCase):
             self.assertGreaterEqual(info.duration, 1.9)
 
     def test_storyboard_load_and_dry_render_mp4(self):
-        storyboard = ROOT_DIR / "data" / "jobs" / "algoritmlar_tarixi" / "storyboard.json"
+        storyboard = ROOT_DIR / "templates" / "example_storyboard.json"
         self.assertTrue(storyboard.exists(), "Fresh storyboard.json missing")
         proj = AnimationProject.load(storyboard)
         self.assertEqual(proj.name, "algoritmlar_tarixi")

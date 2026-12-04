@@ -58,12 +58,43 @@ Or:
 python src/pipeline.py run data/jobs/my_video/manifest.json
 ```
 
-Output:
-`data/jobs/my_video/output/my_video_uzbek_full.mp4`
+Output (master single-output guarantee):
+`data/output/video_uzbek_full.mp4` + `data/output/thumbnail.jpg` (or pass `--output <path>`).
 
 ---
 
-## 2. Manifest Schema Specification
+## 2. Motion Animation UI/UX Design Templates (`templates/designs/`)
+
+Medialab ships **9 reusable UI/UX design templates** paired across Python and Remotion TSX (`tech_neon`, `editorial_gold`, `corporate_clean`, `viral_kinetic`, `apple_keynote`, `emerald_heritage`, `editorial_white`, `brand_story`, `crimson_collage`):
+
+```bash
+# List templates and rendered preview status
+.venv/bin/python -m src.cli designs list
+
+# Initialize a new storyboard from a design preset for Instagram or YouTube
+.venv/bin/python -m src.cli designs init crimson_collage --format instagram --name my_reel
+.venv/bin/python -m src.cli designs init brand_story --format youtube --name my_case_study
+
+# Render or refresh 16:9 / 9:16 preview clips in templates/designs/previews/
+.venv/bin/python -m src.cli designs preview crimson_collage --format instagram
+```
+
+---
+
+## 3. SFX Effect Templates & 48kHz WAV Packs (`templates/sfx/`)
+
+* `templates/sfx/catalog.json` — Master index of SFX templates, sound descriptions, and design defaults.
+* `templates/sfx/core_pack/` — 14 isolated 48kHz Stereo WAV assets (`whoosh`, `pop`, `impact`, `sub_drop`, `riser`, `chime`, `shimmer`, `tick`, `camera_shutter`, `typewriter`, `marker_swipe`, `stamp`, `glitch_blip`, `page_flip`).
+* `templates/sfx/<template_id>/` — 7 curated presets (`collage_studio`, `brand_cinema`, `editorial_minimal`, `cyber_hud`, `documentary_warm`, `viral_punch`, `silent`), each containing `template.json` and `demo_mix.wav`. Drop custom `<kind>.wav` files into any template folder or pass `--sfx-pack <dir>` to override synthesized effects automatically.
+
+```bash
+.venv/bin/python -m src.cli sfx list
+.venv/bin/python -m src.cli sfx scaffold
+```
+
+---
+
+## 4. Manifest Schema Specification
 
 | Field | Type | Description |
 | :--- | :--- | :--- |

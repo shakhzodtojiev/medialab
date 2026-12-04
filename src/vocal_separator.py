@@ -34,7 +34,12 @@ class VocalSeparator:
         run_checked(cmd, label="VocalSeparator.separate")
 
         input_stem = Path(video_or_audio_path).stem
-        demucs_res = out_path / "demucs_temp" / "htdemucs" / input_stem
+        model_out_dir = out_path / "demucs_temp" / "htdemucs"
+        demucs_res = model_out_dir / input_stem
+        if not demucs_res.exists() and model_out_dir.exists():
+            subdirs = [d for d in model_out_dir.iterdir() if d.is_dir()]
+            if len(subdirs) == 1:
+                demucs_res = subdirs[0]
         no_vocals = demucs_res / "no_vocals.wav"
         vocals = demucs_res / "vocals.wav"
 
@@ -50,13 +55,23 @@ class VocalSeparator:
 
     @staticmethod
     def extract_reference_clip(vocals_path: str | Path, start_sec: float, duration_sec: float, output_path: str | Path) -> Path:
+        import soundfile as sf
+
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
+        eff_start = max(0.0, float(start_sec))
+        eff_dur = max(0.5, float(duration_sec))
+        try:
+            total_dur = sf.info(str(vocals_path)).duration
+            if total_dur > 0 and eff_start >= total_dur:
+                eff_start = max(0.0, total_dur - min(eff_dur, total_dur))
+        except Exception:
+            pass
         cmd = [
             "ffmpeg", "-y",
             "-i", str(vocals_path),
-            "-ss", str(start_sec),
-            "-t", str(duration_sec),
+            "-ss", str(eff_start),
+            "-t", str(eff_dur),
             "-ar", "24000",
             "-ac", "1",
             str(out)

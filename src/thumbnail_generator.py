@@ -127,50 +127,49 @@ class ThumbnailGenerator:
         from src.video_analyzer import VideoAnalyzer
         try:
             meta = VideoAnalyzer.probe(v_in)
-            dur = meta.duration if meta.duration > 2.0 else 10.0
+            dur = meta.duration if meta.duration > 0.2 else 10.0
         except Exception:
             dur = 60.0
 
-        # Sample 5 candidates across timeline (avoiding 0-3s intro credits/fade-ins)
-        timestamps = [
-            max(2.0, dur * 0.12),
-            dur * 0.25,
-            dur * 0.45,
-            dur * 0.65,
-            dur * 0.82,
-        ]
+        # Sample 5 candidates across timeline (avoiding intro fade-ins on longer videos)
+        if dur > 4.0:
+            timestamps = [
+                max(2.0, dur * 0.12),
+                dur * 0.25,
+                dur * 0.45,
+                dur * 0.65,
+                dur * 0.82,
+            ]
+        else:
+            timestamps = [round(dur * f, 3) for f in (0.15, 0.35, 0.50, 0.70, 0.85)]
 
         best_score = -1.0
-        best_frame_path = final_out
 
-        temp_dir = ROOT_DIR / "data" / "input" / ".temp_frames"
-        temp_dir.mkdir(parents=True, exist_ok=True)
-
-        for i, ts in enumerate(timestamps):
-            cand_p = temp_dir / f"cand_{i}_{int(ts)}.jpg"
-            try:
-                ThumbnailGenerator.extract_frame(v_in, cand_p, timestamp_sec=ts)
-                if cand_p.exists():
-                    with Image.open(cand_p) as img:
-                        stat = ImageStat.Stat(img.convert("L"))
-                        mean = stat.mean[0]
-                        std = stat.stddev[0]
-                        # Reward balanced contrast, penalize extremes (<30 or >230)
-                        balance = 1.0 - (abs(mean - 128.0) / 128.0)
-                        score = std * balance
-                        if score > best_score:
-                            best_score = score
-                            shutil.copy2(cand_p, final_out)
-            except Exception:
-                continue
-
-        # Clean temp frames
-        if temp_dir.exists():
-            shutil.rmtree(temp_dir, ignore_errors=True)
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="medialab_thumb_") as tmp_dir:
+            temp_dir = Path(tmp_dir)
+            for i, ts in enumerate(timestamps):
+                cand_p = temp_dir / f"cand_{i}.jpg"
+                try:
+                    ThumbnailGenerator.extract_frame(v_in, cand_p, timestamp_sec=ts)
+                    if cand_p.exists():
+                        with Image.open(cand_p) as img:
+                            stat = ImageStat.Stat(img.convert("L"))
+                            mean = stat.mean[0]
+                            std = stat.stddev[0]
+                            # Reward balanced contrast, penalize extremes (<30 or >230)
+                            balance = 1.0 - (abs(mean - 128.0) / 128.0)
+                            score = std * balance
+                            if score > best_score:
+                                best_score = score
+                                shutil.copy2(cand_p, final_out)
+                except Exception:
+                    continue
 
         # Fallback if no candidate scored
         if not final_out.exists():
-            ThumbnailGenerator.extract_frame(v_in, final_out, timestamp_sec=5.0)
+            fallback_ts = 5.0 if dur > 6.0 else max(0.0, dur * 0.25)
+            ThumbnailGenerator.extract_frame(v_in, final_out, timestamp_sec=fallback_ts)
 
         print(f"[ThumbnailGenerator] Extracted optimal video keyframe to: {final_out} (score: {best_score:.1f})")
         return final_out
@@ -382,7 +381,7 @@ class ThumbnailGenerator:
         w_raw, h_raw = raw_img.size
 
         platform = platform.lower()
-        if platform in ["youtube", "16:9", "yt"]:
+        if platform in ["youtube", "16:9", "yt", "landscape"]:
             return ThumbnailGenerator.render_uzbek_thumbnail(
                 base_image_path=b_path,
                 output_path=out,
@@ -397,7 +396,7 @@ class ThumbnailGenerator:
 
         f_path = font_path or DEFAULT_FONT_PATH
 
-        if platform in ["instagram", "1:1", "square"]:
+        if platform in ["instagram", "1:1", "square", "instagram_post", "ig_post"]:
             target_w, target_h = 1080, 1080
             min_dim = min(w_raw, h_raw)
             x0 = (w_raw - min_dim) // 2
@@ -406,7 +405,7 @@ class ThumbnailGenerator:
             start_y = 70
             font_s1, font_s2, font_s3 = (f1_size or 68, f2_size or 54, f3_size or 60)
 
-        elif platform in ["reels", "shorts", "tiktok", "9:16"]:
+        elif platform in ["reels", "shorts", "tiktok", "9:16", "vertical", "ig_reels"]:
             target_w, target_h = 1080, 1920
             bg = raw_img.resize((target_w, target_h), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(25))
             fg_w = target_w
@@ -417,7 +416,7 @@ class ThumbnailGenerator:
             start_y = 280
             font_s1, font_s2, font_s3 = (f1_size or 70, f2_size or 56, f3_size or 62)
 
-        elif platform in ["feed", "portrait", "4:5"]:
+        elif platform in ["feed", "portrait", "4:5", "instagram_feed", "ig_feed"]:
             target_w, target_h = 1080, 1350
             bg = raw_img.resize((target_w, target_h), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(25))
             fg_w = target_w

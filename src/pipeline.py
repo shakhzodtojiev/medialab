@@ -217,6 +217,11 @@ def run_pipeline(
     if clean_watermark:
         if not clean_target.exists():
             print("\n[Step 0/6] Removing hardcoded watermark via AI Inpainting (Big-LaMa)...")
+            if not is_default_short and not manifest.watermark_bbox and not manifest.watermark_mask:
+                print(
+                    "[Warning] Custom job enabled clean_watermark=True without watermark_bbox/watermark_mask; "
+                    "falling back to default reference mask."
+                )
             mask_arg = (
                 (ROOT_DIR / manifest.watermark_mask)
                 if manifest.watermark_mask and not Path(manifest.watermark_mask).is_absolute()
@@ -345,6 +350,7 @@ def run_pipeline(
 
     # Step 6: Automated Thumbnail Generation (Rule 8 in PROJECT_RULES.md)
     print("\n[Step 6/6] Generating automated master thumbnail...")
+    from src.platforms import detect_platform_from_dimensions
     from src.thumbnail_generator import ThumbnailGenerator
 
     is_default_output = out_master.parent.resolve() == OUTPUT_DIR.resolve()
@@ -354,11 +360,14 @@ def run_pipeline(
         is_default_short=is_default_short,
         visual_video=visual_video,
     )
+    vw, vh = VideoBuilder._probe_dimensions(visual_video)
+    target_plat = detect_platform_from_dimensions(vw, vh).thumbnail_platform
 
     try:
-        ThumbnailGenerator.render_uzbek_thumbnail(
+        ThumbnailGenerator.render_social_thumbnail(
             base_image_path=thumb_src,
             output_path=master_thumb,
+            platform=target_plat,
             text1=t1,
             text2=t2,
             text3=t3,

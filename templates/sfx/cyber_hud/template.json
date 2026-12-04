@@ -1,0 +1,16 @@
+{
+  "id": "cyber_hud",
+  "label": "Tech & AI Cyber HUD",
+  "category": "IT / AI / Software HUD",
+  "description": "Raqamli glitch signal, mexanik kod kliki, futuristik shimmer va tezkor Doppler whoosh.",
+  "best_for": "tech_neon, sun'iy intellekt, kod darsliklar va texnologik tahlillar",
+  "gain_scale": 0.98,
+  "kind_map": {
+    "pop": "glitch_blip",
+    "tick": "typewriter"
+  },
+  "paired_designs": [
+    "tech_neon"
+  ],
+  "custom_wav_folder": "/Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/cyber_hud"
+}

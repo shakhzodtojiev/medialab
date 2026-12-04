@@ -1,0 +1,163 @@
+{
+  "name": "demo_apple_keynote",
+  "title": "YANGI AVLOD DIZAYN TIZIMI",
+  "speaker": "donolik_sari",
+  "theme": "apple_keynote",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Soddalik va mukammal muhandislik uyg'unlashgan yangi dizayn tizimi.",
+      "visual": {
+        "badge": "KEYNOTE",
+        "title": "YANGI AVLOD DIZAYN TIZIMI",
+        "subtitle": "Mahsulot taqdimoti, UX sharhlar, minimalistik darslar",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Apple Keynote Glass"
+          },
+          {
+            "label": "SFX",
+            "value": "EDITORIAL_MINIMAL"
+          },
+          {
+            "label": "FON",
+            "value": "CLEAN"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "Chiroyli g'oya oddiy va tushunarli shaklda taqdim etilganda yanada kuchli ta'sir qiladi.",
+      "visual": {
+        "object": "idea",
+        "badge": "DIZAYN FALSAFASI",
+        "title": "Ortiqchasiz Sof G'oya",
+        "subtitle": "Har bir detal foydalanuvchi qulayligi uchun yaratilgan.",
+        "bullets": [
+          "Yengil Glass",
+          "Tabiiy Harakat",
+          "Silliq Ritm"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Yangi arxitektura ishlash tezligi va ko'rish qulayligini sezilarli yaxshilaydi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "KADR",
+            "value": 60,
+            "prefix": "",
+            "suffix": "fps"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Silliqlik",
+            "value": 99,
+            "suffix": "%"
+          },
+          {
+            "label": "Ishonchlilik",
+            "value": 95,
+            "suffix": "%"
+          },
+          {
+            "label": "Tejamkorlik",
+            "value": 92,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Apple Keynote Glass shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "grid",
+      "narration": "Tizimli yondashuv uchta asosiy ustunga tayanadi.",
+      "visual": {
+        "badge": "QO'LLANILISHI",
+        "heading": "Asosiy Afzalliklar",
+        "items": [
+          {
+            "tag": "01",
+            "title": "Tezkorlik",
+            "desc": "Avtomatik sinxron montaj"
+          },
+          {
+            "tag": "02",
+            "title": "Aniqlik",
+            "desc": "Toza grafika va raqamlar"
+          },
+          {
+            "tag": "03",
+            "title": "Sifat",
+            "desc": "4K eksport va studio ovoz"
+          }
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "Minimalizm bu oddiy ko'rinish emas, bu aniqlik va sifatdir.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "YANGI AVLOD DIZAYN TIZIMI",
+        "subtitle": "Apple Keynote Glass · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Apple Keynote",
+          "Sof Shisha",
+          "Editorial Ovoz"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

@@ -23,18 +23,38 @@ from src.transcriber import AudioTranscriber
 from src.video_analyzer import VideoAnalyzer
 
 
+def _build_ytdlp_format(quality: str) -> str:
+    """Build an orientation-aware yt-dlp format selector supporting both 16:9 and 9:16 up to 4K."""
+    q = quality.lower().strip()
+    bounds_map = {
+        "4k": (3840, 2160),
+        "2160": (3840, 2160),
+        "2160p": (3840, 2160),
+        "2k": (2560, 1440),
+        "1440": (2560, 1440),
+        "1440p": (2560, 1440),
+        "1080": (1920, 1080),
+        "1080p": (1920, 1080),
+        "fhd": (1920, 1080),
+    }
+    bounds = bounds_map.get(q)
+    if not bounds:
+        return "bestvideo+bestaudio/best"
+    long_edge, short_edge = bounds
+    return (
+        f"(bestvideo[aspect_ratio<1][width<={short_edge}][height<={long_edge}]/"
+        f"bestvideo[height<={short_edge}][width<={long_edge}]/"
+        f"bestvideo[height<={short_edge}])+bestaudio/best"
+    )
+
+
 def cmd_download(args):
     """Downloads a YouTube video in 4K, 1440p, 1080p, or best available quality via yt-dlp."""
     from yt_dlp import YoutubeDL
 
     url = args.url
     quality = args.quality.lower()
-    height_filter = "2160" if quality in ["4k", "2160", "2160p"] else (
-        "1440" if quality in ["2k", "1440", "1440p"] else (
-            "1080" if quality in ["1080", "1080p", "fhd"] else "best"
-        )
-    )
-    format_opt = f"bestvideo[height<={height_filter}]+bestaudio/best" if height_filter != "best" else "bestvideo+bestaudio/best"
+    format_opt = _build_ytdlp_format(quality)
 
     out_dir = Path(args.output_dir) if args.output_dir else (ROOT_DIR / "data" / "input")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -53,10 +73,17 @@ def cmd_download(args):
         "quiet": False,
         "no_warnings": False,
     }
+    cookies_browser = getattr(args, "cookies_from_browser", None)
+    if cookies_browser:
+        ydl_opts["cookiesfrombrowser"] = (cookies_browser,)
 
     with YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
-        downloaded_file = Path(ydl.prepare_filename(info)).with_suffix(".mp4")
+        req_downloads = info.get("requested_downloads") or []
+        raw_fp = req_downloads[0].get("filepath") if req_downloads and isinstance(req_downloads[0], dict) else None
+        downloaded_file = Path(raw_fp) if raw_fp else Path(ydl.prepare_filename(info)).with_suffix(".mp4")
+        if downloaded_file.suffix.lower() != ".mp4" and downloaded_file.with_suffix(".mp4").exists():
+            downloaded_file = downloaded_file.with_suffix(".mp4")
 
     print("\n" + "=" * 65)
     print("✅ Download Complete!")
@@ -288,7 +315,7 @@ def cmd_thumbnail(args):
         for plat, p in results.items():
             print(f"   • {plat:10s}: {p}")
         print(f"⭐ Master output thumbnail updated: {master_file}")
-    elif platform in ["instagram", "reels", "feed"]:
+    elif platform in ["instagram", "reels", "shorts", "feed", "square"]:
         ThumbnailGenerator.render_social_thumbnail(
             base_image_path=base_thumb,
             output_path=master_file,
@@ -418,11 +445,11 @@ def cmd_video(args):
         for ts, p in cands:
             print(f"   • t = {ts:5.1f}s -> {p.name}")
     elif sub == "compress":
-        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_compressed")
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_compressed").with_suffix(".mp4")
         VideoEngine.compress(args.video, output_path=out, quality=args.quality, target_resolution=args.resolution)
         print(f"✅ Compressed video saved to: {out}")
     elif sub == "upscale-ai":
-        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_4k_ai")
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_4k_ai").with_suffix(".mp4")
         VideoEngine.upscale_ai(
             args.video,
             output_path=out,
@@ -434,6 +461,54 @@ def cmd_video(args):
             duration_sec=args.duration,
         )
         print(f"✅ AI-upscaled 4K video saved to: {out}")
+    elif sub == "broll":
+        out = args.output or Path(args.a_roll).with_stem(f"{Path(args.a_roll).stem}_broll").with_suffix(".mp4")
+        VideoEngine.insert_broll(
+            args.a_roll,
+            args.b_roll,
+            output_path=out,
+            start_sec=args.start,
+            duration_sec=args.duration,
+            mode=args.mode,
+            pip_position=args.pip_pos,
+        )
+        print(f"✅ Inserted B-Roll overlay to: {out}")
+    elif sub == "jumpcut":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_jumpcut").with_suffix(".mp4")
+        VideoEngine.remove_silences(
+            args.video,
+            output_path=out,
+            noise_db=args.threshold,
+            min_silence_sec=args.min_silence,
+        )
+        print(f"✅ Auto Jump-Cut video saved to: {out}")
+    elif sub == "concat":
+        out = args.output or Path(args.clips[0]).with_stem(f"{Path(args.clips[0]).stem}_merged").with_suffix(".mp4")
+        VideoEngine.concat_clips(
+            args.clips,
+            output_path=out,
+            transition=args.transition,
+            transition_sec=args.fade_sec,
+        )
+        print(f"✅ Concatenated clips to: {out}")
+    elif sub == "grade":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_{args.preset}").with_suffix(".mp4")
+        VideoEngine.color_grade(args.video, output_path=out, preset=args.preset)
+        print(f"✅ Color-graded video ({args.preset}) saved to: {out}")
+    elif sub == "speed":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_x{args.factor}").with_suffix(".mp4")
+        VideoEngine.change_speed(args.video, output_path=out, factor=args.factor)
+        print(f"✅ Speed-adjusted video saved to: {out}")
+    elif sub == "reframe":
+        out = args.output or Path(args.video).with_stem(f"{Path(args.video).stem}_{args.platform}").with_suffix(".mp4")
+        VideoEngine.reframe(
+            args.video,
+            output_path=out,
+            platform=args.platform,
+            blur_bg=not args.crop,
+            smart_track=getattr(args, "smart_track", False),
+        )
+        print(f"✅ Reframed video for {args.platform} saved to: {out}")
 
 
 def cmd_audio(args):
@@ -470,6 +545,14 @@ def cmd_audio(args):
             vocal_volume=args.vocal_volume,
         )
         print(f"✅ Mastered EBU R128 (-14 LUFS) broadcast audio saved to: {out}")
+    elif sub == "enhance":
+        out = args.output or Path(args.media).with_stem(f"{Path(args.media).stem}_enhanced")
+        AudioEngine.enhance_voice(args.media, output_path=out)
+        print(f"✅ Enhanced vocal clarity (-14 LUFS) saved to: {out}")
+    elif sub == "fade":
+        out = args.output or Path(args.media).with_stem(f"{Path(args.media).stem}_faded")
+        AudioEngine.fade_audio(args.media, output_path=out, fade_in=args.fade_in, fade_out=args.fade_out)
+        print(f"✅ Applied audio fades to: {out}")
 
 
 def cmd_image(args):
@@ -525,16 +608,45 @@ def cmd_subtitles(args):
         print(f"✅ Exported VTT subtitles to: {out}")
 
 
+def cmd_formats(args):
+    """Displays canonical YouTube and Instagram format, resolution, bitrate, and audio specifications."""
+    from src.platforms import PLATFORM_SPECS
+
+    print("\n" + "=" * 82)
+    print("📐 YOUTUBE & INSTAGRAM FORMAT SOZLAMALARI (CANONICAL SPECS)")
+    print("=" * 82)
+    for spec in PLATFORM_SPECS.values():
+        res_4k = f" / 4K {spec.width*2}x{spec.height*2}" if spec.allow_4k else ""
+        print(f"• [{spec.id:<10s}] {spec.label}")
+        print(f"  O'lcham:    {spec.width}x{spec.height}{res_4k} ({spec.aspect_ratio}) @ {spec.default_fps}fps")
+        print(f"  Remotion:   {spec.composition_id} | Cover: {spec.thumbnail_composition_id}")
+        print(
+            f"  Bitrate:    {spec.video_bitrate_1080p} (1080p) / {spec.video_bitrate_4k} (4K)"
+            f" | Audio: AAC {spec.audio_bitrate}, {spec.audio_sample_rate}Hz, {spec.audio_lufs:.0f} LUFS"
+        )
+        print("-" * 82)
+    print("Namuna buyruqlar:")
+    print("  • YouTube 16:9 (1080p/4K): ./medialab studio storyboard.json --format youtube --resolution 4k")
+    print("  • Instagram Reels / Shorts: ./medialab studio storyboard.json --format instagram")
+    print("  • Instagram Feed (4:5):     ./medialab overlay auto video.mp4 --format feed")
+    print("  • Dizayndan boshlash:       ./medialab designs init brand_story --format instagram\n")
+
+
 def cmd_animate(args):
     """Renders an informational animated video from a storyboard JSON with Navoiy-TTS."""
     from src.animation import AnimationEngine
+    from src.platforms import resolve_platform
 
+    eff_res = args.resolution
+    if getattr(args, "format", None) and not eff_res:
+        eff_res = resolve_platform(args.format).resolution_preset
     out_vid = AnimationEngine.build(
         project=args.storyboard,
         output_path=args.output,
-        resolution=args.resolution,
+        resolution=eff_res,
         use_tts=not args.no_tts,
         force_resynth=args.force_resynth,
+        design=getattr(args, "design", None),
     )
     print(f"✅ Animated video rendered to: {out_vid}")
 
@@ -543,6 +655,7 @@ def cmd_studio(args):
     """Renders a viral React/Remotion 2D documentary motion-graphics video synced to Navoiy-TTS & Whisper."""
     from src.animation import RemotionStudioBridge
 
+    sfx_preset = "silent" if getattr(args, "no_sfx", False) else getattr(args, "sfx", None)
     out_vid = RemotionStudioBridge.build(
         project=args.storyboard,
         video_format=args.format,
@@ -551,11 +664,214 @@ def cmd_studio(args):
         use_tts=not args.no_tts,
         use_whisper=not args.no_whisper,
         force_resynth=args.force_resynth,
+        design=getattr(args, "design", None),
+        sfx_preset=sfx_preset,
+        sfx_custom_dir=getattr(args, "sfx_pack", None),
+        music_path=getattr(args, "music", None),
+        show_captions=bool(getattr(args, "captions", False)),
     )
     print(f"✅ Viral Remotion Studio video rendered to: {out_vid}")
 
 
+def cmd_designs(args):
+    """Manage UI/UX motion animation design templates: list, init, preview, scaffold."""
+    from src.animation.designs import (
+        DESIGNS_DIR,
+        PREVIEWS_DIR,
+        init_project_from_design,
+        list_designs,
+        render_design_preview,
+        scaffold_design_files,
+    )
+
+    sub = getattr(args, "design_cmd", None) or "list"
+    if sub == "list":
+        designs = list_designs()
+        print("\n" + "=" * 78)
+        print("🎨 MOTION ANIMATION UI/UX DESIGN TEMPLATES")
+        print("=" * 78)
+        for d in designs:
+            preview_16x9 = PREVIEWS_DIR / f"{d.id}.mp4"
+            preview_9x16 = PREVIEWS_DIR / f"{d.id}_9x16.mp4"
+            starter_json = DESIGNS_DIR / f"{d.id}.json"
+            status_bits = []
+            if starter_json.exists():
+                status_bits.append("template:✅")
+            if preview_16x9.exists():
+                status_bits.append("youtube:✅")
+            if preview_9x16.exists():
+                status_bits.append("instagram:✅")
+            if not (preview_16x9.exists() or preview_9x16.exists()):
+                status_bits.append("preview:⏳")
+            print(f"• [{d.id}] {d.label} ({d.category})")
+            print(f"  Usul:   fon={d.backdrop_pattern}, karta={d.card_style}, shrift={d.heading_font}")
+            print(f"  Mos:    {d.best_for}")
+            print(f"  Holat:  {' | '.join(status_bits)}")
+            print("-" * 78)
+        print("Tanlash: ./medialab designs init <design_id> --name <loyiha_nomi>")
+        print("Render:  ./medialab studio <storyboard.json> --design <design_id>\n")
+    elif sub == "scaffold":
+        written = scaffold_design_files()
+        print(f"✅ Generated {len(written)} starter storyboard templates in: {DESIGNS_DIR}")
+        for did, path in written.items():
+            print(f"   • {did:<18s} -> {path}")
+    elif sub == "init":
+        out = init_project_from_design(
+            design_name=args.design_name,
+            output_path=args.output,
+            project_name=args.name,
+            title=args.title,
+            speaker=args.speaker or DEFAULT_SPEAKER,
+            resolution=args.resolution,
+            video_format=getattr(args, "format", None),
+        )
+        fmt_hint = f" --format {args.format}" if getattr(args, "format", None) else ""
+        print(f"✅ Initialized '{args.design_name}' storyboard at: {out}")
+        print(f"Keyingi qadam: ./medialab studio \"{out}\"{fmt_hint}")
+    elif sub == "preview":
+        from src.animation.designs import precache_design_tts
+
+        targets = [d.id for d in list_designs()] if args.all or not args.design_name else [args.design_name]
+        if args.tts:
+            added = precache_design_tts(targets)
+            print(f"🎙️  Pre-cached {added} new Navoiy-TTS voice segment(s) in shared cache.")
+        for did in targets:
+            res = render_design_preview(
+                did,
+                video_format=args.format,
+                use_tts=args.tts,
+            )
+            print(f"✅ Preview ready [{did}]: {res['video']} (thumb: {res['thumbnail']})")
+
+
+def cmd_overlay(args):
+    """Video-to-motion overlay subcommands: init, render, auto."""
+    from src.animation.video_overlay import VideoOverlayPipeline
+
+    sub = getattr(args, "overlay_cmd", None)
+    if not sub:
+        print("Usage: medialab overlay {init,render,auto} ...")
+        return
+
+    if sub == "init":
+        sfx_preset = "silent" if getattr(args, "no_sfx", False) else getattr(args, "sfx", None)
+        out = VideoOverlayPipeline.init_from_video(
+            video_path=args.video,
+            design=args.design,
+            audio_mode="dub" if args.dub else "original",
+            speaker=args.speaker or DEFAULT_SPEAKER,
+            whisper_model=args.model,
+            language=args.lang,
+            transcribe=not args.no_transcribe,
+            output_path=args.output,
+            project_name=args.name,
+            video_format=getattr(args, "format", None),
+            sfx_preset=sfx_preset,
+            broll_dir=getattr(args, "broll_dir", None),
+        )
+        print(f"✅ Overlay storyboard ready: {out}")
+        print(f"Keyingi qadam (tahrirlab yoki darhol render): ./medialab overlay render \"{out}\"")
+    elif sub == "render":
+        sfx_preset = "silent" if getattr(args, "no_sfx", False) else getattr(args, "sfx", None)
+        out_vid = VideoOverlayPipeline.render(
+            project=args.storyboard,
+            design=args.design,
+            audio_mode="dub" if args.dub else ("original" if args.keep_audio else None),
+            speaker=args.speaker,
+            video_format=args.format,
+            resolution=args.resolution,
+            output_path=args.output,
+            use_whisper_qc=not args.no_qc,
+            force_resynth=args.force_resynth,
+            sfx_preset=sfx_preset,
+            sfx_custom_dir=getattr(args, "sfx_pack", None),
+            music_path=getattr(args, "music", None),
+            show_captions=bool(getattr(args, "captions", False)),
+        )
+        print(f"✅ Animated video overlay rendered to: {out_vid}")
+    elif sub == "auto":
+        sfx_preset = "silent" if getattr(args, "no_sfx", False) else getattr(args, "sfx", None)
+        out_vid = VideoOverlayPipeline.auto(
+            video_path=args.video,
+            design=args.design,
+            audio_mode="dub" if args.dub else "original",
+            speaker=args.speaker or DEFAULT_SPEAKER,
+            whisper_model=args.model,
+            language=args.lang,
+            video_format=args.format,
+            resolution=args.resolution,
+            output_path=args.output,
+            sfx_preset=sfx_preset,
+            sfx_custom_dir=getattr(args, "sfx_pack", None),
+            music_path=getattr(args, "music", None),
+            show_captions=bool(getattr(args, "captions", False)),
+            broll_dir=getattr(args, "broll_dir", None),
+        )
+        print(f"✅ Auto-animated video rendered to: {out_vid}")
+
+
+def cmd_sfx(args):
+    """Manage SFX effect templates, WAV sound packs, and demo mixes."""
+    from src.animation.sfx_templates import (
+        CORE_SFX_PACK_DIR,
+        SFX_DESCRIPTIONS,
+        SFX_TEMPLATES_DIR,
+        list_sfx_templates,
+        render_sfx_demo,
+        scaffold_sfx_templates,
+    )
+
+    sub = getattr(args, "sfx_cmd", None) or "list"
+    if sub == "list":
+        print("\n" + "=" * 82)
+        print("🔊 TAYYOR SFX EFFEKT SHABLONLARI VA TOVUSHLAR")
+        print("=" * 82)
+        for tpl in list_sfx_templates():
+            demo_wav = SFX_TEMPLATES_DIR / tpl.id / "demo_mix.wav"
+            status = "✅ demo tayyor" if demo_wav.exists() else ("🔇 ovozsiz" if tpl.id == "silent" else "⏳ scaffold kutilmoqda")
+            print(f"• [{tpl.id:<18s}] {tpl.label} ({tpl.category}) — {status}")
+            print(f"  Tavsif: {tpl.description}")
+            print(f"  Mos:    {tpl.best_for}")
+        print("\n" + "-" * 82)
+        print("14 ta alohida tovush effekti (48kHz Stereo WAV):")
+        for kind, desc in SFX_DESCRIPTIONS.items():
+            wav_p = CORE_SFX_PACK_DIR / f"{kind}.wav"
+            mark = "✅" if wav_p.exists() else "⏳"
+            print(f"  {mark} {kind:<16s} — {desc}")
+        print("\nBuyruqlar:")
+        print("  • Barcha WAV packlarni yaratish: .venv/bin/python -m src.cli sfx scaffold")
+        print("  • Effekt bilan render:          .venv/bin/python -m src.cli studio storyboard.json --sfx collage_studio\n")
+    elif sub == "scaffold":
+        res = scaffold_sfx_templates()
+        print(f"✅ Generated SFX catalog: {res['catalog']}")
+        print(f"   • {len(res['core_pack'])} isolated WAVs -> {CORE_SFX_PACK_DIR}")
+        print(f"   • {len(res['templates'])} SFX templates -> {SFX_TEMPLATES_DIR}")
+    elif sub == "test":
+        out = Path(args.output) if args.output else (SFX_TEMPLATES_DIR / f"_test_{args.target}.wav")
+        rendered = render_sfx_demo(args.target, out, custom_dir=getattr(args, "sfx_pack", None))
+        print(f"✅ Rendered SFX preview WAV: {rendered}")
+
+
+def cmd_concepts(args):
+    """List semantic visual objects & animations triggered by spoken topics."""
+    from src.animation.semantic_objects import list_semantic_objects
+
+    print("\n" + "=" * 82)
+    print("🧠 SEMANTIK VISUAL OBYEKTLAR VA ANIMATSIYALAR (GAPLARGA MOS KONSEPTLAR)")
+    print("=" * 82)
+    for spec in list_semantic_objects():
+        kw_str = ", ".join(spec.keywords[:6])
+        print(f"• [{spec.id:<14s}] {spec.label}")
+        print(f"  Obyekt:    {spec.description}")
+        print(f"  Harakat:   {spec.animation_style}")
+        print(f"  So'zlar:   {kw_str}")
+        print("-" * 82)
+    print("Overlay da gap aytilsa avtomatik chiqadi, yoki storyboard da `scene_type='concept'` (`visual.object`) bilan ishlating.\n")
+
+
 def main():
+    from src.platforms import FORMAT_CHOICES
+
     parser = argparse.ArgumentParser(
         prog="medialab",
         description="Medialab - Professional AI Video Translation & Dubbing Software for Uzbek",
@@ -565,6 +881,9 @@ def main():
     # Command: status
     subparsers.add_parser("status", help="Inspect system health, neural models, voices, and active jobs")
 
+    # Command: formats
+    subparsers.add_parser("formats", help="Show supported YouTube & Instagram video/thumbnail presets")
+
     # Command: download
     p_dl = subparsers.add_parser("download", help="Download YouTube video in 4K or best quality")
     p_dl.add_argument("url", help="YouTube video URL")
@@ -572,6 +891,7 @@ def main():
     p_dl.add_argument("--output-dir", default=None, help="Output directory (default: data/input/)")
     p_dl.add_argument("--init", action="store_true", help="Automatically initialize translation job after download")
     p_dl.add_argument("--speaker", default=None, help=f"Default voice profile if initializing (default: active or {DEFAULT_SPEAKER})")
+    p_dl.add_argument("--cookies-from-browser", default=None, help="Optional browser name (e.g. chrome, safari) for age-restricted/auth videos")
 
     # Command: probe
     p_probe = subparsers.add_parser("probe", help="Inspect video resolution, aspect ratio and layout")
@@ -613,7 +933,12 @@ def main():
     # Command: thumbnail
     p_thumb = subparsers.add_parser("thumbnail", help="Generate localized Uzbek YouTube & social thumbnails")
     p_thumb.add_argument("target", nargs="?", default=None, help="Base image, video, or YouTube URL")
-    p_thumb.add_argument("--platform", default="youtube", choices=["youtube", "instagram", "reels", "feed", "all"], help="Target platform (youtube, instagram, reels, feed, all)")
+    p_thumb.add_argument(
+        "--platform",
+        default="youtube",
+        choices=["youtube", "instagram", "reels", "shorts", "feed", "square", "all"],
+        help="Target platform (youtube, instagram, reels, shorts, feed, square, all)",
+    )
     p_thumb.add_argument("--timestamp", type=float, default=None, help="Extract frame at specific timestamp from video")
     p_thumb.add_argument("--candidates", action="store_true", help="Extract candidate frames across video duration")
     p_thumb.add_argument("--variant", default="1", choices=["1", "2", "3", "4"], help="Preset layout variant (1-4, default: 1)")
@@ -697,6 +1022,44 @@ def main():
     p_vg_up.add_argument("--start", type=float, default=None, help="Start offset in seconds (for clipping/preview)")
     p_vg_up.add_argument("--duration", type=float, default=None, help="Duration in seconds (for clipping/preview)")
 
+    p_vg_br = video_subs.add_parser("broll", help="Insert B-Roll footage over A-Roll video (fullscreen or PiP)")
+    p_vg_br.add_argument("a_roll", help="Main speaker / A-Roll video")
+    p_vg_br.add_argument("b_roll", help="B-Roll cutaway clip")
+    p_vg_br.add_argument("--start", type=float, default=0.0, help="Insert timestamp on A-Roll (seconds)")
+    p_vg_br.add_argument("--duration", type=float, default=None, help="B-Roll duration in seconds")
+    p_vg_br.add_argument("--mode", choices=["fullscreen", "pip"], default="fullscreen", help="B-Roll layout mode")
+    p_vg_br.add_argument("--pip-pos", choices=["top-right", "top-left", "bottom-right", "bottom-left"], default="top-right", help="PiP corner")
+    p_vg_br.add_argument("--output", default=None, help="Output MP4 path")
+
+    p_vg_jc = video_subs.add_parser("jumpcut", help="Remove dead-air silences (Auto Jump-Cut)")
+    p_vg_jc.add_argument("video", help="Path to input video")
+    p_vg_jc.add_argument("--threshold", default="-34dB", help="Silence dB threshold (default: -34dB)")
+    p_vg_jc.add_argument("--min-silence", type=float, default=0.45, help="Minimum pause length in seconds")
+    p_vg_jc.add_argument("--output", default=None, help="Output MP4 path")
+
+    p_vg_cat = video_subs.add_parser("concat", help="Join multiple clips with smooth xfade transitions")
+    p_vg_cat.add_argument("clips", nargs="+", help="2 or more video clips in order")
+    p_vg_cat.add_argument("--transition", default="fade", help="Transition name (cut, fade, wipeleft, slideleft, smoothleft, dissolve)")
+    p_vg_cat.add_argument("--fade-sec", type=float, default=0.4, help="Crossfade duration in seconds")
+    p_vg_cat.add_argument("--output", default=None, help="Output merged MP4 path")
+
+    p_vg_gr = video_subs.add_parser("grade", help="Apply cinematic color grading LUT preset")
+    p_vg_gr.add_argument("video", help="Path to input video")
+    p_vg_gr.add_argument("--preset", choices=["cinematic", "noir", "warm_editorial", "vibrant_reels", "clean_studio"], default="cinematic", help="Color look")
+    p_vg_gr.add_argument("--output", default=None, help="Output MP4 path")
+
+    p_vg_sp = video_subs.add_parser("speed", help="Change video & pitch-safe audio speed (0.25x..4.0x)")
+    p_vg_sp.add_argument("video", help="Path to input video")
+    p_vg_sp.add_argument("--factor", type=float, default=1.25, help="Speed multiplier (e.g. 0.5 or 1.5)")
+    p_vg_sp.add_argument("--output", default=None, help="Output MP4 path")
+
+    p_vg_rf = video_subs.add_parser("reframe", help="Smart reframe video for YouTube (16:9) or Instagram (9:16/4:5/1:1)")
+    p_vg_rf.add_argument("video", help="Path to input video")
+    p_vg_rf.add_argument("--platform", choices=FORMAT_CHOICES, default="instagram", help="Target platform")
+    p_vg_rf.add_argument("--crop", action="store_true", help="Tight center crop instead of blurred ambient background fill")
+    p_vg_rf.add_argument("--smart-track", action="store_true", help="Auto-track active speaker/subject across frames for full-bleed crop")
+    p_vg_rf.add_argument("--output", default=None, help="Output MP4 path")
+
     # Domain Group: audio
     p_audio_group = subparsers.add_parser("audio", help="Audio engine: separate, transcribe, synthesize, master")
     audio_subs = p_audio_group.add_subparsers(dest="audio_cmd")
@@ -724,13 +1087,28 @@ def main():
     p_ag_mas.add_argument("--bg-volume", type=float, default=0.35, help="Background music gain")
     p_ag_mas.add_argument("--vocal-volume", type=float, default=1.55, help="Vocal gain")
 
+    p_ag_enh = audio_subs.add_parser("enhance", help="Apply broadcast EQ + -14 LUFS loudness polish to audio/video")
+    p_ag_enh.add_argument("media", help="Path to input WAV/MP3/MP4")
+    p_ag_enh.add_argument("--output", default=None, help="Output enhanced file path")
+
+    p_ag_fd = audio_subs.add_parser("fade", help="Apply smooth fade-in / fade-out curves")
+    p_ag_fd.add_argument("media", help="Path to input audio/video")
+    p_ag_fd.add_argument("--fade-in", type=float, default=0.35, help="Fade-in seconds")
+    p_ag_fd.add_argument("--fade-out", type=float, default=0.60, help="Fade-out seconds")
+    p_ag_fd.add_argument("--output", default=None, help="Output file path")
+
     # Domain Group: image
     p_img_group = subparsers.add_parser("image", help="Image engine: thumbnail, optimize, crop, upscale-ai")
     img_subs = p_img_group.add_subparsers(dest="image_cmd")
 
     p_ig_th = img_subs.add_parser("thumbnail", help="Generate localized YouTube & social thumbnails")
     p_ig_th.add_argument("target", nargs="?", default=None, help="Base image or video")
-    p_ig_th.add_argument("--platform", default="youtube", choices=["youtube", "instagram", "reels", "feed", "all"], help="Target platform (youtube, instagram, reels, feed, all)")
+    p_ig_th.add_argument(
+        "--platform",
+        default="youtube",
+        choices=["youtube", "instagram", "reels", "shorts", "feed", "square", "all"],
+        help="Target platform (youtube, instagram, reels, shorts, feed, square, all)",
+    )
     p_ig_th.add_argument("--timestamp", type=float, default=None, help="Extract frame at specific timestamp from video")
     p_ig_th.add_argument("--candidates", action="store_true", help="Extract candidate frames across video duration")
     p_ig_th.add_argument("--variant", default="1", choices=["1", "2", "3", "4"], help="Preset variant")
@@ -771,20 +1149,125 @@ def main():
     # Command: animate
     p_anim = subparsers.add_parser("animate", help="Render 2D animated explainer video from storyboard JSON")
     p_anim.add_argument("storyboard", help="Path to storyboard.json")
-    p_anim.add_argument("--resolution", default=None, choices=["720p", "1080p", "4k", "reels"], help="Target resolution")
+    p_anim.add_argument("--format", default=None, choices=FORMAT_CHOICES, help="Platform format (youtube, instagram, reels, shorts, feed, square)")
+    p_anim.add_argument(
+        "--resolution",
+        default=None,
+        choices=["720p", "1080p", "4k", "youtube", "instagram", "reels", "shorts", "feed", "square"],
+        help="Target resolution or platform preset",
+    )
     p_anim.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
     p_anim.add_argument("--no-tts", action="store_true", help="Skip TTS and render visual preview with ambient score")
     p_anim.add_argument("--force-resynth", action="store_true", help="Re-synthesize all scene narrations")
+    p_anim.add_argument("--design", default=None, help="Override UI/UX design template (e.g. tech_neon, corporate_clean)")
 
     # Command: studio (Remotion viral 2D documentary motion graphics)
     p_studio = subparsers.add_parser("studio", help="Render viral React/Remotion 2D documentary motion graphics with Navoiy-TTS & Whisper")
     p_studio.add_argument("storyboard", help="Path to storyboard.json")
-    p_studio.add_argument("--format", default="youtube", choices=["youtube", "reels"], help="Canvas format: youtube (16:9) or reels (9:16)")
-    p_studio.add_argument("--resolution", default="1080p", choices=["1080p", "4k"], help="Resolution for youtube format (default: 1080p)")
+    p_studio.add_argument("--format", default="youtube", choices=FORMAT_CHOICES, help="Platform format: youtube (16:9), instagram/reels/shorts (9:16), feed (4:5), square (1:1)")
+    p_studio.add_argument("--resolution", default="1080p", choices=["1080p", "4k"], help="Output quality tier (1080p or 4k)")
     p_studio.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
     p_studio.add_argument("--no-tts", action="store_true", help="Skip TTS and render visual preview with SFX + ambient score")
     p_studio.add_argument("--no-whisper", action="store_true", help="Use proportional word alignment instead of Whisper")
     p_studio.add_argument("--force-resynth", action="store_true", help="Re-synthesize all scene narrations")
+    p_studio.add_argument("--design", default=None, help="Override UI/UX design template (e.g. tech_neon, editorial_gold, corporate_clean)")
+    p_studio.add_argument("--sfx", default=None, help="SFX effect template ID (e.g. collage_studio, brand_cinema, cyber_hud)")
+    p_studio.add_argument("--sfx-pack", default=None, help="Optional folder containing custom <kind>.wav sound effects")
+    p_studio.add_argument("--no-sfx", action="store_true", help="Disable animated sound effects")
+    p_studio.add_argument("--music", default=None, help="Optional custom background music (.mp3/.wav) looped & sidechain-ducked under voice")
+    p_studio.add_argument("--captions", action="store_true", help="Opt-in: enable design-matched animated karaoke captions (default: off)")
+
+    # Command: designs
+    p_des = subparsers.add_parser("designs", help="List, preview, and initialize UI/UX motion animation templates")
+    des_subs = p_des.add_subparsers(dest="design_cmd")
+    des_subs.add_parser("list", help="List available UI/UX design templates and preview status")
+    des_subs.add_parser("scaffold", help="Generate starter storyboard JSON files in templates/designs/")
+
+    p_des_init = des_subs.add_parser("init", help="Create a new storyboard.json from a named design template")
+    p_des_init.add_argument("design_name", help="Design ID (e.g. tech_neon, editorial_gold, corporate_clean, viral_kinetic, apple_keynote, emerald_heritage)")
+    p_des_init.add_argument("--name", default=None, help="Project slug name (creates data/jobs/<name>/storyboard.json)")
+    p_des_init.add_argument("--title", default=None, help="Custom project title")
+    p_des_init.add_argument("--speaker", default=None, help=f"Speaker profile ID (default: {DEFAULT_SPEAKER})")
+    p_des_init.add_argument("--format", default=None, choices=FORMAT_CHOICES, help="Target platform (youtube, instagram, reels, shorts, feed, square)")
+    p_des_init.add_argument(
+        "--resolution",
+        default="1080p",
+        choices=["720p", "1080p", "4k", "youtube", "instagram", "reels", "shorts", "feed", "square"],
+        help="Target resolution",
+    )
+    p_des_init.add_argument("--output", default=None, help="Optional explicit storyboard output path")
+
+    p_des_prev = des_subs.add_parser("preview", help="Render short preview MP4 clip(s) for UI/UX design templates")
+    p_des_prev.add_argument("design_name", nargs="?", default=None, help="Design ID to preview (or omit with --all)")
+    p_des_prev.add_argument("--all", action="store_true", help="Render previews for all design templates")
+    p_des_prev.add_argument("--format", default="youtube", choices=FORMAT_CHOICES, help="Preview platform format")
+    p_des_prev.add_argument("--tts", action="store_true", help="Include Navoiy-TTS voice narration in preview (slower)")
+
+    # Command: overlay (study video speech -> overlay UI/UX motion graphics)
+    p_ov = subparsers.add_parser("overlay", help="Analyze existing video speech and render smart motion graphics over it")
+    ov_subs = p_ov.add_subparsers(dest="overlay_cmd")
+
+    p_ov_init = ov_subs.add_parser("init", help="Transcribe video via Whisper and generate editable overlay_storyboard.json")
+    p_ov_init.add_argument("video", help="Path to existing video (.mp4, .mov, etc.)")
+    p_ov_init.add_argument("--design", default="tech_neon", help="UI/UX design template ID (default: tech_neon)")
+    p_ov_init.add_argument("--model", default="base", choices=["tiny", "base", "small"], help="Whisper model size")
+    p_ov_init.add_argument("--lang", default=None, help="Source language code (e.g. uz, en, ru)")
+    p_ov_init.add_argument("--dub", action="store_true", help="Prepare for Uzbek Navoiy-TTS dubbing instead of keeping original audio")
+    p_ov_init.add_argument("--speaker", default=None, help=f"Speaker profile for dub mode (default: {DEFAULT_SPEAKER})")
+    p_ov_init.add_argument("--format", default=None, choices=FORMAT_CHOICES, help="Force platform format instead of auto-detect")
+    p_ov_init.add_argument("--name", default=None, help="Custom project slug name")
+    p_ov_init.add_argument("--output", default=None, help="Custom output overlay_storyboard.json path")
+    p_ov_init.add_argument("--no-transcribe", action="store_true", help="Create single-beat template without Whisper")
+    p_ov_init.add_argument("--sfx", default=None, help="Default SFX effect template ID")
+    p_ov_init.add_argument("--no-sfx", action="store_true", help="Disable animated sound effects")
+    p_ov_init.add_argument("--broll-dir", default=None, help="Optional directory of B-Roll clips matched automatically to scenes")
+
+    p_ov_ren = ov_subs.add_parser("render", help="Render edited overlay_storyboard.json onto background video via Remotion")
+    p_ov_ren.add_argument("storyboard", help="Path to overlay_storyboard.json")
+    p_ov_ren.add_argument("--design", default=None, help="Override UI/UX design template")
+    p_ov_ren.add_argument("--dub", action="store_true", help="Use Navoiy-TTS Uzbek dubbing instead of original video audio")
+    p_ov_ren.add_argument("--keep-audio", action="store_true", help="Force keeping original video audio + SFX")
+    p_ov_ren.add_argument("--speaker", default=None, help="Override speaker profile in dub mode")
+    p_ov_ren.add_argument("--format", default=None, choices=FORMAT_CHOICES, help="Override output platform format")
+    p_ov_ren.add_argument("--resolution", default="1080p", choices=["1080p", "4k"], help="Target resolution")
+    p_ov_ren.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_ov_ren.add_argument("--no-qc", action="store_true", help="Skip Whisper QC in dub mode")
+    p_ov_ren.add_argument("--force-resynth", action="store_true", help="Re-synthesize TTS segments in dub mode")
+    p_ov_ren.add_argument("--sfx", default=None, help="Override SFX effect template ID")
+    p_ov_ren.add_argument("--sfx-pack", default=None, help="Optional folder containing custom <kind>.wav sound effects")
+    p_ov_ren.add_argument("--no-sfx", action="store_true", help="Disable animated sound effects")
+    p_ov_ren.add_argument("--music", default=None, help="Optional custom background music (.mp3/.wav) ducked under speech")
+    p_ov_ren.add_argument("--captions", action="store_true", help="Opt-in: enable design-matched animated karaoke captions (default: off)")
+
+    p_ov_auto = ov_subs.add_parser("auto", help="One-shot: transcribe video -> analyze speech -> render animated video")
+    p_ov_auto.add_argument("video", help="Path to existing video")
+    p_ov_auto.add_argument("--design", default="tech_neon", help="UI/UX design template ID")
+    p_ov_auto.add_argument("--model", default="base", choices=["tiny", "base", "small"], help="Whisper model size")
+    p_ov_auto.add_argument("--lang", default=None, help="Source language code")
+    p_ov_auto.add_argument("--dub", action="store_true", help="Dub into Uzbek via Navoiy-TTS instead of keeping original audio")
+    p_ov_auto.add_argument("--speaker", default=None, help=f"Speaker profile for dub mode (default: {DEFAULT_SPEAKER})")
+    p_ov_auto.add_argument("--format", default=None, choices=FORMAT_CHOICES, help="Override output platform format")
+    p_ov_auto.add_argument("--resolution", default="1080p", choices=["1080p", "4k"], help="Target resolution")
+    p_ov_auto.add_argument("--output", default=None, help="Output MP4 path")
+    p_ov_auto.add_argument("--sfx", default=None, help="SFX effect template ID")
+    p_ov_auto.add_argument("--sfx-pack", default=None, help="Optional folder containing custom <kind>.wav sound effects")
+    p_ov_auto.add_argument("--no-sfx", action="store_true", help="Disable animated sound effects")
+    p_ov_auto.add_argument("--music", default=None, help="Optional custom background music (.mp3/.wav) ducked under speech")
+    p_ov_auto.add_argument("--captions", action="store_true", help="Opt-in: enable design-matched animated karaoke captions (default: off)")
+    p_ov_auto.add_argument("--broll-dir", default=None, help="Optional directory of B-Roll clips matched automatically to scenes")
+
+    # Command: sfx (manage SFX effect templates & WAV packs)
+    p_sfx = subparsers.add_parser("sfx", help="List, scaffold, and audition SFX effect templates & WAV packs")
+    sfx_subs = p_sfx.add_subparsers(dest="sfx_cmd")
+    sfx_subs.add_parser("list", help="List available SFX effect templates and individual sound types")
+    sfx_subs.add_parser("scaffold", help="Generate all 14 WAV assets + template demo mixes in templates/sfx/")
+    p_sfx_test = sfx_subs.add_parser("test", help="Render an audition WAV for any SFX template or sound effect")
+    p_sfx_test.add_argument("target", help="SFX template ID (e.g. collage_studio) or sound kind (e.g. camera_shutter)")
+    p_sfx_test.add_argument("--output", default=None, help="Custom output WAV path")
+    p_sfx_test.add_argument("--sfx-pack", default=None, help="Optional folder with custom WAV overrides")
+
+    # Command: concepts (inspect spoken topic -> visual object animations)
+    subparsers.add_parser("concepts", help="List animated 2D vector objects mapped to spoken concepts (mind, idea, money, etc.)")
 
     args = parser.parse_args()
 
@@ -794,6 +1277,7 @@ def main():
 
     dispatch = {
         "status": cmd_status,
+        "formats": cmd_formats,
         "download": cmd_download,
         "probe": cmd_probe,
         "transcribe": cmd_transcribe,
@@ -808,6 +1292,10 @@ def main():
         "subtitles": cmd_subtitles,
         "animate": cmd_animate,
         "studio": cmd_studio,
+        "designs": cmd_designs,
+        "overlay": cmd_overlay,
+        "sfx": cmd_sfx,
+        "concepts": cmd_concepts,
     }
 
     handler = dispatch.get(args.subcommand)

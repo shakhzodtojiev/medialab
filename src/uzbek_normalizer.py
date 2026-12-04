@@ -193,12 +193,14 @@ class UzbekNormalizer:
             prev_ch = text[i - 1] if i > 0 else ""
             next_ch = text[i + 1] if i + 1 < n else ""
 
+            all_caps_ctx = is_upper and (next_ch.isupper() or (not next_ch.isalpha() and prev_ch.isupper()))
+
             if low == "е":
                 is_word_start = i == 0 or prev_ch.isspace() or prev_ch in "-—_\"'`«»([{‘“"
                 is_after_vowel = prev_ch.lower() in _CYR_VOWELS or prev_ch.lower() in set("aeiouo'y")
                 if is_word_start or is_after_vowel:
                     rep = "Ye" if is_upper else "ye"
-                    if is_upper and next_ch.isupper():
+                    if all_caps_ctx:
                         rep = "YE"
                 else:
                     rep = "E" if is_upper else "e"
@@ -210,19 +212,19 @@ class UzbekNormalizer:
                     rep = "S" if is_upper else "s"
                 else:
                     rep = "Ts" if is_upper else "ts"
-                    if is_upper and next_ch.isupper():
+                    if all_caps_ctx:
                         rep = "TS"
             elif low == "ё":
                 rep = "Yo" if is_upper else "yo"
-                if is_upper and next_ch.isupper():
+                if all_caps_ctx:
                     rep = "YO"
             elif low == "ю":
                 rep = "Yu" if is_upper else "yu"
-                if is_upper and next_ch.isupper():
+                if all_caps_ctx:
                     rep = "YU"
             elif low == "я":
                 rep = "Ya" if is_upper else "ya"
-                if is_upper and next_ch.isupper():
+                if all_caps_ctx:
                     rep = "YA"
             elif low == "ў":
                 rep = "O'" if is_upper else "o'"
@@ -230,11 +232,11 @@ class UzbekNormalizer:
                 rep = "G'" if is_upper else "g'"
             elif low in ("ш", "щ"):
                 rep = "Sh" if is_upper else "sh"
-                if is_upper and next_ch.isupper():
+                if all_caps_ctx:
                     rep = "SH"
             elif low == "ч":
                 rep = "Ch" if is_upper else "ch"
-                if is_upper and next_ch.isupper():
+                if all_caps_ctx:
                     rep = "CH"
             elif low == "ъ":
                 if prev_ch.lower() in ("ў", "ғ"):
@@ -303,28 +305,30 @@ class UzbekNormalizer:
 
     @staticmethod
     def expand_currencies(text: str) -> str:
-        """Expands currency notations ($100, 100$, 50€, 1000₽, so'm)."""
-        text = re.sub(r"\$(\d+[.,]?\d*)", r"\1 dollar", text)
-        text = re.sub(r"€(\d+[.,]?\d*)", r"\1 yevro", text)
-        text = re.sub(r"£(\d+[.,]?\d*)", r"\1 funt", text)
-        text = re.sub(r"₽(\d+[.,]?\d*)", r"\1 rubl", text)
+        """Expands currency notations ($100, $1 200, 100$, 50€, 1000₽, so'm)."""
+        num_pat = r"(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:[.,]\d+)?"
+        text = re.sub(rf"\$({num_pat})", r"\1 dollar", text)
+        text = re.sub(rf"€({num_pat})", r"\1 yevro", text)
+        text = re.sub(rf"£({num_pat})", r"\1 funt", text)
+        text = re.sub(rf"₽({num_pat})", r"\1 rubl", text)
 
-        text = re.sub(r"(\d+[.,]?\d*)\s*[$]", r"\1 dollar", text)
-        text = re.sub(r"(\d+[.,]?\d*)\s*[€]", r"\1 yevro", text)
-        text = re.sub(r"(\d+[.,]?\d*)\s*[£]", r"\1 funt", text)
-        text = re.sub(r"(\d+[.,]?\d*)\s*[₽]", r"\1 rubl", text)
+        text = re.sub(rf"({num_pat})\s*[$]", r"\1 dollar", text)
+        text = re.sub(rf"({num_pat})\s*[€]", r"\1 yevro", text)
+        text = re.sub(rf"({num_pat})\s*[£]", r"\1 funt", text)
+        text = re.sub(rf"({num_pat})\s*[₽]", r"\1 rubl", text)
         return text
 
     @staticmethod
     def expand_percentages(text: str) -> str:
         """Expands percentage notations (50%, %50, 12.5%)."""
+        num_pat = r"(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:[.,]\d+)?"
         text = re.sub(
-            r"%(\d+[.,]?\d*)",
+            rf"%({num_pat})",
             lambda m: f"{UzbekNormalizer.number_to_words(m.group(1))} foiz",
             text,
         )
         text = re.sub(
-            r"(\d+[.,]?\d*)\s*%",
+            rf"({num_pat})\s*%",
             lambda m: f"{UzbekNormalizer.number_to_words(m.group(1))} foiz",
             text,
         )
@@ -469,9 +473,9 @@ class UzbekNormalizer:
     @staticmethod
     def expand_abbreviations(text: str) -> str:
         """Expands standard abbreviations and unit symbols."""
-        text = re.sub(r"\bva\s+h\.?k\.?\b", "va hokazo", text, flags=re.IGNORECASE)
-        text = re.sub(r"\bva\s+b\.?\b", "va boshqalar", text, flags=re.IGNORECASE)
-        text = re.sub(r"\bmas\.?:?\b", "masalan", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bva\s+h\.?k\.?(?!\w)", "va hokazo", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bva\s+b\.?(?!\w)", "va boshqalar", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bmas[.:](?!\w)", "masalan", text, flags=re.IGNORECASE)
 
         keys = sorted((re.escape(k) for k in _ABBREVIATIONS if k.isalnum()), key=len, reverse=True)
         if keys:

@@ -58,9 +58,12 @@ An end-to-end, automated AI localization and restoration system engineered to du
   * **Complete Social Media Suite:** Automatically formats for **YouTube (16:9)**, **Instagram Feed (1:1)**, **Reels/Shorts/TikTok (9:16)** with ambient blurred background fill, and **Portrait Feed (4:5)**.
   * **Zero Manual Effort:** Every dubbing run automatically generates the master localized thumbnail (`data/output/thumbnail.jpg`) and social pack.
 
-* **Remotion 2D Motion Graphics Studio & Animation-Locked SFX ([`studio/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/), [`src/animation/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/)):**
-  * React + Remotion GPU documentary engine (`16:9` 4K YouTube & `9:16` Shorts/Reels) with custom 2D SVG scenes, animated data charts, terminal code reveals, and 4K stills.
-  * **Animation-Locked SFX Choreography (`src/animation/sfx_choreography.py`):** Maps every UI spring, progress ramp, binary tape bit tick, and `SLIDE_FRAMES` transition peak post-quantization with horizontal stereo panning and intelligibility headroom.
+* **Remotion 2D Motion Graphics Studio, 9 UI/UX Designs, Semantic Objects & SFX Templates ([`studio/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/), [`src/animation/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/)):**
+  * **9 Selectable UI/UX Design Templates ([`templates/designs/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/templates/designs/)):** `tech_neon`, `editorial_gold`, `corporate_clean`, `viral_kinetic`, `apple_keynote`, `emerald_heritage`, `editorial_white`, `brand_story`, and `crimson_collage`, with starter storyboards and 16:9 / 9:16 previews.
+  * **Canonical YouTube & Instagram Formats ([`src/platforms.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/platforms.py)):** Native Remotion canvases and matching cover thumbnails for **YouTube 16:9** (`ViralExplainer16x9` + `ViralThumbnail4K`), **Instagram Reels / YouTube Shorts 9:16** (`ViralShorts9x16` + `ViralThumbnail9x16` with mobile safe zones), **Instagram Feed 4:5** (`InstagramFeed4x5` + `ViralThumbnail4x5`), and **Instagram Square 1:1** (`InstagramSquare1x1` + `ViralThumbnail1x1`).
+  * **Video-to-Motion Overlay Pipeline ([`src/animation/video_overlay.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/video_overlay.py)):** Transcribes existing footage with Whisper and composites motion HUDs, split-screens, or cutaways over original or Uzbek-dubbed audio (`clean`, `hud`, `split`, `cutaway`).
+  * **12 Semantic Visual Object Animations ([`src/animation/semantic_objects.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/semantic_objects.py)):** Detects concepts from speech (*"inson aqli"* -> neural `mind`, *"g'oya"* -> glowing `idea`, *"daromad"* -> `money`, `growth`, `strategy`, `audience`, `time`, `problem`, `success`, `camera_media`, `security`, `rocket_launch`) and renders bespoke animated 2D vector SVGs ([`SemanticObjectSvg.tsx`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/components/SemanticObjectSvg.tsx)).
+  * **7 SFX Templates & 14 Studio 48kHz WAV Packs ([`templates/sfx/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/), [`src/animation/sfx_templates.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/sfx_templates.py)):** `collage_studio`, `brand_cinema`, `editorial_minimal`, `cyber_hud`, `documentary_warm`, `viral_punch`, and `silent`, plus automatic design pairing and custom `.wav` override support.
   * **Zero-Flicker Chrome Guard (`src/video_builder.py`):** Captures headless Chrome frames safely (`--disable-shared-memory-capture`) and runs `VideoBuilder.detect_video_flicker()` with automatic software-GL single-worker retry.
 
 * **Hardware Acceleration & Single Output Guarantee:**
@@ -107,15 +110,19 @@ medialab/
 │   ├── video_builder.py               # Hardware-accelerated VideoToolbox / NVENC / libx264 compositor
 │   ├── ai_inpaint.py                  # Big-LaMa neural video watermark/text inpainter
 │   ├── manifest.py                    # Structured job & translation manifest system
+│   ├── platforms.py                   # Canonical YouTube (16:9/9:16) & Instagram (9:16/4:5/1:1) specs
 │   ├── config.py                      # Central configuration & defaults
 │   ├── cli.py                         # Unified Medialab CLI entrypoint & argument parser
 │   ├── pipeline.py                    # Multi-video orchestrator with Whisper QC
-│   ├── animation/                     # Pure-Python 2D animation, SFX choreography & Remotion bridge
+│   ├── animation/                     # 2D animation, 9 UI/UX designs, semantic objects, SFX packs, video overlay & Remotion bridge
 │   └── tts/                           # Dedicated TTS models & engines package
 │       ├── __init__.py                # Package exports
 │       └── navoiy_engine.py           # CosyVoice2 / Navoiy-TTS voice cloner + multi-seed QC
-├── studio/                            # React + Remotion 2D documentary studio (16:9 & 9:16)
-├── data/                              # Media assets & pipeline outputs
+├── studio/                            # React + Remotion studio (16:9, 9:16, 4:5, 1:1 compositions + covers)
+├── templates/                         # Reusable manifest, UI/UX design & SFX templates
+│   ├── designs/                       # 9 starter storyboards + 16:9 / 9:16 preview MP4/JPG assets
+│   └── sfx/                           # 7 SFX templates, catalog.json & core_pack/ (14 48kHz stereo WAVs)
+├── data/                              # Media assets & runtime workspaces (kept clean between jobs)
 │   ├── input/                         # Source video files
 │   ├── output/                        # Final single master exports (video_uzbek_full.mp4, thumbnail.jpg)
 │   ├── voices/                        # 3 studio cloned voice profiles (donolik_sari, najot_nur, nurli_media)
@@ -208,13 +215,20 @@ Master output is guaranteed at: `data/output/video_uzbek_full.mp4`.
 | Command | Usage | Description |
 | :--- | :--- | :--- |
 | `status` | `./medialab status` | Inspect hardware acceleration, neural models, voice registry, and job statuses. |
+| `formats` | `./medialab formats` | Display YouTube (`16:9`/`9:16`) & Instagram (`9:16`/`4:5`/`1:1`) video/cover presets. |
 | `download` | `./medialab download <url>` | Download YouTube video in 4K/1080p and optionally initialize job (`--init`). |
 | `init` | `./medialab init <video>` | Create job workspace, probe layout, and transcribe dialogue (`--lang`, `--clean-watermark`). |
 | `run` | `./medialab run <manifest>` | Execute ADR dubbing with Whisper QC, EBU R128 mastering, and assembly (`--resolution 4k`, `--output`). |
-| `studio` | `./medialab studio <storyboard>` | Render React/Remotion 4K/1080p 2D documentary motion graphics synced to Navoiy-TTS & SFX. |
-| `animate` | `./medialab animate <storyboard>` | Render pure-Python animated explainer video from a storyboard JSON. |
+| `studio` | `./medialab studio <storyboard>` | Render React/Remotion motion graphics (`--format youtube\|instagram\|feed\|square`, `--design`, `--sfx`, `--music`, `--captions`). |
+| `designs` | `./medialab designs list` | List, initialize (`init`), preview (`preview`), or scaffold the 9 UI/UX design templates. |
+| `overlay` | `./medialab overlay auto <video>` | Transcribe video speech and render smart motion graphics + B-Roll (`--broll-dir`, `--music`, `--captions`) over existing video. |
+| `concepts` | `./medialab concepts` | List the 12 semantic visual objects (`mind`, `idea`, `money`, `strategy`, etc.) & animations. |
+| `sfx` | `./medialab sfx list` | List, scaffold, or test the 7 SFX templates and 14 studio 48kHz WAV packs. |
+| `animate` | `./medialab animate <storyboard>` | Render pure-Python animated explainer video from a storyboard JSON (`--format`, `--design`). |
 | `subtitles`| `./medialab subtitles export-srt <manifest>` | Export manifest cards or speech segments to `.srt` / `.vtt` subtitle files. |
-| `thumbnail`| `./medialab thumbnail` | Download and render clean, high-resolution localized Uzbek YouTube thumbnails. |
+| `thumbnail`| `./medialab thumbnail` | Generate orientation-matched localized Uzbek thumbnails (`youtube`, `instagram`, `reels`, `feed`, `square`). |
+| `video` | `./medialab video <subcmd>` | Pro video editor: `broll`, `jumpcut`, `concat`, `grade`, `speed`, `reframe`, `trim`, `compress`, `upscale-ai`. |
+| `audio` | `./medialab audio <subcmd>` | Pro audio tools: `separate`, `transcribe`, `synthesize`, `master`, `enhance`, `fade`. |
 | `voices` | `./medialab voices list` | List, add, extract from video, set default, or test studio voice profiles. |
 | `probe` | `./medialab probe <video>` | Probe resolution, aspect ratio, frame rate, audio sample rate, and subtitle layout. |
 | `transcribe`| `./medialab transcribe <media>` | Transcribe foreign speech with Whisper (`tiny`, `base`, `small`). |

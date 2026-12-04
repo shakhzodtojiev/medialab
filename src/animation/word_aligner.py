@@ -6,6 +6,7 @@ and aligns canonical Uzbek script words for kinetic Reels/Shorts captions.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -168,9 +169,15 @@ class WordAligner:
                 # Map canonical word index onto Whisper word index space
                 pos = (idx / max(1, len(tokens))) * len(whisper_words)
                 lo = min(len(whisper_words) - 1, int(pos))
-                hi = min(len(whisper_words) - 1, int(((idx + 1) / max(1, len(tokens))) * len(whisper_words)))
+                hi = max(
+                    lo,
+                    min(
+                        len(whisper_words) - 1,
+                        math.ceil(((idx + 1) / max(1, len(tokens))) * len(whisper_words)) - 1,
+                    ),
+                )
                 t0 = segment_start + whisper_words[lo][0] * scale
-                t1 = segment_start + whisper_words[max(lo, hi)][1] * scale
+                t1 = segment_start + whisper_words[hi][1] * scale
                 if t1 <= t0:
                     t1 = t0 + (dur / len(tokens))
                 aligned.append(WordTiming(word=tok, start=round(t0, 3), end=round(t1, 3)))

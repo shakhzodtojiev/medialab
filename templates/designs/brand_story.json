@@ -1,0 +1,168 @@
+{
+  "name": "demo_brand_story",
+  "title": "Yiliga $5 Milliard Daromad",
+  "speaker": "donolik_sari",
+  "theme": "brand_story",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Oddiy brenddan milliard dollarlik gigantga aylanish strategiyasi.",
+      "visual": {
+        "badge": "CASE STUDY",
+        "title": "Yiliga $5 Milliard Daromad",
+        "subtitle": "Brend keys-stadiylar, biznes tarixi, marketing hujjatli videolar va agency reels",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Brand Story Noir"
+          },
+          {
+            "label": "SFX",
+            "value": "BRAND_CINEMA"
+          },
+          {
+            "label": "FON",
+            "value": "WEAVE"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "To'g'ri strategiya brendni oddiy mahsulotdan global madaniy hodisaga aylantiradi.",
+      "visual": {
+        "object": "strategy",
+        "badge": "BREND STRATEGIYASI",
+        "title": "Bozorda O'z O'rnini Topish",
+        "subtitle": "Aniq maqsad va kuchli hikoya brendni ajratib turadi.",
+        "bullets": [
+          "Pozitsiya",
+          "Tarix",
+          "Sotuv Tizimi"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Keys-stadiy raqamlari tizimli marketing sarmoyasi qanday qaytishini isbotlaydi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "DAROMAD",
+            "value": 5,
+            "prefix": "$",
+            "suffix": "B"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Brend Qiymati",
+            "value": 95,
+            "suffix": "%"
+          },
+          {
+            "label": "Sadoqat",
+            "value": 89,
+            "suffix": "%"
+          },
+          {
+            "label": "O'sish",
+            "value": 92,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Brand Story Noir shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "comparison",
+      "narration": "Eski yondashuv va yangi tizimli dizayn o'rtasidagi farqni taqqoslaymiz.",
+      "visual": {
+        "badge": "TAQQOSLASH",
+        "heading": "An'anaviy usul va Yangi tizim",
+        "left": {
+          "title": "Eski yondashuv",
+          "symbol": "01",
+          "bullets": [
+            "Tarqoq ranglar",
+            "Sekin montaj",
+            "Obyektlarsiz matn"
+          ]
+        },
+        "right": {
+          "title": "Brand Story Noir",
+          "symbol": "02",
+          "bullets": [
+            "Yagona UI/UX tizim",
+            "Vektor obyektlar",
+            "Sinxron SFX ovoz"
+          ]
+        },
+        "callout": {
+          "label": "AFZALLIK",
+          "value": "3x tezroq natija"
+        }
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "Kuchli brend hikoyasi mijozlar ishonchini uzoq yillarga mustahkamlaydi.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "Yiliga $5 Milliard Daromad",
+        "subtitle": "Brand Story Noir · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Noir Agency",
+          "To'q Sariq Urg'u",
+          "Cinema SFX"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

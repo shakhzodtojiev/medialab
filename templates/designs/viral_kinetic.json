@@ -1,0 +1,168 @@
+{
+  "name": "demo_viral_kinetic",
+  "title": "3 TA MUHIM FAKT",
+  "speaker": "donolik_sari",
+  "theme": "viral_kinetic",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Ko'pchilik e'tibordan chetda qoldiradigan uchta muhim fakt.",
+      "visual": {
+        "badge": "TEZKOR SHARH",
+        "title": "3 TA MUHIM FAKT",
+        "subtitle": "YouTube Shorts, Instagram Reels, TikTok va tezkor faktlar",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Viral Kinetic"
+          },
+          {
+            "label": "SFX",
+            "value": "VIRAL_PUNCH"
+          },
+          {
+            "label": "FON",
+            "value": "DIAGONAL"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "Tezkor start va aniq fokus oddiy g'oyani katta muvaffaqiyatga olib chiqadi.",
+      "visual": {
+        "object": "rocket_launch",
+        "badge": "TEZKOR START",
+        "title": "Birinchi Sekunddan E'tibor",
+        "subtitle": "Tez ritm va aniq urg'u tomoshabinni ushlab qoladi.",
+        "bullets": [
+          "Kuchli Kirish",
+          "Dinamik Kadr",
+          "Sof Natija"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "To'g'ri tuzilgan video tomosha davomiyligini ikki barobarga oshiradi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "DIQQAT",
+            "value": 3,
+            "prefix": "",
+            "suffix": "x"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Ushlab qolish",
+            "value": 91,
+            "suffix": "%"
+          },
+          {
+            "label": "Ulashish",
+            "value": 86,
+            "suffix": "%"
+          },
+          {
+            "label": "Tezlik",
+            "value": 97,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Viral Kinetic shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "comparison",
+      "narration": "Eski yondashuv va yangi tizimli dizayn o'rtasidagi farqni taqqoslaymiz.",
+      "visual": {
+        "badge": "TAQQOSLASH",
+        "heading": "An'anaviy usul va Yangi tizim",
+        "left": {
+          "title": "Eski yondashuv",
+          "symbol": "01",
+          "bullets": [
+            "Tarqoq ranglar",
+            "Sekin montaj",
+            "Obyektlarsiz matn"
+          ]
+        },
+        "right": {
+          "title": "Viral Kinetic",
+          "symbol": "02",
+          "bullets": [
+            "Yagona UI/UX tizim",
+            "Vektor obyektlar",
+            "Sinxron SFX ovoz"
+          ]
+        },
+        "callout": {
+          "label": "AFZALLIK",
+          "value": "3x tezroq natija"
+        }
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "Har bir soniyadan unumli foydalaning va sifatli kontent yarating.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "3 TA MUHIM FAKT",
+        "subtitle": "Viral Kinetic · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Reels / Shorts",
+          "Balansli SFX",
+          "Tez Ritm"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

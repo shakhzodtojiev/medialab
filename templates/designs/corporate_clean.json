@@ -1,0 +1,163 @@
+{
+  "name": "demo_corporate_clean",
+  "title": "BOZOR O'SISHI VA KO'RSATKICHLAR",
+  "speaker": "donolik_sari",
+  "theme": "corporate_clean",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Biznes ko'rsatkichlari va moliyaviy o'sishni aniq tahlil qilamiz.",
+      "visual": {
+        "badge": "MOLIYAVIY HISOBOT",
+        "title": "BOZOR O'SISHI VA KO'RSATKICHLAR",
+        "subtitle": "Biznes hisobotlar, moliya, statistika, B2B taqdimotlar va startaplar",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Corporate Clean Light"
+          },
+          {
+            "label": "SFX",
+            "value": "EDITORIAL_MINIMAL"
+          },
+          {
+            "label": "FON",
+            "value": "DOTS"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "To'g'ri moliyaviy boshqaruv kompaniya daromadi va qiymatini izchil oshiradi.",
+      "visual": {
+        "object": "money",
+        "badge": "MOLIYA VA DAROMAD",
+        "title": "Barqaror Daromad Modeli",
+        "subtitle": "Har bir qaror raqamlarga asoslanadi.",
+        "bullets": [
+          "Sof Foyda",
+          "Bozor Ulushi",
+          "Sarmoya"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Yillik natijalar barcha asosiy yo'nalishlarda barqaror o'sishni ko'rsatmoqda.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "O'SISH",
+            "value": 46,
+            "prefix": "+",
+            "suffix": "%"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Daromad",
+            "value": 92,
+            "suffix": "%"
+          },
+          {
+            "label": "Marja",
+            "value": 84,
+            "suffix": "%"
+          },
+          {
+            "label": "Mijozlar",
+            "value": 95,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Corporate Clean Light shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "grid",
+      "narration": "Tizimli yondashuv uchta asosiy ustunga tayanadi.",
+      "visual": {
+        "badge": "QO'LLANILISHI",
+        "heading": "Asosiy Afzalliklar",
+        "items": [
+          {
+            "tag": "01",
+            "title": "Tezkorlik",
+            "desc": "Avtomatik sinxron montaj"
+          },
+          {
+            "tag": "02",
+            "title": "Aniqlik",
+            "desc": "Toza grafika va raqamlar"
+          },
+          {
+            "tag": "03",
+            "title": "Sifat",
+            "desc": "4K eksport va studio ovoz"
+          }
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "Shaffof tahlil va to'g'ri strategiya yuqori natija beradi.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "BOZOR O'SISHI VA KO'RSATKICHLAR",
+        "subtitle": "Corporate Clean Light · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Toza Jadval",
+          "Aniq Grafik",
+          "Biznes Uslub"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

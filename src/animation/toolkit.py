@@ -13,7 +13,21 @@ from src.animation.engine import AnimationProject, AnimationScene
 from src.animation.sfx import SFXGenerator
 from src.config import DEFAULT_SPEAKER
 
-SUPPORTED_THEMES = ("midnight", "obsidian", "emerald", "crimson")
+SUPPORTED_THEMES = (
+    "midnight",
+    "obsidian",
+    "emerald",
+    "crimson",
+    "tech_neon",
+    "editorial_gold",
+    "corporate_clean",
+    "viral_kinetic",
+    "apple_keynote",
+    "emerald_heritage",
+    "editorial_white",
+    "brand_story",
+    "crimson_collage",
+)
 STUDIO_SCENE_TYPES = (
     "title",
     "hook",
@@ -28,6 +42,8 @@ STUDIO_SCENE_TYPES = (
     "grid",
     "stat_chart",
     "code_demo",
+    "concept",
+    "broll",
     "outro",
 )
 
@@ -95,13 +111,15 @@ class StoryboardBuilder:
         title: str,
         speaker: str = DEFAULT_SPEAKER,
         theme: str = "midnight",
+        design: Optional[str] = None,
         fps: int = 30,
         resolution: str = "1080p",
     ) -> None:
         self._name = name
         self._title = title
         self._speaker = speaker
-        self._theme = theme if theme in SUPPORTED_THEMES else "midnight"
+        chosen = (design or theme or "midnight").strip().lower()
+        self._theme = chosen if chosen in SUPPORTED_THEMES else "midnight"
         self._fps = int(fps)
         self._resolution = resolution
         self._scenes: List[AnimationScene] = []
@@ -257,6 +275,54 @@ class StoryboardBuilder:
             emotion=emotion,
             min_duration=min_duration,
         )
+
+    def add_concept(
+        self,
+        scene_id: str,
+        narration: str,
+        concept_object: str,
+        title: str,
+        subtitle: str = "",
+        bullets: Sequence[str] = (),
+        badge: Optional[str] = None,
+        emotion: str = "excited",
+        min_duration: float = 4.0,
+    ) -> "StoryboardBuilder":
+        """Add an animated semantic vector object scene (e.g. 'mind', 'idea', 'money', 'growth')."""
+        from src.animation.semantic_objects import get_semantic_object
+
+        spec = get_semantic_object(concept_object)
+        vis: Dict[str, Any] = {
+            "object": spec.id,
+            "badge": badge or spec.badge,
+            "title": title,
+            "subtitle": subtitle,
+            "bullets": list(bullets),
+        }
+        return self._add(scene_id, "concept", narration, vis, emotion=emotion, min_duration=min_duration)
+
+    def add_broll(
+        self,
+        scene_id: str,
+        narration: str,
+        broll_video: str,
+        title: str = "",
+        mode: str = "fullscreen",  # "fullscreen" | "pip" | "split"
+        label: str = "B-ROLL",
+        emotion: str = "warm",
+        min_duration: float = 3.5,
+    ) -> "StoryboardBuilder":
+        """Insert synchronized B-Roll video footage alongside narration and SFX."""
+        if mode not in ("fullscreen", "pip", "split"):
+            raise ValueError(f"Unsupported B-Roll mode {mode!r}; choose 'fullscreen', 'pip', or 'split'.")
+        vis: Dict[str, Any] = {
+            "broll_video": str(broll_video),
+            "broll_mode": mode,
+            "broll_label": label,
+            "badge": label,
+            "title": title,
+        }
+        return self._add(scene_id, "broll", narration, vis, emotion=emotion, min_duration=min_duration)
 
     def add_code_demo(
         self,

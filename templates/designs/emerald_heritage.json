@@ -1,0 +1,163 @@
+{
+  "name": "demo_emerald_heritage",
+  "title": "ILM VA MA'RIFAT YO'LI",
+  "speaker": "donolik_sari",
+  "theme": "emerald_heritage",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Ilm va ma'rifat yo'lida qo'yilgan qadamlar asrlar davomida samara beradi.",
+      "visual": {
+        "badge": "ILMIY MEROS",
+        "title": "ILM VA MA'RIFAT YO'LI",
+        "subtitle": "Ilmiy meros, madaniyat, ma'rifiy va falsafiy hikoyalar",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Emerald Heritage"
+          },
+          {
+            "label": "SFX",
+            "value": "DOCUMENTARY_WARM"
+          },
+          {
+            "label": "FON",
+            "value": "DIAMOND"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "Har bir buyuk muvaffaqiyat ortida chuqur bilim va tinimsiz izlanish turadi.",
+      "visual": {
+        "object": "success",
+        "badge": "ILMIY YUTUQ",
+        "title": "Bilim va Mukammallik",
+        "subtitle": "Haqiqiy yutuq sabr va izlanishdan tug'iladi.",
+        "bullets": [
+          "Izlanish",
+          "Tajriba",
+          "Yuksalish"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Ilmiy yondashuv ta'lim sifati va natijadorlikni barqaror yuksaltiradi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "SIFAT",
+            "value": 98,
+            "prefix": "",
+            "suffix": "%"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Tadqiqot",
+            "value": 94,
+            "suffix": "%"
+          },
+          {
+            "label": "Amaliyot",
+            "value": 89,
+            "suffix": "%"
+          },
+          {
+            "label": "Natija",
+            "value": 96,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Emerald Heritage shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "timeline",
+      "narration": "Har bir bosqich o'z vaqtida aniq ketma-ketlik bilan amalga oshadi.",
+      "visual": {
+        "badge": "XRONOLOGIYA",
+        "heading": "Taraqqiyot Bosqichlari",
+        "milestones": [
+          {
+            "year": "01",
+            "title": "G'oya",
+            "desc": "Asosiy savol va tadqiqot"
+          },
+          {
+            "year": "02",
+            "title": "Tizim",
+            "desc": "Nazariya va metod yaratilishi"
+          },
+          {
+            "year": "03",
+            "title": "Natija",
+            "desc": "Jahon miqyosidagi e'tirof"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "Ilm nurini qadrlagan jamiyat har doim taraqqiyot sari boradi.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "ILM VA MA'RIFAT YO'LI",
+        "subtitle": "Emerald Heritage · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Zumrad Palitra",
+          "Meros Uslubi",
+          "Issiq Ovoz"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

@@ -424,3 +424,113 @@ For fast batch processing (rendering 4 700 frames in 3–4 minutes instead of 2.
        --fps 25
    ```
 3. **Economics:** 3-minute video processing completes in ~3.2 minutes at a total cloud cost of **~$0.03 (~400 UZS)**.
+
+---
+
+### Recipe 15: YouTube & Instagram Multi-Format Motion Rendering (`formats` + `studio`)
+Inspect canonical dimensions, Remotion compositions, cover stills, and EBU R128 mastering rules, then render tailored outputs:
+
+```bash
+# View canonical presets for YouTube (16:9 / 9:16) & Instagram (9:16 Reels / 4:5 Feed / 1:1 Square)
+./medialab formats
+
+# Render YouTube 4K Widescreen (3840x2160 + ViralThumbnail4K cover)
+./medialab studio storyboard.json --format youtube --resolution 4k
+
+# Render Instagram Reels / YouTube Shorts (1080x1920 + mobile UI safe zones + ViralThumbnail9x16)
+./medialab studio storyboard.json --format instagram
+
+# Render Instagram Feed Portrait (1080x1350) or Square Post (1080x1080)
+./medialab studio storyboard.json --format feed
+./medialab studio storyboard.json --format square
+```
+
+---
+
+### Recipe 16: Selectable UI/UX Motion Design Templates (`designs`)
+Browse all 9 built-in design templates (`tech_neon`, `editorial_gold`, `corporate_clean`, `viral_kinetic`, `apple_keynote`, `emerald_heritage`, `editorial_white`, `brand_story`, `crimson_collage`), scaffold starters, initialize projects, or render previews:
+
+```bash
+# 1. List available design templates and preview readiness
+./medialab designs list
+
+# 2. Initialize an Instagram Reels storyboard using Crimson Kinetic Collage
+./medialab designs init crimson_collage --format instagram --name my_collage_reel
+
+# 3. Render preview clips + orientation-matched cover thumbnails
+./medialab designs preview brand_story --format instagram
+./medialab designs preview editorial_white --format youtube
+```
+
+---
+
+### Recipe 17: Video-to-Motion Overlays & Semantic Object Animations (`overlay` + `concepts`)
+Automatically transcribe speech from an existing talking-head/screen video and layer animated motion cards, split-screens, or bespoke 2D semantic vector objects (`mind` / "inson aqli", `idea`, `money`, `growth`, `strategy`, `audience`, `time`, `problem`, `success`, `camera_media`, `security`, `rocket_launch`):
+
+```bash
+# List all 12 spoken semantic concepts & their vector animations
+./medialab concepts
+
+# Option A: Two-step editable workflow (transcribe -> edit overlay_storyboard.json -> render)
+./medialab overlay init data/input/clip.mp4 --design crimson_collage --format instagram
+./medialab overlay render data/jobs/clip_overlay/overlay_storyboard.json --sfx collage_studio
+
+# Option B: One-shot automated video + motion overlay + auto-matched B-Roll folder & ducked music
+./medialab overlay auto data/input/clip.mp4 --design brand_story --format instagram \
+    --broll-dir assets/broll --music music.mp3
+
+# Option C: One-shot overlay + dub into native Uzbek via Navoiy-TTS (plus optional captions)
+./medialab overlay auto data/input/english_clip.mp4 --dub --speaker donolik_sari --design editorial_white --captions
+```
+
+---
+
+### Recipe 18: Procedural SFX Effect Templates & Custom WAV Packs (`sfx`)
+Audition, scaffold, or customize 48kHz stereo sound effect presets matched to each design style:
+
+```bash
+# List the 7 curated SFX templates and 14 studio WAV sounds
+./medialab sfx list
+
+# Regenerate catalog.json, core_pack/*.wav, and demo_mix.wav in templates/sfx/
+./medialab sfx scaffold
+
+# Audition an individual sound or template into a test WAV
+./medialab sfx test collage_studio
+./medialab sfx test camera_shutter --output shutter_preview.wav
+
+# Render with an explicit SFX template, custom WAV folder, custom background music, or no SFX
+./medialab studio storyboard.json --design brand_story --sfx brand_cinema --music track.mp3
+./medialab studio storyboard.json --sfx-pack ./my_custom_wavs/ --captions
+./medialab studio storyboard.json --no-sfx
+```
+
+---
+
+### Recipe 19: Pro Video & Audio Editing Suite (B-Roll, Jump-Cut, Concat, Color Grade, Reframe, Speed)
+Edit any raw video, A-Roll/B-Roll footage, or audio track directly via Apple Silicon / FFmpeg acceleration:
+
+```bash
+# 1. Insert B-Roll footage onto A-Roll speaker (fullscreen cutaway or Picture-in-Picture corner window)
+./medialab video broll speaker.mp4 broll_product.mp4 --start 4.5 --duration 3.2 --mode pip --pip-pos top-right
+./medialab video broll speaker.mp4 broll_city.mp4 --start 10.0 --duration 4.0 --mode fullscreen
+
+# 2. Auto Jump-Cut: strip awkward silences & dead air cleanly
+./medialab video jumpcut raw_talking.mp4 --threshold -34dB --min-silence 0.45
+
+# 3. Join multiple clips with smooth xfade + acrossfade transitions
+./medialab video concat intro.mp4 main.mp4 outro.mp4 --transition smoothleft --fade-sec 0.4 --output merged.mp4
+
+# 4. Cinematic color grading looks (cinematic, noir, warm_editorial, vibrant_reels, clean_studio)
+./medialab video grade clip.mp4 --preset cinematic
+
+# 5. Speed adjust (0.25x..4.0x) with pitch-safe audio & Smart Reframe (YouTube <-> Instagram)
+./medialab video speed clip.mp4 --factor 1.25
+./medialab video reframe youtube_16x9.mp4 --platform instagram                # blurred backdrop + centered video
+./medialab video reframe youtube_16x9.mp4 --platform instagram --smart-track  # subject-tracked full-bleed crop
+./medialab video reframe youtube_16x9.mp4 --platform feed --crop              # tight 4:5 center crop
+
+# 6. Polish raw microphone speech (-14 LUFS broadcast EQ) and apply smooth audio fades
+./medialab audio enhance raw_voice.wav
+./medialab audio fade video.mp4 --fade-in 0.35 --fade-out 0.60
+```

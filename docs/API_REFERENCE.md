@@ -295,13 +295,19 @@ Probes video, calculates layout, transcribes foreign speech, and exports an edit
 
 Unified command-line interface:
 * `status`: Audits system health, neural models, voices, and active jobs.
+* `formats`: Displays canonical YouTube (`16:9` / `9:16`) and Instagram (`9:16` / `4:5` / `1:1`) specifications.
 * `download`: Downloads YouTube videos in 4K or best available quality via `yt-dlp`.
 * `probe`: Inspects video resolution, orientation, and calculated subtitle layout.
 * `transcribe`: Transcribes foreign audio via Whisper into timestamps.
 * `init`: Sets up workspace and manifest for a new video (`./medialab init <video>`).
 * `auto-subtitles`: Regenerates subtitle plates from segments.
 * `run`: Executes full dubbing and localization from a manifest or video file.
-* `thumbnail`: Generates localized Uzbek YouTube thumbnails with custom typography.
+* `studio`: Renders Remotion motion graphics (`--format`, `--resolution`, `--design`, `--sfx`, `--no-sfx`).
+* `designs`: Manages UI/UX design presets (`list`, `scaffold`, `init`, `preview`).
+* `overlay`: Transcribes existing videos and overlays smart motion graphics (`init`, `render`, `auto`).
+* `concepts`: Lists the 12 semantic visual objects & animations triggered by speech.
+* `sfx`: Lists, scaffolds, or auditions the 7 SFX templates and 14 WAV assets (`list`, `scaffold`, `test`).
+* `thumbnail`: Generates localized Uzbek thumbnails (`youtube`, `instagram`, `reels`, `shorts`, `feed`, `square`).
 * `voices`: Manages speaker voice profiles (`./medialab voices list|add|from-video|test`).
 * `video`: Domain engine for probe, trim, extract-audio, and compress.
 * `audio`: Domain engine for stem separation, transcription, synthesis, and mastering.
@@ -474,8 +480,47 @@ ml.audio         # AudioEngine
 ml.image         # ImageEngine
 ml.linguistics   # LinguisticsEngine
 ml.voices        # SpeakerManager
+ml.animation     # AnimationEngine
+ml.studio        # RemotionStudioBridge
+ml.overlay       # VideoOverlayPipeline
+
+# Design, Platform, Semantic Object & SFX Registries
+ml.DESIGN_TEMPLATES
+ml.PLATFORM_SPECS
+ml.SFX_TEMPLATES
+ml.SEMANTIC_OBJECTS
+ml.resolve_platform("instagram")
+ml.detect_semantic_object("Inson aqli cheksiz")
+ml.list_sfx_templates()
 
 # Top-level functions
 ml.status()      # Runs StatusReporter.report()
 ml.dub(...)      # Runs run_pipeline(...)
 ```
+
+---
+
+## 22. Module: `src.platforms` (Canonical YouTube & Instagram Formats)
+* `PlatformSpec` dataclass encapsulating `width`, `height`, `aspect_ratio`, `composition_id`, `thumbnail_composition_id`, `thumbnail_platform`, `resolution_preset`, bitrates, and EBU R128 `-14 LUFS` target.
+* `resolve_platform(name, default="youtube") -> PlatformSpec`: Resolves `"youtube"`, `"instagram"`, `"reels"`, `"shorts"`, `"feed"`, `"square"` and ratio aliases (`"16:9"`, `"9:16"`, `"4:5"`, `"1:1"`).
+* `detect_platform_from_dimensions(width, height) -> PlatformSpec`: Classifies incoming footage cleanly into `youtube`, `instagram` (`9:16`), `feed` (`4:5`), or `square` (`1:1`).
+
+---
+
+## 23. Package: `src.animation` (Motion Studio, Overlays, Designs, SFX & Semantic Objects)
+* **`designs` (`src.animation.designs`)**: `DESIGN_TEMPLATES` (9 UI/UX presets), `list_designs()`, `get_design()`, `init_project_from_design(..., video_format=...)`, `precache_design_tts()`, `render_design_preview(..., video_format=..., music_path=None, show_captions=False)`, `scaffold_design_files()`.
+* **`video_overlay` (`src.animation.video_overlay`)**: `OverlayProject`, `OverlayScene`, `TranscriptMotionAnalyzer.classify_beat()`, `VideoOverlayPipeline.attach_broll_from_dir()`, `.init_from_video(..., broll_dir=None)`, `.render(..., music_path=None, show_captions=False)`, `.auto(..., broll_dir=None, music_path=None, show_captions=False)`.
+* **`semantic_objects` (`src.animation.semantic_objects`)**: `SEMANTIC_OBJECTS` (12 animated vector SVG definitions: `mind`, `idea`, `money`, `growth`, `strategy`, `audience`, `time`, `problem`, `success`, `camera_media`, `security`, `rocket_launch`), `detect_semantic_object()`, `list_semantic_objects()`.
+* **`sfx` & `sfx_templates` (`src.animation.sfx`, `src.animation.sfx_templates`, `src.animation.sfx_choreography`)**: `SFXGenerator.export_pack()`, `.build_bank(..., custom_dir=...)`, `.assemble_sfx_track()`, `SFX_TEMPLATES` (7 templates + `DEFAULT_SFX_BY_DESIGN`), `scaffold_sfx_templates()`, `choreograph_timeline_sfx()` (with J-Cut pre-roll cues).
+* **`toolkit` (`src.animation.toolkit`)**: `StoryboardBuilder` with `.add_concept()`, `.add_broll()`, `.add_stat_chart()`, `.add_code_demo()`, `.add_grid()`, `.add_comparison()`, `.add_timeline()`, `.add_flowchart()`, `.add_outro()`, and `validate_storyboard()`.
+
+---
+
+## 24. Module: `src.video_editor` & Super App NLE Extensions (`VideoEngine`, `AudioEngine`, `ml.editor`)
+* **`VideoEngine.insert_broll(a_roll_video, b_roll_video, output_path, start_sec=0.0, duration_sec=None, mode="fullscreen"|"pip", pip_position="top-right")`**
+* **`VideoEngine.remove_silences(video_path, output_path, noise_db="-34dB", min_silence_sec=0.45)`** (Auto Jump-Cut)
+* **`VideoEngine.concat_clips(clips, output_path, transition="fade", transition_sec=0.4)`** (Multi-clip `xfade` + `acrossfade` montage)
+* **`VideoEngine.color_grade(video_path, output_path, preset="cinematic"|"noir"|"warm_editorial"|"vibrant_reels"|"clean_studio")`**
+* **`VideoEngine.change_speed(video_path, output_path, factor=1.25)`** (0.25x..4.0x pitch-safe `atempo`)
+* **`VideoEngine.reframe(video_path, output_path, platform="instagram", blur_bg=True, smart_track=False)`** (Smart YouTube/Instagram reframing + subject tracking)
+* **`AudioEngine.enhance_voice(media_path, output_path)`** & **`AudioEngine.fade_audio(media_path, output_path, fade_in=0.35, fade_out=0.60)`**

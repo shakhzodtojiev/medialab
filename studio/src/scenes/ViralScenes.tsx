@@ -18,9 +18,12 @@ import {
   MapPin,
   Search,
   Sparkles,
+  Target,
   Terminal,
+  TrendingUp,
   XCircle,
 } from "lucide-react";
+import { RedPushpin } from "../components/Backdrop";
 import {
   CardSurface,
   FlowPipelineDiagram,
@@ -28,7 +31,7 @@ import {
   smoothRamp,
   TimelineTrack,
 } from "../components/MotionPrimitives";
-import { resolveTheme } from "../themes";
+import { getCardSurface, resolveTheme } from "../themes";
 import { TimelineScene } from "../types";
 
 export interface SceneProps {
@@ -452,8 +455,8 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
   const frame = Math.min(rawFrame, dur);
   const p = Math.min(1, frame / dur);
 
-  const lEnter = spring({ frame, fps, config: { damping: 20, stiffness: 115 } });
-  const rEnter = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 20, stiffness: 115 } });
+  const lEnter = spring({ frame, fps, config: { damping: theme.springDamping, stiffness: theme.springStiffness } });
+  const rEnter = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: theme.springDamping, stiffness: theme.springStiffness } });
   const algFocus = smoothRamp(p, 0.58, 0.72, 0, 1);
 
   const crossProgress = interpolate(p, [0.38, 0.56], [240, 0], {
@@ -524,9 +527,7 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
       >
         <div
           style={{
-            ...CardSurface,
-            borderRadius: 24,
-            border: `2.5px solid ${theme.accentDanger}`,
+            ...getCardSurface(theme, theme.accentDanger),
             padding: isVertical ? "20px 24px" : "26px 30px",
             opacity: 0.4 + lEnter * 0.6,
             transform: `scale(${0.93 + lEnter * 0.07})`,
@@ -536,16 +537,16 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
             <XCircle size={18} />
             {left.tag || "AVVALGI TIZIM"}
           </div>
-          <div style={{ fontSize: isVertical ? 28 : 32, fontWeight: 900, color: "#ffffff", marginTop: 8 }}>{left.title}</div>
+          <div style={{ fontFamily: theme.headingFont, fontSize: isVertical ? 28 : 32, fontWeight: 900, color: theme.textPrimary, marginTop: 8 }}>{left.title}</div>
 
-          {left.hero && (
+          {(left.hero || left.symbol) && (
             <div style={{ position: "relative", display: "inline-block", marginTop: 14 }}>
-              <div style={{ fontFamily: "monospace", fontSize: isVertical ? 32 : 44, fontWeight: 950, color: "#fca5a5" }}>
-                {left.hero}{isNumeralDefault ? " = ???" : ""}
+              <div style={{ fontFamily: theme.monoFont, fontSize: isVertical ? 32 : 44, fontWeight: 950, color: theme.accentDanger }}>
+                {left.hero || left.symbol}{isNumeralDefault ? " = ???" : ""}
               </div>
               <svg width="100%" height="100%" viewBox="0 0 220 60" style={{ position: "absolute", inset: 0 }}>
-                <line x1="8" y1="8" x2="212" y2="52" stroke="#ef4444" strokeWidth="7" strokeLinecap="round" strokeDasharray="240" strokeDashoffset={crossProgress} />
-                <line x1="212" y1="8" x2="8" y2="52" stroke="#ef4444" strokeWidth="7" strokeLinecap="round" strokeDasharray="240" strokeDashoffset={crossProgress} />
+                <line x1="8" y1="8" x2="212" y2="52" stroke={theme.accentDanger} strokeWidth="7" strokeLinecap="round" strokeDasharray="240" strokeDashoffset={crossProgress} />
+                <line x1="212" y1="8" x2="8" y2="52" stroke={theme.accentDanger} strokeWidth="7" strokeLinecap="round" strokeDasharray="240" strokeDashoffset={crossProgress} />
               </svg>
             </div>
           )}
@@ -553,7 +554,7 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
           {leftBullets.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
               {leftBullets.map((pt) => (
-                <div key={pt} style={{ fontSize: 15, color: "#fecaca" }}>{pt}</div>
+                <div key={pt} style={{ fontSize: 16, color: theme.textMuted }}>{pt}</div>
               ))}
             </div>
           )}
@@ -561,9 +562,7 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
 
         <div
           style={{
-            ...CardSurface,
-            borderRadius: 24,
-            border: `2.5px solid ${theme.accentSuccess}`,
+            ...getCardSurface(theme, theme.accentSuccess),
             padding: isVertical ? "20px 24px" : "26px 30px",
             opacity: 0.4 + rEnter * 0.6,
             transform: `scale(${0.93 + rEnter * 0.07})`,
@@ -573,13 +572,13 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
             <CheckCircle2 size={18} />
             {right.tag || "YANGI YONDASHUV"}
           </div>
-          <div style={{ fontSize: isVertical ? 28 : 32, fontWeight: 900, color: "#ffffff", marginTop: 8 }}>{right.title}</div>
-          {right.hero && (
-            <div style={{ fontFamily: "monospace", fontSize: isVertical ? 32 : 44, fontWeight: 950, color: "#6ee7b7", marginTop: 14 }}>
-              {right.hero}
+          <div style={{ fontFamily: theme.headingFont, fontSize: isVertical ? 28 : 32, fontWeight: 900, color: theme.textPrimary, marginTop: 8 }}>{right.title}</div>
+          {(right.hero || right.symbol) && (
+            <div style={{ fontFamily: theme.monoFont, fontSize: isVertical ? 32 : 44, fontWeight: 950, color: theme.accentSuccess, marginTop: 14 }}>
+              {right.hero || right.symbol}
               {isNumeralDefault && (
                 <>
-                  {" "}= <span style={{ color: "#fbbf24" }}>2036</span>
+                  {" "}= <span style={{ color: theme.accentGold }}>2036</span>
                 </>
               )}
             </div>
@@ -613,7 +612,7 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
           {rightBullets.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
               {rightBullets.map((pt) => (
-                <div key={pt} style={{ fontSize: 15, color: "#a7f3d0" }}>{pt}</div>
+                <div key={pt} style={{ fontSize: 16, color: theme.textMuted }}>{pt}</div>
               ))}
             </div>
           )}
@@ -623,9 +622,7 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
       {callout && (
         <div
           style={{
-            ...CardSurface,
-            borderRadius: 24,
-            border: `2.5px solid ${theme.accentGold}`,
+            ...getCardSurface(theme, theme.accentGold),
             padding: isVertical ? "16px 22px" : "20px 38px",
             display: "flex",
             alignItems: "center",
@@ -637,16 +634,18 @@ export const NumeralClashScene: React.FC<SceneProps> = ({ scene, themeName }) =>
         >
           <BookOpen size={44} color={theme.accentGold} />
           <div>
-            <div style={{ fontSize: 14, fontWeight: 850, color: theme.accentGold, letterSpacing: "0.12em" }}>
-              {callout.tag}
-            </div>
+            {(callout.tag || callout.label) && (
+              <div style={{ fontSize: 14, fontWeight: 850, color: theme.accentGold, letterSpacing: "0.12em" }}>
+                {callout.tag || callout.label}
+              </div>
+            )}
             <div style={{ display: "flex", alignItems: "baseline", gap: 20, flexWrap: "wrap", marginTop: 4 }}>
               {callout.formula && (
-                <span style={{ fontFamily: "monospace", fontSize: isVertical ? 28 : 34, fontWeight: 950, color: "#ffffff" }}>
+                <span style={{ fontFamily: theme.monoFont, fontSize: isVertical ? 28 : 34, fontWeight: 950, color: theme.textPrimary }}>
                   {callout.formula}
                 </span>
               )}
-              <span style={{ fontSize: 17, color: "#cbd5e1" }}>{callout.note}</span>
+              <span style={{ fontSize: 18, fontWeight: 700, color: theme.textPrimary }}>{callout.note || callout.value}</span>
             </div>
           </div>
         </div>
@@ -689,7 +688,7 @@ export const RouteMapScene: React.FC<SceneProps> = ({ scene, themeName }) => {
           accent={theme.accentPrimary}
           themeName={themeName}
         />
-        <TimelineTrack stops={stops} progress={p} isVertical={isVertical} />
+        <TimelineTrack stops={stops} progress={p} isVertical={isVertical} themeName={themeName} />
       </AbsoluteFill>
     );
   }
@@ -855,6 +854,7 @@ export const TuringBinaryScene: React.FC<SceneProps> = ({ scene, themeName }) =>
           nodes={nodes}
           isVertical={isVertical}
           palette={[theme.accentSecondary, theme.accentGold, theme.accentPrimary, theme.accentSuccess]}
+          themeName={themeName}
         />
       </AbsoluteFill>
     );
@@ -1260,10 +1260,319 @@ export const OutroScene: React.FC<SceneProps> = ({ scene, themeName }) => {
   const frame = Math.min(rawFrame, dur);
   const p = Math.min(1, frame / dur);
 
-  const enter = spring({ frame, fps, config: { damping: 20, stiffness: 110 } });
+  const isEditorialWhite = theme.backdropPattern === "chevron";
+  const isBrandWeave = theme.backdropPattern === "weave";
+  const isPinboard = theme.backdropPattern === "pinboard";
+  const enter = spring({ frame, fps, config: { damping: theme.springDamping, stiffness: theme.springStiffness } });
   const subReveal = smoothRamp(p, 0.56, 0.68, 0, 1);
   const ctaText = typeof v.cta === "string" ? v.cta.trim() : "";
   const showBridge = v.show_bridge !== false;
+
+  if (isPinboard) {
+    const rawTitle = String(v.title || "Strategiya — Asosiy Natija");
+    const icons = [Target, TrendingUp, CheckCircle2];
+    return (
+      <AbsoluteFill
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: isVertical ? "74px 7%" : "52px 10%",
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            position: "relative",
+            width: isVertical ? "92%" : 660,
+            maxWidth: "94%",
+            backgroundColor: "#6e7175",
+            borderRadius: 4,
+            padding: isVertical ? "44px 30px 34px" : "46px 46px 36px",
+            boxShadow: "0 28px 60px rgba(17, 17, 19, 0.30)",
+            opacity: 0.35 + enter * 0.65,
+            transform: `translate3d(0, ${(1 - enter) * 18}px, 0) scale(${0.94 + enter * 0.06})`,
+            textAlign: "left",
+          }}
+        >
+          <RedPushpin
+            size={44}
+            style={{ position: "absolute", top: -18, left: "50%", transform: "translateX(-50%)" }}
+          />
+          <div
+            style={{
+              fontFamily: theme.headingFont,
+              fontSize: isVertical ? 40 : 48,
+              fontWeight: 900,
+              letterSpacing: "-0.04em",
+              color: "#ffffff",
+              lineHeight: 1.04,
+              textAlign: "center",
+            }}
+          >
+            {rawTitle}
+          </div>
+          <div
+            style={{
+              height: 5,
+              width: "100%",
+              backgroundColor: "#18181b",
+              margin: isVertical ? "16px 0 20px" : "18px 0 22px",
+            }}
+          />
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {(takeaways.length > 0 ? takeaways : [v.subtitle || "Tez start", "Aniq strategiya"]).map((tk, i) => {
+              const Icon = icons[i % icons.length];
+              const rowEnter = spring({
+                frame: Math.max(0, frame - 8 - i * 6),
+                fps,
+                config: { damping: theme.springDamping, stiffness: theme.springStiffness },
+              });
+              return (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 14,
+                    opacity: 0.3 + rowEnter * 0.7,
+                    transform: `translate3d(${(1 - rowEnter) * 16}px, 0, 0)`,
+                  }}
+                >
+                  <Icon size={isVertical ? 28 : 30} color="#111113" strokeWidth={2.4} style={{ flexShrink: 0 }} />
+                  <span
+                    style={{
+                      fontFamily: theme.bodyFont,
+                      fontSize: isVertical ? 24 : 26,
+                      fontWeight: 600,
+                      letterSpacing: "-0.025em",
+                      color: "#ffffff",
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    {tk}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {v.subtitle && takeaways.length > 0 && (
+            <div
+              style={{
+                marginTop: 18,
+                paddingTop: 12,
+                borderTop: "1px solid rgba(255,255,255,0.22)",
+                fontFamily: theme.monoFont,
+                fontSize: 13,
+                fontWeight: 700,
+                color: "#f4f4f5",
+                textAlign: "center",
+                letterSpacing: "0.04em",
+              }}
+            >
+              {v.subtitle}
+            </div>
+          )}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
+  if (isBrandWeave) {
+    return (
+      <AbsoluteFill
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: isVertical ? 22 : 26,
+          padding: isVertical ? "72px 7%" : "56px 10%",
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            padding: "5px 14px",
+            backgroundColor: theme.accentPrimary,
+            color: "#ffffff",
+            fontFamily: theme.monoFont,
+            fontSize: 13,
+            fontWeight: 800,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            opacity: enter,
+          }}
+        >
+          {v.badge || "XULOSA"}
+        </div>
+
+        <div
+          style={{
+            fontFamily: theme.headingFont,
+            fontSize: isVertical ? 50 : 66,
+            fontWeight: 900,
+            letterSpacing: "-0.045em",
+            color: theme.textPrimary,
+            lineHeight: 1.02,
+            maxWidth: 960,
+            textShadow: "0 0 32px rgba(255,255,255,0.34)",
+            opacity: 0.35 + enter * 0.65,
+            transform: `translate3d(0, ${(1 - enter) * 16}px, 0)`,
+          }}
+        >
+          {v.title || "BREND — STRATEGIYA NATIJASI"}
+        </div>
+
+        {v.subtitle && (
+          <div
+            style={{
+              fontFamily: theme.bodyFont,
+              fontSize: isVertical ? 22 : 24,
+              fontWeight: 500,
+              letterSpacing: "-0.025em",
+              color: theme.textMuted,
+              maxWidth: 820,
+              lineHeight: 1.35,
+              opacity: enter,
+            }}
+          >
+            {v.subtitle}
+          </div>
+        )}
+
+        {takeaways.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 6 }}>
+            {takeaways.map((tk, i) => (
+              <span
+                key={i}
+                style={{
+                  ...getCardSurface(theme),
+                  padding: "8px 18px",
+                  fontFamily: theme.monoFont,
+                  fontSize: 14,
+                  fontWeight: 700,
+                  color: theme.textPrimary,
+                }}
+              >
+                {tk}
+              </span>
+            ))}
+          </div>
+        )}
+      </AbsoluteFill>
+    );
+  }
+
+  if (isEditorialWhite) {
+    const arrowLen = 220;
+    const arrowDash = interpolate(p, [0.18, 0.65], [arrowLen, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    });
+    return (
+      <AbsoluteFill
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: isVertical ? 22 : 28,
+          padding: isVertical ? "60px 6%" : "40px 6%",
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            fontFamily: theme.headingFont,
+            fontStyle: "italic",
+            fontWeight: 500,
+            fontSize: isVertical ? 36 : 42,
+            color: theme.textPrimary,
+            opacity: enter,
+          }}
+        >
+          {v.badge || "XULOSA"}
+        </div>
+
+        <svg width="96" height="80" viewBox="0 0 110 92">
+          <path
+            d="M 52 6 C 72 24, 70 50, 44 48 C 28 46, 32 26, 50 28 C 70 30, 74 60, 46 82 M 38 71 L 45 84 L 60 79"
+            fill="none"
+            stroke={theme.textPrimary}
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray={arrowLen}
+            strokeDashoffset={arrowDash}
+          />
+        </svg>
+
+        <div
+          style={{
+            ...getCardSurface(theme),
+            padding: isVertical ? "28px 26px" : "36px 54px",
+            width: "100%",
+            maxWidth: 940,
+            opacity: 0.4 + enter * 0.6,
+            transform: `scale(${0.94 + enter * 0.06})`,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: theme.headingFont,
+              fontStyle: "italic",
+              fontWeight: 900,
+              fontSize: isVertical ? 48 : 62,
+              color: theme.textPrimary,
+              lineHeight: 1.08,
+            }}
+          >
+            {v.title || "DIZAYN — SUKUTDAGI TIL"}
+          </div>
+          {v.subtitle && (
+            <div
+              style={{
+                marginTop: 14,
+                fontFamily: theme.bodyFont,
+                fontStyle: "italic",
+                fontSize: isVertical ? 23 : 26,
+                color: theme.textMuted,
+                lineHeight: 1.38,
+              }}
+            >
+              {v.subtitle}
+            </div>
+          )}
+          {takeaways.length > 0 && (
+            <div style={{ marginTop: 22, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
+              {takeaways.map((tk, i) => (
+                <span
+                  key={i}
+                  style={{
+                    padding: "8px 20px",
+                    borderRadius: 999,
+                    backgroundColor: "#f4f4f5",
+                    border: "1px solid rgba(24,24,27,0.12)",
+                    color: theme.textPrimary,
+                    fontSize: 16,
+                    fontWeight: 700,
+                    fontStyle: "italic",
+                  }}
+                >
+                  {tk}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </AbsoluteFill>
+    );
+  }
 
   return (
     <AbsoluteFill
@@ -1285,9 +1594,7 @@ export const OutroScene: React.FC<SceneProps> = ({ scene, themeName }) => {
 
       <div
         style={{
-          ...CardSurface,
-          borderRadius: 30,
-          border: `2.5px solid ${theme.accentGold}`,
+          ...getCardSurface(theme, theme.accentGold),
           padding: isVertical ? "24px 24px" : "34px 52px",
           textAlign: "center",
           width: "100%",
@@ -1309,7 +1616,7 @@ export const OutroScene: React.FC<SceneProps> = ({ scene, themeName }) => {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-              <span style={{ fontFamily: "monospace", fontSize: 14, fontWeight: 800, color: "#7dd3fc" }}>
+              <span style={{ fontFamily: theme.monoFont, fontSize: 14, fontWeight: 800, color: theme.accentPrimary }}>
                 {v.span_label || "1200+ YIL"}
               </span>
               <ArrowRight size={32} color={theme.accentPrimary} />
@@ -1325,7 +1632,7 @@ export const OutroScene: React.FC<SceneProps> = ({ scene, themeName }) => {
         )}
 
         {v.subtitle && (
-          <div style={{ fontSize: isVertical ? 23 : 26, fontWeight: 650, color: "#f8fafc", lineHeight: 1.38 }}>
+          <div style={{ fontSize: isVertical ? 23 : 26, fontWeight: 650, color: theme.textPrimary, lineHeight: 1.38 }}>
             {v.subtitle}
           </div>
         )}
@@ -1339,8 +1646,8 @@ export const OutroScene: React.FC<SceneProps> = ({ scene, themeName }) => {
                   padding: "9px 20px",
                   borderRadius: 999,
                   border: `2px solid ${theme.accentPrimary}`,
-                  backgroundColor: "rgba(56,189,248,0.14)",
-                  color: "#7dd3fc",
+                  backgroundColor: theme.badgeBg,
+                  color: theme.accentPrimary,
                   fontSize: 17,
                   fontWeight: 800,
                 }}
@@ -1360,15 +1667,15 @@ export const OutroScene: React.FC<SceneProps> = ({ scene, themeName }) => {
             gap: 14,
             padding: "16px 38px",
             borderRadius: 999,
-            backgroundColor: "rgba(15, 25, 52, 0.94)",
+            backgroundColor: theme.badgeBg,
             border: `2.5px solid ${theme.accentGold}`,
-            boxShadow: "0 16px 40px rgba(0, 0, 0, 0.45)",
+            boxShadow: theme.cardShadow,
             opacity: subReveal,
             transform: `scale(${0.90 + subReveal * 0.10})`,
           }}
         >
           <Sparkles size={28} color={theme.accentGold} />
-          <span style={{ fontSize: 28, fontWeight: 900, color: "#ffffff", letterSpacing: "0.04em" }}>
+          <span style={{ fontSize: 28, fontWeight: 900, color: theme.textPrimary, letterSpacing: "0.04em" }}>
             {ctaText}
           </span>
         </div>

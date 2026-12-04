@@ -1,0 +1,163 @@
+{
+  "name": "demo_editorial_gold",
+  "title": "TARIXNI O'ZGARTIRGAN KASHFIYOT",
+  "speaker": "donolik_sari",
+  "theme": "editorial_gold",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Tarix sahifalarini o'zgartirgan buyuk ilmiy kashfiyotlarga nazar solamiz.",
+      "visual": {
+        "badge": "HUJJATLI TAHLIL",
+        "title": "TARIXNI O'ZGARTIRGAN KASHFIYOT",
+        "subtitle": "Tarixiy hujjatli filmlar, biografiyalar, falsafa va tahliliy esselar",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Editorial Gold"
+          },
+          {
+            "label": "SFX",
+            "value": "DOCUMENTARY_WARM"
+          },
+          {
+            "label": "FON",
+            "value": "DOTS"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "Vaqt o'tishi bilan har bir kashfiyot butun insoniyat taraqqiyotiga xizmat qildi.",
+      "visual": {
+        "object": "time",
+        "badge": "TARIX VA VAQT",
+        "title": "Asrlar Osha Saqlangan Bilim",
+        "subtitle": "O'tmish tajribasi kelajak poydevoridir.",
+        "bullets": [
+          "Al-Xorazmiy",
+          "Ilmiy Meros",
+          "Tafakkur"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Ming yildan ortiq vaqt mobaynida bu bilimlar zamonaviy fan asosiga aylandi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "DAVOMIYLIK",
+            "value": 1200,
+            "prefix": "",
+            "suffix": "+"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Ilmiy Ta'sir",
+            "value": 95,
+            "suffix": "%"
+          },
+          {
+            "label": "Qamrov",
+            "value": 90,
+            "suffix": "%"
+          },
+          {
+            "label": "Barqarorlik",
+            "value": 99,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Editorial Gold shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "timeline",
+      "narration": "Har bir bosqich o'z vaqtida aniq ketma-ketlik bilan amalga oshadi.",
+      "visual": {
+        "badge": "XRONOLOGIYA",
+        "heading": "Taraqqiyot Bosqichlari",
+        "milestones": [
+          {
+            "year": "01",
+            "title": "G'oya",
+            "desc": "Asosiy savol va tadqiqot"
+          },
+          {
+            "year": "02",
+            "title": "Tizim",
+            "desc": "Nazariya va metod yaratilishi"
+          },
+          {
+            "year": "03",
+            "title": "Natija",
+            "desc": "Jahon miqyosidagi e'tirof"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "Tarixni anglagan avlod kelajakni ishonch bilan quradi.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "TARIXNI O'ZGARTIRGAN KASHFIYOT",
+        "subtitle": "Editorial Gold · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Hujjatli Uslub",
+          "Warm Documentary",
+          "Tarixiy Tahlil"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

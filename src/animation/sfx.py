@@ -29,7 +29,22 @@ class SFXCue:
 class SFXGenerator:
     """Synthesizes realistic procedural cinematic SFX and mixes stereo cue tracks."""
 
-    SUPPORTED_KINDS = ("whoosh", "pop", "impact", "chime", "tick", "riser", "sub_drop", "shimmer")
+    SUPPORTED_KINDS = (
+        "whoosh",
+        "pop",
+        "impact",
+        "chime",
+        "tick",
+        "riser",
+        "sub_drop",
+        "shimmer",
+        "camera_shutter",
+        "typewriter",
+        "marker_swipe",
+        "stamp",
+        "glitch_blip",
+        "page_flip",
+    )
 
     @staticmethod
     def _to_stereo(mono: np.ndarray, pan: float = 0.0) -> np.ndarray:
@@ -238,11 +253,114 @@ class SFXGenerator:
         return stereo * (0.32 / peak)
 
     @classmethod
-    def export_pack(cls, out_dir: str | Path, sample_rate: int = 48000) -> Dict[str, Path]:
-        """Generates all standard SFX WAV assets inside out_dir."""
-        d = Path(out_dir)
-        d.mkdir(parents=True, exist_ok=True)
-        generators = {
+    def synthesize_camera_shutter(cls, sample_rate: int = 48000, duration: float = 0.16) -> np.ndarray:
+        """Crisp dual-blade DSLR shutter double-click for snapshot & collage pops."""
+        n = int(sample_rate * duration)
+        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
+        rng = np.random.default_rng(212)
+        noise = rng.normal(0.0, 1.0, n).astype(np.float32)
+        sos_bp = scipy.signal.butter(2, [900.0, 5200.0], btype="bandpass", fs=sample_rate, output="sos")
+        mech = scipy.signal.sosfilt(sos_bp, noise)
+
+        c1 = np.exp(-t * 95.0) * np.minimum(1.0, t / 0.0015)
+        dt2 = np.maximum(0.0, t - 0.042)
+        c2 = np.where(t >= 0.042, np.exp(-dt2 * 85.0) * np.minimum(1.0, dt2 / 0.0015), 0.0)
+        tonal = np.sin(2.0 * np.pi * 1950.0 * t) * c1 * 0.45 + np.sin(2.0 * np.pi * 1450.0 * dt2) * c2 * 0.35
+        mono = mech * (c1 + 0.85 * c2) + tonal
+        stereo = cls._to_stereo(mono)
+        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.18)
+        peak = float(np.max(np.abs(stereo))) or 1.0
+        return stereo * (0.50 / peak)
+
+    @classmethod
+    def synthesize_typewriter(cls, sample_rate: int = 48000, duration: float = 0.065) -> np.ndarray:
+        """Tactile mechanical keycap strike for editorial & caption steps."""
+        n = int(sample_rate * duration)
+        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
+        rng = np.random.default_rng(314)
+        noise = rng.normal(0.0, 1.0, n).astype(np.float32)
+        sos_bp = scipy.signal.butter(2, [1100.0, 4800.0], btype="bandpass", fs=sample_rate, output="sos")
+        snap = scipy.signal.sosfilt(sos_bp, noise) * np.exp(-t * 140.0)
+        thock = np.sin(2.0 * np.pi * (380.0 * np.exp(-t * 30.0) + 120.0) * t) * np.exp(-t * 70.0) * 0.65
+        mono = (snap * 0.85 + thock) * np.minimum(1.0, t / 0.001)
+        stereo = cls._to_stereo(mono)
+        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.12)
+        peak = float(np.max(np.abs(stereo))) or 1.0
+        return stereo * (0.38 / peak)
+
+    @classmethod
+    def synthesize_marker_swipe(cls, sample_rate: int = 48000, duration: float = 0.28) -> np.ndarray:
+        """Dry felt marker / highlight brush stroke across matte paper."""
+        n = int(sample_rate * duration)
+        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
+        rng = np.random.default_rng(409)
+        noise = rng.normal(0.0, 1.0, n).astype(np.float32)
+        sos_bp = scipy.signal.butter(3, [650.0, 3400.0], btype="bandpass", fs=sample_rate, output="sos")
+        grain = scipy.signal.sosfilt(sos_bp, noise)
+        texture = 0.65 + 0.35 * np.sin(2.0 * np.pi * 68.0 * t)
+        env = np.sin(np.pi * t / duration) ** 1.35
+        mono = grain * texture * env
+        pan_curve = np.linspace(-0.35, 0.35, n, dtype=np.float32)
+        l_g = np.sqrt(0.5 * (1.0 - pan_curve))
+        r_g = np.sqrt(0.5 * (1.0 + pan_curve))
+        stereo = np.stack([mono * l_g, mono * r_g], axis=1).astype(np.float32)
+        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.14)
+        peak = float(np.max(np.abs(stereo))) or 1.0
+        return stereo * (0.44 / peak)
+
+    @classmethod
+    def synthesize_stamp(cls, sample_rate: int = 48000, duration: float = 0.30) -> np.ndarray:
+        """Firm studio rubber-stamp / orange-highlight badge impact."""
+        n = int(sample_rate * duration)
+        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
+        freq = 52.0 + 115.0 * np.exp(-t * 28.0)
+        phase = 2.0 * np.pi * np.cumsum(freq) / sample_rate
+        thud = np.tanh(1.6 * np.sin(phase)) * np.exp(-t * 14.0)
+        rng = np.random.default_rng(520)
+        slap = scipy.signal.sosfilt(
+            scipy.signal.butter(2, [450.0, 2600.0], btype="bandpass", fs=sample_rate, output="sos"),
+            rng.normal(0.0, 1.0, n).astype(np.float32),
+        ) * np.exp(-t * 55.0) * 0.45
+        mono = (thud + slap) * np.minimum(1.0, t / 0.002)
+        stereo = cls._to_stereo(mono)
+        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.22)
+        peak = float(np.max(np.abs(stereo))) or 1.0
+        return stereo * (0.62 / peak)
+
+    @classmethod
+    def synthesize_glitch_blip(cls, sample_rate: int = 48000, duration: float = 0.13) -> np.ndarray:
+        """Clean digital HUD UI chirp for cyberpunk / AI telemetry themes."""
+        n = int(sample_rate * duration)
+        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
+        steps = np.where(t < 0.045, 920.0, np.where(t < 0.085, 1380.0, 740.0))
+        phase = 2.0 * np.pi * np.cumsum(steps) / sample_rate
+        env = np.exp(-t * 26.0) * np.minimum(1.0, t / 0.002)
+        tone = (np.sin(phase) + 0.30 * np.sign(np.sin(phase)) * 0.35) * env
+        stereo = cls._to_stereo(tone)
+        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.16)
+        peak = float(np.max(np.abs(stereo))) or 1.0
+        return stereo * (0.42 / peak)
+
+    @classmethod
+    def synthesize_page_flip(cls, sample_rate: int = 48000, duration: float = 0.22) -> np.ndarray:
+        """Crisp cardstock sheet turn / pinned note transition."""
+        n = int(sample_rate * duration)
+        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
+        rng = np.random.default_rng(608)
+        noise = rng.normal(0.0, 1.0, n).astype(np.float32)
+        sos_bp = scipy.signal.butter(2, [420.0, 2900.0], btype="bandpass", fs=sample_rate, output="sos")
+        paper = scipy.signal.sosfilt(sos_bp, noise)
+        flutter = (0.7 + 0.3 * np.sin(2.0 * np.pi * 42.0 * t)) * (np.sin(np.pi * t / duration) ** 1.1)
+        body = np.sin(2.0 * np.pi * (160.0 + 180.0 * t / duration) * t) * 0.14
+        mono = (paper + body) * flutter
+        stereo = cls._to_stereo(mono)
+        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.16)
+        peak = float(np.max(np.abs(stereo))) or 1.0
+        return stereo * (0.44 / peak)
+
+    @classmethod
+    def _generators(cls):
+        return {
             "whoosh": cls.synthesize_whoosh,
             "pop": cls.synthesize_pop,
             "impact": cls.synthesize_impact,
@@ -251,9 +369,57 @@ class SFXGenerator:
             "riser": cls.synthesize_riser,
             "sub_drop": cls.synthesize_sub_drop,
             "shimmer": cls.synthesize_shimmer,
+            "camera_shutter": cls.synthesize_camera_shutter,
+            "typewriter": cls.synthesize_typewriter,
+            "marker_swipe": cls.synthesize_marker_swipe,
+            "stamp": cls.synthesize_stamp,
+            "glitch_blip": cls.synthesize_glitch_blip,
+            "page_flip": cls.synthesize_page_flip,
         }
+
+    @classmethod
+    def _load_custom_clip(cls, path: Path, sample_rate: int) -> np.ndarray:
+        data, sr = sf.read(str(path), always_2d=True, dtype="float32")
+        if data.shape[1] == 1:
+            data = np.repeat(data, 2, axis=1)
+        elif data.shape[1] > 2:
+            data = data[:, :2]
+        if sr != sample_rate and len(data) > 0:
+            up = int(sample_rate)
+            down = int(sr)
+            g = int(np.gcd(up, down))
+            data = scipy.signal.resample_poly(data, up // g, down // g, axis=0).astype(np.float32)
+        peak = float(np.max(np.abs(data))) if len(data) else 0.0
+        if peak > 0.92:
+            data = data * (0.78 / peak)
+        return data
+
+    @classmethod
+    def build_bank(
+        cls,
+        sample_rate: int = 48000,
+        custom_dir: str | Path | None = None,
+    ) -> Dict[str, np.ndarray]:
+        """Build 48kHz stereo SFX sample bank, preferring custom WAV overrides when present."""
+        bank = {kind: fn(sample_rate=sample_rate) for kind, fn in cls._generators().items()}
+        if custom_dir:
+            cdir = Path(custom_dir)
+            if cdir.is_dir():
+                for kind in cls.SUPPORTED_KINDS:
+                    for ext in (".wav", ".flac", ".ogg"):
+                        cand = cdir / f"{kind}{ext}"
+                        if cand.exists():
+                            bank[kind] = cls._load_custom_clip(cand, sample_rate)
+                            break
+        return bank
+
+    @classmethod
+    def export_pack(cls, out_dir: str | Path, sample_rate: int = 48000) -> Dict[str, Path]:
+        """Generates all standard SFX WAV assets inside out_dir."""
+        d = Path(out_dir)
+        d.mkdir(parents=True, exist_ok=True)
         paths: Dict[str, Path] = {}
-        for kind, fn in generators.items():
+        for kind, fn in cls._generators().items():
             wav_path = d / f"{kind}.wav"
             sf.write(str(wav_path), fn(sample_rate=sample_rate), sample_rate, subtype="PCM_16")
             paths[kind] = wav_path
@@ -266,6 +432,7 @@ class SFXGenerator:
         total_duration_sec: float,
         output_path: str | Path,
         sample_rate: int = 48000,
+        custom_dir: str | Path | None = None,
     ) -> Path:
         """Places stereo SFX cues onto a single timeline WAV."""
         out = Path(output_path)
@@ -274,16 +441,7 @@ class SFXGenerator:
         total_samples = max(sample_rate, int(total_duration_sec * sample_rate))
         track = np.zeros((total_samples, 2), dtype=np.float32)
 
-        bank = {
-            "whoosh": cls.synthesize_whoosh(sample_rate),
-            "pop": cls.synthesize_pop(sample_rate),
-            "impact": cls.synthesize_impact(sample_rate),
-            "chime": cls.synthesize_chime(sample_rate),
-            "tick": cls.synthesize_tick(sample_rate),
-            "riser": cls.synthesize_riser(sample_rate),
-            "sub_drop": cls.synthesize_sub_drop(sample_rate),
-            "shimmer": cls.synthesize_shimmer(sample_rate),
-        }
+        bank = cls.build_bank(sample_rate=sample_rate, custom_dir=custom_dir)
 
         for cue in cues:
             clip = bank.get(cue.kind)

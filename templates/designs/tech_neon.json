@@ -1,0 +1,166 @@
+{
+  "name": "demo_tech_neon",
+  "title": "SUN'IY INTELLEKT ARXITEKTURASI",
+  "speaker": "donolik_sari",
+  "theme": "tech_neon",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Sun'iy intellekt va zamonaviy kod arxitekturasi qanday ishlaydi?",
+      "visual": {
+        "badge": "TECH & AI",
+        "title": "SUN'IY INTELLEKT ARXITEKTURASI",
+        "subtitle": "IT, sun'iy intellekt, dasturlash, algoritmlar va texnologiya videolari",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Tech & AI Neon"
+          },
+          {
+            "label": "SFX",
+            "value": "CYBER_HUD"
+          },
+          {
+            "label": "FON",
+            "value": "GRID"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "Inson aqli yaratgan neyron tarmoqlar murakkab masalalarni bir necha soniyada yechadi.",
+      "visual": {
+        "object": "mind",
+        "badge": "AI VA NEYRON TIZIM",
+        "title": "Inson Aqli va Mashina Tafakkuri",
+        "subtitle": "Algoritmlar fikrlash jarayonini tezlashtiradi.",
+        "bullets": [
+          "Neyron Tarmoq",
+          "Tezkor Tahlil",
+          "Avtomatlashtirish"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Yangi texnologiya samaradorlik va hisoblash aniqligini bir necha barobar oshiradi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "TEZLIK",
+            "value": 10,
+            "prefix": "",
+            "suffix": "x"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Aniqlik",
+            "value": 98,
+            "suffix": "%"
+          },
+          {
+            "label": "Tezlik",
+            "value": 94,
+            "suffix": "%"
+          },
+          {
+            "label": "Sifat",
+            "value": 96,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Tech & AI Neon shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "code_demo",
+      "narration": "Kod va avtomatik tahlil jarayoni real vaqtda ishlaydi.",
+      "visual": {
+        "badge": "ALGORITM VA KOD",
+        "heading": "Aqlli Algoritm Pipeline",
+        "filename": "pipeline.py",
+        "lines": [
+          {
+            "code": "model = load_neural_engine('uzbek-v2')",
+            "highlight": false
+          },
+          {
+            "code": "signals = model.analyze(speech_segments)",
+            "highlight": true
+          },
+          {
+            "code": "render_motion(signals, sfx='cyber_hud')",
+            "highlight": false
+          }
+        ],
+        "output": "100% Sinxron Render Tayyor",
+        "takeaways": [
+          "48kHz SFX",
+          "Frame-Locked"
+        ]
+      },
+      "emotion": "calm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "Kelajak texnologiyasi bugundan boshlanadi.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "SUN'IY INTELLEKT ARXITEKTURASI",
+        "subtitle": "Tech & AI Neon · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "4K Neon HUD",
+          "Sinxron Kod",
+          "Cyber SFX"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}

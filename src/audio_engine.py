@@ -145,3 +145,26 @@ class AudioEngine:
         out_p.parent.mkdir(parents=True, exist_ok=True)
         sf.write(str(out_p), trimmed, sr)
         return out_p
+
+    @staticmethod
+    def enhance_voice(
+        media_path: str | Path,
+        output_path: str | Path,
+    ) -> Path:
+        """Polish spoken microphone voice with broadcast EQ and -14 LUFS loudness normalization."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.enhance_voice(media_path, output_path)
+
+    @staticmethod
+    def fade_audio(
+        media_path: str | Path,
+        output_path: str | Path,
+        *,
+        fade_in: float = 0.35,
+        fade_out: float = 0.60,
+    ) -> Path:
+        """Apply smooth audio fade-in and fade-out curves on audio or video files."""
+        from src.video_editor import VideoEditor
+
+        return VideoEditor.fade_audio(media_path, output_path, fade_in=fade_in, fade_out=fade_out)

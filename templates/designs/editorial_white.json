@@ -1,0 +1,168 @@
+{
+  "name": "demo_editorial_white",
+  "title": "Dizayn bu Sukutdagi Til",
+  "speaker": "donolik_sari",
+  "theme": "editorial_white",
+  "fps": 30,
+  "resolution": "1080p",
+  "transition_sec": 0.35,
+  "scenes": [
+    {
+      "id": "s0_title",
+      "scene_type": "title",
+      "narration": "Dizayn bu so'zsiz muloqot va inson psixologiyasiga nozik ta'siridir.",
+      "visual": {
+        "badge": "VIZUAL PSIXOLOGIYA",
+        "title": "Dizayn bu Sukutdagi Til",
+        "subtitle": "Brending, psixologiya, dizayn tahlili, vizual esselar va Reels/Shorts",
+        "metrics": [
+          {
+            "label": "USLUB",
+            "value": "Editorial Studio White"
+          },
+          {
+            "label": "SFX",
+            "value": "EDITORIAL_MINIMAL"
+          },
+          {
+            "label": "FON",
+            "value": "CHEVRON"
+          }
+        ]
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.4,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s1_concept",
+      "scene_type": "concept",
+      "narration": "Inson aqli tartibli va kontrastli tasvirlarni bir necha millisekundda anglab oladi.",
+      "visual": {
+        "object": "mind",
+        "badge": "VIZUAL PSIXOLOGIYA",
+        "title": "Inson Aqli Va Idrok",
+        "subtitle": "Ko'z avval shaklni, keyin esa ma'noni o'qiydi.",
+        "bullets": [
+          "Vizual Tartib",
+          "Diqqat Markazi",
+          "Estetika"
+        ]
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 3.0,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s2_stats",
+      "scene_type": "stat_chart",
+      "narration": "Psixologik tadqiqotlar yaxshi dizayn esda qolish darajasini oshirishini ko'rsatadi.",
+      "visual": {
+        "badge": "STATISTIKA",
+        "heading": "Samaradorlik ko'rsatkichlari",
+        "metrics": [
+          {
+            "label": "IDROK",
+            "value": 85,
+            "prefix": "+",
+            "suffix": "%"
+          }
+        ],
+        "bars": [
+          {
+            "label": "Esda qolish",
+            "value": 93,
+            "suffix": "%"
+          },
+          {
+            "label": "Ishonch",
+            "value": 91,
+            "suffix": "%"
+          },
+          {
+            "label": "Aniqlik",
+            "value": 96,
+            "suffix": "%"
+          }
+        ],
+        "insight": "Editorial Studio White shabloni ma'lumotlarni ravshan ajratib ko'rsatadi"
+      },
+      "emotion": "excited",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s3_feature",
+      "scene_type": "comparison",
+      "narration": "Eski yondashuv va yangi tizimli dizayn o'rtasidagi farqni taqqoslaymiz.",
+      "visual": {
+        "badge": "TAQQOSLASH",
+        "heading": "An'anaviy usul va Yangi tizim",
+        "left": {
+          "title": "Eski yondashuv",
+          "symbol": "01",
+          "bullets": [
+            "Tarqoq ranglar",
+            "Sekin montaj",
+            "Obyektlarsiz matn"
+          ]
+        },
+        "right": {
+          "title": "Editorial Studio White",
+          "symbol": "02",
+          "bullets": [
+            "Yagona UI/UX tizim",
+            "Vektor obyektlar",
+            "Sinxron SFX ovoz"
+          ]
+        },
+        "callout": {
+          "label": "AFZALLIK",
+          "value": "3x tezroq natija"
+        }
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.6,
+      "start": 0.0,
+      "end": 0.0
+    },
+    {
+      "id": "s4_outro",
+      "scene_type": "outro",
+      "narration": "To'g'ri tanlangan uslub tomoshabin ongida chuqur taassurot qoldiradi.",
+      "visual": {
+        "badge": "XULOSA",
+        "title": "Dizayn bu Sukutdagi Til",
+        "subtitle": "Editorial Studio White · Tayyor dizayn va ovoz shabloni",
+        "takeaways": [
+          "Oq Studiya",
+          "Yumshoq Soya",
+          "Minimal SFX"
+        ],
+        "show_bridge": false
+      },
+      "emotion": "warm",
+      "speed": 1.0,
+      "seed": 1986,
+      "pause_after": 0.35,
+      "min_duration": 2.2,
+      "start": 0.0,
+      "end": 0.0
+    }
+  ]
+}
