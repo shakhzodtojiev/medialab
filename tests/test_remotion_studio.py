@@ -164,7 +164,7 @@ class TestRemotionStudio(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             out_dir = Path(tmpdir)
-            vid = out_dir / "video_uzbek_full.mp4"
+            vid = out_dir / "video.mp4"
             thumb = out_dir / "thumbnail.jpg"
             stray_mp4 = out_dir / "old_test.mp4"
             stray_dir = out_dir / "thumbnails"
@@ -175,7 +175,7 @@ class TestRemotionStudio(unittest.TestCase):
             (stray_dir / "extra.jpg").write_bytes(b"x")
 
             VideoBuilder.enforce_single_output_dir(out_dir, vid, thumb)
-            self.assertEqual(sorted(p.name for p in out_dir.iterdir()), ["thumbnail.jpg", "video_uzbek_full.mp4"])
+            self.assertEqual(sorted(p.name for p in out_dir.iterdir()), ["thumbnail.jpg", "video.mp4"])
 
     def test_viral_storyboard_timeline_prepare_dry_run(self):
         import shutil

@@ -29,6 +29,12 @@ The primary command-line tool is the root executable [`medialab`](file:///Users/
 | **`audio`** | Audio engine domain tools (separate, transcribe, synthesize, master). | `separate \| transcribe \| synthesize \| master` |
 | **`image`** | Image engine domain tools (thumbnail, optimize, crop, upscale-ai). | `thumbnail \| optimize \| crop \| upscale-ai` |
 | **`subtitles`** | Subtitle engine domain tools (export-srt, export-vtt). | `export-srt \| export-vtt` |
+| **`models`** | Choose the TTS engine/voice/model and every other model slot. | `list \| use \| voices \| add-voice \| test \| slots \| set \| reset` |
+| **`animate` / `studio` / `designs` / `overlay` / `sfx` / `concepts` / `formats`** | 2D animation, Remotion studio, motion designs, overlays, SFX packs, platform formats. | see Recipes 15-18 |
+
+**Global model flags (work with any command, before or after it):**
+`--tts-engine NAME`, `--tts-voice VOICE`, `--tts-model MODEL`, `--use-model SLOT=MODEL` (repeatable).
+Without flags the persisted choice in `data/config/models.json` is used (default engine: `navoiy`).
 
 ---
 
@@ -120,7 +126,7 @@ python src/pipeline.py
 # Or explicitly by name:
 python src/pipeline.py --speaker donolik_sari --emotion calm
 ```
-* **Output:** `data/output/video_uzbek_full.mp4`
+* **Output:** `data/output/video.mp4`
 
 ---
 
@@ -155,7 +161,7 @@ python src/pipeline.py --speaker nurli_media --emotion calm
 python src/pipeline.py --speaker donolik_sari --speed 1.05
 ```
 * **Hardware Target:** Apple Silicon Mac (MPS/CPU) or Linux servers with NVIDIA CUDA GPUs (`fp16`).
-* **Output:** `data/output/video_uzbek_full.mp4`
+* **Output:** `data/output/video.mp4`
 
 ---
 
@@ -240,7 +246,7 @@ python -m src.cli run data/jobs/my_video/manifest.json
 # Or with any specific cloned voice:
 python -m src.cli run data/jobs/my_video/manifest.json --speaker "Najot Nur"
 ```
-* **Output:** `data/jobs/my_video/output/my_video_uzbek_full.mp4`
+* **Output:** `data/jobs/my_video/output/my_video.mp4`
 
 ---
 
@@ -263,7 +269,7 @@ from pathlib import Path
 
 clean_video = Path('data/input/video_clean.mp4')
 final_audio = MIXED_DIR / 'uzbek_final_audio.wav'
-out_master = OUTPUT_DIR / 'video_uzbek_full.mp4'
+out_master = OUTPUT_DIR / 'video.mp4'
 
 renderer = SubtitleCardRenderer()
 renderer.render_all(SUBTITLE_CARDS_DATA, SUBTITLES_DIR)
@@ -287,7 +293,7 @@ For pure dubbed videos (such as YouTube documentaries, BBC Ideas, etc.) where ze
   2. Assembles vocal track with silence trimming (`AudioMixer.trim_silence`) and visual anchor locks.
   3. Mixes with clean Demucs background stems (`no_vocals.wav`) mastered at `-14 LUFS` EBU R128.
   4. Muxes into clean H.264 1080p 25fps video with zero burned-in subtitles.
-  5. Enforces single output guarantee: `data/output/video_uzbek_full.mp4`.
+  5. Enforces single output guarantee: `data/output/video.mp4`.
 
 ---
 
@@ -345,7 +351,7 @@ speech_wav = ml.audio.synthesize(tts_text, speaker="donolik_sari")
 
 # 6. Master broadcast audio and mux final video
 master_wav = ml.audio.master(no_vocals, speech_wav, "data/jobs/my_video/master.wav")
-final_video = ml.video.dub("data/input/my_video.mp4", master_wav, "data/output/video_uzbek_full.mp4")
+final_video = ml.video.dub("data/input/my_video.mp4", master_wav, "data/output/video.mp4")
 
 # 7. Render localized thumbnails directly from video for all platforms!
 ml.image.generate_multiplatform_pack("data/input/my_video.mp4", variant="1")
@@ -379,7 +385,7 @@ Uses Apple Silicon VideoToolbox hardware encoder with mathematical Lanczos sinc-
 # Python SDK:
 python -c "
 import medialab as ml
-ml.video.dub('data/input/why_algorithms.mp4', 'data/jobs/why_algorithms/audio/master.wav', 'data/output/video_uzbek_full.mp4', resolution='4k', video_bitrate='40000k')
+ml.video.dub('data/input/why_algorithms.mp4', 'data/jobs/why_algorithms/audio/master.wav', 'data/output/video.mp4', resolution='4k', video_bitrate='40000k')
 "
 ```
 
@@ -392,7 +398,7 @@ Processes every single frame using Tencent ARC Lab's Real-ESRGAN neural network 
     --scale 2 \
     --model realesr-animevideov3 \
     --bitrate 35000k \
-    --output data/output/video_uzbek_full.mp4
+    --output data/output/video.mp4
 
 # Image AI upscale (Thumbnail 1280x720 -> 3840x2160 in ~3 seconds):
 ./medialab image upscale-ai data/output/thumbnail.jpg \
@@ -534,3 +540,39 @@ Edit any raw video, A-Roll/B-Roll footage, or audio track directly via Apple Sil
 ./medialab audio enhance raw_voice.wav
 ./medialab audio fade video.mp4 --fade-in 0.35 --fade-out 0.60
 ```
+
+---
+
+### Recipe 20: Choosing Any Model at Any Time (`models`)
+
+```bash
+# 1. See every engine, the active one, and every model slot
+./medialab models
+
+# 2. Make a TTS engine the default (persisted in data/config/models.json)
+./medialab models use elevenlabs --voice rustamjon
+./medialab models use voicelab --voice amir --model lison-v2
+./medialab models use navoiy                          # local, offline, free
+
+# 3. One run only (nothing persisted)
+./medialab animate storyboard.json --tts-engine elevenlabs --tts-voice farruh
+./medialab run data/jobs/<job>/manifest.json --tts-engine voicelab --tts-voice jasur
+
+# 4. Voices of an engine, live VoiceLab catalogue, add your own alias
+./medialab models voices elevenlabs
+./medialab models voices voicelab --remote
+./medialab models add-voice elevenlabs mynarrator <voice_id>
+
+# 5. Listen before committing to a voice (writes data/audio/test_<engine>_<voice>.wav)
+./medialab models test --engine elevenlabs --voice abror --text "Assalomu alaykum!"
+
+# 6. Other model slots: STT, aligner, Uzbek ASR judge, separator, upscaler, inpaint
+./medialab models slots
+./medialab models set transcriber medium
+./medialab models reset transcriber
+./medialab run manifest.json --use-model separator=htdemucs_ft --use-model aligner=small
+```
+
+Per project: add `"tts_engine": "elevenlabs", "tts_voice": "farruh"` to a storyboard, overlay project or job manifest.
+Switching engines never mixes takes: each engine/voice has its own `audio/tts_<engine>_<voice>/` folder, and an
+unchanged scene reuses its QC'd take (no model load, no credits). Details: [MODEL_SELECTION.md](MODEL_SELECTION.md).

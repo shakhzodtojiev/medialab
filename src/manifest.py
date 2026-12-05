@@ -91,6 +91,9 @@ class JobManifest:
     thumbnail: Optional[Dict[str, Any]] = None
     speech_segments: List[SpeechSegment] = field(default_factory=list)
     subtitle_cards: List[SubtitleCard] = field(default_factory=list)
+    # Optional per-job model choice (None = active engine from env / data/config/models.json)
+    tts_engine: Optional[str] = None
+    tts_voice: Optional[str] = None
 
     @property
     def resolved_input_video(self) -> Path:
@@ -115,6 +118,10 @@ class JobManifest:
             res["layout"] = self.layout
         if self.thumbnail:
             res["thumbnail"] = self.thumbnail
+        if self.tts_engine:
+            res["tts_engine"] = self.tts_engine
+        if self.tts_voice:
+            res["tts_voice"] = self.tts_voice
         res["speech_segments"] = [s.to_dict() for s in self.speech_segments]
         res["subtitle_cards"] = [c.to_dict() for c in self.subtitle_cards]
         return res
@@ -152,6 +159,8 @@ class JobManifest:
             thumbnail=data.get("thumbnail"),
             speech_segments=speech_segments,
             subtitle_cards=subtitle_cards,
+            tts_engine=data.get("tts_engine"),
+            tts_voice=data.get("tts_voice"),
         )
 
     @classmethod

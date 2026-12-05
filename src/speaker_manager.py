@@ -15,7 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -57,6 +57,8 @@ class SpeakerProfile:
     duration: float = 0.0
     sample_rate: int = 24000
     created_at: str = ""
+    # Catalogue voices of this speaker on cloud engines, e.g. {"elevenlabs": "<voice_id>"}
+    voices: Dict[str, str] = field(default_factory=dict)
 
     @property
     def resolved_audio_path(self) -> Path:
@@ -84,6 +86,7 @@ class SpeakerProfile:
             duration=float(data.get("duration", 0.0)),
             sample_rate=int(data.get("sample_rate", 24000)),
             created_at=data.get("created_at", ""),
+            voices=dict(data.get("voices") or {}),
         )
 
 
@@ -131,7 +134,7 @@ class SpeakerManager:
                 "name": "Donolik Sari",
                 "rel_path": "data/voices/donolik_sari/reference.wav",
                 "description": "Donolik Sari kanali diktori (Luqmoni Hakim nasihatlari) - vazmin, hikmatli, falsafiy monolog ovozi",
-                "default_emotion": "calm",
+                "default_emotion": "clone",  # zero-shot: full voice + speaking-style clone
                 "default_duration": 7.60,
                 "candidate_sources": [],
             },
@@ -358,13 +361,15 @@ class SpeakerManager:
     def transcribe_prompt(
         cls,
         audio_path: str | Path,
-        model_size: str = "tiny",
+        model_size: Optional[str] = None,
         language: Optional[str] = None,
     ) -> str:
         """Transcribe reference speech via Whisper to populate prompt_text for zero-shot mode."""
         from src.transcriber import AudioTranscriber
 
-        transcriber = AudioTranscriber(model_size=model_size)
+        from src.model_settings import model_for
+
+        transcriber = AudioTranscriber(model_size=model_for("speaker_transcriber", model_size))
         try:
             segs = transcriber.transcribe(audio_path, language=language)
             return " ".join(s.source_text.strip() for s in segs if s.source_text.strip()).strip()
@@ -383,7 +388,7 @@ class SpeakerManager:
         engine: str = "navoiy",
         overwrite: bool = True,
         auto_transcribe: bool = False,
-        whisper_model: str = "tiny",
+        whisper_model: Optional[str] = None,
         language: Optional[str] = None,
     ) -> SpeakerProfile:
         """
@@ -456,7 +461,7 @@ class SpeakerManager:
         prompt_text: str = "",
         default_emotion: str = "calm",
         auto_transcribe: bool = False,
-        whisper_model: str = "tiny",
+        whisper_model: Optional[str] = None,
         language: Optional[str] = None,
     ) -> SpeakerProfile:
         """
@@ -623,8 +628,8 @@ def main():
         SpeakerManager.remove_speaker(args.speaker, delete_files=args.delete_files)
     elif args.command == "test":
         profile = SpeakerManager.get_speaker(args.speaker)
-        from src.tts import NavoiyTTSEngine
-        engine = NavoiyTTSEngine()
+        from src.tts import create_tts_engine
+        engine = create_tts_engine(speaker=profile.id)
         out_file = Path(args.out) if args.out else DATA_DIR / "audio" / f"test_{profile.id}.wav"
         print(f"Generating test speech with {profile.name} ({profile.id})...")
         engine.synthesize(

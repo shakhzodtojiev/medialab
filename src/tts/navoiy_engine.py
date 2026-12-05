@@ -11,6 +11,7 @@ import json
 import logging
 import math
 import os
+import subprocess
 import random
 import re
 import sys
@@ -252,6 +253,49 @@ def _chunk_pause_seconds(chunk_text: str, base_pause: float) -> float:
     return base_pause
 
 
+ZERO_SHOT_TAIL = " ... Ha."  # sacrificial short sentence: absorbs zero-shot early-EOS truncation
+
+
+def cut_sacrificial_tail(audio: torch.Tensor, sample_rate: int = 24000, keep_after_sec: float = 0.10) -> Tuple[torch.Tensor, bool]:
+    """Remove the sacrificial tail sentence appended in zero-shot mode.
+
+    The real sentence ends, a sentence pause follows, then the short tail. Cut inside the
+    last pause (keeping `keep_after_sec` of natural decay) so the real last word and its
+    falling cadence survive even when the model stops early. Returns (audio, cut_done).
+    """
+    wav = audio if audio.ndim == 2 else audio.unsqueeze(0)
+    x = wav.mean(dim=0).float()
+    hop = int(sample_rate * 0.01)
+    n = x.shape[-1] // hop
+    if n < 20:
+        return wav, False
+    rms = x[: n * hop].reshape(n, hop).pow(2).mean(dim=1).sqrt()
+    active = rms > max(0.006, 0.05 * float(rms.max()))
+    idx = torch.nonzero(active).flatten()
+    if idx.numel() == 0:
+        return wav, False
+    last = int(idx[-1])
+    # walk back over the tail's voiced run, then find the pause before it (>= 60 ms)
+    k = last
+    while k > 0 and active[k]:
+        k -= 1
+    tail_start = k + 1
+    gap_end = k
+    while k > 0 and not active[k]:
+        k -= 1
+    gap = gap_end - k
+    tail_len = last - tail_start + 1
+    # tail "Ha." is short (<~0.6 s); the pause before it must be a real sentence pause
+    if gap < 6 or tail_len > 60 or k <= 0:
+        return wav, False
+    cut = min(gap_end, k + 1 + int(keep_after_sec * 100)) * hop
+    out = wav[:, :cut].clone()
+    fade = min(int(sample_rate * 0.03), out.shape[-1] // 4)
+    if fade > 1:
+        out[:, -fade:] *= torch.linspace(1.0, 0.0, fade, dtype=out.dtype)
+    return out, True
+
+
 def stitch_speech_chunks(
     chunks: List[torch.Tensor],
     sample_rate: int = 24000,
@@ -352,6 +396,8 @@ class NavoiyVoice2(CosyVoice2):
         self.model = CosyVoice2Model(
             configs["llm"], configs["flow"], configs["hift"], fp16=False
         )
+        # CosyVoice2Model picks cuda/cpu by itself; inputs must follow the modules' device
+        self.model.device = self.device
 
         # 1. Load Flow model
         flow_path = base_dir / "flow.pt"
@@ -442,10 +488,31 @@ class NavoiyVoice2(CosyVoice2):
         self._speaker_feature_cache = cache
 
 
+def resolve_tts_device() -> str:
+    """TTS compute device: MEDIALAB_TTS_DEVICE (cpu|mps|cuda) or the best available one."""
+    want = os.environ.get("MEDIALAB_TTS_DEVICE", "auto").strip().lower()
+    if want in ("cpu", "mps", "cuda"):
+        return want
+    if torch.cuda.is_available():
+        return "cuda"
+    return "cpu"
+
+
 class NavoiyTTSEngine:
-    """High-level wrapper for Navoiy-TTS voice synthesis and cloning."""
+    """High-level wrapper for Navoiy-TTS voice synthesis and cloning (registered TTS engine "navoiy")."""
+
+    name = "navoiy"
+    kind = "local"
+    voice_id = None  # clones the speaker's reference WAV instead of a catalogue voice
+    variant: Optional[str] = None  # set by the registry when a non-stock checkpoint is loaded
+
+    def close(self) -> None:
+        pass
 
     QC_SEEDS = [1986, 2024, 42, 100, 777, 314, 555]
+    # Second wave, only used when no take in QC_SEEDS is fully clean (hard loanwords such as
+    # "rezektoskop"/"kateter" where the outcome depends on sampling, not on spelling).
+    QC_ESCALATION_SEEDS = [2718, 1618, 4242, 8080, 1234, 9001, 31337]
 
     def __init__(
         self,
@@ -474,9 +541,11 @@ class NavoiyTTSEngine:
         self.seed = seed
         self._set_seed(seed)
 
+        self.device = resolve_tts_device()
         self.model = NavoiyVoice2(
             base_model_dir=base_dir,
             checkpoint_path=ckpt_path,
+            device=self.device,
         )
 
     def _set_seed(self, seed: int):
@@ -573,7 +642,9 @@ class NavoiyTTSEngine:
                 sub_chunks: List[torch.Tensor] = []
                 if use_zero_shot:
                     iterator = self.model.inference_zero_shot(
-                        tts_text=chunk_text,
+                        # Sacrificial tail only after a sentence end: on a comma chunk it would
+                        # turn the rising mid-sentence cadence into a falling final one.
+                        tts_text=chunk_text.rstrip() + (ZERO_SHOT_TAIL if chunk_text.rstrip().endswith((".", "!", "?", "…")) else ""),
                         prompt_text=norm_prompt,
                         prompt_wav=resolved_wav,
                         stream=False,
@@ -592,7 +663,10 @@ class NavoiyTTSEngine:
                 for result in iterator:
                     sub_chunks.append(result["tts_speech"].detach().cpu())
                 if sub_chunks:
-                    sentence_audios.append(torch.cat(sub_chunks, dim=1))
+                    chunk_audio = torch.cat(sub_chunks, dim=1)
+                    if use_zero_shot and chunk_text.rstrip().endswith((".", "!", "?", "…")):
+                        chunk_audio, _ = cut_sacrificial_tail(chunk_audio, sample_rate=self.model.sample_rate)
+                    sentence_audios.append(chunk_audio)
 
         if not sentence_audios:
             raise RuntimeError("Navoiy model produced no audio.")
@@ -624,108 +698,301 @@ class NavoiyTTSEngine:
         use_whisper: bool = True,
         min_gap_sec: float = 0.45,
         seeds: Optional[List[int]] = None,
+        slot_sec: Optional[float] = None,
+        max_attempts: Optional[int] = None,
+        use_uzbek_asr: Optional[bool] = None,
+        target_cer: float = 0.05,
+        escalate: bool = True,
+        target_rate: Optional[float] = None,
+        rate_tolerance: float = 0.04,
+        accept_after: Optional[int] = None,
+        escalate_above: Optional[float] = None,
     ) -> Tuple[Path, List[Any], str, float]:
-        """Synthesize Uzbek speech with multi-seed Whisper & internal-silence QC retries."""
+        """Best-of-N Uzbek synthesis: every take is scored, the cleanest one is kept.
+
+        Per take: hard silence gaps (>= min_gap_sec), unnatural mid-phrase pauses not licensed
+        by punctuation, foreign-script leaks (Whisper), overflow past the scene slot, and -
+        when the Uzbek ASR model is available - CER/missing words against the script. Synthesis
+        stops early on a take that is clean on every axis; otherwise the lowest-penalty take
+        wins (never simply the last one tried). A `<name>.qc.json` report is written beside it.
+
+        Even tempo: with `target_rate` (syllables/s of actual speech; default from the
+        MEDIALAB_TARGET_SYL_RATE env var) a chosen take whose articulation rate is more than
+        `rate_tolerance` off is time-stretched (pitch-preserving) to that pace and kept only
+        if it scores no worse.
+        """
+        import json as _json
+        import shutil
+
         from src.animation.word_aligner import WordAligner
+
+        # Fewer takes (env-tunable): accept a near-clean take after `accept_after` new takes and run
+        # the 7-seed escalation wave only when the best of the first wave is clearly bad.
+        if accept_after is None:
+            accept_after = int(os.environ.get("MEDIALAB_QC_ACCEPT_AFTER", "3"))
+        if escalate_above is None:
+            escalate_above = float(os.environ.get("MEDIALAB_QC_ESCALATE_ABOVE", "4.0"))
+
+        def _good_enough(t: Dict[str, Any]) -> bool:
+            pauses = t.get("unnatural_pauses") or []
+            return (
+                not t.get("internal_gaps")
+                and not t.get("missing_words")
+                and t.get("foreign_leak") is None
+                and (t.get("overflow_sec") or 0.0) <= 0.10
+                and (t.get("cer") is None or t["cer"] <= 0.03)
+                and len(pauses) <= 1
+                and sum(d for _, d in pauses) <= 0.40
+            )
         from src.audio_mixer import AudioMixer
+        from src.uzbek_asr import DEFAULT_LOCAL_MODEL, UzbekASR, articulation_rate, find_unnatural_pauses
 
         out_file = Path(output_path)
+        try:  # flag words known to fail before spending takes on them
+            from src.tts_lexicon import warn_hard_words
+
+            warn_hard_words(text, f"{out_file.name}: ")
+        except Exception:
+            pass
         pool = list(seeds or self.QC_SEEDS)
-        candidate_seeds = ([int(seed)] if seed is not None else []) + [
-            s for s in pool if s != seed
-        ]
+        candidate_seeds = ([int(seed)] if seed is not None else []) + [s for s in pool if s != seed]
         if not candidate_seeds:
             candidate_seeds = [self.seed]
+        if max_attempts:
+            candidate_seeds = candidate_seeds[: max(1, int(max_attempts))]
+        elif escalate and seeds is None:
+            # Escalation seeds are appended; the early "clean" exit means they only run when needed
+            candidate_seeds += [s for s in self.QC_ESCALATION_SEEDS if s not in candidate_seeds]
 
-        need_synth = overwrite or not out_file.exists()
+        if use_uzbek_asr is None:
+            use_uzbek_asr = bool(
+                use_whisper
+                and os.environ.get("MEDIALAB_UZ_ASR", "1") != "0"
+                and (DEFAULT_LOCAL_MODEL / "model.safetensors").exists()
+            )
+        asr = UzbekASR() if use_uzbek_asr else None
+
         cap_text = caption_text if caption_text is not None else text
         norm_text = prepare_prosody_text(text)
-        words: List[Any] = []
-        transcript = ""
-        speech_dur = 0.0
+        takes: List[Dict[str, Any]] = []
+        clean_found = False
+        reuse_existing = (not overwrite) and out_file.exists()
+        report_path = out_file.with_suffix(".qc.json")
+        prev_takes: List[Dict[str, Any]] = []
+        prev_chosen: Tuple[Optional[int], Optional[float]] = (None, None)
+        if reuse_existing and report_path.exists():
+            # Same seed + same text = same audio: never re-render seeds an earlier run already scored
+            try:
+                prev = _json.loads(report_path.read_text(encoding="utf-8"))
+                if prev.get("text") == text:
+                    prev_chosen = (prev.get("chosen_seed"), prev.get("chosen_speed"))
+                    if prev_chosen[0] is None:
+                        # Older reports lost the seed of a re-used take: recover it from the history
+                        # entry with the same chosen penalty/transcript (seed + speed reproduce it).
+                        cands = [
+                            t for t in prev.get("takes", [])
+                            if t.get("seed") is not None
+                            and t.get("penalty") == prev.get("chosen_penalty")
+                        ]
+                        if cands:
+                            prev_chosen = (cands[0]["seed"], cands[0].get("speed"))
+                    prev_takes = [t for t in prev.get("takes", []) if t.get("seed") is not None]
+                    tried = {t.get("seed") for t in prev_takes}
+                    head, rest = candidate_seeds[:1], [s for s in candidate_seeds[1:] if s not in tried]
+                    candidate_seeds = head + rest
+            except (OSError, ValueError):
+                pass
 
-        best_score = -1
-        best_result: Optional[Tuple[List[Any], str, float]] = None
-        best_backup: Optional[Path] = None
+        def _score(cand: Path, take_seed: Optional[int], take_speed: Optional[float]) -> Dict[str, Any]:
+            raw_data, sr = sf.read(str(cand))
+            if raw_data.ndim > 1:
+                raw_data = raw_data.mean(axis=1)
+            trimmed = AudioMixer.trim_silence(raw_data, sr)
+            speech_dur = len(trimmed) / float(sr)
+            gaps = AudioMixer.find_internal_gaps(trimmed, sr, min_gap_sec=min_gap_sec)
+            odd_pauses = find_unnatural_pauses(trimmed, sr, text)
+            overflow = max(0.0, speech_dur - float(slot_sec)) if slot_sec else 0.0
+
+            t0 = round(segment_start, 3)
+            words, transcript = WordAligner.align_segment(
+                cand,
+                canonical_text=cap_text,
+                segment_start=t0,
+                segment_end=t0 + speech_dur,
+                use_whisper=use_whisper,
+            )
+            foreign_ok, foreign_msg = (True, "OK")
+            if use_whisper and transcript:
+                foreign_ok, foreign_msg = WordAligner.check_uzbek_qc(transcript, expected_text=norm_text)
+
+            cer = None
+            missing: List[str] = []
+            uz_transcript = ""
+            if asr is not None:
+                sc = asr.score(trimmed, text, sr=sr)
+                cer, missing, uz_transcript = sc.cer, sc.missing_words, sc.transcript
+                # Vanilla Whisper often writes Uzbek in Cyrillic or garbage scripts, so its
+                # "foreign script" flag is only trusted when the Uzbek ASR corroborates it
+                # (a real non-Uzbek phoneme leak shows up there as extra words / high CER).
+                from src.uzbek_asr import error_rates as _er
+
+                alien_extra = [
+                    w for w in sc.extra_words
+                    if not any(_er(m, w)[0] <= 0.34 for m in sc.missing_words)  # not a mis-hearing
+                ]
+                if not foreign_ok and cer <= target_cer and not alien_extra:
+                    foreign_ok, foreign_msg = True, f"ignored (uncorroborated): {foreign_msg}"
+
+            penalty = (
+                (cer or 0.0) * 100.0
+                + 4.0 * len(missing)
+                + 25.0 * len(gaps)
+                + 8.0 * sum(p.dur_sec / 0.3 for p in odd_pauses)
+                + (0.0 if foreign_ok else 40.0)
+                + 30.0 * overflow
+            )
+            take = {
+                "path": cand,
+                "seed": take_seed,
+                "speed": take_speed,
+                "penalty": round(penalty, 2),
+                "cer": cer,
+                "missing_words": missing,
+                "uz_transcript": uz_transcript,
+                "whisper_transcript": transcript,
+                "internal_gaps": [list(map(float, g)) for g in gaps] if gaps else [],
+                "unnatural_pauses": [[p.at_sec, p.dur_sec] for p in odd_pauses],
+                "foreign_leak": None if foreign_ok else foreign_msg,
+                "speech_dur": round(speech_dur, 3),
+                "overflow_sec": round(overflow, 3),
+                "words": words,
+            }
+            take["syl_rate"] = round(articulation_rate(trimmed, sr, text), 3)
+            take["clean"] = (
+                not gaps
+                and not odd_pauses
+                and foreign_ok
+                and overflow <= 0.10
+                and (cer is None or (cer <= target_cer and not missing))
+            )
+            return take
 
         try:
             for attempt_idx, try_seed in enumerate(candidate_seeds):
-                if need_synth or attempt_idx > 0:
+                if attempt_idx == 0 and reuse_existing:
+                    cand = out_file.with_name(out_file.stem + f".take{attempt_idx}.wav")
+                    shutil.copy2(out_file, cand)
+                    take_seed: Optional[int] = None  # existing take, seed unknown
+                else:
+                    cand = out_file.with_name(out_file.stem + f".take{attempt_idx}.wav")
                     self.synthesize(
                         text=text,
                         speaker_wav=speaker_wav,
-                        output_path=out_file,
+                        output_path=cand,
                         emotion=emotion,
                         speed=speed,
                         seed=try_seed,
                         prompt_text=prompt_text,
                     )
+                    take_seed = try_seed
 
-                raw_data, sr = sf.read(str(out_file))
-                trimmed = AudioMixer.trim_silence(raw_data, sr)
-                speech_dur = len(trimmed) / float(sr)
-                internal_gaps = AudioMixer.find_internal_gaps(
-                    trimmed, sr, min_gap_sec=min_gap_sec
-                )
-
-                t0 = round(segment_start, 3)
-                words, transcript = WordAligner.align_segment(
-                    out_file,
-                    canonical_text=cap_text,
-                    segment_start=t0,
-                    segment_end=t0 + speech_dur,
-                    use_whisper=use_whisper,
-                )
-
-                if internal_gaps:
-                    if best_score < 0:
-                        best_score = 0
-                        best_result = (words, transcript, speech_dur)
-                    print(
-                        f"[NavoiyTTS] QC retry ({out_file.name}, seed={try_seed}): "
-                        f"Abnormal internal silence gap detected: {internal_gaps}"
-                    )
-                    need_synth = True
-                    continue
-                if not use_whisper or not transcript:
-                    best_score = 2
-                    best_result = (words, transcript, speech_dur)
-                    break
-                ok, msg = WordAligner.check_uzbek_qc(transcript, expected_text=norm_text)
-                if ok:
-                    print(
-                        f"[NavoiyTTS] Whisper QC OK ({out_file.name}, seed={try_seed}): {transcript}"
-                    )
-                    best_score = 2
-                    best_result = (words, transcript, speech_dur)
-                    break
-
-                # No internal silence gap; preserve cleanest fallback in case later seeds have gaps
-                if best_score < 1:
-                    best_score = 1
-                    best_result = (words, transcript, speech_dur)
-                    if len(candidate_seeds) > attempt_idx + 1 and out_file.exists():
-                        import shutil
-
-                        best_backup = out_file.with_suffix(".qc_best.wav")
-                        shutil.copy2(out_file, best_backup)
-                print(f"[NavoiyTTS] QC retry ({out_file.name}, seed={try_seed}): {msg}")
-                need_synth = True
-            else:
+                take = _score(cand, take_seed, speed if take_seed is not None else prev_chosen[1])
+                takes.append(take)
+                clean = take["clean"]
+                gaps, odd_pauses, overflow = take["internal_gaps"], take["unnatural_pauses"], take["overflow_sec"]
+                cer, missing, foreign_ok = take["cer"], take["missing_words"], take["foreign_leak"] is None
+                penalty = take["penalty"]
                 print(
-                    f"[NavoiyTTS] QC warning ({out_file.name}): exhausted {len(candidate_seeds)} seeds; "
-                    "retaining cleanest attempt."
+                    f"[NavoiyTTS] QC take {attempt_idx} ({out_file.name}, seed={take_seed}): "
+                    f"penalty={penalty:.1f} cer={cer} missing={missing} gaps={len(gaps)} "
+                    f"odd_pauses={len(odd_pauses)} overflow={overflow:.2f}s foreign_ok={foreign_ok}"
+                    + (" -> CLEAN" if clean else "")
                 )
-                if best_score == 1 and best_backup and best_backup.exists() and best_result is not None:
-                    import shutil
+                if clean:
+                    clean_found = True
+                    break
+                # Speed: a take that is only a hair from clean (no lost words, a one-phoneme slip,
+                # at most one short extra breath) is accepted once the first wave has been tried,
+                # instead of burning the whole escalation wave on it.
+                n_new = sum(1 for t in takes if t["seed"] is not None)
+                best_so_far = min(takes, key=lambda t: t["penalty"])
+                if n_new >= accept_after and _good_enough(best_so_far):
+                    print(f"[NavoiyTTS] QC: accepting near-clean take for {out_file.name} "
+                          f"(penalty={best_so_far['penalty']}) after {n_new} takes")
+                    break
+                if (
+                    attempt_idx + 1 == len(self.QC_SEEDS)
+                    and best_so_far["penalty"] <= escalate_above
+                    and escalate and seeds is None and not max_attempts
+                ):
+                    print(f"[NavoiyTTS] QC: best penalty {best_so_far['penalty']} <= {escalate_above}: "
+                          f"skipping the escalation wave for {out_file.name}")
+                    break
 
-                    shutil.copy2(best_backup, out_file)
-                    words, transcript, speech_dur = best_result
+            best = min(takes, key=lambda t: t["penalty"])
+
+            if target_rate is None and os.environ.get("MEDIALAB_TARGET_SYL_RATE"):
+                target_rate = float(os.environ["MEDIALAB_TARGET_SYL_RATE"])
+            rate = best.get("syl_rate") or 0.0
+            if target_rate and rate > 0 and abs(rate / target_rate - 1.0) > rate_tolerance:
+                src_seed = best["seed"] if best["seed"] is not None else prev_chosen[0]
+                src_speed = float(best.get("speed") or (prev_chosen[1] if best["seed"] is None else None) or speed)
+                # Full correction first; if it hurts intelligibility, a half step still evens the pace
+                for step, frac in enumerate((1.0, 0.5)):
+                    factor = (target_rate / rate) ** frac
+                    cand = out_file.with_name(out_file.stem + f".tempo{step}.wav")
+                    # Pitch-preserving WSOLA stretch of the chosen take itself. Re-rendering with the
+                    # model's `speed` was measured to change the sampled tokens (new mispronunciations)
+                    # and to move the pace far less than asked, so the exact approved audio is reused.
+                    new_speed = src_speed * factor
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-v", "error", "-i", str(best["path"]),
+                         "-af", f"atempo={factor:.4f}", str(cand)],
+                        check=True,
+                    )
+                    tempo_take = _score(cand, src_seed, round(new_speed, 4))
+                    takes.append(tempo_take)
+                    ok = (
+                        tempo_take["penalty"] <= best["penalty"] + 1.0
+                        and abs(tempo_take["syl_rate"] / target_rate - 1.0) < abs(rate / target_rate - 1.0)
+                    )
+                    print(
+                        f"[NavoiyTTS] Tempo {out_file.name} (step {frac:g}): {rate:.2f} -> "
+                        f"{tempo_take['syl_rate']:.2f} syl/s (target {target_rate:.2f}, speed {new_speed:.3f}), "
+                        f"penalty {best['penalty']} -> {tempo_take['penalty']} -> {'KEPT' if ok else 'rejected'}"
+                    )
+                    if ok:
+                        best = tempo_take
+                        break
+
+            shutil.copy2(best["path"], out_file)
+            if not clean_found:
+                print(
+                    f"[NavoiyTTS] QC: no fully clean take for {out_file.name} after {len(takes)} attempts; "
+                    f"kept best (seed={best['seed']}, penalty={best['penalty']})."
+                )
+            report = {
+                "text": text,
+                # A re-used take keeps the seed/speed it was rendered with (needed to re-render it)
+                "chosen_seed": best["seed"] if best["seed"] is not None else prev_chosen[0],
+                "chosen_penalty": best["penalty"],
+                "chosen_speed": best.get("speed") if best["seed"] is not None else prev_chosen[1],
+                "syl_rate": best.get("syl_rate"),
+                "takes": prev_takes + [
+                    {k: v for k, v in t.items() if k not in ("path", "words")}
+                    for t in takes
+                    if not (t["seed"] is None and prev_takes)  # re-scored existing take: history already has it
+                ],
+            }
+            report_path.write_text(
+                _json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
         finally:
-            if best_backup is not None:
-                best_backup.unlink(missing_ok=True)
+            for t in takes:
+                Path(t["path"]).unlink(missing_ok=True)
 
-        return out_file, words, transcript, speech_dur
+        transcript = best["uz_transcript"] or best["whisper_transcript"]
+        return out_file, best["words"], transcript, best["speech_dur"]
 
     def generate_all_segments(
         self,
@@ -758,6 +1025,11 @@ class NavoiyTTSEngine:
                     speaker_wav=speaker_wav,
                     output_path=out_file,
                     segment_start=float(item.get("start", 0.0)),
+                    slot_sec=(
+                        float(item["end"]) - float(item["start"])
+                        if item.get("end") is not None and float(item["end"]) > float(item.get("start", 0.0))
+                        else None
+                    ),
                     emotion=seg_emotion,
                     speed=seg_speed,
                     seed=seg_seed,

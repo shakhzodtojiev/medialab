@@ -20,8 +20,9 @@ All localization and dubbing workflows must strictly adhere to the following pri
 
 ### 1.1. Strict Prohibition of `edge-tts`
 * **Status:** Permanently excised from the codebase.
-* **Rationale:** Cloud TTS engines (Microsoft Azure / Edge TTS) sound synthetic, lack authentic emotional resonance, exhibit robotic phrasing, and fail user criteria for offline sovereign AI execution.
-* **Enforced Solution:** Dubbing exclusively relies on the local **Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h studio checkpoint `emotion_600h_joint.pt`)** neural network and authentic registered human speaker profiles (`donolik_sari`, `najot_nur`, `nurli_media`).
+* **Rationale:** Microsoft Azure / Edge TTS sounds synthetic, lacks authentic emotional resonance and has no Uzbek quality control.
+* **Allowed engines (model-agnostic, see [MODEL_SELECTION.md](MODEL_SELECTION.md)):** the local **Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h studio checkpoint `emotion_600h_joint.pt`)** with registered human speaker profiles (`donolik_sari`, `najot_nur`, `nurli_media`) — the default — or the cloud engines **ElevenLabs** `eleven_v4` (native Uzbek library voices such as Rustamjon) and **VoiceLab** `lison-v2`. The engine is chosen with `medialab models use`, `--tts-engine` or a project's `tts_engine`.
+* **Same bar for every engine:** each take passes the Uzbek-ASR QC loop (CER, missing words, pauses, slot fit) and the film's one even tempo. Takes made on a free cloud plan carry no commercial rights; re-voice them on a paid plan before monetizing.
 
 ### 1.2. Subtitles Policy (Zero Burned-in Subtitles)
 * Unless explicitly instructed by the user, **no burned-in subtitles may be rendered onto the video canvas**.
@@ -30,14 +31,15 @@ All localization and dubbing workflows must strictly adhere to the following pri
 ### 1.3. Single Output Deliverable Guarantee
 * Upon completion of every dubbing job, the `data/output/` directory must contain strictly **one master video file**:
   ```text
-  data/output/video_uzbek_full.mp4
+  data/output/video.mp4
   ```
+  plus `thumbnail.jpg`, and only those alternate versions the owner explicitly chose to keep (`video_<variant>.mp4`, e.g. `video_elevenlabs.mp4`, `video_toliq_rustamjon.mp4`).
 * All intermediate render cuts, audio stems, and temporary files must be cleaned automatically.
 
 ### 1.4. Automated Video-Derived Thumbnails & Container Cover Art
 * Never require manual image sourcing: the system extracts the optimal keyframe directly from the video using intelligent contrast and brightness scoring. When a high-res approved image (`thumbnail_maxres.jpg`) is present, it serves as the primary base.
 * The master thumbnail is saved to `data/output/thumbnail.jpg` (3840x2160 4K UHD via Real-ESRGAN).
-* **Container Cover Art:** The thumbnail is embedded directly into [`data/output/video_uzbek_full.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video_uzbek_full.mp4) as official container metadata (`attached_pic`), enabling native poster frame preview in macOS Finder, Windows Explorer, Telegram, and mobile operating systems.
+* **Container Cover Art:** The thumbnail is embedded directly into [`data/output/video.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video.mp4) as official container metadata (`attached_pic`), enabling native poster frame preview in macOS Finder, Windows Explorer, Telegram, and mobile operating systems.
 
 ---
 

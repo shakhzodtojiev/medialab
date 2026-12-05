@@ -4,7 +4,10 @@ This document provides a comprehensive technical guide to the text-to-speech (TT
 
 > [!CAUTION]
 > **Strict Prohibition of Edge-TTS:**
-> In accordance with core user rules, `edge-tts` is **completely banned and purged** from this project. All voice synthesis must use offline, authentic neural models (Navoiy-TTS with human speaker profiles).
+> In accordance with core user rules, `edge-tts` is **completely banned and purged** from this project. Allowed engines are the local Navoiy-TTS (human speaker profiles) and the cloud engines ElevenLabs `eleven_v4` and VoiceLab `lison-v2`, all gated by the same Uzbek-ASR QC.
+
+> [!TIP]
+> **Choosing the engine:** speech synthesis is model-agnostic. Pick the engine, voice and model at any time with `./medialab models use <engine> [--voice ...]`, per run with `--tts-engine/--tts-voice/--tts-model`, or per project with `"tts_engine"` / `"tts_voice"`. Full guide: **[`docs/MODEL_SELECTION.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/MODEL_SELECTION.md)**. This document details the local Navoiy engine.
 
 > [!NOTE]
 > For an exhaustive, ecosystem-wide research benchmark covering all available offline Uzbek TTS models (*Navoiy-TTS, Sayro-TTS 1.7B, Silero TTS v4/v5, Meta MMS, and Piper*), see the dedicated report: **[`docs/UZBEK_TTS_MODELS_BENCHMARK.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/UZBEK_TTS_MODELS_BENCHMARK.md)**.
@@ -56,7 +59,7 @@ Without the `CosyVoice/` runtime repository and base model assets (`pretrained_m
 
 ## 2. Navoiy-TTS Engine Architecture
 
-The pipeline utilizes **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` via `src/tts/navoiy_engine.py`)** for zero-shot voice cloning and speech synthesis.
+The local engine `navoiy` is **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` in `src/tts/navoiy_engine.py`)**: zero-shot voice cloning and speech synthesis. Pipelines never construct it directly; they call `create_tts_engine()` (`src/tts/registry.py`), which returns it when `navoiy` is the selected engine. Another checkpoint can be selected with `--tts-model path/to/ckpt.pt` (takes then go to `audio/navoiy_<ckpt>/`).
 
 ### Key Capabilities
 
@@ -65,7 +68,17 @@ The pipeline utilizes **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` via `src/tts/
 * **Speaker Voice Cloning:** Zero-shot timbre transfer from reference audio clips (e.g. Najot Nur).
 * **Emotion Modulation:** 10 expressive presets (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`, etc.).
 * **Text Normalization:** `uztts.normalize` + [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_normalizer.py).
-* **Offline Operation:** 100% local, self-contained offline execution.
+* **Offline Operation:** 100% local, self-contained offline execution (cloud engines are optional alternatives).
+* **Speed:** CPU, ~30-40 s per sentence (Apple MPS measured 2-8x slower; Rule 6.7). Cloud engines take 4-7 s.
+
+### Cloud engines (summary)
+
+| Engine | Model | Voices | Credits | Auth |
+|---|---|---|---|---|
+| `elevenlabs` | `eleven_v4` (no `seed`; uses neighbour-sentence context) | rustamjon (default), farruh, abror, farrukh, mirzaev, davronbek, george | 1 / char | `elevenlabs auth login` (Keychain) |
+| `voicelab` | `lison-v2` (1.5 / char) or `lison` (1 / char) | amir (default), jasur, farruh, rustamjon | see model | `VOICELAB_API_KEY` in `.env` |
+
+Both share `CloudTTSEngine` (`src/tts/base.py`): best-of-3 takes scored by the Uzbek ASR, natural breath allowed at each inner sentence end, one even tempo, a credit budget with a reserve. Add a voice: `./medialab models add-voice <engine> <alias> <voice_id>`. A speaker profile may map engines to voices (`"voices": {"elevenlabs": "<id>"}` in `voices.json`).
 
 ---
 

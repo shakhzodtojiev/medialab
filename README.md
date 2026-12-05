@@ -27,7 +27,9 @@ An end-to-end, automated AI localization and restoration system engineered to du
 
 * **Voice Synthesis & Cloning ([`src/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts)):**
   * **Navoiy-TTS (CosyVoice2 0.5B):** 600h studio-trained model by Aisha Group supporting zero-shot speaker timbre transfer (e.g. Najot Nur, Nurli Media) and expressive emotional presets.
-  * **100% Offline & Pure Neural:** Strict prohibition of `edge-tts` — zero cloud dependencies, pure local execution.
+  * **Model-agnostic engines:** choose **Navoiy** (local, offline, free), **ElevenLabs** `eleven_v4` or **VoiceLab** `lison-v2` (cloud, native Uzbek catalogue voices) at any time: `medialab models use <engine>`, `--tts-engine` per run, or `"tts_engine"` per project. `edge-tts` stays prohibited.
+  * **One quality gate for every engine:** each take is judged by the Uzbek ASR `navai-uz/whisper-small-uzbek` (CER, missing words, odd pauses, slot fit) and held to one even tempo; takes are stored per engine/voice and reused when the text is unchanged (no re-voicing, no credits).
+  * **Every other model is a slot too:** STT, aligner, Uzbek ASR judge, Demucs separator, Real-ESRGAN upscaler and LaMa inpainter are selectable via `medialab models set <slot> <model>` / `--use-model slot=model` ([docs/MODEL_SELECTION.md](docs/MODEL_SELECTION.md)).
 
 * **Continuous Unbroken Vocal Synthesis Mode:**
   * Option to synthesize the complete monologue in a single unbroken pass, guaranteeing identical vocal timbre, natural conversational pacing, and pitch continuity across the entire video.
@@ -68,7 +70,7 @@ An end-to-end, automated AI localization and restoration system engineered to du
 
 * **Hardware Acceleration & Single Output Guarantee:**
   * Native support for Apple Silicon VideoToolbox (`h264_videotoolbox`) on macOS and NVIDIA NVENC on Linux.
-  * Guarantees strictly **one master localized video** is maintained in `data/output/` (`video_uzbek_full.mp4`).
+  * Guarantees strictly **one master localized video** is maintained in `data/output/` (`video.mp4`).
 
 ---
 
@@ -91,6 +93,7 @@ medialab/
 │   ├── API_REFERENCE.md               # Complete Python API & SDK documentation
 │   ├── CLI_AND_WORKFLOWS.md           # CLI recipes & workflow guide
 │   ├── TTS_AND_VOICE_CLONING.md       # CosyVoice analysis, benchmark & engine guide
+│   ├── MODEL_SELECTION.md             # ⭐ Choose any TTS engine / model slot at any time
 │   ├── UZBEK_TTS_MODELS_BENCHMARK.md  # Ecosystem benchmark of all offline & online TTS models
 │   ├── INSTALLATION_AND_HARDWARE.md   # macOS (Apple Silicon) & Linux/CUDA deployment
 │   └── TROUBLESHOOTING_AND_FAQ.md     # Error resolutions, inpainting & memory FAQ
@@ -112,19 +115,29 @@ medialab/
 │   ├── manifest.py                    # Structured job & translation manifest system
 │   ├── platforms.py                   # Canonical YouTube (16:9/9:16) & Instagram (9:16/4:5/1:1) specs
 │   ├── config.py                      # Central configuration & defaults
+│   ├── model_settings.py              # Model selection settings (data/config/models.json, model slots)
+│   ├── uzbek_asr.py                   # Uzbek-native ASR judge (whisper-small-uzbek) for TTS QC
+│   ├── tts_lexicon.py                 # Hard-word lexicon learned from QC reports (check / update)
+│   ├── visual_qa.py                   # Full-frame visual QA (foreign-text leak audit)
 │   ├── cli.py                         # Unified Medialab CLI entrypoint & argument parser
 │   ├── pipeline.py                    # Multi-video orchestrator with Whisper QC
 │   ├── animation/                     # 2D animation, 9 UI/UX designs, semantic objects, SFX packs, video overlay & Remotion bridge
-│   └── tts/                           # Dedicated TTS models & engines package
-│       ├── __init__.py                # Package exports
-│       └── navoiy_engine.py           # CosyVoice2 / Navoiy-TTS voice cloner + multi-seed QC
+│   └── tts/                           # Pluggable TTS engines package
+│       ├── __init__.py                # Package exports (create_tts_engine, engines)
+│       ├── registry.py                # Engine registry: resolve engine/voice/model, takes folders
+│       ├── base.py                    # TTSBackend contract + CloudTTSEngine shared QC loop
+│       ├── navoiy_engine.py           # Local CosyVoice2 / Navoiy-TTS voice cloner + multi-seed QC
+│       ├── elevenlabs_engine.py       # ElevenLabs eleven_v4 (CLI, Keychain sign-in)
+│       └── voicelab_engine.py         # VoiceLab.uz lison / lison-v2 (VOICELAB_API_KEY in .env)
 ├── studio/                            # React + Remotion studio (16:9, 9:16, 4:5, 1:1 compositions + covers)
 ├── templates/                         # Reusable manifest, UI/UX design & SFX templates
 │   ├── designs/                       # 9 starter storyboards + 16:9 / 9:16 preview MP4/JPG assets
 │   └── sfx/                           # 7 SFX templates, catalog.json & core_pack/ (14 48kHz stereo WAVs)
 ├── data/                              # Media assets & runtime workspaces (kept clean between jobs)
 │   ├── input/                         # Source video files
-│   ├── output/                        # Final single master exports (video_uzbek_full.mp4, thumbnail.jpg)
+│   ├── output/                        # Final single master exports (video.mp4, thumbnail.jpg)
+│   ├── config/models.json             # Your model choices (only what you changed; no secrets)
+│   ├── lexicon/                       # Uzbek TTS hard-word lexicon (fail rates + rewording tips)
 │   ├── voices/                        # 3 studio cloned voice profiles (donolik_sari, najot_nur, nurli_media)
 │   │   ├── voices.json                # Master voice profile registry
 │   │   ├── donolik_sari/reference.wav # Default voice reference (7.60s, 24kHz)
@@ -202,7 +215,7 @@ Medialab is a complete, automated software tool designed to translate and dub **
 # Step 3: Run full dubbing & localization
 ./medialab run data/jobs/my_new_video/manifest.json
 ```
-Master output is guaranteed at: `data/output/video_uzbek_full.mp4`.
+Master output is guaranteed at: `data/output/video.mp4`.
 
 ---
 
@@ -232,6 +245,23 @@ Master output is guaranteed at: `data/output/video_uzbek_full.mp4`.
 | `voices` | `./medialab voices list` | List, add, extract from video, set default, or test studio voice profiles. |
 | `probe` | `./medialab probe <video>` | Probe resolution, aspect ratio, frame rate, audio sample rate, and subtitle layout. |
 | `transcribe`| `./medialab transcribe <media>` | Transcribe foreign speech with Whisper (`tiny`, `base`, `small`). |
+| `models` | `./medialab models` | Choose the TTS engine/voice/model (`use`, `voices`, `add-voice`, `test`) and every other model slot (`slots`, `set`, `reset`). |
+
+Global flags for any command: `--tts-engine`, `--tts-voice`, `--tts-model`, `--use-model slot=model`.
+
+### Model Selection: any TTS model, any time (`./medialab models`)
+
+```bash
+./medialab models                                  # engines: navoiy (local) | elevenlabs | voicelab
+./medialab models use elevenlabs --voice rustamjon # new default (data/config/models.json)
+./medialab animate storyboard.json --tts-engine voicelab --tts-voice amir   # one run only
+./medialab models test --engine elevenlabs --voice farruh --text "Salom!"
+./medialab models set transcriber medium         # any other model slot (STT, aligner, separator, upscaler...)
+./medialab run manifest.json --use-model separator=htdemucs_ft   # one run only
+```
+
+Every engine goes through the same Uzbek-ASR quality loop; takes are kept per engine and voice.
+Projects can pin a model with `"tts_engine"` / `"tts_voice"`. See [docs/MODEL_SELECTION.md](docs/MODEL_SELECTION.md).
 
 ### Multi-Speaker Voice Cloning & Registration (`./medialab voices`)
 
@@ -270,9 +300,17 @@ Master output is guaranteed at: `data/output/video_uzbek_full.mp4`.
 
 ---
 
-### 2. Voice Synthesis & Cloning: Navoiy-TTS (CosyVoice2 0.5B)
+### 2. Voice Synthesis: pluggable engines
 
-The project utilizes Aisha Group's Navoiy-TTS checkpoint built upon CosyVoice2:
+| Engine | Kind | Strength | Cost |
+| :--- | :--- | :--- | :--- |
+| `navoiy` (default) | local | clones your own voice profiles, offline | free, ~30-40 s/sentence on CPU |
+| `elevenlabs` | cloud | fast (4-7 s/sentence), native Uzbek library voices (e.g. Rustamjon) | 1 credit/char (Starter: 30k/month) |
+| `voicelab` | cloud | Uzbek-first voices (Amir, Jasur ...) | 1.5 credits/char on `lison-v2` |
+
+Cloud takes made on a free plan carry no commercial rights: re-voice them on a paid plan before monetizing.
+
+The local engine uses Aisha Group's Navoiy-TTS checkpoint built upon CosyVoice2:
 * **Authentic Native Uzbek:** Trained on 600 hours of studio-recorded Uzbek speech.
 * **Zero-Shot Voice Cloning:** Clones speaker timbre, tone, and pacing from reference audio samples (e.g. Najot Nur).
 * **Emotion Modulation:** Supports rich presets (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`).
@@ -302,6 +340,7 @@ The project includes automated unit and studio contract tests across Python engi
 * [Hardware Setup, Apple Silicon & Deployment](docs/INSTALLATION_AND_HARDWARE.md)
 * [Troubleshooting, Inpainting & Memory FAQ](docs/TROUBLESHOOTING_AND_FAQ.md)
 * [TTS Engines, CosyVoice & Voice Cloning Deep Dive](docs/TTS_AND_VOICE_CLONING.md)
+* [Model Selection: any TTS engine / model slot at any time](docs/MODEL_SELECTION.md)
 * [Uzbek TTS Ecosystem & Offline Models Benchmark](docs/UZBEK_TTS_MODELS_BENCHMARK.md)
 
 ---

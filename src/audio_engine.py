@@ -19,28 +19,38 @@ from src.audio_mixer import AudioMixer
 from src.manifest import SpeechSegment
 from src.speaker_manager import SpeakerManager, SpeakerProfile
 from src.transcriber import AudioTranscriber
-from src.tts import NavoiyTTSEngine
+from src.tts import create_tts_engine, engine_label
 from src.vocal_separator import VocalSeparator
 
 
 class AudioEngine:
     """Comprehensive neural and broadcast audio processing engine."""
 
-    _cached_tts_engine: Optional[NavoiyTTSEngine] = None
+    _cached_tts_engine: Any = None
+    _cached_tts_key: Optional[str] = None
 
     @classmethod
-    def get_tts_engine(cls) -> NavoiyTTSEngine:
-        """Return a cached NavoiyTTSEngine instance to avoid reloading ~2 GB weights."""
-        if cls._cached_tts_engine is None:
-            cls._cached_tts_engine = NavoiyTTSEngine()
+    def get_tts_engine(cls, engine: Optional[str] = None, voice: Optional[str] = None,
+                       speaker: Optional[str] = None) -> Any:
+        """Return the selected TTS engine (any registered model), cached per engine+voice so a
+        local model's ~2 GB weights are loaded once."""
+        from src.tts.registry import get_spec, resolve_engine_name, resolve_voice
+
+        name = resolve_engine_name(engine)
+        vid = resolve_voice(name, voice, speaker=speaker) if get_spec(name).kind == "cloud" else None
+        key = f"{name}:{vid or ''}"
+        if cls._cached_tts_engine is None or cls._cached_tts_key != key:
+            cls._cached_tts_engine = create_tts_engine(name, voice=vid, speaker=speaker)
+            cls._cached_tts_key = key
         return cls._cached_tts_engine
 
     @classmethod
     def unload_tts_engine(cls) -> None:
-        """Release cached Navoiy-TTS model weights from memory."""
+        """Release the cached TTS engine (and a local model's weights) from memory."""
         import gc
 
         cls._cached_tts_engine = None
+        cls._cached_tts_key = None
         gc.collect()
 
     @staticmethod
@@ -58,7 +68,7 @@ class AudioEngine:
     @staticmethod
     def transcribe(
         media_path: str | Path,
-        model_size: str = "tiny",
+        model_size: Optional[str] = None,
         language: Optional[str] = None,
     ) -> List[SpeechSegment]:
         """
@@ -76,9 +86,12 @@ class AudioEngine:
         speed: float = 1.0,
         seed: int = 1986,
         qc_check: bool = False,
+        engine: Optional[str] = None,
+        voice: Optional[str] = None,
     ) -> Path:
         """
-        Synthesizes authentic native Uzbek speech via Navoiy-TTS (CosyVoice2 0.5B).
+        Synthesizes native Uzbek speech with the selected TTS engine (`engine`: navoiy |
+        elevenlabs | voicelab | ...; None = active engine from env / data/config/models.json).
         """
         speaker_profile = SpeakerManager.get_speaker(speaker)
         ref_wav = speaker_profile.resolved_audio_path
@@ -89,7 +102,8 @@ class AudioEngine:
             out_file = Path(output_path)
         out_file.parent.mkdir(parents=True, exist_ok=True)
 
-        cloner = AudioEngine.get_tts_engine()
+        cloner = AudioEngine.get_tts_engine(engine, voice, speaker=speaker_profile.id)
+        print(f"[AudioEngine] TTS engine: {engine_label(cloner)}")
         if qc_check:
             cloner.synthesize_with_qc(
                 text=text,

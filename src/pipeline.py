@@ -35,7 +35,7 @@ from src.manifest import JobManifest
 from src.media_utils import release_torch_memory
 from src.speaker_manager import SpeakerManager
 from src.subtitle_cards import SubtitleCardRenderer
-from src.tts import NavoiyTTSEngine
+from src.tts import create_tts_engine, engine_label, takes_dirname
 from src.video_analyzer import VideoAnalyzer
 from src.video_builder import VideoBuilder
 from src.vocal_separator import VocalSeparator
@@ -103,6 +103,8 @@ def run_pipeline(
     job_dir: Optional[Path | str] = None,
     resolution: Optional[str] = None,
     qc_check: bool = True,
+    tts_engine: Optional[str] = None,
+    tts_voice: Optional[str] = None,
 ) -> Path:
     """
     Executes the end-to-end video localization pipeline:
@@ -192,7 +194,7 @@ def run_pipeline(
         work_navoiy_dir = NAVOIY_DIR
         work_mixed_dir = MIXED_DIR
         work_subtitles_dir = SUBTITLES_DIR
-        out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
+        out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video.mp4")
         clean_target = DEFAULT_CLEAN_VIDEO
     else:
         j_dir = Path(job_dir) if job_dir else (ROOT_DIR / "data" / "jobs" / input_video.stem)
@@ -200,7 +202,7 @@ def run_pipeline(
         work_navoiy_dir = j_dir / "audio" / "navoiy"
         work_mixed_dir = j_dir / "audio" / "mixed"
         work_subtitles_dir = j_dir / "subtitle_cards"
-        out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
+        out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video.mp4")
         clean_target = j_dir / f"{input_video.stem}_clean.mp4"
 
     for d in [work_stems_dir, work_navoiy_dir, work_mixed_dir, work_subtitles_dir, out_master.parent]:
@@ -278,8 +280,16 @@ def run_pipeline(
         segments_to_synthesize = SCRIPT_SEGMENTS
     else:
         raise ValueError(f"Manifest '{manifest.name}' contains no speech_segments.")
-    print(f"\n[Step 2/6] Synthesizing {len(segments_to_synthesize)} speech segments using Navoiy-TTS ({active_ref.name})...")
-    cloner = NavoiyTTSEngine()
+    cloner = create_tts_engine(
+        tts_engine, voice=tts_voice, speaker=speaker or manifest.speaker,
+        project_engine=manifest.tts_engine, project_voice=manifest.tts_voice,
+    )
+    if takes_dirname(cloner) != "navoiy":
+        # Each engine/voice (or Navoiy checkpoint) keeps its own takes folder: models never mix takes.
+        work_navoiy_dir = work_navoiy_dir.parent / takes_dirname(cloner)
+        work_navoiy_dir.mkdir(parents=True, exist_ok=True)
+    print(f"\n[Step 2/6] Synthesizing {len(segments_to_synthesize)} speech segments with TTS engine "
+          f"'{engine_label(cloner)}' ({active_ref.name if cloner.name == 'navoiy' else 'catalogue voice'})...")
     try:
         timed_segments = cloner.generate_all_segments(
             segments_to_synthesize,

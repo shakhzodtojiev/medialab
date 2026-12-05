@@ -551,8 +551,11 @@ def precache_design_tts(
     from src.speaker_manager import SpeakerManager
     from src.uzbek_normalizer import UzbekNormalizer
 
+    from src.animation.remotion_bridge import active_tts_label
+
     ids = list(design_ids) if design_ids else list(DESIGN_TEMPLATES.keys())
     TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tts_label = active_tts_label()
     missing = []
     for did in ids:
         proj = build_starter_project(design_name=did, project_name=f"_precache_{did}")
@@ -561,7 +564,7 @@ def precache_design_tts(
             clean_text = UzbekNormalizer.normalize(sc.narration)
             cap_text = str(sc.visual.get("caption_text") or sc.narration)
             key = RemotionStudioBridge._tts_cache_key(
-                clean_text, cap_text, proj.speaker, sc.emotion, sc.speed, sc.seed
+                clean_text, cap_text, proj.speaker, sc.emotion, sc.speed, sc.seed, tts_label
             )
             c_wav = TTS_CACHE_DIR / f"{key}.wav"
             c_meta = TTS_CACHE_DIR / f"{key}.json"

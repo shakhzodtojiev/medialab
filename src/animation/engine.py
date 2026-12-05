@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gc
 import json
+import os
 import subprocess
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
@@ -95,6 +96,9 @@ class AnimationProject:
     resolution: str = "1080p"
     transition_sec: float = 0.35
     scenes: List[AnimationScene] = field(default_factory=list)
+    # Optional per-project model choice (None = active engine from env / data/config/models.json)
+    tts_engine: Optional[str] = None
+    tts_voice: Optional[str] = None
 
     def save(self, path: str | Path) -> Path:
         p = Path(path)
@@ -109,6 +113,10 @@ class AnimationProject:
             "transition_sec": self.transition_sec,
             "scenes": [s.to_dict() for s in self.scenes],
         }
+        if self.tts_engine:
+            payload["tts_engine"] = self.tts_engine
+        if self.tts_voice:
+            payload["tts_voice"] = self.tts_voice
         with open(p, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
         return p
@@ -126,6 +134,8 @@ class AnimationProject:
             resolution=data.get("resolution", "1080p"),
             transition_sec=float(data.get("transition_sec", 0.35)),
             scenes=[AnimationScene.from_dict(s) for s in data.get("scenes", [])],
+            tts_engine=data.get("tts_engine"),
+            tts_voice=data.get("tts_voice"),
         )
 
 
@@ -219,16 +229,35 @@ class AnimationEngine:
         bg_volume: float = 0.24,
         vocal_volume: float = 1.55,
         use_whisper: bool = True,
+        reuse_voiced: bool = True,
+        tts: Any = None,
+        tts_voice: Optional[str] = None,
     ) -> Tuple[Path, float]:
         """
         Synthesizes Uzbek narration for each scene (with Whisper QC if use_tts=True),
+        with any registered TTS engine: `tts` is an engine name, an engine instance, or None for
+        the project's `tts_engine` / the active engine (env MEDIALAB_TTS_ENGINE, models.json).
+        Takes live in audio/navoiy (Navoiy) or audio/tts_<engine>_<voice>, so switching models
+        never mixes takes; a take is reused only if the same engine+voice made it from this text.
+        reusing a scene's QC'd take as is when its text has not changed (`reuse_voiced`), so a
+        visual-only change re-renders in minutes without loading the TTS model.
         aligns scene timings directly to spoken duration, generates ambient score, and mixes EBU R128 audio.
         Returns (master_audio_path, total_duration_sec).
         """
         from src.animation.word_aligner import WordAligner
 
+        from src.tts.base import take_matches
+        from src.tts.registry import create_tts_engine, resolve_identity, takes_dirname
+
+        # Resolve the engine without loading it (local models are loaded only if a take is missing).
+        engine_obj: Any = None if (tts is None or isinstance(tts, str)) else tts
+        ident = engine_obj if engine_obj is not None else resolve_identity(
+            tts, tts_voice, project_engine=project.tts_engine, project_voice=project.tts_voice, speaker=project.speaker)
+        engine_name = getattr(ident, "name", None) or "navoiy"
+        engine_voice = getattr(ident, "voice_id", None)
+
         audio_dir = job_dir / "audio"
-        navoiy_dir = audio_dir / "navoiy"
+        navoiy_dir = audio_dir / takes_dirname(ident)
         mixed_dir = audio_dir / "mixed"
         navoiy_dir.mkdir(parents=True, exist_ok=True)
         mixed_dir.mkdir(parents=True, exist_ok=True)
@@ -237,12 +266,17 @@ class AnimationEngine:
         ref_wav = None
         ref_prompt_text = None
         if use_tts:
-            from src.tts import NavoiyTTSEngine
-
             speaker_prof = SpeakerManager.get_speaker(project.speaker)
             ref_wav = speaker_prof.resolved_audio_path
             ref_prompt_text = speaker_prof.prompt_text
-            cloner = NavoiyTTSEngine()
+
+        def _voiced_take(seg_wav: Path, text: str) -> Optional[float]:
+            """Duration of an existing QC'd take of exactly this text, else None."""
+            if force_resynth or not reuse_voiced or not seg_wav.exists():
+                return None
+            if not take_matches(seg_wav.with_suffix(".qc.json"), text, engine_name, engine_voice):
+                return None
+            return float(sf.info(str(seg_wav)).duration)
 
         cursor = 0.35  # Brief visual intro breath before first word
         timed_segments: List[Tuple[float, float, Path]] = []
@@ -252,8 +286,17 @@ class AnimationEngine:
                 seg_wav = navoiy_dir / f"scene_{idx:02d}_{scene.id}.wav"
                 clean_text = UzbekNormalizer.normalize(scene.narration)
 
-                if use_tts:
-                    assert cloner is not None and ref_wav is not None
+                reused = _voiced_take(seg_wav, clean_text) if use_tts else None
+                if reused is not None:
+                    speech_dur = reused
+                    print(f"[AnimationEngine] Reusing voiced take {seg_wav.name} ({speech_dur:.2f}s)")
+                elif use_tts:
+                    if cloner is None:
+                        cloner = engine_obj if engine_obj is not None else create_tts_engine(
+                            engine_name, voice=tts_voice, speaker=project.speaker,
+                            project_engine=project.tts_engine, project_voice=project.tts_voice)
+                        print(f"[AnimationEngine] TTS engine: {engine_name}" + (f" (voice {engine_voice})" if engine_voice else ""))
+                    assert ref_wav is not None
                     _, _, _, speech_dur = cloner.synthesize_with_qc(
                         text=clean_text,
                         speaker_wav=ref_wav,
@@ -335,6 +378,11 @@ class AnimationEngine:
     ) -> Path:
         """Streams rendered RGB24 frames directly to FFmpeg and muxes mastered audio."""
         res_name = resolution or project.resolution
+        if os.environ.get("MEDIALAB_DRAFT") == "1":
+            # Fast preview: same timeline and layout (everything scales with the canvas), 1080p
+            res_name = "1080p" if cls.resolve_dimensions(res_name)[0] >= cls.resolve_dimensions(res_name)[1] else "reels"
+            video_bitrate = video_bitrate or "8000k"
+            print("[AnimationEngine] DRAFT mode: rendering a 1080p preview")
         width, height = cls.resolve_dimensions(res_name)
         fps = max(1, int(project.fps))
         total_frames = max(1, int(round(total_duration * fps)))
@@ -438,6 +486,8 @@ class AnimationEngine:
         use_tts: bool = True,
         force_resynth: bool = False,
         design: Optional[str] = None,
+        tts: Optional[str] = None,
+        tts_voice: Optional[str] = None,
     ) -> Path:
         """End-to-end animated explainer pipeline: TTS + score + render + cover art."""
         from src.animation.designs import resolve_theme_name
@@ -453,9 +503,11 @@ class AnimationEngine:
             job_dir=job_dir,
             use_tts=use_tts,
             force_resynth=force_resynth,
+            tts=tts,
+            tts_voice=tts_voice,
         )
 
-        out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
+        out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video.mp4")
         if thumbnail_path is not None:
             out_thumb = Path(thumbnail_path)
         elif out_video.resolve().parent == OUTPUT_DIR.resolve():

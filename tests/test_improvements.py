@@ -80,11 +80,14 @@ class TestMedialabImprovements(unittest.TestCase):
     def test_audio_engine_tts_caching(self):
         AudioEngine.unload_tts_engine()
         mock_engine = MagicMock()
-        with patch("src.audio_engine.NavoiyTTSEngine", return_value=mock_engine) as cls_mock:
+        with patch.dict("os.environ", {"MEDIALAB_TTS_ENGINE": "navoiy"}), \
+             patch("src.audio_engine.create_tts_engine", return_value=mock_engine) as factory:
             e1 = AudioEngine.get_tts_engine()
             e2 = AudioEngine.get_tts_engine()
             self.assertIs(e1, e2)
-            self.assertEqual(cls_mock.call_count, 1)
+            self.assertEqual(factory.call_count, 1)  # weights loaded once
+            AudioEngine.get_tts_engine("elevenlabs")  # switching model builds the other engine
+            self.assertEqual(factory.call_count, 2)
         AudioEngine.unload_tts_engine()
 
     def test_speaker_manager_preserves_custom_default_and_prompt_text(self):
@@ -218,6 +221,7 @@ class TestMedialabImprovements(unittest.TestCase):
                     output_path=out_wav,
                     seed=1986,
                     seeds=[1986, 2024, 42],
+                    use_uzbek_asr=False,
                 )
             self.assertEqual(seeds_seen, [1986, 2024, 42])
             self.assertEqual(transcript, "Salom dunyo")
@@ -270,6 +274,7 @@ class TestMedialabImprovements(unittest.TestCase):
                 return [(0.1, 0.9, seg_p)]
 
             mock_tts.generate_all_segments.side_effect = fake_gen_all
+            mock_tts.name = "navoiy"  # engine chosen through the registry (create_tts_engine)
 
             def fake_sep(src, out_dir):
                 nv = Path(out_dir) / "no_vocals.wav"
@@ -281,7 +286,7 @@ class TestMedialabImprovements(unittest.TestCase):
             with patch("src.pipeline.AIWatermarkRemover", return_value=mock_remover) as rem_cls, \
                  patch("src.pipeline.VocalSeparator.separate", side_effect=fake_sep), \
                  patch("src.pipeline.VocalSeparator.extract_reference_clip"), \
-                 patch("src.pipeline.NavoiyTTSEngine", return_value=mock_tts), \
+                 patch("src.pipeline.create_tts_engine", return_value=mock_tts), \
                  patch("src.pipeline.WordAligner.unload") as unload_mock, \
                  patch("src.pipeline.VideoBuilder.build_dubbed", side_effect=lambda v, a, o, **kw: Path(o).write_bytes(b"mp4") or Path(o)), \
                  patch.object(ThumbnailGenerator, "render_uzbek_thumbnail", side_effect=lambda **kw: Path(kw["output_path"]).write_bytes(b"jpg") or Path(kw["output_path"])), \
@@ -482,7 +487,7 @@ class TestMedialabImprovements(unittest.TestCase):
                 mock_spk.resolved_audio_path = tmp / "ref.wav"
                 mock_spk.prompt_text = ""
 
-                with patch("src.tts.NavoiyTTSEngine", return_value=mock_tts), \
+                with patch("src.tts.registry.create_tts_engine", return_value=mock_tts), \
                      patch("src.animation.remotion_bridge.SpeakerManager.get_speaker", return_value=mock_spk):
                     _, payload = RemotionStudioBridge.prepare_timeline(
                         proj,

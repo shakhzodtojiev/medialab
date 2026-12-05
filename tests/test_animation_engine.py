@@ -95,8 +95,25 @@ class TestAnimationEngine(unittest.TestCase):
                 "title": "Mantiq",
                 "subtitle": "Yakun",
                 "takeaways": ["Ilm", "Kelajak"],
+                "takeaway_icons": ["shield_check", "calendar"],
+            },
+            "illustrated": {
+                "badge": "ANATOMIYA",
+                "heading": "Prostata",
+                "art": {"name": "anatomy", "growth_from": 0.0, "growth": 1.0, "labels": {"bladder": "Qovuq"}},
+                "bullets": [
+                    {"icon": "weak_stream", "title": "Sust oqim", "desc": "Zaif", "at": 0.2},
+                    {"icon": "moon_night", "title": "Tunda", "at": 0.5},
+                ],
             },
         }
+        # pictogram paths of the card scenes
+        sample_visuals["grid"]["items"][0]["icon"] = "pills"
+        sample_visuals["flowchart"]["nodes"][0]["icon"] = "lab_tubes"
+        sample_visuals["timeline"]["milestones"][0]["icon"] = "catheter"
+        sample_visuals["stat_chart"]["bars"][0].update(icon="drip", at=0.3)
+        sample_visuals["comparison"]["right"]["art"] = {"name": "prostate_section", "mode": "holep"}
+        sample_visuals["comparison"]["right"]["facts"] = [{"icon": "less_blood", "text": "Kam qon"}]
 
         self.assertEqual(set(sample_visuals.keys()), set(SCENE_RENDERERS.keys()))
         for res_name, expected_size in [("720p", (1280, 720)), ("reels", (1080, 1920))]:

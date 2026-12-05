@@ -9,6 +9,72 @@ from src.media_utils import run_checked
 class AudioMixer:
     """Assembles synchronized vocal tracks and mixes them with background music."""
 
+    VOCAL_MASTERING_CHAIN = (
+        "highpass=f=75,"
+        "equalizer=f=220:t=q:w=1.1:g=2.2,"
+        "equalizer=f=480:t=q:w=1.4:g=-2.2,"
+        "equalizer=f=3400:t=q:w=0.9:g=1.6,"
+        "deesser=i=0.22:m=0.45:f=0.5:s=o,"
+        "equalizer=f=10500:t=h:w=1.0:g=1.4,"
+        "acompressor=threshold=-19dB:ratio=2.6:attack=14:release=135:makeup=2.3dB,"
+        "alimiter=limit=-0.8dB:attack=3:release=40:asc=1"
+    )
+    TARGET_LUFS = -14.0
+    TARGET_TP = -1.0
+
+    @staticmethod
+    def _measure_loudness(path: Path) -> dict:
+        """First loudnorm pass: integrated loudness / true peak / LRA / threshold as JSON."""
+        import json
+        import subprocess
+
+        res = subprocess.run(
+            [
+                "ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
+                "-af", f"loudnorm=I={AudioMixer.TARGET_LUFS}:TP={AudioMixer.TARGET_TP}:LRA=11:print_format=json",
+                "-f", "null", "-",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        blob = res.stderr[res.stderr.rfind("{") : res.stderr.rfind("}") + 1]
+        return json.loads(blob)
+
+    @staticmethod
+    def two_pass_loudnorm(src: Path, dst: Path, post_filters: str = "") -> Path:
+        """EBU R128 to -14 LUFS with a single static gain (linear mode): no pumping/breathing.
+
+        One-pass loudnorm runs in dynamic mode and rides the gain continuously, which audibly
+        swells room tone in pauses and dips words after loud music hits.
+        """
+        m = AudioMixer._measure_loudness(src)
+        try:
+            silent = not math.isfinite(float(m["input_i"])) or float(m["input_i"]) < -69.0
+        except (TypeError, ValueError):
+            silent = True
+        if silent:  # nothing to normalize (silent/near-silent render): pass through unchanged
+            run_checked(
+                ["ffmpeg", "-y", "-hide_banner", "-i", str(src), "-af",
+                 f"aresample=48000{post_filters},aformat=sample_rates=48000:channel_layouts=stereo",
+                 "-c:a", "pcm_s24le", str(dst)],
+                label="AudioMixer.two_pass_loudnorm",
+            )
+            return dst
+        lra =max(11.0, float(m["input_lra"]) + 1.0)  # loudnorm falls back to dynamic if LRA > target
+        flt = (
+            f"loudnorm=I={AudioMixer.TARGET_LUFS}:TP={AudioMixer.TARGET_TP}:LRA={lra:.1f}"
+            f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+            f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+            ",aresample=48000"
+            f"{post_filters},aformat=sample_rates=48000:channel_layouts=stereo"
+        )
+        run_checked(
+            ["ffmpeg", "-y", "-hide_banner", "-i", str(src), "-af", flt, "-c:a", "pcm_s24le", str(dst)],
+            label="AudioMixer.two_pass_loudnorm",
+        )
+        return dst
+
     @staticmethod
     def _rms_active_blocks(audio_data: np.ndarray, sr: int, thresh: float = 0.010) -> tuple:
         """Compute active non-silent speech intervals [(start_sec, end_sec, dur_sec)] via vectorized RMS."""
@@ -332,21 +398,10 @@ class AudioMixer:
         # 4. Balanced Presence at 3400Hz (+1.6dB, wide Q) -> crisp consonants without synthetic bite
         # 5. Native FFmpeg De-Esser -> smooths sharp AI sibilants ("s/sh/ch")
         # 6. Air & Brilliance at 10500Hz (+1.4dB) -> natural open condenser air
-        # 7. Mild analog harmonic warmth -> subtle 2nd/3rd harmonics without vocoder buzz
-        # 8. Subtle studio close-mic early-reflection air -> avoids sterile vacuum boxiness
-        # 9. Natural optical compressor + True-peak limiter (-0.8 dBTP)
-        vocal_mastering = (
-            "highpass=f=75,"
-            "equalizer=f=220:t=q:w=1.1:g=2.2,"
-            "equalizer=f=480:t=q:w=1.4:g=-2.2,"
-            "equalizer=f=3400:t=q:w=0.9:g=1.6,"
-            "deesser=i=0.22:m=0.45:f=0.5:s=o,"
-            "equalizer=f=10500:t=h:w=1.0:g=1.4,"
-            "aexciter=level_in=1:level_out=1:amount=0.45:drive=1.15:freq=3200:ceil=12500,"
-            "aecho=0.88:0.90:14|29:0.045|0.022,"
-            "acompressor=threshold=-19dB:ratio=2.6:attack=14:release=135:makeup=2.3dB,"
-            "alimiter=limit=-0.8dB:attack=3:release=40:asc=1"
-        )
+        # 7. Natural optical compressor + True-peak limiter (-0.8 dBTP)
+        # Deliberately NO aexciter (synthetic harmonics amplify vocoder buzz on TTS) and NO
+        # short aecho (14/29 ms reflections comb-filter the voice -> metallic/phasey timbre).
+        vocal_mastering = AudioMixer.VOCAL_MASTERING_CHAIN
 
         # Probe vocal duration to ensure music covers the full speech and fades gracefully
         v_info = sf.info(str(vocal_track_path))
@@ -373,9 +428,7 @@ class AudioMixer:
                 f"[bg_ducked]volume={bg_volume}[bg];"
                 f"[2:a]atrim=0:{mix_dur:.4f},volume={sfx_volume}[sfx];"
                 f"[bg][vox_mix][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
-                f"alimiter=limit=-0.8dB:attack=2:release=40:asc=1,"
-                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0{post_trim},"
-                f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
+                f"alimiter=limit=-0.8dB:attack=2:release=40:asc=1[out]"
             )
         else:
             mix_filter = (
@@ -383,17 +436,21 @@ class AudioMixer:
                 f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{mix_dur:.4f},afade=t=out:st={fade_start:.4f}:d={fade_dur}[bg_looped];"
                 f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
                 f"[bg_ducked]volume={bg_volume}[bg];"
-                f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:weights=1 1,"
-                f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0{post_trim},"
-                f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
+                f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0,volume=0.5,"  # == old weights=1 1 averaging
+                f"alimiter=limit=-0.8dB:attack=2:release=40:asc=1[out]"
             )
 
+        pre = out.with_name(out.stem + ".premaster.wav")
         cmd.extend([
             "-filter_complex", mix_filter,
             "-map", "[out]",
-            "-c:a", "pcm_s16le",
-            str(out)
+            "-c:a", "pcm_f32le",
+            str(pre)
         ])
         print(f"[AudioMixer] Mixing background score and mastered vocals into: {out}")
-        run_checked(cmd, label="AudioMixer.mix")
+        try:
+            run_checked(cmd, label="AudioMixer.mix")
+            AudioMixer.two_pass_loudnorm(pre, out, post_filters=post_trim)
+        finally:
+            pre.unlink(missing_ok=True)
         return out

@@ -11,7 +11,8 @@
       "engine": "navoiy",
       "duration": 6.9,
       "sample_rate": 24000,
-      "created_at": "2026-10-28T05:10:34.310498"
+      "created_at": "2026-10-28T05:10:34.310498",
+      "voices": {}
     },
     "nurli_media": {
       "id": "nurli_media",
@@ -23,7 +24,8 @@
       "engine": "navoiy",
       "duration": 6.93,
       "sample_rate": 24000,
-      "created_at": "2026-10-30T17:20:35.623055"
+      "created_at": "2026-10-30T17:20:35.623055",
+      "voices": {}
     },
     "donolik_sari": {
       "id": "donolik_sari",
@@ -31,11 +33,12 @@
       "audio_path": "data/voices/donolik_sari/reference.wav",
       "description": "Donolik Sari kanali diktori (Luqmoni Hakim nasihatlari) - vazmin, hikmatli, falsafiy monolog ovozi",
       "prompt_text": "Chunki u sening ezgu amallaringni olov o'tinni yegandek yeb bitiradi.",
-      "default_emotion": "calm",
+      "default_emotion": "clone",
       "engine": "navoiy",
       "duration": 7.6,
       "sample_rate": 24000,
-      "created_at": "2026-10-30T18:11:22.666924"
+      "created_at": "2026-10-30T18:11:22.666924",
+      "voices": {}
     }
   }
 }

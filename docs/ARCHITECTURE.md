@@ -9,7 +9,7 @@ This document provides a comprehensive technical overview of the architecture, m
 Medialab is built on a clean three-tier architecture:
 1. **Interface Layer:** Unified Bash CLI (`./medialab`) and Python SDK facade (`medialab.py`, `import medialab as ml`).
 2. **Domain Engine Layer:** Four specialized processing engines (`VideoEngine`, `AudioEngine`, `ImageEngine`, `LinguisticsEngine`).
-3. **Core Processing & Neural Pipeline Layer:** Low-level offline neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2, OpenAI Whisper, Pillow, FFmpeg EBU R128).
+3. **Core Processing & Neural Pipeline Layer:** Neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2 or cloud ElevenLabs/VoiceLab, OpenAI Whisper, Uzbek ASR judge, Real-ESRGAN, Pillow, FFmpeg EBU R128). No model is hard-wired: each is resolved through the model registry / model slots (§1.1).
 
 ```mermaid
 flowchart TD
@@ -35,7 +35,7 @@ flowchart TD
     end
 
     subgraph OUTPUT["4. Single Master Production Output"]
-        OUT_VID["data/output/video_uzbek_full.mp4 (200MB 1080p)"]
+        OUT_VID["data/output/video.mp4 (200MB 1080p)"]
         OUT_THUMB["data/output/thumbnail.jpg (378KB)"]
     end
 
@@ -52,6 +52,27 @@ flowchart TD
 ```
 
 ---
+
+## 1.1 Model-Agnostic TTS Layer
+
+No pipeline names a speech model. `VideoEngine`/`AudioEngine`, the dubbing pipeline, the animation
+engine, Remotion Studio, design previews and video overlays all call `create_tts_engine()`; the
+registry resolves the engine (argument → `--tts-engine`/env → project `tts_engine` →
+`data/config/models.json` → `navoiy`) and its voice/model. Details: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+
+```mermaid
+flowchart LR
+    P["Pipelines (run, animate, studio, overlay, audio synthesize)"] --> R["src/tts/registry.py<br/>create_tts_engine()"]
+    S["data/config/models.json<br/>--tts-engine / MEDIALAB_TTS_*<br/>project tts_engine"] --> R
+    R --> N["navoiy (local CosyVoice2 clone)"]
+    R --> E["elevenlabs (eleven_v4)"]
+    R --> V["voicelab (lison-v2)"]
+    E --> Q["CloudTTSEngine QC loop<br/>Uzbek ASR, tempo, credits"]
+    V --> Q
+    N --> QN["Navoiy best-of-N QC"]
+    Q --> T["audio/tts_<engine>_<voice>/*.wav + .qc.json"]
+    QN --> TN["audio/navoiy/*.wav + .qc.json"]
+```
 
 ## 2. High-Level Streaming Localization Pipeline
 
@@ -84,7 +105,7 @@ flowchart TD
     W1 --> M["Stage 5: Hardware Video Builder (VideoToolbox / NVENC)"]
     L --> M
     J --> M
-    M --> N["Single Master Localized Video (data/output/video_uzbek_full.mp4)"]
+    M --> N["Single Master Localized Video (data/output/video.mp4)"]
 ```
 
 ---
@@ -153,6 +174,8 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 * **Artifact Suppression:** Strips trailing laughter tokens, chuckles, and audible breathing noises ("ih" sounds) from generated audio.
 
 #### 2. Speech Synthesis Engine ([`src/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts))
+* **Engine selection:** Step 2 calls `create_tts_engine(tts_engine, voice=..., project_engine=manifest.tts_engine)`; the engine is `navoiy` (default), `elevenlabs` or `voicelab` ([MODEL_SELECTION.md](MODEL_SELECTION.md)). Takes go to `audio/navoiy/` or `audio/tts_<engine>_<voice>/`.
+* **Cloud engines ([`src/tts/base.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts/base.py) `CloudTTSEngine`):** best-of-3 takes judged by the Uzbek ASR, tolerated sentence-end breaths, one even tempo (WSOLA), neighbour-sentence context, credit budget with a reserve so no scene is left unvoiced, a `.qc.json` report per segment.
 * **Navoiy-TTS / CosyVoice2 ([`src/tts/navoiy_engine.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts/navoiy_engine.py)):**
   * Architecture: Qwen 0.5B LLM + Conditional Flow Matching (`flow.pt`) + HiFT 24kHz vocoder (`hift.pt`).
   * Capabilities: Zero-shot voice cloning from reference audio clips, 10 emotion modulation presets (`calm`, `warm`, `happy`, `sad`, etc.).
@@ -161,8 +184,8 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 #### 3. Visual Scene-Locked Timeline Synchronization & Automated Whisper QC
 * **Visual Scene Anchor Locking:** In full video dubbing mode, speech segments are anchored directly to their scene cut timestamps (`seg.start`). Instead of allowing early segments to push subsequent segments into cumulative drift (lag), each scene begins exactly on its visual keyframe.
 * **Dramaturgic Syllable/Time-Matched Adaptation:** To prevent unnatural speedup, translations are adapted concisely so that their syllable count fits the scene window naturally at standard 1.0x human speaking speed.
-* **Automated Whisper Quality Control (QC):** Every synthesized audio segment must pass automated speech recognition checks with OpenAI Whisper before timeline insertion (verifying 100% clean Uzbek phonetics, zero foreign glyphs, and zero token collapse).
-* **Strict Prohibition of Edge-TTS:** All speech synthesis is executed 100% offline via local neural models (Navoiy-TTS with Aisha Group 600h studio checkpoint); `edge-tts` is completely prohibited and banned.
+* **Automated Uzbek ASR Quality Control (QC):** Every synthesized segment is scored by the Uzbek-native ASR `navai-uz/whisper-small-uzbek` (CER, missing words, odd pauses, slot overflow) before timeline insertion; vanilla Whisper is used only for word timestamps and foreign-glyph checks (PROJECT_RULES Rule 6).
+* **Engines:** local Navoiy-TTS (Aisha Group 600h checkpoint) or the cloud engines ElevenLabs / VoiceLab, all behind the same QC gate; `edge-tts` remains prohibited.
 
 ---
 
@@ -207,7 +230,7 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 * **17 Synchronized Subtitle Cards:**
   17 transparent subtitle card PNGs (`card_0.png` through `card_16.png`) are keyed sequentially across the timeline with sub-frame accuracy.
 * **Single Output File Enforcement:**
-  Prunes any intermediate or redundant `.mp4` files, guaranteeing strictly **one master localized video**: `data/output/video_uzbek_full.mp4` (+ `thumbnail.jpg`).
+  Prunes any intermediate or redundant `.mp4` files, guaranteeing strictly **one master localized video**: `data/output/video.mp4` (+ `thumbnail.jpg`).
 
 ---
 
@@ -234,7 +257,7 @@ medialab/
 │   │   ├── video.MP4                      # Original source video
 │   │   └── video_clean.mp4                # AI-inpainted clean visual master
 │   ├── output/
-│   │   └── video_uzbek_full.mp4           # Single master localized MP4 video (Dubbed + Subtitles)
+│   │   └── video.mp4           # Single master localized MP4 video (Dubbed + Subtitles)
 │   ├── audio/
 │   │   ├── stems/                         # Demucs extracted stems (no_vocals.wav, vocals.wav, ref_speaker.wav)
 │   │   ├── navoiy/                        # 12 synthesized speech segment WAV files
@@ -268,11 +291,17 @@ medialab/
 │   ├── video_builder.py                   # Hardware-accelerated VideoToolbox compositor
 │   ├── animation/                         # Designs, overlays, semantic objects, SFX templates & Remotion bridge
 │   ├── config.py                          # Central timings, coordinates & script definitions
-│   ├── tts/                               # Modular TTS engines package
-│   │   ├── __init__.py                    # Clean package exports
-│   │   └── navoiy_engine.py               # CosyVoice2 / Navoiy-TTS voice cloner
+│   ├── model_settings.py                  # Model choices (data/config/models.json) + model slots
+│   ├── uzbek_asr.py                       # Uzbek-native ASR judge for TTS QC
+│   ├── tts/                               # Pluggable TTS engines package
+│   │   ├── __init__.py                    # Package exports (create_tts_engine, engines)
+│   │   ├── registry.py                    # Engine registry: engine/voice/model resolution, takes folders
+│   │   ├── base.py                        # TTSBackend contract + CloudTTSEngine QC loop
+│   │   ├── navoiy_engine.py               # CosyVoice2 / Navoiy-TTS voice cloner (local)
+│   │   ├── elevenlabs_engine.py           # ElevenLabs eleven_v4 (cloud)
+│   │   └── voicelab_engine.py             # VoiceLab.uz lison-v2 (cloud)
 │   ├── cli.py                             # Unified Medialab CLI entrypoint
 │   └── pipeline.py                        # Multi-video orchestrator
-├── tests/                                 # Automated test suite (112 unit & integration tests passing)
+├── tests/                                 # Automated test suite (154 unit & integration tests passing)
 └── docs/                                  # Technical documentation suite
 ```

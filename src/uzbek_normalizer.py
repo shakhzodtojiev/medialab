@@ -617,6 +617,85 @@ def number_to_words(num_str: str) -> str:
     return UzbekNormalizer.number_to_words(num_str)
 
 
+# --- Latin -> Cyrillic (on-screen text; TTS keeps reading Latin) ---------------------------
+_L2C_SINGLE = {
+    "a": "а", "b": "б", "c": "ц", "d": "д", "f": "ф", "g": "г", "h": "ҳ", "i": "и", "j": "ж",
+    "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "q": "қ", "r": "р", "s": "с",
+    "t": "т", "u": "у", "v": "в", "w": "в", "x": "х", "y": "й", "z": "з",
+}
+# Order matters: longest / most specific first. Values are lowercase Cyrillic.
+_L2C_MULTI = [
+    ("ksiya", "кция"), ("tsiya", "ция"),  # infeksiya -> инфекция, konsultatsiya -> консультация
+    ("yo'", "йў"), ("s'h", "сҳ"), ("o'", "ў"), ("g'", "ғ"),
+    ("sh", "ш"), ("ch", "ч"),
+    ("yo", "ё"), ("yu", "ю"), ("ya", "я"), ("ye", "е"),
+]
+_L2C_PROTECT = ("°C", "°F")
+# Loanwords whose Cyrillic spelling keeps a soft sign the Latin script drops
+_L2C_WORDS = {"ultratovush": "ультратовуш", "ultra": "ультра", "film": "фильм", "fevral": "февраль"}
+_L2C_VOWELS = set("aeiouAEIOUўЎ")
+_L2C_TOKEN_RE = re.compile(
+    "|".join(re.escape(k) for k, _ in _L2C_MULTI) + r"|[A-Za-z]|'", re.IGNORECASE
+)
+
+
+def latin_to_cyrillic(text: str) -> str:
+    """Uzbek Latin -> Uzbek Cyrillic, case-preserving (Title and ALL CAPS).
+
+    `e` is `э` word-initially and after a vowel, otherwise `е`. The apostrophe between
+    letters (tutuq belgisi) becomes `ъ`. `ksiya`/`tsiya` give the standard `кция`/`ция`.
+    Unit symbols such as °C are kept as is.
+    """
+    if not text:
+        return text
+    t = re.sub(r"[ʻʼ‘’`´]", "'", text)
+    keep: Dict[str, str] = {}
+    for i, tok in enumerate(_L2C_PROTECT):
+        if tok in t:
+            key = f"\x00{i}\x00"
+            keep[key] = tok
+            t = t.replace(tok, key)
+
+    def _word(m: "re.Match[str]") -> str:
+        w = m.group(0)
+        cyr = _L2C_WORDS[w.lower()]
+        return cyr.upper() if w.isupper() and len(w) > 1 else (cyr.capitalize() if w[0].isupper() else cyr)
+
+    t = re.sub(r"\b(" + "|".join(_L2C_WORDS) + r")\b", _word, t, flags=re.IGNORECASE)
+
+    out: List[str] = []
+    pos = 0
+    multi = {k: v for k, v in _L2C_MULTI}
+    for m in _L2C_TOKEN_RE.finditer(t):
+        out.append(t[pos : m.start()])
+        src = m.group(0)
+        low = src.lower()
+        prev = t[m.start() - 1] if m.start() > 0 else ""
+        nxt = t[m.end()] if m.end() < len(t) else ""
+        if src == "'":
+            sign = "Ъ" if (prev.isupper() and nxt.isupper()) else "ъ"
+            out.append(sign if prev.isalpha() and nxt.isalpha() else "'")
+        else:
+            if low in multi:
+                cyr = multi[low]
+            elif low == "e":
+                cyr = "э" if (not prev.isalpha() or prev in _L2C_VOWELS) else "е"
+            else:
+                cyr = _L2C_SINGLE[low]
+            # Case: ALL CAPS word -> upper; Capitalised first letter -> capitalise
+            if src.isupper() and (len(src) > 1 or (nxt.isupper() or prev.isupper())):
+                cyr = cyr.upper()
+            elif src[0].isupper():
+                cyr = cyr[0].upper() + cyr[1:]
+            out.append(cyr)
+        pos = m.end()
+    out.append(t[pos:])
+    res = "".join(out)
+    for key, tok in keep.items():
+        res = res.replace(key, tok)
+    return res
+
+
 if __name__ == "__main__":
     test_cases = [
         "Rejalaringizni asrang, halovatingizni asrang.",

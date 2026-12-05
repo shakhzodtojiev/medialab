@@ -1,0 +1,275 @@
+{
+  "about": "Uzbek words Navoiy-TTS often garbles (Uzbek-ASR QC fail rate per synthesized take). Reword the script instead of respelling. Regenerate: python -m src.tts_lexicon update",
+  "words": {
+    "laxtalari": {
+      "fail_rate": 1.0,
+      "attempts": 15,
+      "heard": [
+        "lahdalari",
+        "laqtalari",
+        "laqdalar"
+      ],
+      "suggestion": "'quyuq qon bo'laklari'"
+    },
+    "kateteri": {
+      "fail_rate": 0.889,
+      "attempts": 27,
+      "heard": [
+        "kateri",
+        "kateter",
+        "katteteri"
+      ],
+      "suggestion": "'siydik naychasi' / 'naycha qo'yiladi'"
+    },
+    "tos": {
+      "fail_rate": 0.857,
+      "attempts": 14,
+      "heard": [
+        "dost",
+        "toz",
+        "tostubi"
+      ],
+      "suggestion": "'tos tubi' o'rniga 'chanoq mushaklari' (sinab ko'ring)"
+    },
+    "golmiy": {
+      "fail_rate": 0.812,
+      "attempts": 16,
+      "heard": [
+        "golmi",
+        "olib",
+        "golmin"
+      ],
+      "suggestion": "tushirib qoldiring: 'lazer bilan'"
+    },
+    "rezektoskop": {
+      "fail_rate": 0.759,
+      "attempts": 58,
+      "heard": [
+        "reziktos",
+        "rezekt",
+        "reziktoskop"
+      ],
+      "suggestion": "'maxsus asbob' yoki 'asbob' (ekranda РЕЗЕКТОСКОП qoladi)"
+    },
+    "qovuqda": {
+      "fail_rate": 0.7,
+      "attempts": 30,
+      "heard": [
+        "qovogida",
+        "qovogda",
+        "juda"
+      ],
+      "suggestion": "'siydik pufagida'"
+    },
+    "prostatada": {
+      "fail_rate": 0.633,
+      "attempts": 30,
+      "heard": [
+        "prostatida",
+        "prostosatida"
+      ],
+      "suggestion": "'prostata bezida'"
+    },
+    "olish": {
+      "fail_rate": 0.562,
+      "attempts": 16,
+      "heard": [
+        "olib"
+      ],
+      "suggestion": "'olib tashlash'"
+    },
+    "kateter": {
+      "fail_rate": 0.444,
+      "attempts": 45,
+      "heard": [
+        "katta",
+        "kattar",
+        "kotitor"
+      ],
+      "suggestion": "'siydik naychasi' / 'naycha'"
+    },
+    "yoqotiladi": {
+      "fail_rate": 0.438,
+      "attempts": 16,
+      "heard": [
+        "yoqotilib",
+        "boladi",
+        "yoqotil"
+      ],
+      "suggestion": "'kam qon ketadi'"
+    },
+    "ultratovush": {
+      "fail_rate": 0.421,
+      "attempts": 19,
+      "heard": [
+        "tovush",
+        "trotovush",
+        "tiratovush"
+      ],
+      "suggestion": "'UZI tekshiruvi'"
+    },
+    "qisqaroq": {
+      "fail_rate": 0.375,
+      "attempts": 16,
+      "heard": [
+        "skarob",
+        "qisqarib",
+        "qisqiz"
+      ],
+      "suggestion": "'kamroq vaqt'"
+    },
+    "tekshiriladi": {
+      "fail_rate": 0.364,
+      "attempts": 11,
+      "heard": [
+        "tekshirib",
+        "tekshir"
+      ],
+      "suggestion": ""
+    },
+    "quyidagi": {
+      "fail_rate": 0.364,
+      "attempts": 11,
+      "heard": [
+        "qoydagi",
+        "koydagi"
+      ],
+      "suggestion": "'shunday'"
+    },
+    "achishish": {
+      "fail_rate": 0.357,
+      "attempts": 14,
+      "heard": [
+        "chiqish",
+        "aytishish",
+        "chishish"
+      ],
+      "suggestion": "'achishib og'rishi'"
+    },
+    "sogliq": {
+      "fail_rate": 0.333,
+      "attempts": 12,
+      "heard": [
+        "soliq",
+        "yoli"
+      ],
+      "suggestion": ""
+    },
+    "sustlashib": {
+      "fail_rate": 0.333,
+      "attempts": 9,
+      "heard": [
+        "sozlashib",
+        "sutlashib",
+        "oqimsizlashib"
+      ],
+      "suggestion": ""
+    },
+    "qaytalansa": {
+      "fail_rate": 0.333,
+      "attempts": 30,
+      "heard": [
+        "qaytilansa",
+        "qaytadan",
+        "qaytalasini"
+      ],
+      "suggestion": "'qayta-qayta bo'lsa'"
+    },
+    "olinadi": {
+      "fail_rate": 0.313,
+      "attempts": 83,
+      "heard": [
+        "boladi",
+        "toqimasi",
+        "olchanadi"
+      ],
+      "suggestion": ""
+    },
+    "qaytadi": {
+      "fail_rate": 0.294,
+      "attempts": 17,
+      "heard": [
+        "haftada",
+        "qayta",
+        "qaytib"
+      ],
+      "suggestion": ""
+    },
+    "bez": {
+      "fail_rate": 0.286,
+      "attempts": 35,
+      "heard": [
+        "biz",
+        "besh",
+        "beys"
+      ],
+      "suggestion": ""
+    },
+    "tubi": {
+      "fail_rate": 0.286,
+      "attempts": 14,
+      "heard": [
+        "tostubi",
+        "tobiy",
+        "turish"
+      ],
+      "suggestion": ""
+    },
+    "tiklanishni": {
+      "fail_rate": 0.286,
+      "attempts": 14,
+      "heard": [
+        "tiklanishini"
+      ],
+      "suggestion": ""
+    },
+    "dori": {
+      "fail_rate": 0.265,
+      "attempts": 34,
+      "heard": [
+        "korib",
+        "ogriqdori",
+        "yoki"
+      ],
+      "suggestion": ""
+    },
+    "suyultiruvchi": {
+      "fail_rate": 0.263,
+      "attempts": 19,
+      "heard": [
+        "otiruvchi",
+        "yuldiruvchi",
+        "uruvchi"
+      ],
+      "suggestion": ""
+    },
+    "olchanadi": {
+      "fail_rate": 0.263,
+      "attempts": 19,
+      "heard": [
+        "olchan",
+        "olinadi"
+      ],
+      "suggestion": ""
+    },
+    "ichsangiz": {
+      "fail_rate": 0.263,
+      "attempts": 19,
+      "heard": [
+        "doritsangiz",
+        "doritsingiz",
+        "chisangiz"
+      ],
+      "suggestion": ""
+    },
+    "qolasiz": {
+      "fail_rate": 0.25,
+      "attempts": 12,
+      "heard": [
+        "xolasiz",
+        "qilasiz"
+      ],
+      "suggestion": ""
+    }
+  }
+}

@@ -60,9 +60,12 @@ class WordAligner:
     _cached_size: Optional[str] = None
 
     @classmethod
-    def _get_whisper(cls, model_size: str = "tiny") -> Any:
+    def _get_whisper(cls, model_size: Optional[str] = None) -> Any:
         import whisper
 
+        from src.model_settings import model_for
+
+        model_size = model_for("aligner", model_size)  # slot "aligner" (default: base)
         if cls._cached_model is None or cls._cached_size != model_size:
             # CPU avoids MPS float64 DTW limitations during word_timestamps=True
             cls._cached_model = whisper.load_model(model_size, device="cpu")
@@ -124,7 +127,7 @@ class WordAligner:
         segment_start: float,
         segment_end: float,
         use_whisper: bool = True,
-        whisper_model: str = "base",
+        whisper_model: Optional[str] = None,
         language: Optional[str] = "uz",
     ) -> Tuple[List[WordTiming], str]:
         """

@@ -76,6 +76,17 @@ def _reproject_scene_words(
         w["end"] = round(we, 3)
 
 
+
+def active_tts_label(tts_engine: Any = None, project_engine: Optional[str] = None,
+                     project_voice: Optional[str] = None, speaker: Optional[str] = None) -> str:
+    """'navoiy' or '<engine>:<voice>' for an engine instance or the resolved active engine."""
+    from src.tts.registry import engine_label, resolve_identity
+
+    if tts_engine is not None:
+        return engine_label(tts_engine) if getattr(tts_engine, "name", None) else "navoiy"
+    return engine_label(resolve_identity(None, project_engine=project_engine,
+                                         project_voice=project_voice, speaker=speaker))
+
 class RemotionStudioBridge:
     """Orchestrates Uzbek TTS + Whisper alignment + SFX mastering + Remotion render."""
 
@@ -111,11 +122,12 @@ class RemotionStudioBridge:
         emotion: str,
         speed: float,
         seed: int,
+        engine: str = "navoiy",
     ) -> str:
-        raw = json.dumps(
-            [clean_text, caption_text, speaker, emotion, round(float(speed), 3), int(seed)],
-            ensure_ascii=False,
-        )
+        fields: List[Any] = [clean_text, caption_text, speaker, emotion, round(float(speed), 3), int(seed)]
+        if engine and engine != "navoiy":
+            fields.append(engine)  # Navoiy keys stay as before, so the existing cache remains valid
+        raw = json.dumps(fields, ensure_ascii=False)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
     @staticmethod
@@ -178,7 +190,10 @@ class RemotionStudioBridge:
         proj = AnimationProject.load(project) if isinstance(project, (str, Path)) else project
         job_dir = ROOT_DIR / "data" / "jobs" / proj.name
         audio_dir = job_dir / "audio"
-        navoiy_dir = audio_dir / "navoiy"
+        from src.tts.registry import create_tts_engine
+
+        tts_label = active_tts_label(tts_engine, proj.tts_engine, proj.tts_voice, proj.speaker)
+        navoiy_dir = audio_dir / ("navoiy" if tts_label == "navoiy" else "tts_" + tts_label.replace(":", "_"))
         mixed_dir = audio_dir / "mixed"
         navoiy_dir.mkdir(parents=True, exist_ok=True)
         mixed_dir.mkdir(parents=True, exist_ok=True)
@@ -196,9 +211,8 @@ class RemotionStudioBridge:
                 ref_wav = spk.resolved_audio_path
                 ref_prompt_text = spk.prompt_text
             if cloner is None:
-                from src.tts import NavoiyTTSEngine
-
-                cloner = NavoiyTTSEngine()
+                cloner = create_tts_engine(speaker=proj.speaker, project_engine=proj.tts_engine,
+                                           project_voice=proj.tts_voice)
             return cloner, ref_wav, ref_prompt_text
 
         intro_pad_sec = 0.30
@@ -218,7 +232,7 @@ class RemotionStudioBridge:
 
                 if use_tts:
                     cache_key = cls._tts_cache_key(
-                        clean_text, caption_text, proj.speaker, scene.emotion, scene.speed, scene.seed
+                        clean_text, caption_text, proj.speaker, scene.emotion, scene.speed, scene.seed, tts_label
                     )
                     c_wav = TTS_CACHE_DIR / f"{cache_key}.wav"
                     c_meta = TTS_CACHE_DIR / f"{cache_key}.json"
@@ -485,7 +499,7 @@ class RemotionStudioBridge:
         props_file: Optional[str | Path] = None,
     ) -> Path:
         """Executes npx remotion render inside studio/ with safe capture & flicker verification."""
-        out = Path(output_path).resolve() if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4").resolve()
+        out = Path(output_path).resolve() if output_path else (OUTPUT_DIR / "video.mp4").resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
         eff_gl = gl if gl is not None else cls._default_gl()
 
@@ -658,7 +672,7 @@ class RemotionStudioBridge:
         thumb_comp_id = plat.thumbnail_composition_id
         scale = plat.remotion_scale(resolution)
 
-        out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
+        out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video.mp4")
         if thumbnail_path is not None:
             out_thumb = Path(thumbnail_path)
         elif out_video.resolve().parent == OUTPUT_DIR.resolve():

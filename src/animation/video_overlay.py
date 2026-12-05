@@ -100,6 +100,8 @@ class OverlayProject:
     video_format: str = "youtube"  # "youtube" | "reels" | "feed" | "square"
     sfx_preset: Optional[str] = None
     scenes: List[OverlayScene] = field(default_factory=list)
+    tts_engine: Optional[str] = None  # dub mode: model choice (None = active engine)
+    tts_voice: Optional[str] = None
 
     @property
     def resolved_input_video(self) -> Path:
@@ -120,6 +122,8 @@ class OverlayProject:
             "video_format": self.video_format,
             "sfx_preset": self.sfx_preset,
             "scenes": [s.to_dict() for s in self.scenes],
+            **({"tts_engine": self.tts_engine} if self.tts_engine else {}),
+            **({"tts_voice": self.tts_voice} if self.tts_voice else {}),
         }
         with open(p, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
@@ -143,6 +147,8 @@ class OverlayProject:
             video_format=str(data.get("video_format", "youtube")),
             sfx_preset=data.get("sfx_preset"),
             scenes=[OverlayScene.from_dict(s) for s in data.get("scenes", [])],
+            tts_engine=data.get("tts_engine"),
+            tts_voice=data.get("tts_voice"),
         )
 
 
@@ -584,7 +590,7 @@ class VideoOverlayPipeline:
         design: str = "tech_neon",
         audio_mode: str = "original",
         speaker: str = DEFAULT_SPEAKER,
-        whisper_model: str = "base",
+        whisper_model: Optional[str] = None,  # None = slot "transcriber"
         language: Optional[str] = None,
         transcribe: bool = True,
         output_path: Optional[str | Path] = None,
@@ -693,7 +699,10 @@ class VideoOverlayPipeline:
         job_dir = ROOT_DIR / "data" / "jobs" / proj.name
         audio_dir = job_dir / "audio"
         mixed_dir = audio_dir / "mixed"
-        navoiy_dir = audio_dir / "navoiy"
+        from src.animation.remotion_bridge import active_tts_label
+
+        tts_label = active_tts_label(None, getattr(proj, "tts_engine", None), getattr(proj, "tts_voice", None), proj.speaker)
+        navoiy_dir = audio_dir / ("navoiy" if tts_label == "navoiy" else "tts_" + tts_label.replace(":", "_"))
         stems_dir = audio_dir / "stems"
         for d in (mixed_dir, navoiy_dir, stems_dir):
             d.mkdir(parents=True, exist_ok=True)
@@ -760,7 +769,7 @@ class VideoOverlayPipeline:
 
         master_audio = mixed_dir / "audio_master.wav"
         if proj.audio_mode == "dub":
-            from src.tts import NavoiyTTSEngine
+            from src.tts import create_tts_engine
             from src.vocal_separator import VocalSeparator
 
             no_vocals = stems_dir / "no_vocals.wav"
@@ -772,7 +781,8 @@ class VideoOverlayPipeline:
                     sf.write(str(no_vocals), np.zeros((samples, 2), dtype=np.float32), 48000)
 
             spk = SpeakerManager.get_speaker(proj.speaker)
-            cloner = NavoiyTTSEngine()
+            cloner = create_tts_engine(speaker=proj.speaker, project_engine=getattr(proj, "tts_engine", None),
+                                       project_voice=getattr(proj, "tts_voice", None))
             timed_segs: List[Tuple[float, float, Path]] = []
             try:
                 for idx, sc in enumerate(raw_scenes):
@@ -928,7 +938,7 @@ class VideoOverlayPipeline:
                 label="VideoOverlayPipeline.stage_video",
             )
 
-        out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video_uzbek_full.mp4")
+        out_video = Path(output_path) if output_path else (OUTPUT_DIR / "video.mp4")
         if thumbnail_path is not None:
             out_thumb = Path(thumbnail_path)
         elif out_video.resolve().parent == OUTPUT_DIR.resolve():
@@ -997,7 +1007,7 @@ class VideoOverlayPipeline:
         design: str = "tech_neon",
         audio_mode: str = "original",
         speaker: str = DEFAULT_SPEAKER,
-        whisper_model: str = "base",
+        whisper_model: Optional[str] = None,  # None = slot "transcriber"
         language: Optional[str] = None,
         video_format: Optional[str] = None,
         resolution: str = "1080p",

@@ -52,7 +52,7 @@ Depending on your hardware, choose the most appropriate setup profile:
 ### Profile A: macOS Apple Silicon (M1/M2/M3/M4)
 * **Inpainting:** Big-LaMa (`src/ai_inpaint.py`) accelerated via Apple Silicon Metal Performance Shaders (`mps`).
 * **Vocal Separation:** Meta Demucs (`htdemucs`) on CPU/MPS.
-* **TTS Engine:** Aisha Navoiy-TTS / CosyVoice2 voice cloner running 100% offline locally with zero-copy memory mapping (`mmap=True`, 0.04s cold start).
+* **TTS Engine:** Aisha Navoiy-TTS / CosyVoice2 voice cloner running 100% offline locally on CPU (MPS measured slower) with zero-copy memory mapping (`mmap=True`, 0.04s cold start); or a cloud engine (ElevenLabs / VoiceLab) selected with `medialab models use`.
 * **Video Encoding:** Apple Silicon hardware-accelerated `h264_videotoolbox`.
 * **RAM Footprint:** Streaming FFmpeg pipes keep peak memory under **~1.5 GB RAM**, ideal for 8 GB/16 GB Macs.
 
@@ -95,6 +95,21 @@ If you plan to use local zero-shot voice cloning with Navoiy-TTS:
 ```bash
 python scripts/download_models.py
 ```
+The Uzbek ASR judge (`pretrained_models/whisper-small-uzbek`) is needed by **every** engine (TTS QC);
+it is downloaded by the same script or fetched from `navai-uz/whisper-small-uzbek` on first use.
+
+### 4.4 Optional: Cloud TTS Engines
+```bash
+# ElevenLabs (credential stored in the macOS Keychain by the CLI)
+npm install -g @elevenlabs/cli && elevenlabs auth login
+# VoiceLab.uz: put the key in .env (gitignored, never committed)
+echo 'VOICELAB_API_KEY=...' >> .env
+
+./medialab models                              # engines and model slots
+./medialab models test --engine elevenlabs --text "Salom!"
+./medialab models use elevenlabs --voice rustamjon   # make it the default
+```
+See [MODEL_SELECTION.md](MODEL_SELECTION.md).
 
 ---
 

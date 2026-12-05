@@ -42,6 +42,7 @@ from src.speaker_manager import SpeakerManager
 from src.status_reporter import StatusReporter
 from src.video_editor import COLOR_PRESETS, XFADE_TRANSITIONS, VideoEditor
 from src.video_engine import VideoEngine
+from src.tts import registry as models  # ml.models.create_tts_engine(), set_active_engine(), list_engines()
 
 # Super App Core Engines
 video = VideoEngine
@@ -64,8 +65,10 @@ def dub(
     resolution: str | None = None,
     clean_watermark: bool | None = None,
     qc_check: bool = True,
+    tts_engine: str | None = None,
+    tts_voice: str | None = None,
 ) -> Path:
-    """One-line video dubbing and localization entrypoint."""
+    """One-line video dubbing and localization entrypoint (any TTS engine: navoiy | elevenlabs | voicelab)."""
     return run_pipeline(
         input_video=video_path,
         manifest_path=manifest_path,
@@ -75,6 +78,8 @@ def dub(
         resolution=resolution,
         clean_watermark=clean_watermark,
         qc_check=qc_check,
+        tts_engine=tts_engine,
+        tts_voice=tts_voice,
     )
 
 

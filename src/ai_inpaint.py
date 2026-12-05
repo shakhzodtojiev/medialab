@@ -104,12 +104,15 @@ class AIWatermarkRemover:
         else:
             self.device = torch.device("cpu")
 
-        if model_path and Path(model_path).exists():
-            self.model_path = Path(model_path)
+        from src.model_settings import model_for
+
+        chosen = model_for("inpaint", str(model_path) if model_path else None)  # slot "inpaint"
+        if Path(chosen).exists():
+            self.model_path = Path(chosen)
         else:
-            self.model_path = Path(
-                hf_hub_download(repo_id=self.DEFAULT_REPO, filename=self.DEFAULT_FILENAME)
-            )
+            repo, _, fname = chosen.partition(":")
+            self.model_path = Path(hf_hub_download(repo_id=repo or self.DEFAULT_REPO,
+                                                   filename=fname or self.DEFAULT_FILENAME))
 
         print(f"[AIWatermarkRemover] Loading neural inpainting model on {self.device}...")
         self.model = torch.jit.load(str(self.model_path), map_location=self.device)

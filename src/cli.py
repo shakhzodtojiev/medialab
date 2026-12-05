@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import shutil
+import os
 import sys
 from pathlib import Path
 
@@ -349,7 +350,7 @@ def cmd_thumbnail(args):
         shutil.rmtree(extra_dir, ignore_errors=True)
 
     # Automatically embed cover art if master video exists
-    master_video = ROOT_DIR / "data" / "output" / "video_uzbek_full.mp4"
+    master_video = ROOT_DIR / "data" / "output" / "video.mp4"
     if master_video.exists() and master_file.exists():
         from src.video_builder import VideoBuilder
         try:
@@ -401,9 +402,9 @@ def cmd_voices(args):
     elif sub == "test":
         profile = SpeakerManager.get_speaker(args.speaker)
         out_wav = ROOT_DIR / "data" / "audio" / f"test_{profile.id}.wav"
-        from src.tts import NavoiyTTSEngine
+        from src.tts import create_tts_engine
 
-        engine = NavoiyTTSEngine()
+        engine = create_tts_engine(speaker=profile.id)
         text = args.text or "Jimlik orzularni asraydi."
         engine.synthesize(
             text,
@@ -633,7 +634,7 @@ def cmd_formats(args):
 
 
 def cmd_animate(args):
-    """Renders an informational animated video from a storyboard JSON with Navoiy-TTS."""
+    """Renders an informational animated video from a storyboard JSON with the active TTS engine."""
     from src.animation import AnimationEngine
     from src.platforms import resolve_platform
 
@@ -869,6 +870,145 @@ def cmd_concepts(args):
     print("Overlay da gap aytilsa avtomatik chiqadi, yoki storyboard da `scene_type='concept'` (`visual.object`) bilan ishlating.\n")
 
 
+
+def _apply_model_flags(argv: list) -> list:
+    """Global model selection usable with ANY subcommand (and before or after it):
+
+        --tts-engine NAME   navoiy | elevenlabs | voicelab | any registered engine
+        --tts-voice VOICE   voice alias from data/config/models.json or a raw provider voice id
+        --tts-model MODEL   model id inside the engine (eleven_v4, lison, lison-v2, ...)
+
+    They only set MEDIALAB_TTS_ENGINE / MEDIALAB_TTS_VOICE / MEDIALAB_TTS_MODEL for this run, which
+    every pipeline resolves through src.tts.registry; nothing is persisted (use `models use` for that).
+    """
+    flags = {"--tts-engine": "MEDIALAB_TTS_ENGINE", "--tts-voice": "MEDIALAB_TTS_VOICE", "--tts-model": "MEDIALAB_TTS_MODEL"}
+    rest, i = [], 0
+    while i < len(argv):
+        arg = argv[i]
+        key, _, val = arg.partition("=")
+        if key == "--use-model":  # --use-model slot=model (repeatable), e.g. --use-model transcriber=medium
+            spec = arg[len("--use-model="):] if "=" in arg and arg.startswith("--use-model=") else (argv[i + 1] if i + 1 < len(argv) else "")
+            if not arg.startswith("--use-model="):
+                i += 1
+            slot, _, model = spec.partition("=")
+            from src.model_settings import MODEL_SLOTS
+
+            if slot not in MODEL_SLOTS or not model:
+                print(f"Error: --use-model needs slot=model; slots: {', '.join(MODEL_SLOTS)}")
+                sys.exit(2)
+            os.environ[f"MEDIALAB_MODEL_{slot.upper()}"] = model
+        elif key in flags:
+            if not val:
+                if i + 1 >= len(argv):
+                    print(f"Error: {key} needs a value")
+                    sys.exit(2)
+                val = argv[i + 1]
+                i += 1
+            os.environ[flags[key]] = val
+        else:
+            rest.append(arg)
+        i += 1
+    if os.environ.get("MEDIALAB_TTS_ENGINE"):
+        from src.tts.registry import get_spec
+
+        try:
+            get_spec(os.environ["MEDIALAB_TTS_ENGINE"])
+        except ValueError as e:
+            print(f"Error: {e}")
+            sys.exit(2)
+    return rest
+
+
+def _print_slots() -> None:
+    from src.model_settings import MODEL_SLOTS, model_for
+
+    print("\nOther model slots (change: `medialab models set <slot> <model>`, one run: --use-model slot=model):\n")
+    for slot, meta in MODEL_SLOTS.items():
+        cur = model_for(slot)
+        tag = "" if cur == str(meta["default"]) else f"  (default {meta['default']})"
+        print(f"   {slot:<20} {cur:<46}{tag}")
+        print(f"   {'':<20} {meta['description']}; e.g. {', '.join(meta['examples'])}")
+
+
+def cmd_models(args):
+    """Model selection: list engines, switch the active one, manage voice aliases, test a voice."""
+    from src.model_settings import engine_settings, settings_path
+    from src.tts.registry import (
+        add_voice_alias,
+        create_tts_engine,
+        describe_active,
+        engine_label,
+        list_engines,
+        resolve_engine_name,
+        set_active_engine,
+    )
+
+    sub = getattr(args, "models_cmd", None) or "list"
+    if sub == "list":
+        active = resolve_engine_name()
+        print("TTS engines (select with `medialab models use <engine>` or --tts-engine for one run):\n")
+        for spec in list_engines():
+            mark = "●" if spec.name == active else " "
+            cfg = engine_settings(spec.name)
+            extra = f"  model={cfg.get('model')}  voice={cfg.get('voice')}" if spec.kind == "cloud" else ""
+            print(f" {mark} {spec.name:<11} [{spec.kind}] {spec.description}{extra}")
+            for req in spec.requires:
+                print(f"     needs: {req}")
+        info = describe_active()
+        print(f"\nActive: {info['engine']}" + (f" / voice {info.get('voice')} / model {info.get('model')}" if info["kind"] == "cloud" else ""))
+        _print_slots()
+        print(f"\nSettings: {settings_path()}")
+    elif sub == "slots":
+        _print_slots()
+    elif sub == "set":
+        from src.model_settings import model_for, set_model
+
+        set_model(args.slot, args.model)
+        print(f"✅ Model slot '{args.slot}' -> {model_for(args.slot)}")
+    elif sub == "reset":
+        from src.model_settings import model_for, set_model
+
+        set_model(args.slot, None)
+        print(f"✅ Model slot '{args.slot}' reset to default: {model_for(args.slot)}")
+    elif sub == "use":
+        name = set_active_engine(args.engine, voice=args.voice, model=args.model)
+        info = describe_active()
+        print(f"✅ Active TTS engine: {name}" + (f" (voice {info.get('voice')}, model {info.get('model')})" if info["kind"] == "cloud" else ""))
+        if os.environ.get("MEDIALAB_TTS_ENGINE") and os.environ["MEDIALAB_TTS_ENGINE"] != name:
+            print(f"⚠️  MEDIALAB_TTS_ENGINE={os.environ['MEDIALAB_TTS_ENGINE']} in this shell still overrides it.")
+    elif sub == "voices":
+        engine = resolve_engine_name(args.engine)
+        cfg = engine_settings(engine)
+        aliases = cfg.get("voices") or {}
+        if not aliases:
+            print(f"{engine}: clones the speaker's reference audio - see `medialab voices list`.")
+        for alias, vid in aliases.items():
+            mark = "●" if alias == cfg.get("voice") else " "
+            print(f" {mark} {alias:<12} {vid}")
+        if getattr(args, "remote", False) and engine == "voicelab":
+            from src.tts.voicelab_engine import VoiceLabTTSEngine
+
+            print("\nVoiceLab catalogue (uz):")
+            for v in VoiceLabTTSEngine.list_voices("uz"):
+                print(f"   {v.get('display_name', '')[:28]:<28} {v.get('gender', ''):<7} {v['id']}")
+    elif sub == "add-voice":
+        add_voice_alias(args.engine, args.alias, args.voice_id)
+        print(f"✅ {args.engine}: voice alias '{args.alias}' -> {args.voice_id}")
+    elif sub == "test":
+        eng = create_tts_engine(args.engine, voice=args.voice)
+        label = engine_label(eng).replace(":", "_")
+        out = Path(args.output) if args.output else ROOT_DIR / "data" / "audio" / f"test_{label}.wav"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if eng.name == "navoiy":
+            from src.speaker_manager import SpeakerManager
+
+            prof = SpeakerManager.get_speaker(args.speaker)
+            eng.synthesize(args.text, prof.resolved_audio_path, out, emotion=prof.default_emotion,
+                           prompt_text=prof.prompt_text)
+        else:
+            eng.synthesize(args.text, None, out)
+        print(f"✅ {engine_label(eng)} test speech: {out}")
+
 def main():
     from src.platforms import FORMAT_CHOICES
 
@@ -900,14 +1040,14 @@ def main():
     # Command: transcribe
     p_trans = subparsers.add_parser("transcribe", help="Transcribe foreign speech via Whisper")
     p_trans.add_argument("media", help="Path to video or audio file")
-    p_trans.add_argument("--model", default="tiny", choices=["tiny", "base", "small"], help="Whisper model size")
+    p_trans.add_argument("--model", default=None, choices=["tiny", "base", "small", "medium"], help="Whisper model size (small+ recommended; tiny/base mis-hear technical terms)")
     p_trans.add_argument("--lang", default=None, help="Language code (e.g. en, ru, tr)")
 
     # Command: init
     p_init = subparsers.add_parser("init", help="Initialize a translation job for a new video")
     p_init.add_argument("video", help="Path to input video to translate")
     p_init.add_argument("--speaker", default=None, help=f"Default voice profile (default: active or {DEFAULT_SPEAKER})")
-    p_init.add_argument("--model", default="tiny", help="Whisper model size for transcription")
+    p_init.add_argument("--model", default=None, help="Whisper model for transcription (default: models slot 'transcriber')")
     p_init.add_argument("--lang", default=None, help="Source audio language code (e.g. en, ru, tr)")
     p_init.add_argument("--clean-watermark", action="store_true", help="Enable Big-LaMa watermark removal in manifest")
     p_init.add_argument("--no-transcribe", action="store_true", help="Skip automatic Whisper speech transcription")
@@ -924,7 +1064,7 @@ def main():
     p_run.add_argument("--emotion", default=None, help="Override emotion preset (calm, warm, happy, etc.)")
     p_run.add_argument("--speed", type=float, default=1.0, help="Speech tempo multiplier")
     p_run.add_argument("--resolution", default=None, choices=["1080p", "4k", "2160p"], help="Target video output resolution")
-    p_run.add_argument("--output", default=None, help="Custom output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_run.add_argument("--output", default=None, help="Custom output MP4 path (default: data/output/video.mp4)")
     p_run.add_argument("--clean-watermark", action="store_true", default=None, help="Enable Big-LaMa watermark removal")
     p_run.add_argument("--force-tts", action="store_true", help="Force re-synthesis of speech segments")
     p_run.add_argument("--no-qc", action="store_true", help="Skip automated Whisper QC loop (not recommended)")
@@ -1016,7 +1156,7 @@ def main():
     p_vg_up.add_argument("video", help="Path to input video")
     p_vg_up.add_argument("--output", default=None, help="Output 4K video path")
     p_vg_up.add_argument("--scale", type=int, default=2, choices=[2, 3, 4], help="Upscaling factor (default: 2 for 1080p->4K)")
-    p_vg_up.add_argument("--model", default="realesr-animevideov3", choices=["realesr-animevideov3", "realesrgan-x4plus-anime", "realesrgan-x4plus"], help="Real-ESRGAN model architecture")
+    p_vg_up.add_argument("--model", default=None, choices=["realesr-animevideov3", "realesrgan-x4plus-anime", "realesrgan-x4plus"], help="Real-ESRGAN model architecture")
     p_vg_up.add_argument("--bitrate", default="35000k", help="Video bitrate (default: 35000k for broadcast 4K)")
     p_vg_up.add_argument("--audio", default=None, help="Optional external audio track to multiplex")
     p_vg_up.add_argument("--start", type=float, default=None, help="Start offset in seconds (for clipping/preview)")
@@ -1070,7 +1210,7 @@ def main():
 
     p_ag_tra = audio_subs.add_parser("transcribe", help="Transcribe speech via Whisper")
     p_ag_tra.add_argument("media", help="Path to audio or video")
-    p_ag_tra.add_argument("--model", default="tiny", choices=["tiny", "base", "small"], help="Whisper model")
+    p_ag_tra.add_argument("--model", default=None, choices=["tiny", "base", "small", "medium"], help="Whisper model")
     p_ag_tra.add_argument("--lang", default=None, help="Language code")
 
     p_ag_syn = audio_subs.add_parser("synthesize", help="Synthesize authentic Uzbek speech")
@@ -1132,7 +1272,7 @@ def main():
     p_ig_up.add_argument("image", help="Path to input image")
     p_ig_up.add_argument("--output", default=None, help="Output upscaled image path")
     p_ig_up.add_argument("--scale", type=int, default=2, choices=[2, 3, 4], help="Upscaling factor (default: 2)")
-    p_ig_up.add_argument("--model", default="realesr-animevideov3", choices=["realesr-animevideov3", "realesrgan-x4plus-anime", "realesrgan-x4plus"], help="Real-ESRGAN model architecture")
+    p_ig_up.add_argument("--model", default=None, choices=["realesr-animevideov3", "realesrgan-x4plus-anime", "realesrgan-x4plus"], help="Real-ESRGAN model architecture")
 
     # Domain Group: subtitles
     p_sub_group = subparsers.add_parser("subtitles", help="Subtitles engine: export-srt, export-vtt")
@@ -1156,7 +1296,7 @@ def main():
         choices=["720p", "1080p", "4k", "youtube", "instagram", "reels", "shorts", "feed", "square"],
         help="Target resolution or platform preset",
     )
-    p_anim.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_anim.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video.mp4)")
     p_anim.add_argument("--no-tts", action="store_true", help="Skip TTS and render visual preview with ambient score")
     p_anim.add_argument("--force-resynth", action="store_true", help="Re-synthesize all scene narrations")
     p_anim.add_argument("--design", default=None, help="Override UI/UX design template (e.g. tech_neon, corporate_clean)")
@@ -1166,7 +1306,7 @@ def main():
     p_studio.add_argument("storyboard", help="Path to storyboard.json")
     p_studio.add_argument("--format", default="youtube", choices=FORMAT_CHOICES, help="Platform format: youtube (16:9), instagram/reels/shorts (9:16), feed (4:5), square (1:1)")
     p_studio.add_argument("--resolution", default="1080p", choices=["1080p", "4k"], help="Output quality tier (1080p or 4k)")
-    p_studio.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_studio.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video.mp4)")
     p_studio.add_argument("--no-tts", action="store_true", help="Skip TTS and render visual preview with SFX + ambient score")
     p_studio.add_argument("--no-whisper", action="store_true", help="Use proportional word alignment instead of Whisper")
     p_studio.add_argument("--force-resynth", action="store_true", help="Re-synthesize all scene narrations")
@@ -1210,7 +1350,7 @@ def main():
     p_ov_init = ov_subs.add_parser("init", help="Transcribe video via Whisper and generate editable overlay_storyboard.json")
     p_ov_init.add_argument("video", help="Path to existing video (.mp4, .mov, etc.)")
     p_ov_init.add_argument("--design", default="tech_neon", help="UI/UX design template ID (default: tech_neon)")
-    p_ov_init.add_argument("--model", default="base", choices=["tiny", "base", "small"], help="Whisper model size")
+    p_ov_init.add_argument("--model", default=None, choices=["tiny", "base", "small", "medium"], help="Whisper model size")
     p_ov_init.add_argument("--lang", default=None, help="Source language code (e.g. uz, en, ru)")
     p_ov_init.add_argument("--dub", action="store_true", help="Prepare for Uzbek Navoiy-TTS dubbing instead of keeping original audio")
     p_ov_init.add_argument("--speaker", default=None, help=f"Speaker profile for dub mode (default: {DEFAULT_SPEAKER})")
@@ -1230,7 +1370,7 @@ def main():
     p_ov_ren.add_argument("--speaker", default=None, help="Override speaker profile in dub mode")
     p_ov_ren.add_argument("--format", default=None, choices=FORMAT_CHOICES, help="Override output platform format")
     p_ov_ren.add_argument("--resolution", default="1080p", choices=["1080p", "4k"], help="Target resolution")
-    p_ov_ren.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video_uzbek_full.mp4)")
+    p_ov_ren.add_argument("--output", default=None, help="Output MP4 path (default: data/output/video.mp4)")
     p_ov_ren.add_argument("--no-qc", action="store_true", help="Skip Whisper QC in dub mode")
     p_ov_ren.add_argument("--force-resynth", action="store_true", help="Re-synthesize TTS segments in dub mode")
     p_ov_ren.add_argument("--sfx", default=None, help="Override SFX effect template ID")
@@ -1242,7 +1382,7 @@ def main():
     p_ov_auto = ov_subs.add_parser("auto", help="One-shot: transcribe video -> analyze speech -> render animated video")
     p_ov_auto.add_argument("video", help="Path to existing video")
     p_ov_auto.add_argument("--design", default="tech_neon", help="UI/UX design template ID")
-    p_ov_auto.add_argument("--model", default="base", choices=["tiny", "base", "small"], help="Whisper model size")
+    p_ov_auto.add_argument("--model", default=None, choices=["tiny", "base", "small", "medium"], help="Whisper model size")
     p_ov_auto.add_argument("--lang", default=None, help="Source language code")
     p_ov_auto.add_argument("--dub", action="store_true", help="Dub into Uzbek via Navoiy-TTS instead of keeping original audio")
     p_ov_auto.add_argument("--speaker", default=None, help=f"Speaker profile for dub mode (default: {DEFAULT_SPEAKER})")
@@ -1269,7 +1409,37 @@ def main():
     # Command: concepts (inspect spoken topic -> visual object animations)
     subparsers.add_parser("concepts", help="List animated 2D vector objects mapped to spoken concepts (mind, idea, money, etc.)")
 
-    args = parser.parse_args()
+    # Command: models (pick any TTS model at any time)
+    p_models = subparsers.add_parser("models", help="Choose the TTS model/engine and voice (navoiy, elevenlabs, voicelab, ...)")
+    m_subs = p_models.add_subparsers(dest="models_cmd")
+    m_subs.add_parser("list", help="List engines and show the active one")
+    m_use = m_subs.add_parser("use", help="Set the default TTS engine (persisted in data/config/models.json)")
+    m_use.add_argument("engine", help="Engine name (navoiy, elevenlabs, voicelab)")
+    m_use.add_argument("--voice", default=None, help="Default voice alias or voice id for this engine")
+    m_use.add_argument("--model", default=None, help="Default model id for this engine (e.g. eleven_v4, lison-v2)")
+    m_voi = m_subs.add_parser("voices", help="List voice aliases of an engine")
+    m_voi.add_argument("engine", nargs="?", default=None, help="Engine name (default: active)")
+    m_voi.add_argument("--remote", action="store_true", help="Also fetch the provider's Uzbek catalogue (VoiceLab)")
+    m_add = m_subs.add_parser("add-voice", help="Register a voice alias for an engine")
+    m_add.add_argument("engine")
+    m_add.add_argument("alias")
+    m_add.add_argument("voice_id")
+    m_subs.add_parser("slots", help="Show every non-TTS model slot (STT, aligner, Uzbek ASR, separator, upscaler, inpaint)")
+    m_set = m_subs.add_parser("set", help="Choose the model of a slot (persisted in data/config/models.json)")
+    m_set.add_argument("slot", help="transcriber | speaker_transcriber | aligner | uzbek_asr | separator | upscaler | inpaint")
+    m_set.add_argument("model", help="Model name, HF id or local path")
+    m_reset = m_subs.add_parser("reset", help="Reset a model slot to its built-in default")
+    m_reset.add_argument("slot")
+    m_test = m_subs.add_parser("test", help="Speak a short test sentence with an engine/voice")
+    m_test.add_argument("--engine", default=None, help="Engine name (default: active)")
+    m_test.add_argument("--voice", default=None, help="Voice alias or id (cloud engines)")
+    m_test.add_argument("--speaker", default=None, help="Speaker profile (navoiy)")
+    m_test.add_argument("--text", default="Jimlik orzularni asraydi.", help="Text to speak")
+    m_test.add_argument("--output", default=None, help="Output WAV path")
+
+    parser.epilog = ("Model selection for any command: --tts-engine NAME --tts-voice VOICE --tts-model MODEL, "
+                     "--use-model SLOT=MODEL (or `medialab models use NAME` / `models set SLOT MODEL` to persist).")
+    args = parser.parse_args(_apply_model_flags(sys.argv[1:]))
 
     if not args.subcommand:
         parser.print_help()
@@ -1296,6 +1466,7 @@ def main():
         "overlay": cmd_overlay,
         "sfx": cmd_sfx,
         "concepts": cmd_concepts,
+        "models": cmd_models,
     }
 
     handler = dispatch.get(args.subcommand)

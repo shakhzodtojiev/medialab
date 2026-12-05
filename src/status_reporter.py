@@ -50,12 +50,12 @@ class StatusReporter:
         try:
             from huggingface_hub import hf_hub_download
 
-            lama_path = Path(
-                hf_hub_download(
-                    repo_id="JosephCatrambone/big-lama-torchscript",
-                    filename="lama.pt",
-                    local_files_only=True,
-                )
+            from src.model_settings import model_for
+
+            inpaint = model_for("inpaint")
+            repo, _, fname = inpaint.partition(":")
+            lama_path = Path(inpaint) if Path(inpaint).exists() else Path(
+                hf_hub_download(repo_id=repo, filename=fname or "lama.pt", local_files_only=True)
             )
             lama_ready = lama_path.exists()
         except Exception:
@@ -68,6 +68,14 @@ class StatusReporter:
         else:
             print("• Navoiy-TTS 600h:     ❌ Missing")
         print(f"• Big-LaMa Inpaint:    {'✅ Cached (Offline Ready)' if lama_ready else '⏳ Not cached yet (run scripts/download_models.py)'}")
+        try:
+            from src.tts.registry import describe_active
+
+            info = describe_active()
+            voice = f" / voice {info['voice']} / model {info['model']}" if info.get("kind") == "cloud" else ""
+            print(f"• Active TTS engine:   🎙️ {info['engine']} [{info['kind']}]{voice}  (change: medialab models use <engine>)")
+        except Exception as e:
+            print(f"• Active TTS engine:   ⚠️ {e}")
         print(f"• Real-ESRGAN 4K AI:   {'✅ Ready (Vulkan FP16)' if realesr_ready else '❌ Missing'}")
 
         # 3. Voice Profiles
@@ -124,12 +132,12 @@ class StatusReporter:
             print("  (Jobs directory empty)")
 
         # 5. Output Video
-        out_master = ROOT_DIR / "data" / "output" / "video_uzbek_full.mp4"
+        out_master = ROOT_DIR / "data" / "output" / "video.mp4"
         out_thumb = ROOT_DIR / "data" / "output" / "thumbnail.jpg"
         print("\n🎬 Final Outputs (data/output/):")
         if out_master.exists():
             mb = out_master.stat().st_size / (1024 * 1024)
-            print(f"  • Master Video:    ✅ video_uzbek_full.mp4 ({mb:.1f} MB)")
+            print(f"  • Master Video:    ✅ video.mp4 ({mb:.1f} MB)")
         else:
             print("  • Master Video:    ⏳ Not rendered yet")
 

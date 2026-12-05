@@ -44,3 +44,10 @@ studio/public/videos/
 studio/.remotion/
 .remotion/
 medialab.egg-info/
+
+# Secrets (API keys)
+.env
+.env.*
+
+# Archived renders (large media)
+data/archive/

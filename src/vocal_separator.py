@@ -20,13 +20,16 @@ class VocalSeparator:
 
     @classmethod
     def separate(cls, video_or_audio_path: str | Path, output_dir: str | Path = None) -> tuple[Path, Path]:
+        from src.model_settings import model_for
+
         out_path = Path(output_dir) if output_dir else STEMS_DIR
         out_path.mkdir(parents=True, exist_ok=True)
+        model_name = model_for("separator")  # slot "separator" (default: htdemucs)
 
         cmd = [
             *cls._get_binary(),
             "--two-stems=vocals",
-            "-n", "htdemucs",
+            "-n", model_name,
             "-o", str(out_path / "demucs_temp"),
             str(video_or_audio_path)
         ]
@@ -34,7 +37,7 @@ class VocalSeparator:
         run_checked(cmd, label="VocalSeparator.separate")
 
         input_stem = Path(video_or_audio_path).stem
-        model_out_dir = out_path / "demucs_temp" / "htdemucs"
+        model_out_dir = out_path / "demucs_temp" / model_name
         demucs_res = model_out_dir / input_stem
         if not demucs_res.exists() and model_out_dir.exists():
             subdirs = [d for d in model_out_dir.iterdir() if d.is_dir()]

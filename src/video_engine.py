@@ -178,7 +178,7 @@ class VideoEngine:
         video_path: str | Path,
         output_path: str | Path,
         scale: int = 2,
-        model_name: str = "realesr-animevideov3",
+        model_name: Optional[str] = None,  # None = slot "upscaler"
         audio_path: Optional[str | Path] = None,
         bitrate: str = "35000k",
         start_sec: Optional[float] = None,
@@ -189,6 +189,9 @@ class VideoEngine:
         Extracts frames, performs neural super-resolution via Apple Silicon Metal/GPU,
         and re-assembles into high-bitrate broadcast video with master audio.
         """
+        from src.model_settings import model_for
+
+        model_name = model_for("upscaler", model_name)
         import tempfile
         v_in = Path(video_path).resolve()
         v_out = Path(output_path).resolve()

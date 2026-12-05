@@ -123,7 +123,33 @@ Extracts a clean vocal slice from the isolated vocal track to serve as the refer
 
 ## 5. Package: `src.tts`
 
-Contains voice synthesis engines in [`src/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts):
+Contains the pluggable voice synthesis engines in [`src/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts). Guide: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+
+### Registry (`src.tts.registry`) — always create engines through it
+
+| Function | Purpose |
+|---|---|
+| `create_tts_engine(name=None, *, voice=None, model=None, speaker=None, project_engine=None, project_voice=None, **opts)` | Instantiate the selected engine (arg > `MEDIALAB_TTS_ENGINE` > project > `models.json` > `navoiy`). |
+| `resolve_engine_name(explicit=None, project_engine=None)` | Engine name only, no model loading. |
+| `resolve_voice(engine, voice=None, *, project_voice=None, speaker=None)` | Provider voice id from an alias or raw id. |
+| `resolve_identity(name=None, voice=None, ...)` | Lightweight `(name, voice_id, variant)` stand-in for folders/cache keys. |
+| `engine_label(obj)` / `takes_dirname(obj)` | `"elevenlabs:farruh"` / `"tts_elevenlabs_farruh"` (`"navoiy"` for stock Navoiy). |
+| `list_engines()`, `get_spec(name)`, `register_engine(EngineSpec(...))` | Inspect / extend the registry. |
+| `set_active_engine(name, voice=None, model=None)`, `add_voice_alias(engine, alias, voice_id)`, `describe_active()` | Persist choices in `data/config/models.json`. |
+
+### Engine contract (`src.tts.base.TTSBackend`)
+Every engine has `name`, `kind` (`"local"`/`"cloud"`), `voice_id` and:
+* `synthesize(text, speaker_wav=None, output_path=None, ...) -> Path`
+* `synthesize_with_qc(text, speaker_wav, output_path, *, caption_text, segment_start, slot_sec, emotion, speed, seed, overwrite, ...) -> (wav, words, transcript, duration)`
+* `generate_all_segments(segments_data, speaker_wav, out_dir, ...) -> list`
+`CloudTTSEngine` implements all three; a provider only supplies `_render(text, output_path, *, attempt, seed, previous_text, next_text, speed)`.
+`take_matches(report_path, text, engine, voice_id)` decides take reuse. Cloud engines: `ElevenLabsTTSEngine` (`eleven_v4`), `VoiceLabTTSEngine` (`lison-v2`).
+
+### Model slots (`src.model_settings`)
+`model_for(slot, explicit=None)` returns the model of `transcriber`, `speaker_transcriber`, `aligner`, `uzbek_asr`,
+`separator`, `upscaler` or `inpaint` (arg > `MEDIALAB_MODEL_<SLOT>` > `models.json` > default); `set_model(slot, model)` persists it.
+
+### Local engine classes
 * [`NavoiyTTSEngine`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts/navoiy_engine.py) (aliased as `TTSEngine`)
 * [`NavoiyVoice2`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/tts/navoiy_engine.py)
 
@@ -211,6 +237,7 @@ Dataclass representing a registered speaker profile:
 * `description` (`str`): Profile description and speaker metadata.
 * `default_emotion` (`str`): Preferred emotion preset (default `"calm"`).
 * `engine` (`str`): Synthesis engine (default `"navoiy"`).
+* `voices` (`Dict[str, str]`): Optional per-engine voice ids, e.g. `{"elevenlabs": "<voice_id>"}`, used when a cloud engine narrates for this speaker.
 * `duration` (`float`): Audio duration in seconds.
 * `sample_rate` (`int`): Standardized to `24000` Hz.
 
@@ -366,8 +393,8 @@ Isolates vocal stem and clean instrumental background music using Meta Demucs (`
 #### `AudioEngine.transcribe(media_path: str | Path, model_size: str = "tiny", language: str | None = None) -> list[SpeechSegment]`
 Transcribes speech from audio/video file with timestamps using OpenAI Whisper.
 
-#### `AudioEngine.synthesize(text: str, speaker: str = "donolik_sari", output_path: str | Path | None = None, emotion: str = "calm", speed: float = 1.0, seed: int = 1986) -> Path`
-Synthesizes authentic native Uzbek speech via Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h studio model).
+#### `AudioEngine.synthesize(text: str, speaker: str | None = None, output_path: str | Path | None = None, emotion: str = "calm", speed: float = 1.0, seed: int = 1986, qc_check: bool = False, engine: str | None = None, voice: str | None = None) -> Path`
+Synthesizes native Uzbek speech with the selected TTS engine (`engine`/`voice` override it: `navoiy`, `elevenlabs`, `voicelab`). The engine instance is cached per engine+voice (`AudioEngine.get_tts_engine`, `unload_tts_engine`).
 
 #### `AudioEngine.master(background_path: str | Path, vocals_path: str | Path, output_path: str | Path, bg_volume: float = 0.35, vocal_volume: float = 1.55) -> Path`
 Masters vocal and background stems into broadcast-grade EBU R128 (-14 LUFS) audio track with dynamic sidechain ducking and 8-stage parametric EQ.

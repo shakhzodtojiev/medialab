@@ -59,7 +59,7 @@ python src/pipeline.py run data/jobs/my_video/manifest.json
 ```
 
 Output (master single-output guarantee):
-`data/output/video_uzbek_full.mp4` + `data/output/thumbnail.jpg` (or pass `--output <path>`).
+`data/output/video.mp4` + `data/output/thumbnail.jpg` (or pass `--output <path>`).
 
 ---
 
@@ -101,6 +101,8 @@ Medialab ships **9 reusable UI/UX design templates** paired across Python and Re
 | `name` | `string` | Unique project/job identifier. |
 | `input_video` | `string` | Relative or absolute path to the raw source video. |
 | `speaker` | `string` | Selected voice profile ID (`donolik_sari`, `najot_nur`, `nurli_media`, etc.). |
+| `tts_engine` | `string` (optional) | TTS engine for this job: `navoiy` (local), `elevenlabs`, `voicelab`. Omit to use the active engine (`medialab models`). |
+| `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `rustamjon`, `farruh`, `amir`). |
 | `default_emotion` | `string` | Default emotion preset (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`). |
 | `clean_watermark` | `boolean` | Whether to run Big-LaMa neural inpainting on the visual video track. |
 | `watermark_bbox` | `[x0, y0, x1, y1]` | Optional bounding box if watermark removal is enabled. |
@@ -110,9 +112,12 @@ Medialab ships **9 reusable UI/UX design templates** paired across Python and Re
 
 ---
 
-## 3. Available Voice Profiles
+Storyboards (`example_*.json`, `designs/`) and overlay projects accept the same optional `tts_engine` / `tts_voice` fields.
+
+## 5. Available Voice Profiles
 
 * **`donolik_sari` (Default):** Deep, calm, philosophical monologue narrator.
 * **`najot_nur`:** Clear, resonant, modern conversational narrator.
 * **`nurli_media`:** Wise, measured, reflective narration.
 * **Custom Voices:** Register new voices with `python -m src.cli voices add --name "X" --audio sample.wav`.
+* **Cloud catalogue voices** (when `tts_engine` is `elevenlabs` / `voicelab`): `./medialab models voices <engine>`; listen first with `./medialab models test --engine <engine> --voice <alias>`.

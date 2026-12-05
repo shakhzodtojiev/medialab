@@ -6,6 +6,13 @@ from huggingface_hub import hf_hub_download
 ROOT_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = str(ROOT_DIR / "pretrained_models" / "CosyVoice2-0.5B")
 NAVOIY_DIR = str(ROOT_DIR / "pretrained_models" / "navoiy-tts")
+UZ_ASR_DIR = str(ROOT_DIR / "pretrained_models" / "whisper-small-uzbek")
+UZ_ASR_REPO = "navai-uz/whisper-small-uzbek"  # Apache-2.0, Uzbek fine-tuned Whisper (TTS QC judge)
+UZ_ASR_FILES = [
+    "config.json", "generation_config.json", "preprocessor_config.json", "tokenizer_config.json",
+    "special_tokens_map.json", "added_tokens.json", "vocab.json", "merges.txt", "normalizer.json",
+    "LICENSE", "NOTICE", "README.md", "model.safetensors",
+]
 
 BASE_FILES = [
     "config.json",
@@ -27,7 +34,8 @@ BASE_FILES = [
 def main() -> None:
     parser = argparse.ArgumentParser(description="Pre-fetch offline AI weights for Medialab")
     parser.add_argument("--skip-lama", action="store_true", help="Skip Big-LaMa inpainting model download")
-    parser.add_argument("--whisper", default=None, choices=["tiny", "base", "small"], help="Optional Whisper model to pre-cache")
+    parser.add_argument("--whisper", default="small", choices=["none", "tiny", "base", "small", "medium"], help="Whisper model to pre-cache for source-language STT")
+    parser.add_argument("--skip-uz-asr", action="store_true", help="Skip the Uzbek ASR model used by TTS QC")
     args = parser.parse_args()
 
     os.makedirs(BASE_DIR, exist_ok=True)
@@ -68,8 +76,17 @@ def main() -> None:
         )
         print(f"Ready: {lama_path}")
 
-    if args.whisper:
-        print(f"\n=== 4. Caching OpenAI Whisper ({args.whisper}) ===")
+    if not args.skip_uz_asr:
+        print(f"\n=== 4. Downloading Uzbek ASR QC judge ({UZ_ASR_REPO}) ===")
+        os.makedirs(UZ_ASR_DIR, exist_ok=True)
+        for f in UZ_ASR_FILES:
+            if os.path.exists(os.path.join(UZ_ASR_DIR, f)) and os.path.getsize(os.path.join(UZ_ASR_DIR, f)) > 0:
+                continue
+            hf_hub_download(repo_id=UZ_ASR_REPO, filename=f, local_dir=UZ_ASR_DIR)
+        print(f"Ready: {UZ_ASR_DIR}")
+
+    if args.whisper and args.whisper != "none":
+        print(f"\n=== 5. Caching OpenAI Whisper ({args.whisper}) ===")
         import whisper
 
         whisper.load_model(args.whisper, device="cpu")

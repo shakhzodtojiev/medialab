@@ -5,10 +5,11 @@
 
 ---
 
-## 🚫 1. Strict Prohibition of `edge-tts` (Zero Cloud Fallback)
-* **Rule:** The usage of `edge-tts` (Microsoft Edge TTS / Azure online cloud speech services) is **strictly prohibited**.
-* **Rationale:** Cloud and synthetic voices lack authentic human emotional depth, exhibit robotic pacing, and violate the project's requirement for a 100% offline, privacy-safe, and self-hosted neural architecture.
-* **Solution:** Speech synthesis and voice cloning must exclusively use the local **Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h studio `emotion_600h_joint.pt`)** neural network along with registered human voice profiles (`donolik_sari`, `najot_nur`, `nurli_media`).
+## 🚫 1. Strict Prohibition of `edge-tts`; Pluggable, Quality-Gated TTS Engines
+* **Rule 1.1:** The usage of `edge-tts` (Microsoft Edge TTS / Azure online speech) is **strictly prohibited**: robotic pacing, no Uzbek quality control.
+* **Rule 1.2 (Model-agnostic):** Speech engines are pluggable through `src/tts/registry.py` (see [docs/MODEL_SELECTION.md](docs/MODEL_SELECTION.md)). Allowed engines: **Navoiy-TTS** (local, offline, default; CosyVoice2 0.5B + `emotion_600h_joint.pt`, cloning registered voice profiles), **ElevenLabs** `eleven_v4` and **VoiceLab** `lison`/`lison-v2` (cloud, chosen by the owner on 2026-12-05). Code never instantiates an engine class directly; it calls `create_tts_engine()` so the model can be switched at any time (`medialab models use`, `--tts-engine`, project `tts_engine`).
+* **Rule 1.2.1 (Model slots):** Non-TTS models (STT, aligner, Uzbek ASR judge, stem separator, upscaler, inpainter) are read through `src.model_settings.model_for(slot)`, never hard-coded at the call site. The Uzbek ASR judge must remain an Uzbek-trained model.
+* **Rule 1.3:** Every engine, local or cloud, passes the same Uzbek-ASR QC loop (Rule 6). Takes are kept per engine/voice and reused only when text, engine and voice match.
 
 ---
 
@@ -44,18 +45,23 @@
 
 ## 📁 5. Single Output Guarantee (Strict Master Output Integrity)
 * **Rule:** The `data/output/` directory must strictly contain **only 2 final master files**:
-  1. `data/output/video_uzbek_full.mp4` — The complete professional Uzbek master video (with embedded 4K cover art).
+  1. `data/output/video.mp4` — The complete professional Uzbek master video (with embedded 4K cover art).
   2. `data/output/thumbnail.jpg` — The standalone Ultra HD master cover art image.
+* **Owner-approved variants:** Alternate finished versions the owner explicitly asked to keep may sit beside the master, named `video_<variant>.mp4` (2026-12-06: `video_elevenlabs.mp4` = ElevenLabs George voice, `video_toliq_rustamjon.mp4` = complete standalone animated version). A pipeline run still writes one master and never adds variants on its own.
 * **Strict Prohibition:** No intermediate folders (such as `thumbnails/`), temporary clips, or stray files may exist in `data/output/`. All workflows must automatically prune transient artifacts upon completion.
 
 ---
 
-## 🔍 6. Automated Whisper Quality Control Loop
-* **Rule:** Every synthesized speech segment must pass an automated speech-to-text audit using OpenAI Whisper before final audio mastering.
-* **Evaluation Criteria:**
-  * Whisper transcription must match authentic Uzbek phonetic syntax.
-  * Zero foreign language leaks (English, Chinese, Arabic, Urdu, Hebrew characters) are permitted.
-  * Any detected anomaly triggers automatic re-synthesis using alternate seeds or adjusted phonetic orthography.
+## 🔍 6. Automated Uzbek STT Quality Control Loop (Best-of-N)
+* **Rule 6.1 (Uzbek-native judge):** Vanilla Whisper cannot read Uzbek (Whisper-medium hears "va barcha qon tomirlari yopiladi" as "va barche kontomr lari o ple de"), so it may only be used for foreign-script leak checks and word timestamps. Intelligibility is judged by the Uzbek fine-tuned ASR `navai-uz/whisper-small-uzbek` (Apache-2.0, local copy in `pretrained_models/whisper-small-uzbek/`) via [`src/uzbek_asr.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/uzbek_asr.py).
+* **Rule 6.2 (Every take is scored):** `NavoiyTTSEngine.synthesize_with_qc` scores each seed take on CER against the script, missing words, hard silence gaps (>= 0.45 s), unnatural mid-phrase pauses (>= 0.30 s beyond what commas/dashes license), foreign-script leaks, and overflow past the scene slot. It stops on a fully clean take (CER <= 5 %, zero missing words, no pauses/gaps/leaks, fits slot); otherwise the **lowest-penalty** take wins, never merely the last one. Each segment gets a `navoiy_seg_N.qc.json` report.
+* **Rule 6.2.1 (Seed escalation & hard loanwords):** If none of the 7 base seeds is clean, 7 escalation seeds run automatically (`QC_ESCALATION_SEEDS`). Seeds already scored for the same text (history in `.qc.json`) are never re-rendered. Respelling loanwords (`katetr`, `ka-teter`, `rezek-toskop`, apostrophes) was measured and does **not** help: the outcome depends on sampling, not spelling. If a term still fails after 14 seeds, split a long sentence into two short ones (meaning unchanged): short sentences carry loanwords better.
+* **Rule 6.4 (One even tempo):** All narration of a film is held to one articulation rate (syllables per second of actual speech, pauses excluded; `MEDIALAB_TARGET_SYL_RATE`, donolik_sari ≈ 5.75). An off-pace take is time-stretched with pitch-preserving WSOLA (full step, then half step) and kept only if its ASR score does not get worse. Re-rendering with the model `speed` is not used: it changes the sampled tokens. Accuracy beats tempo.
+* **Rule 6.5 (On-screen script):** On-screen text follows the job's script. For Cyrillic jobs, convert with `src.uzbek_normalizer.latin_to_cyrillic` (ў қ ғ ҳ, э/е, ъ, кция). TTS always reads the Latin narration.
+* **Rule 6.6 (Voice mode):** donolik_sari narrates in zero-shot clone mode (`emotion: "clone"` + `prompt_text`), which copies the speaker's delivery and not only the timbre (instruct mode "calm" does not). Zero-shot ends sentences early; `ZERO_SHOT_TAIL` (" ... Ha.") is appended after sentence-final chunks and cut off again (`cut_sacrificial_tail`). The reference clip is padded with 150 ms lead-in and 450 ms tail silence.
+* **Rule 6.7 (Speed, measured):** (a) TTS runs on CPU. Apple-GPU (MPS) was measured 2-8x slower (75-330 s per sentence vs 30-40 s), so `MEDIALAB_TTS_DEVICE` defaults to CPU. (b) Fewer takes: a near-clean take (no lost word, CER <= 3 %, at most one extra pause <= 0.4 s) is accepted after 3 new takes (`MEDIALAB_QC_ACCEPT_AFTER`), and the 7-seed escalation wave runs only when the first wave's best penalty is above 4 (`MEDIALAB_QC_ESCALATE_ABOVE`). (c) Hard words: `python -m src.tts_lexicon check <manifest|storyboard>` before voicing; `data/lexicon/uz_tts_hard_words.json` holds fail rates learned from every QC report (`python -m src.tts_lexicon update`) and rewording tips; `synthesize_with_qc` prints the same warnings. (d) Visual-only changes never re-voice: `prepare_audio_and_timeline(reuse_voiced=True)` reuses a scene's QC'd take when its text is unchanged and does not load the TTS model. (e) Drafts: `MEDIALAB_DRAFT=1` (or `rebuild_visuals.py --draft`) renders a 1080p preview that is never QA'd or published; only the final pass renders 4K.
+* **Rule 6.8 (Cloud engines):** ElevenLabs `eleven_v4` and VoiceLab speak Uzbek and share `CloudTTSEngine`'s QC loop (best-of-3, a 0.45-0.9 s breath at each inner sentence end is natural, credit reserve so retries never leave scenes unvoiced). Voice cloning of a real person needs that person's consent. Takes made on a free plan carry no commercial rights: re-voice them on a paid plan before monetizing. Third-party footage needs the owner's permission before publishing.
+* **Rule 6.3 (Source STT):** Source-language transcription defaults to Whisper `small` (beam 5, no previous-text conditioning, hallucination/repeat filtering); `tiny`/`base` mis-hear technical terms.
 
 ---
 
@@ -64,6 +70,8 @@
   * Clean instrumental background music is isolated via Meta Demucs (`htdemucs`) with 100% voice removal.
   * Vocal tracks are mastered to international broadcast standard EBU R128 (-14 LUFS).
   * Equalization profile: 75 Hz high-pass filter, 220 Hz warm chest resonance, 3400 Hz vocal presence, and 10500 Hz air sparkle.
+  * No harmonic exciter and no short (<50 ms) echo on TTS vocals: they add vocoder buzz and comb-filter (metallic) coloration.
+  * Loudness is normalized with **two-pass linear** `loudnorm` (one static gain, -14 LUFS / -1 dBTP); single-pass dynamic loudnorm pumps room tone and music between phrases.
   * **Audio Stream Bitrate:** Maximum **320 kbps Studio AAC (48,000 Hz Stereo)** — acoustically transparent and lossless to human hearing.
 * **Maximum Video Quality (Ultra Broadcast Standard):**
   * Target resolution: **`3840x2160` (4K Ultra HD)**.
@@ -76,7 +84,7 @@
 * **Rule 8.1 (Autonomous Thumbnail Generation):** Never require manual image sourcing. The system extracts the optimal keyframe directly from the video using intelligent brightness and contrast scoring.
 * **Rule 8.2 (Primary Source Hierarchy):** When a user-approved high-resolution source image exists (such as `data/input/thumbnail_maxres.jpg`), it serves as the primary base.
 * **Rule 8.3 (MP4 Cover Art Integration):**
-  * The master thumbnail must be embedded directly into [`data/output/video_uzbek_full.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video_uzbek_full.mp4) as official container cover art (`attached_pic`).
+  * The master thumbnail must be embedded directly into [`data/output/video.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video.mp4) as official container cover art (`attached_pic`).
   * Enables instant visual preview in macOS Finder, Windows Explorer, Telegram, iPhone, and Android without playing the file.
 * **Rule 8.4 (Multi-Platform Canvas & Remotion Cover Standards):**
   * **YouTube (16:9):** `1920x1080` (1080p) / `3840x2160` (4K UHD) with `ViralThumbnail4K` cover art or 3-line localized headline plates (`thumbnail.py` -> `youtube`).
@@ -141,3 +149,12 @@
 * **Rule 12.4 (B-Roll, Smart Track & Pro Video/Audio Editing Contract):**
   * Remotion storyboards (`add_broll`, `broll_video` on any scene with `fullscreen`/`pip`/`split`, or auto-matched via `overlay --broll-dir`) MUST stage B-Roll assets ephemerally in `studio/public/videos/` and remove them in `finally:`. `<OffthreadVideo>` layers apply subtle Ken Burns drift, and each theme sets an explicit `transitionStyle` (`slide`, `whip`, `fade`, `fade_blur`, `zoom_punch`, `cut`).
   * Direct NLE operations (`VideoEditor` / `VideoEngine.insert_broll`, `remove_silences`, `concat_clips`, `color_grade`, `change_speed`, `reframe(..., smart_track=...)`, `AudioEngine.enhance_voice`, `fade_audio`) preserve EBU R128 broadcast audio quality (`-14 LUFS`, 48kHz stereo) and Apple Silicon hardware encoding (`h264_videotoolbox` with `libx264` fallback). Opt-in `--captions` MUST default to `False` (`Rule 4`).
+
+---
+
+## 🧱 13. Zero Foreign-Text Leak: 100% Frame Mask Coverage (Localized Slides)
+* **Rule 13.1 (Masks cover the whole animation, not one keyframe):** Mask boxes for localized slide text MUST be sized from every source frame of the slide window, including elastic zoom/bounce overshoot frames (typically the first/last ~0.1–0.3s of a slide, where text can scale to ~110% and reach the frame edges). A short overshoot that would force a permanent mask over a diagram uses a `timed_mask_boxes` entry active only for those frames.
+* **Rule 13.2 (Pre-render source gate):** Before rendering, `audit_source_mask_coverage()` in [`src/visual_qa.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/visual_qa.py) scans 100% of source frames full-frame. Any non-white pixel outside masks, the top logo band and visually verified diagram `ignore_boxes` aborts the render.
+* **Rule 13.3 (Diagram zones are not blind spots):** Diagram `ignore_boxes` never hide source text. Each spec sets `text_colors` (the original text palette); text-colored pixels within 60px of a mask edge are flagged even inside ignore boxes. Only diagram parts visually verified as non-text may be listed in `ink_exempt_boxes`.
+* **Rule 13.4 (Render → QA → publish):** Masters render to `*.qa_pending.mp4` and pass `audit_overlay_video_all_frames(border_px=None)` (every frame, full frame, plus flicker) before being moved to the final path. On failure the file becomes `*.REJECTED.mp4`, any previous master becomes `*.STALE.mp4`, and nothing unverified sits at the final path. After editing masks, always re-render; never ship a master older than its render script.
+* **Rule 13.5 (The published master is audited too):** The final deliverable (`data/output/video.mp4`, visuals + Uzbek audio + cover art) is rebuilt from the QA-passed visual track by the job's `build_master()` in the same run, then re-audited on 100% of frames before it replaces the old file. A master whose timestamp predates its visual track is stale and must never be watched or shipped.

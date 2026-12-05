@@ -50,7 +50,7 @@ This guide documents resolutions for common runtime issues, environment errors, 
 
 ### Q2: Why is there only one video in `data/output/`?
 The pipeline strictly enforces a **single master localized output** policy:
-* Target: `data/output/video_uzbek_full.mp4`.
+* Target: `data/output/video.mp4` (+ `thumbnail.jpg`). Alternate versions the owner chose to keep are named `video_<variant>.mp4` (e.g. `video_elevenlabs.mp4`).
 * At the conclusion of every pipeline execution, any intermediate or redundant `.mp4` files are automatically pruned to prevent confusion and save disk space.
 
 ---
@@ -117,3 +117,28 @@ The pipeline strictly enforces a **single master localized output** policy:
 * **Symptom:** Long compound sentences synthesized with CosyVoice2 / Navoiy-TTS dropped words or drifted in pitch.
 * **Root Cause:** The underlying Qwen 0.5B autoregressive LLM exhibits attention drift when synthesizing single-prompt sentences exceeding 10 words.
 * **Resolution:** Phrasing in [`src/config.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/config.py) was structured into 12 short clauses (max 6-7 words each) with pinned deterministic seeds (`seed: 1986`, `seed: 2026`). Every segment renders consistently without hallucination, dropped words, or pitch drift.
+
+---
+
+## 4. Model Selection & Cloud TTS
+
+### Issue 10: Which model is being used? How do I switch?
+* `./medialab models` (or `./medialab status`, line "Active TTS engine") shows the engine, voice, model and every model slot.
+* Switch persistently with `./medialab models use <engine> [--voice ..]` / `./medialab models set <slot> <model>`, or for one run with `--tts-engine`, `--tts-voice`, `--tts-model`, `--use-model slot=model`.
+* A project's `"tts_engine"` beats `models.json` but loses to the command-line flag. Full precedence: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+
+### Issue 11: Switching engines re-voiced (or did not re-voice) my scenes
+* Takes are stored per engine and voice (`audio/navoiy/`, `audio/tts_<engine>_<voice>/`, `audio/navoiy_<checkpoint>/`). A take is reused only when its `.qc.json` has the same text, engine and voice. Switching back to an earlier engine reuses its takes for free.
+
+### Issue 12: ElevenLabs `HTTP 400` mentioning `seed`
+* `eleven_v4` rejects the `seed` parameter; the engine already omits it for v4. If you add another model id that rejects it, extend the check in `src/tts/elevenlabs_engine.py`.
+
+### Issue 13: Cloud credits run out mid-film
+* Set `"char_budget"` under `engines.<engine>` in `data/config/models.json`. The engine keeps a reserve for the first take of every remaining scene, so retries never leave scenes unvoiced; it raises `CreditBudgetExceeded` before overspending. Check the balance with `ElevenLabsTTSEngine.credits_left()` (the provider counter can lag by several minutes).
+
+### Issue 14: VoiceLab `401` / OAuth login fails
+* The VoiceLab MCP OAuth flow can fail on the provider side ("Failed to create authorization code"). The engine does not need it: put `VOICELAB_API_KEY=...` in `.env` (gitignored). Never commit or print the key.
+
+### Issue 15: A natural pause between sentences was flagged as a gap
+* One breath (up to ~0.9 s) is licensed at each inner sentence end; longer silences or pauses inside a phrase still count. If a word keeps failing on every take, rephrase it (e.g. `to'qima` → `bo'laklar`) and check with `python -m src.tts_lexicon check <storyboard>`.
+

@@ -59,6 +59,10 @@ medialab/
 │   ├── cli.py                   # Argument parser & command dispatcher
 │   ├── pipeline.py              # Full end-to-end dubbing pipeline orchestrator
 │   ├── config.py                # Global constants, paths, layout metrics
+│   ├── model_settings.py        # Model choices (data/config/models.json), model slots, .env loader
+│   ├── uzbek_asr.py             # UzbekASR: whisper-small-uzbek judge (CER/WER) for TTS QC
+│   ├── tts_lexicon.py           # Hard-word lexicon learned from QC reports
+│   ├── visual_qa.py             # Full-frame foreign-text leak audit
 │   ├── manifest.py              # JobManifest, SpeechSegment, SubtitleCard models
 │   │
 │   ├── video_engine.py          # VideoEngine: probe, trim, extract_audio, compress, inpaint, dub, upscale_ai
@@ -78,17 +82,25 @@ medialab/
 │   ├── ai_inpaint.py            # AIWatermarkRemover: Big-LaMa 1:1 native inpainting
 │   ├── subtitle_cards.py        # SubtitleCardRenderer: High-contrast subtitle plates
 │   │
-│   └── tts/                     # Speech Synthesis Core
-│       ├── __init__.py          # NavoiyTTSEngine export
-│       └── navoiy_engine.py     # CosyVoice2 0.5B + Aisha Group 600h studio integration
+│   └── tts/                     # Speech Synthesis Core (pluggable engines)
+│       ├── __init__.py          # create_tts_engine + engine exports (TTSEngine = NavoiyTTSEngine alias)
+│       ├── registry.py          # EngineSpec registry, engine/voice/model resolution, takes folders
+│       ├── base.py              # TTSBackend contract, CloudTTSEngine QC loop, take_matches
+│       ├── navoiy_engine.py     # CosyVoice2 0.5B + Aisha Group 600h studio integration (local)
+│       ├── elevenlabs_engine.py # ElevenLabs eleven_v4 (cloud)
+│       └── voicelab_engine.py   # VoiceLab.uz lison-v2 (cloud)
 │
 ├── data/                        # Workspace Storage
 │   ├── input/                   # Source videos and primary raw assets
 │   │   ├── why_algorithms.mp4   # Active BBC Ideas input video (54 MB)
 │   │   └── thumbnail_maxres.jpg # Primary base thumbnail (228 KB)
-│   ├── output/                  # STRICT MASTER OUTPUT (Only 2 files!)
-│   │   ├── video_uzbek_full.mp4 # Final 4K master video (861 MB)
-│   │   └── thumbnail.jpg        # Final 4K Ultra HD master thumbnail (7.2 MB)
+│   ├── output/                  # STRICT MASTER OUTPUT (only the deliverables)
+│   │   ├── video.mp4            # Final master video
+│   │   ├── video_elevenlabs.mp4 # Same film voiced by ElevenLabs (George)
+│   │   ├── video_toliq_rustamjon.mp4 # Complete standalone animated version (Rustamjon voice)
+│   │   └── thumbnail.jpg        # Final 4K Ultra HD master thumbnail
+│   ├── config/models.json       # Persisted model choices (no secrets)
+│   ├── lexicon/                 # Uzbek TTS hard-word lexicon
 │   ├── voices/                  # Registered cloned voice profiles
 │   │   ├── voices.json          # Voice metadata registry
 │   │   ├── donolik_sari/        # Donolik Sari reference audio
@@ -103,9 +115,10 @@ medialab/
 ├── pretrained_models/           # Pretrained model weights
 │   ├── CosyVoice2-0.5B/         # Base CosyVoice2 weights
 │   ├── navoiy-tts/              # Aisha Group 600h checkpoint (emotion_600h_joint.pt)
+│   ├── whisper-small-uzbek/     # Uzbek ASR judge used by TTS QC (navai-uz, Apache-2.0)
 │   └── realesrgan/              # Tencent ARC Lab Real-ESRGAN NCNN Vulkan binary & models
 ├── docs/                        # Complete technical documentation suite (All UPPERCASE)
-└── tests/                       # Automated test suite (42 unit tests, 100% pass)
+└── tests/                       # Automated test suite (154 tests, 100% pass)
 ```
 
 ---
@@ -116,7 +129,8 @@ Every developer and AI agent must strictly enforce these invariants without exce
 
 ### 🚫 Rule 1: `edge-tts` is Strictly Prohibited
 * Usage of Microsoft Azure / Edge TTS is **completely banned**.
-* Speech synthesis must exclusively use local **Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h `emotion_600h_joint.pt`)**.
+* Speech synthesis uses a registered engine: local **Navoiy-TTS (CosyVoice2 0.5B + Aisha Group 600h `emotion_600h_joint.pt`)**, or cloud **ElevenLabs** `eleven_v4` / **VoiceLab** `lison-v2`.
+* Code never constructs an engine class directly: call `create_tts_engine()` (`src/tts/registry.py`) so the model stays switchable (`medialab models use`, `--tts-engine`, project `tts_engine`). Other models are read through `model_for(slot)` (`src/model_settings.py`). See [MODEL_SELECTION.md](MODEL_SELECTION.md).
 
 ### 🗣️ Rule 2: Authentic Uzbek Phonetics & Subword Tuning
 * The multilingual Qwen2 tokenizer must be steered with strict phonetic subword rules:
@@ -138,16 +152,16 @@ Every developer and AI agent must strictly enforce these invariants without exce
 
 ### 📁 Rule 5: Single Output Guarantee
 * The `data/output/` directory must contain strictly **two master files**:
-  1. `data/output/video_uzbek_full.mp4` (Master 4K Video)
+  1. `data/output/video.mp4` (Master 4K Video)
   2. `data/output/thumbnail.jpg` (Master 4K Thumbnail)
 * All temporary folders, candidate frames, and intermediate render files must be pruned automatically.
 
-### 🔍 Rule 6: Automated Whisper Quality Control Loop
-* Every synthesized segment is audited through OpenAI Whisper: any foreign script leaks (Arabic, Chinese, English) or stutter loops trigger automatic re-synthesis with alternate deterministic seeds.
+### 🔍 Rule 6: Automated Uzbek ASR Quality Control Loop
+* Every synthesized segment, from any engine, is scored by the Uzbek-native ASR `navai-uz/whisper-small-uzbek` (CER, missing words, gaps, odd pauses, slot overflow); the lowest-penalty take wins and a `.qc.json` report is written. Vanilla Whisper is used only for word timestamps and foreign-script leak checks. All narration is held to one even tempo (`MEDIALAB_TARGET_SYL_RATE`). Full details: PROJECT_RULES Rule 6.
 
 ### 🖼️ Rule 7: Video-Derived Multi-Platform Thumbnails & MP4 Cover Art
 * Thumbnails are extracted directly from video keyframes via contrast/brightness scoring.
-* The master thumbnail is embedded directly into [`data/output/video_uzbek_full.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video_uzbek_full.mp4) as official container cover art (`attached_pic`).
+* The master thumbnail is embedded directly into [`data/output/video.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video.mp4) as official container cover art (`attached_pic`).
 
 ---
 
@@ -267,6 +281,11 @@ graph TD
 
 # 19. Execute full dubbing pipeline
 ./medialab run data/jobs/why_algorithms/manifest.json
+
+# 20. Choose models (any time): TTS engine/voice and other model slots
+./medialab models
+./medialab models use elevenlabs --voice rustamjon
+./medialab run data/jobs/why_algorithms/manifest.json --tts-engine voicelab --use-model separator=htdemucs_ft
 ```
 
 ### Python SDK (`import medialab as ml`)
@@ -292,18 +311,24 @@ raw_text = "1986-yilda 25 ta algoritm va algebra o'rganildi."
 norm_text = ml.linguistics.normalize(raw_text)
 tts_text = ml.linguistics.apply_orthoepy(norm_text)
 
-# 5. Synthesize native Uzbek speech
+# 5. Synthesize native Uzbek speech (selected engine; or pick one explicitly)
 speech_wav = ml.audio.synthesize(tts_text, speaker="donolik_sari", emotion="calm")
+speech_wav = ml.audio.synthesize(tts_text, engine="elevenlabs", voice="rustamjon")
+ml.models.set_active_engine("voicelab", voice="amir")       # persist a new default
+print([e.name for e in ml.models.list_engines()])            # navoiy, elevenlabs, voicelab
 
 # 6. EBU R128 broadcast mastering
 master_wav = ml.audio.master(no_vocals, speech_wav, "data/jobs/demo/master.wav")
 
 # 7. Hardware 4K master video multiplexing
-final_mp4 = ml.video.dub("data/input/video.mp4", master_wav, "data/output/video_uzbek_full.mp4", resolution="4k", video_bitrate="40000k")
+final_mp4 = ml.video.dub("data/input/video.mp4", master_wav, "data/output/video.mp4", resolution="4k", video_bitrate="40000k")
 
 # 8. Render YouTube thumbnail & AI 4K upscale
 ml.image.thumbnail("data/input/thumbnail_maxres.jpg", "data/output/thumbnail.jpg", variant="1")
-ml.image.upscale_ai("data/output/thumbnail.jpg", "data/output/thumbnail.jpg", scale=3, model_name="realesr-animevideov3")
+ml.image.upscale_ai("data/output/thumbnail.jpg", "data/output/thumbnail.jpg", scale=3)  # model: slot "upscaler"
+
+# 9. One-line dubbing with any TTS engine
+ml.dub("data/input/video.mp4", tts_engine="elevenlabs", tts_voice="farruh")
 ```
 
 ---
@@ -368,6 +393,10 @@ Medialab ships with 3 studio-grade voice profiles:
 ./medialab voices test alisher --text "Kelajak bugun boshlanadi."
 ```
 
+Voice profiles are cloned by the local `navoiy` engine. Cloud engines use catalogue voices
+(`./medialab models voices elevenlabs`); a profile can map engines to its own voice ids with
+`"voices": {"elevenlabs": "<voice_id>"}` in `voices.json`. Cloning a real person's voice needs their consent.
+
 ---
 
 ## 8. Automated Thumbnails Generation (Multi-Platform)
@@ -386,7 +415,7 @@ graph TD
     F --> FD["Instagram Feed (4:5 - 1080x1350)<br/>Mobile Feed Portrait"]
     
     YT --> M["data/output/thumbnail.jpg (Master 4K Thumbnail)"]
-    M --> EMB["video_uzbek_full.mp4 (Attached Cover Art)"]
+    M --> EMB["video.mp4 (Attached Cover Art)"]
 ```
 
 ### Supported Presets:
@@ -458,6 +487,10 @@ Medialab maintains a comprehensive automated test suite + Remotion TypeScript ch
 * `tests/test_manifest.py`: JobManifest serialization.
 * `tests/test_navoiy_engine.py`: Navoiy-TTS CosyVoice2 integration.
 * `tests/test_animation_engine.py`: Storyboard builder, primitives, and validation.
+* `tests/test_tts_registry.py`: Model-agnostic TTS: engine/voice precedence, cloud QC loop, credit reserve, take reuse per engine, model slots, Navoiy checkpoint variants, CLI flags.
+* `tests/test_uzbek_asr.py`: Uzbek ASR scoring (CER/WER normalization) and QC integration.
+* `tests/test_cyrillic_tempo.py`: Cyrillic on-screen text and even-tempo enforcement.
+* `tests/test_illustrations.py` / `tests/test_visual_qa.py`: Illustration scenes and full-frame foreign-text audit.
 
 ---
 
@@ -487,7 +520,7 @@ Video quality on YouTube depends directly on the video codec assigned by YouTube
 Under YouTube's platform integrity rules:
 * **The video file of an already published video cannot be replaced** (retaining URL, views, and comments).
 * **Creator Playbook:**
-  1. *Approach 1:* Publish the hardware 4K master (`video_uzbek_full.mp4`) immediately. Picture clarity with VP09 is outstanding.
+  1. *Approach 1:* Publish the hardware 4K master (`video.mp4`) immediately. Picture clarity with VP09 is outstanding.
   2. *Approach 2:* Upload the video as **"Unlisted"** or **"Scheduled"** while running the overnight Real-ESRGAN AI upscale. Once the AI version is inspected, publish the preferred render.
 
 ### 12.4 Server GPU Benchmarking (Apple M2 vs RTX 4090 / A100)
@@ -515,7 +548,7 @@ To execute near real-time 3-minute 4K AI upscaling:
 ### 12.6 Master Thumbnail 4K AI & MP4 Container Cover Art
 
 * The master thumbnail is upscaled to **`3840x2160` (4K UHD)** via Real-ESRGAN neural super-resolution in ~3 seconds.
-* Embedded directly into `data/output/video_uzbek_full.mp4` as `attached_pic` cover art.
+* Embedded directly into `data/output/video.mp4` as `attached_pic` cover art.
 * Enables native high-res poster frames in macOS Finder, Windows Explorer, Telegram, and mobile devices.
 
 ---

@@ -182,13 +182,16 @@ class ImageEngine:
         image_path: str | Path,
         output_path: str | Path,
         scale: int = 2,
-        model_name: str = "realesr-animevideov3",
+        model_name: Optional[str] = None,  # None = slot "upscaler"
     ) -> Path:
         """
         Upscales image to Ultra HD using Tencent ARC Lab's Real-ESRGAN neural network.
         Supports: scale=2, 3, 4.
         Models: 'realesr-animevideov3' (illustrations/animation), 'realesrgan-x4plus-anime', 'realesrgan-x4plus'.
         """
+        from src.model_settings import model_for
+
+        model_name = model_for("upscaler", model_name)
         in_p = Path(image_path).resolve()
         out_p = Path(output_path).resolve()
         out_p.parent.mkdir(parents=True, exist_ok=True)

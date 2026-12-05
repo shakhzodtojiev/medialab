@@ -23,9 +23,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 class AudioTranscriber:
     """Automates foreign speech transcription and initial manifest generation."""
 
-    def __init__(self, model_size: str = "tiny", device: Optional[str] = None):
+    def __init__(self, model_size: Optional[str] = None, device: Optional[str] = None):
         import whisper
 
+        from src.model_settings import model_for
+
+        model_size = model_for("transcriber", model_size)  # slot "transcriber" (default: small)
         self.model_size = model_size
         if device:
             self.device = device
@@ -63,15 +66,31 @@ class AudioTranscriber:
             language=language,
             fp16=fp16,
             verbose=False,
+            beam_size=5,
+            best_of=5,
+            # Never feed earlier (possibly wrong) text back in: stops repetition/hallucination loops
+            condition_on_previous_text=False,
+            temperature=(0.0, 0.2, 0.4, 0.6),
+            compression_ratio_threshold=2.2,
+            no_speech_threshold=0.6,
         )
 
         segments: List[SpeechSegment] = []
         raw_segs = result.get("segments", [])
+        prev_text = ""
 
         for s in raw_segs:
             text = s["text"].strip()
             if not text:
                 continue
+            # Drop music/silence hallucinations and verbatim repeats of the previous segment
+            if float(s.get("no_speech_prob", 0.0)) > 0.6 and float(s.get("avg_logprob", 0.0)) < -1.0:
+                continue
+            if float(s.get("compression_ratio", 0.0)) > 2.4:
+                continue
+            if text.lower() == prev_text.lower():
+                continue
+            prev_text = text
 
             start = round(float(s["start"]), 2)
             end = round(float(s["end"]), 2)
@@ -102,7 +121,7 @@ class AudioTranscriber:
         manifest_output_path: str | Path,
         speaker: str = "donolik_sari",
         transcribe: bool = True,
-        whisper_model: str = "tiny",
+        whisper_model: Optional[str] = None,
         language: Optional[str] = None,
         clean_watermark: bool = False,
     ) -> JobManifest:

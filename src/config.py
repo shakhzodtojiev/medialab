@@ -17,7 +17,7 @@ VOICES_DIR = DATA_DIR / "voices"
 # Default File Paths
 DEFAULT_INPUT_VIDEO = INPUT_DIR / "why_algorithms.mp4"
 DEFAULT_CLEAN_VIDEO = INPUT_DIR / "why_algorithms_clean.mp4"
-DEFAULT_OUTPUT_FULL = OUTPUT_DIR / "video_uzbek_full.mp4"
+DEFAULT_OUTPUT_FULL = OUTPUT_DIR / "video.mp4"
 DEFAULT_OUTPUT_DUBBED = OUTPUT_DIR / "video_uzbek_dubbed.mp4"
 DEFAULT_SPEAKER = "donolik_sari"
 WATERMARK_INPAINT_BBOX = (165, 115, 915, 235)
