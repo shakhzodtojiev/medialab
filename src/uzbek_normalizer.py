@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Set
 
 APOSTROPHE = "'"  # Canonical U+0027
 
@@ -411,7 +411,6 @@ class UzbekNormalizer:
         # Date with month name: 15-martda -> o'n beshinchi martda
         def repl_named(m):
             d = int(m.group(1))
-            sep = m.group(2)
             mo_name = m.group(3)
             suffix = m.group(4) or ""
             d_ord = UzbekNormalizer.ordinal_words(d)

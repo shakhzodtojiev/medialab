@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from src.media_utils import resolve_font_path
 

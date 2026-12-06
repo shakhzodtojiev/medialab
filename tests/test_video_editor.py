@@ -129,7 +129,7 @@ class TestProVideoAndAudioEditor(unittest.TestCase):
 
             broll_dir = tdir / "broll_stock"
             broll_dir.mkdir()
-            brain_clip = _make_test_clip(broll_dir / "brain.mp4", duration=0.5, width=320, height=180, silent=True)
+            _make_test_clip(broll_dir / "brain.mp4", duration=0.5, width=320, height=180, silent=True)
             scenes = [
                 OverlayScene(id="s0", start_sec=0.0, end_sec=2.0, video_mode="hud", scene_type="title", narration="Kirish qismi"),
                 OverlayScene(id="s1", start_sec=2.0, end_sec=4.0, video_mode="hud", scene_type="concept", narration="Inson aqli va ong kuchi", visual={"object": "brain"}),

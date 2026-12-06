@@ -41,6 +41,17 @@ studio/node_modules/
 studio/out/
 studio/public/audio/
 studio/public/videos/
+studio/public/jobs/*/audio.*
+studio/public/jobs/*/footage.*
+# Public repo: never commit narration/voice audio or media of any job (audio_clinic.m4a etc.),
+# nor brand photos taken from the channel (owner's logo is not used by the templates).
+studio/public/jobs/*/*.m4a
+studio/public/jobs/*/*.wav
+studio/public/jobs/*/*.mp3
+studio/public/jobs/*/*.aac
+studio/public/jobs/*/*.mp4
+studio/public/jobs/*/*.mov
+studio/public/brand/
 studio/.remotion/
 .remotion/
 medialab.egg-info/

@@ -70,7 +70,7 @@ except ImportError as _exc:  # Allows non-TTS tools & lightweight CI to import m
     CosyVoiceFrontEnd = None  # type: ignore[assignment]
     CosyVoice2Model = None  # type: ignore[assignment]
     _COSYVOICE_IMPORT_ERROR = _exc
-from src.uzbek_normalizer import UzbekNormalizer, normalize
+from src.uzbek_normalizer import normalize
 
 
 _EMOTION_ALIASES: Dict[str, str] = {

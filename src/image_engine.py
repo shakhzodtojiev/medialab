@@ -7,10 +7,8 @@ Provides YouTube thumbnail localization, aspect ratio cropping for social platfo
 
 from __future__ import annotations
 
-import shutil
-import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, Optional
 
 from PIL import Image, ImageOps
 

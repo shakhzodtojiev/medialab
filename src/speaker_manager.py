@@ -10,10 +10,8 @@ import argparse
 import datetime
 import json
 import math
-import os
 import re
 import shutil
-import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -32,7 +30,6 @@ from src.config import (
     DEFAULT_SPEAKER,
     STEMS_DIR,
     VOICES_DIR,
-    DEFAULT_INPUT_VIDEO,
 )
 from src.media_utils import run_checked
 

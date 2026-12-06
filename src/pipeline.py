@@ -7,7 +7,6 @@ automated Whisper QC, and dynamic multi-video job manifest orchestration.
 
 from __future__ import annotations
 
-import gc
 import sys
 from pathlib import Path
 from typing import Optional

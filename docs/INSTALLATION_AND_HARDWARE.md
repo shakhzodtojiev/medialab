@@ -1,5 +1,7 @@
 # Installation, Hardware Requirements & Production Deployment
 
+> **Owner rule (PROJECT_RULES Rule 0):** all video picture, motion effects and thumbnails are made in Remotion only (`studio/`). Python never draws or animates a frame; it keeps its own role (voice/TTS + QC, ASR, timing, audio mix, props export, mux, QA).
+
 This guide outlines setup instructions, hardware constraints, dependencies, and deployment strategies for running the AI Video Dubbing & Localization pipeline on **macOS (Apple Silicon)** and **Linux (NVIDIA CUDA GPU)** environments.
 
 ---
@@ -110,6 +112,38 @@ echo 'VOICELAB_API_KEY=...' >> .env
 ./medialab models use elevenlabs --voice rustamjon   # make it the default
 ```
 See [MODEL_SELECTION.md](MODEL_SELECTION.md).
+
+### 4.5 Remotion Studio (motion graphics & MedKit)
+```bash
+cd studio && npm install          # Remotion 4.0.548; every @remotion/* is pinned to the same version
+npx tsc --noEmit                  # type check
+npx remotion studio               # preview: compositions MedExplainer, FxShowcase9x16, Viral*
+cd .. && ./medialab remotion icons   # pictogram PNGs for MedKit (studio/public/medkit/icons/)
+```
+* Node 18+ and Chrome Headless Shell (downloaded by Remotion on first render). `remotion.config.ts` sets the ANGLE GL renderer.
+* npm may warn that the `esbuild` install script was not approved; Remotion still bundles (checked with `require('esbuild')`).
+* First render after a change can exceed the 30 s load timeout: renders pass `--timeout` ≥ 60000 (MedKit uses 120000-180000).
+* Upgrade only with `npx remotion upgrade` so all `@remotion/*` stay on one version.
+
+### 4.6 Claude Code tooling (optional, for AI-assisted video work)
+* Remotion plugin (`remotion@remotion`, user scope): best-practices, markup, render, studio, elements ... skills.
+* Skills in the repo: `.claude/skills/medialab-video/` (project rules for video work) and `.claude/skills/motion-design/` (LottieFiles, MIT).
+* LottieFiles `creator-mcp` (local scope): `claude mcp add --transport http --scope local creator-mcp https://creator.mcp.lottiefiles.com/mcp`, then sign in with `/mcp`. Used to make the MedKit Lottie objects.
+
+### 4.7 Optional: Remotion Lambda (AWS cloud rendering)
+```bash
+brew install awscli
+aws login --region eu-central-1     # browser sign-in, temporary credentials; no access keys stored
+aws configure set region eu-central-1
+# one-time: IAM role "remotion-lambda-role" (trust: lambda.amazonaws.com, inline policy = `npx remotion lambda policies role`)
+cd studio && npm install --save-exact @remotion/lambda@4.0.548
+AWS_PROFILE=default npx remotion lambda functions deploy --memory=3008 --disk=10240 --timeout=900
+cd .. && ./medialab remotion lambda-deploy
+aws lambda get-account-settings --query 'AccountLimit.ConcurrentExecutions'   # 10 on a new account
+```
+* Remotion's credential pre-check does not see `aws login` sessions; `AWS_PROFILE=default` fixes it (the MedKit bridge sets it).
+* License: Remotion is free for teams of 3 or fewer people (cloud rendering included). AWS cost is cents per render.
+* For daily use prefer an IAM user limited to Remotion's user policy over the root account.
 
 ---
 

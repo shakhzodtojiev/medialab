@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Optional
-from PIL import Image, ImageDraw, ImageFont
+from typing import Any
+from PIL import Image, ImageDraw
 from src.config import (
     CARD_WIDTH, CARD_HEIGHT, CARD_BORDER_THICKNESS,
     CARD_BORDER_COLOR, CARD_BG_COLOR, CARD_TEXT_COLOR,

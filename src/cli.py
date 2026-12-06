@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from src.config import DEFAULT_INPUT_VIDEO, DEFAULT_SPEAKER
+from src.config import DEFAULT_SPEAKER
 from src.manifest import JobManifest
 from src.speaker_manager import SpeakerManager
 from src.transcriber import AudioTranscriber
@@ -164,7 +164,7 @@ def cmd_init(args):
     # 2. Transcribe dialogue
     transcribe = not args.no_transcribe
     active_speaker = args.speaker or SpeakerManager.get_speaker(None).id
-    manifest = AudioTranscriber.create_manifest_from_video(
+    AudioTranscriber.create_manifest_from_video(
         video_path=v_path,
         manifest_output_path=manifest_path,
         speaker=active_speaker,
@@ -1009,6 +1009,54 @@ def cmd_models(args):
             eng.synthesize(args.text, None, out)
         print(f"✅ {engine_label(eng)} test speech: {out}")
 
+def cmd_remotion(args):
+    """Remotion MedKit: render a Python storyboard with the React templates (studio/src/medkit)."""
+    from src.animation import remotion_medkit as mk
+
+    sub = getattr(args, "remotion_cmd", None)
+    if sub == "icons":
+        paths = mk.export_icon_library(args.theme)
+        print(f"[MedKit] {len(paths)} icon PNGs in {mk.ICON_LIB_DIR}")
+    elif sub == "export":
+        mk.export_job(args.storyboard, args.audio, args.name)
+    elif sub == "render":
+        work = mk.work_dir(args.name)
+        if args.draft or args.frames:
+            # previews are never finished media: they stay in data/jobs/remotion/<name>/
+            out = Path(args.output) if args.output else work / ("draft.mp4" if args.draft else f"frames_{args.frames}.mp4")
+            if out.resolve().parent == mk.OUTPUT_DIR.resolve():
+                out = work / out.name
+            mk.render_job(args.name, out, draft=args.draft, frames=args.frames, concurrency=args.concurrency,
+                          composition=args.composition)
+            return
+        final = Path(args.output) if args.output else mk.default_video_output(args.name, args.title)
+        pending = work / (final.stem + ".qa_pending.mp4")
+        cover = args.cover or next((c for c in (mk.cover_path(final), mk.OUTPUT_DIR / "thumbnail.jpg") if c.exists()), None)
+        if args.use_lambda:
+            mk.render_job_lambda(args.name, pending, scale=args.scale, frames_per_lambda=args.frames_per_lambda,
+                                 max_lambdas=args.max_lambdas)
+        else:
+            mk.render_job(args.name, pending, scale=args.scale, concurrency=args.concurrency, composition=args.composition)
+        report = mk.publish(pending, final, audio_source=args.audio_source, cover=cover)
+        mk.clean_output_dir()
+        if not report["passed"]:
+            sys.exit(1)
+    elif sub == "lambda-deploy":
+        mk.deploy_lambda_site()
+    elif sub == "thumbnail":
+        # one cover per film, named after it (<film>.jpg) when the film is given
+        default = mk.cover_path(args.video[0]) if args.video and len(args.video) == 1 else mk.OUTPUT_DIR / "thumbnail.jpg"
+        cover = mk.render_thumbnail(args.output or default, variant=args.variant, brand_name=args.brand_name, tag=args.tag)
+        if cover.parent.resolve() == mk.OUTPUT_DIR.resolve() and not args.no_embed:
+            mk.embed_cover(cover, args.video)
+    elif sub == "publish":
+        report = mk.publish(args.pending, args.output, audio_source=args.audio_source, cover=args.cover)
+        if not report["passed"]:
+            sys.exit(1)
+    else:
+        print("Usage: medialab remotion {icons|export|render|lambda-deploy|publish|thumbnail} ... (see docs/CLI_AND_WORKFLOWS.md, Recipe 22)")
+
+
 def main():
     from src.platforms import FORMAT_CHOICES
 
@@ -1409,6 +1457,47 @@ def main():
     # Command: concepts (inspect spoken topic -> visual object animations)
     subparsers.add_parser("concepts", help="List animated 2D vector objects mapped to spoken concepts (mind, idea, money, etc.)")
 
+    # Command: remotion (MedKit: Python storyboard -> Remotion templates -> 4K, original audio kept)
+    p_rm = subparsers.add_parser("remotion", help="Render a storyboard with the Remotion MedKit templates (reuses existing narration)")
+    rm_subs = p_rm.add_subparsers(dest="remotion_cmd")
+    rm_icons = rm_subs.add_parser("icons", help="Export the Python pictogram library as PNGs for Remotion")
+    rm_icons.add_argument("--theme", default="corporate_clean")
+    rm_exp = rm_subs.add_parser("export", help="Write studio/public/jobs/<name>/props.json (+ copy narration audio)")
+    rm_exp.add_argument("storyboard", help="Resolved storyboard.json (scenes with start/end)")
+    rm_exp.add_argument("--audio", default=None, help="Narration: a WAV/M4A, or a finished video whose audio is stream-copied")
+    rm_exp.add_argument("--name", default=None, help="Job name (default: storyboard folder name)")
+    rm_ren = rm_subs.add_parser("render", help="Render an exported job; master = 4K, QA-gated, original audio muxed bit-exact")
+    rm_ren.add_argument("name", help="Job name used at export")
+    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: data/output/<title>.mp4, ' (yangi)' if taken)")
+    rm_ren.add_argument("--composition", default="MedExplainer",
+                        help="MedExplainer (storyboard film) or FootageExplainer (dubbed footage + motion overlays)")
+    rm_ren.add_argument("--title", default=None, help="Publish title = file name in data/output (default: job name)")
+    rm_ren.add_argument("--scale", type=float, default=2.0, help="2 = 3840x2160 (default), 1 = 1080p")
+    rm_ren.add_argument("--concurrency", type=int, default=None)
+    rm_ren.add_argument("--draft", action="store_true", help="Fast 1080p preview, no QA gate")
+    rm_ren.add_argument("--frames", default=None, help="Frame range preview, e.g. 3440-3475")
+    rm_ren.add_argument("--audio-source", default=None, help="Video whose audio must match bit-for-bit")
+    rm_ren.add_argument("--cover", default=None, help="Cover art JPG to embed (default: data/output/thumbnail.jpg if present)")
+    rm_ren.add_argument("--lambda", dest="use_lambda", action="store_true",
+                        help="Render on Remotion Lambda (AWS); audio stays local and is muxed after")
+    rm_ren.add_argument("--frames-per-lambda", type=int, default=None)
+    rm_ren.add_argument("--max-lambdas", type=int, default=9, help="Stay under the AWS concurrency limit (new accounts: 10)")
+    rm_subs.add_parser("lambda-deploy", help="Upload the studio bundle to S3 (run after any template change); job audio is never uploaded")
+    rm_th = rm_subs.add_parser("thumbnail", help="Render the film's one cover in Remotion: 3840x2160 JPG under 2 MB")
+    rm_th.add_argument("--output", default=None, help="Default: data/output/<film>.jpg with one --video, else data/output/thumbnail.jpg")
+    rm_th.add_argument("--video", nargs="*", default=None, help="Film(s) to embed the cover into (default: the one film in data/output)")
+    rm_th.add_argument("--no-embed", action="store_true", help="Only write the JPG")
+    rm_th.add_argument("--variant", default="savol", choices=["savol", "yechim", "tiklanish", "jarayon"],
+                       help="Layout: savol = symptom question (default), yechim = before/after, tiklanish = recovery numbers, "
+                            "jarayon = how the operation goes (step-by-step film)")
+    rm_th.add_argument("--brand-name", default=None, help="Channel name pill (default: ПРОСТАТА БЕЗИ АДЕНОМАСИ)")
+    rm_th.add_argument("--tag", default=None, help="Ribbon text: the operation name (default: HoLEP АМАЛИЁТИ)")
+    rm_pub = rm_subs.add_parser("publish", help="QA-gate a *.qa_pending.mp4 and move it to its final path")
+    rm_pub.add_argument("pending")
+    rm_pub.add_argument("--output", required=True)
+    rm_pub.add_argument("--audio-source", default=None)
+    rm_pub.add_argument("--cover", default=None)
+
     # Command: models (pick any TTS model at any time)
     p_models = subparsers.add_parser("models", help="Choose the TTS model/engine and voice (navoiy, elevenlabs, voicelab, ...)")
     m_subs = p_models.add_subparsers(dest="models_cmd")
@@ -1467,6 +1556,7 @@ def main():
         "sfx": cmd_sfx,
         "concepts": cmd_concepts,
         "models": cmd_models,
+        "remotion": cmd_remotion,
     }
 
     handler = dispatch.get(args.subcommand)

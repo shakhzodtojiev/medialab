@@ -3,7 +3,6 @@ from pathlib import Path
 import numpy as np
 import scipy.signal
 import soundfile as sf
-from src.config import MIXED_DIR
 from src.media_utils import run_checked
 
 class AudioMixer:

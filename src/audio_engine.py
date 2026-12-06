@@ -7,9 +7,8 @@ silence trimming, timeline assembly, and broadcast mastering (EBU R128 -14 LUFS)
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
 import soundfile as sf
 
@@ -17,7 +16,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 from src.audio_mixer import AudioMixer
 from src.manifest import SpeechSegment
-from src.speaker_manager import SpeakerManager, SpeakerProfile
+from src.speaker_manager import SpeakerManager
 from src.transcriber import AudioTranscriber
 from src.tts import create_tts_engine, engine_label
 from src.vocal_separator import VocalSeparator
