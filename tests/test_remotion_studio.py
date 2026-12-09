@@ -299,6 +299,8 @@ class TestRemotionStudio(unittest.TestCase):
         self.assertIn("Animation-Locked SFX Choreography", rules_text)
         self.assertIn("choreograph_timeline_sfx", rules_text)
 
+    @unittest.skipUnless((ROOT_DIR / "studio" / "node_modules").exists(),
+                         "studio npm deps not installed (CI checks TypeScript in the studio-typecheck job)")
     def test_remotion_typescript_typecheck(self):
         root_tsx = (ROOT_DIR / "studio" / "src" / "Root.tsx").read_text(encoding="utf-8")
         self.assertIn("showCaptions: false", root_tsx)
