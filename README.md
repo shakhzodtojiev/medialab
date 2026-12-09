@@ -386,6 +386,7 @@ fonts, bit-exact audio mux, QA rejection).
 * [TTS Engines, CosyVoice & Voice Cloning Deep Dive](docs/TTS_AND_VOICE_CLONING.md)
 * [Model Selection: any TTS engine / model slot at any time](docs/MODEL_SELECTION.md)
 * [Uzbek TTS Ecosystem & Offline Models Benchmark](docs/UZBEK_TTS_MODELS_BENCHMARK.md)
+* [CI/CD: GitHub Actions checks, failures & delivery policy](docs/CI_CD.md)
 
 ---
 
