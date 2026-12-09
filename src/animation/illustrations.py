@@ -19,7 +19,6 @@ absolute time in seconds for looping motion, `prog` the scene progress for heroe
 from __future__ import annotations
 
 import math
-from functools import lru_cache
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageDraw

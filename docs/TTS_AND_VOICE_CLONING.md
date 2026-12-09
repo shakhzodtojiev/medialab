@@ -1,5 +1,7 @@
 # 🎙️ TTS & Voice Synthesis Architecture: Comparative Analysis, CosyVoice & Production Strategy
 
+> **Owner rule (PROJECT_RULES Rule 0):** all video picture, motion effects and thumbnails are made in Remotion only (`studio/`). Python never draws or animates a frame; it keeps its own role (voice/TTS + QC, ASR, timing, audio mix, props export, mux, QA).
+
 This document provides a comprehensive technical guide to the text-to-speech (TTS) and voice cloning architecture in the AI Video Dubbing & Localization pipeline. It details **why CosyVoice is in the repository**, how **Navoiy-TTS** integrates with it, how the **linguistic normalizer** operates, and how **speech synthesis** guarantees uniform vocal delivery.
 
 > [!CAUTION]

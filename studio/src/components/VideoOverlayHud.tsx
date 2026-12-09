@@ -205,7 +205,6 @@ export const VideoCornerBadge: React.FC<{
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const isVertical = height > width;
-  const isTallMobile = height >= width * 1.45; // 9:16 Instagram Reels & YouTube Shorts UI safe zones
   const theme = resolveTheme(themeName);
   const enter = spring({
     frame,

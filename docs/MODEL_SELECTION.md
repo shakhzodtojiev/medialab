@@ -35,7 +35,7 @@ missing words, gaps, unnatural pauses, slot overflow, one even tempo, and a `.qc
 For a single run, with **any** command, before or after the subcommand:
 
 ```bash
-./medialab animate storyboard.json --tts-engine elevenlabs --tts-voice farruh
+./medialab animate storyboard.json --tts-engine elevenlabs --tts-voice farruh   # voice + timing; picture = Remotion (Rule 0)
 ./medialab run data/jobs/<job>/manifest.json --tts-engine voicelab --tts-voice amir --tts-model lison
 ./medialab audio synthesize --text "Salom" --tts-engine navoiy
 ```
@@ -83,6 +83,9 @@ A voice may be an alias from `engines.<engine>.voices` or a raw provider voice i
 * A take is reused only if its `.qc.json` says the same **text**, **engine** and **voice** made it
   (`src.tts.base.take_matches`). Visual-only rebuilds therefore cost no credits and load no model.
 * The Remotion/design TTS cache key includes the engine for non-Navoiy engines.
+* Re-rendering a finished film with a different **renderer** (Remotion MedKit) uses no TTS at all: the narration
+  is stream-copied from the finished video (`./medialab remotion export … --audio <video>`), so no model is called
+  and no credits are spent.
 
 ## Credits (cloud engines)
 

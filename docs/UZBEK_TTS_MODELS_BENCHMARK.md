@@ -1,5 +1,7 @@
 # 📊 Uzbek Text-to-Speech (TTS) Ecosystem & Offline Models Benchmark (2025–2026)
 
+> **Owner rule (PROJECT_RULES Rule 0):** all video picture, motion effects and thumbnails are made in Remotion only (`studio/`). Python never draws or animates a frame; it keeps its own role (voice/TTS + QC, ASR, timing, audio mix, props export, mux, QA).
+
 This document provides a comprehensive technical investigation, architectural analysis, and comparative benchmark of all current **Uzbek Text-to-Speech (TTS)** models, with a special emphasis on **100% offline (local/on-premise) execution**, hardware feasibility (NVIDIA GPU vs. Apple Silicon/CPU), voice naturalness, and pipeline integration.
 
 ---

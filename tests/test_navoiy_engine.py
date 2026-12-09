@@ -107,7 +107,6 @@ class TestNavoiyEngine(unittest.TestCase):
     def test_polish_and_stitch_speech_chunks(self):
         # Artificial waveform with large DC offset & clipping peak
         c1 = torch.ones((1, 2400), dtype=torch.float32) * 1.5
-        c2 = torch.ones((1, 2400), dtype=torch.float32) * -0.5
         polished = polish_speech_chunk(c1, sample_rate=24000, fade_ms=10.0)
         self.assertLess(float(polished.mean().abs()), 1e-4)
 

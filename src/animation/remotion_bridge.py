@@ -7,7 +7,6 @@ Remotion's React/SVG/Spring motion graphics renderer.
 
 from __future__ import annotations
 
-import gc
 import hashlib
 import json
 import math

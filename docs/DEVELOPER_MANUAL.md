@@ -25,6 +25,8 @@
     * [12.4 Server GPU Benchmarking (Apple M2 vs RTX 4090 / A100)](#124-server-gpu-benchmarking-apple-m2-vs-rtx-4090--a100)
     * [12.5 Cloud GPU Worker Guide (RunPod / Vast.ai)](#125-cloud-gpu-worker-guide-runpod--vastai)
     * [12.6 Master Thumbnail 4K AI & MP4 Container Cover Art](#126-master-thumbnail-4k-ai--mp4-container-cover-art)
+13. [Motion Design System, Semantic Objects & Multi-Format Architecture](#13-motion-design-system-semantic-objects--multi-format-architecture)
+14. [Remotion MedKit & Remotion Lambda](#14-remotion-medkit--remotion-lambda)
 
 ---
 
@@ -81,6 +83,9 @@ medialab/
 │   ├── video_builder.py         # VideoBuilder: Apple Silicon VideoToolbox hardware muxer
 │   ├── ai_inpaint.py            # AIWatermarkRemover: Big-LaMa 1:1 native inpainting
 │   ├── subtitle_cards.py        # SubtitleCardRenderer: High-contrast subtitle plates
+│   ├── animation/               # AnimationEngine (Python renderer), designs, overlays, semantic objects, SFX
+│   │   ├── illustrations.py     # 36 pictograms + medical hero art (anatomy, prostate_section, morcellation)
+│   │   └── remotion_medkit.py   # MedKit bridge: icons, export, render (local/Lambda), audio mux, QA publish
 │   │
 │   └── tts/                     # Speech Synthesis Core (pluggable engines)
 │       ├── __init__.py          # create_tts_engine + engine exports (TTSEngine = NavoiyTTSEngine alias)
@@ -90,15 +95,20 @@ medialab/
 │       ├── elevenlabs_engine.py # ElevenLabs eleven_v4 (cloud)
 │       └── voicelab_engine.py   # VoiceLab.uz lison-v2 (cloud)
 │
+├── studio/                      # React + Remotion 4.0.548 (pinned @remotion/* incl. lambda, effects, lottie, rough-notation)
+│   ├── src/medkit/              # MedKit templates (see §14)
+│   ├── src/components/FxKit.tsx # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
+│   ├── public/medkit/icons/     # Pictogram PNGs; public/lottie/ Lottie objects; public/jobs/<job>/ props (+ audio, ignored)
+│   └── remotion.config.ts       # ANGLE GL, Element libraries (Remotion Elements, Remocn, snapcn)
+├── .claude/skills/              # Claude Code skills: medialab-video (project), motion-design (LottieFiles, MIT)
+│
 ├── data/                        # Workspace Storage
 │   ├── input/                   # Source videos and primary raw assets
 │   │   ├── why_algorithms.mp4   # Active BBC Ideas input video (54 MB)
 │   │   └── thumbnail_maxres.jpg # Primary base thumbnail (228 KB)
-│   ├── output/                  # STRICT MASTER OUTPUT (only the deliverables)
-│   │   ├── video.mp4            # Final master video
-│   │   ├── video_elevenlabs.mp4 # Same film voiced by ElevenLabs (George)
-│   │   ├── video_toliq_rustamjon.mp4 # Complete standalone animated version (Rustamjon voice)
-│   │   └── thumbnail.jpg        # Final 4K Ultra HD master thumbnail
+│   ├── output/                  # STRICT MASTER OUTPUT (only the deliverables the owner keeps)
+│   │   ├── Prostata adenomasini lazer bilan davolash — HoLEP.mp4  # 2026-12-06 master (Remotion MedKit, 4K)
+│   │   └── thumbnail.jpg        # Final 4K Ultra HD master thumbnail (also embedded as cover art)
 │   ├── config/models.json       # Persisted model choices (no secrets)
 │   ├── lexicon/                 # Uzbek TTS hard-word lexicon
 │   ├── voices/                  # Registered cloned voice profiles
@@ -118,7 +128,7 @@ medialab/
 │   ├── whisper-small-uzbek/     # Uzbek ASR judge used by TTS QC (navai-uz, Apache-2.0)
 │   └── realesrgan/              # Tencent ARC Lab Real-ESRGAN NCNN Vulkan binary & models
 ├── docs/                        # Complete technical documentation suite (All UPPERCASE)
-└── tests/                       # Automated test suite (154 tests, 100% pass)
+└── tests/                       # Automated test suite (166 tests, 100% pass)
 ```
 
 ---
@@ -126,6 +136,12 @@ medialab/
 ## 3. Mandatory Invariants & System Rules
 
 Every developer and AI agent must strictly enforce these invariants without exception:
+
+### 🎞️ Rule 0: Picture, motion and covers are Remotion only (owner rule 2026-12-06)
+* Every video picture, animation, motion effect, overlay, intro/outro and every thumbnail is made in Remotion (`studio/`), with the Remotion/motion skills and MCP servers.
+* Python never draws or animates a frame (no PIL/OpenCV/MoviePy visuals, no `AnimationEngine` picture, no `thumbnail_generator` / `video_overlay` / `subtitle_cards`: legacy, frozen).
+* Every film ends with the clinic contact end card (`ClinicCard`, PROJECT_RULES Rule 8.7); contact data only from `studio/src/medkit/brand.ts`.
+* Python's place: CLI/orchestration, ASR, linguistics, TTS + Uzbek-ASR QC, storyboard timing, stems/mix/mastering, props export, ffmpeg mux/cover embed, QA gates, inpainting/upscale of real footage. Full text: PROJECT_RULES Rule 0.
 
 ### 🚫 Rule 1: `edge-tts` is Strictly Prohibited
 * Usage of Microsoft Azure / Edge TTS is **completely banned**.
@@ -151,10 +167,12 @@ Every developer and AI agent must strictly enforce these invariants without exce
 * The deliverable is pristine original video with master dubbed audio.
 
 ### 📁 Rule 5: Single Output Guarantee
-* The `data/output/` directory must contain strictly **two master files**:
-  1. `data/output/video.mp4` (Master 4K Video)
-  2. `data/output/thumbnail.jpg` (Master 4K Thumbnail)
-* All temporary folders, candidate frames, and intermediate render files must be pruned automatically.
+* `data/output/` holds only finished deliverables: the master (`video.mp4` for a dubbing run) and `thumbnail.jpg`, plus only the versions the owner chose to keep, under the owner's names. Today: `Prostata adenomasini lazer bilan davolash — HoLEP.mp4` + `thumbnail.jpg`.
+* A new render that would replace an owner-named file is written beside it (`… (yangi).mp4`) until the owner picks one.
+* All temporary folders, candidate frames, `*.qa_pending.mp4` / `*.REJECTED.mp4` and intermediate render files must be pruned automatically.
+
+### 🎬 Rule 14: Remotion MedKit
+* Same storyboard drives both renderers; the narration of an existing video is reused bit-exactly (never re-voiced); templates per scene type; one motion identity; QA gate before publish; voice never uploaded to the cloud. Full text: PROJECT_RULES §14, details §14 below.
 
 ### 🔍 Rule 6: Automated Uzbek ASR Quality Control Loop
 * Every synthesized segment, from any engine, is scored by the Uzbek-native ASR `navai-uz/whisper-small-uzbek` (CER, missing words, gaps, odd pauses, slot overflow); the lowest-penalty take wins and a `.qc.json` report is written. Vanilla Whisper is used only for word timestamps and foreign-script leak checks. All narration is held to one even tempo (`MEDIALAB_TARGET_SYL_RATE`). Full details: PROJECT_RULES Rule 6.
@@ -286,6 +304,13 @@ graph TD
 ./medialab models
 ./medialab models use elevenlabs --voice rustamjon
 ./medialab run data/jobs/why_algorithms/manifest.json --tts-engine voicelab --use-model separator=htdemucs_ft
+
+# 21. Remotion MedKit: rebuild an explainer in Remotion with its original voice (see §14)
+./medialab remotion export data/jobs/holep_prostate_manipal/extended/toliq_rustamjon/storyboard.json \
+    --audio "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --name holep_toliq_rustamjon
+./medialab remotion render holep_toliq_rustamjon --output /tmp/draft.mp4 --draft
+./medialab remotion render holep_toliq_rustamjon --output "data/output/<title> (yangi).mp4" --concurrency 7 \
+    --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --cover data/output/thumbnail.jpg
 ```
 
 ### Python SDK (`import medialab as ml`)
@@ -399,7 +424,9 @@ Voice profiles are cloned by the local `navoiy` engine. Cloud engines use catalo
 
 ---
 
-## 8. Automated Thumbnails Generation (Multi-Platform)
+## 8. Automated Thumbnails Generation (Multi-Platform) — legacy
+
+> **Superseded (PROJECT_RULES Rules 0 and 8.6):** every cover is now a Remotion render (`./medialab remotion thumbnail`, `studio/src/medkit/Thumbnail.tsx`). The PIL engine below is kept only so old jobs reproduce.
 
 The thumbnail engine ([`src/thumbnail_generator.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/thumbnail_generator.py)) is completely autonomous and requires zero external image dependencies:
 
@@ -491,6 +518,7 @@ Medialab maintains a comprehensive automated test suite + Remotion TypeScript ch
 * `tests/test_uzbek_asr.py`: Uzbek ASR scoring (CER/WER normalization) and QC integration.
 * `tests/test_cyrillic_tempo.py`: Cyrillic on-screen text and even-tempo enforcement.
 * `tests/test_illustrations.py` / `tests/test_visual_qa.py`: Illustration scenes and full-frame foreign-text audit.
+* `tests/test_remotion_medkit.py`: MedKit payload (timing, accents, icons, no mutation), unsupported/untimed scene errors, `TEMPLATES` == `SUPPORTED_SCENES`, hero-art registry, `cyrillic-ext` fonts, `MedExplainer` registered, bit-exact audio mux, audio extraction from video, QA rejection of changed audio.
 
 ---
 
@@ -564,6 +592,52 @@ To execute near real-time 3-minute 4K AI upscaling:
 3. **12 Semantic Visual Objects (`src/animation/semantic_objects.py`):** Maps spoken Uzbek/English topics (`mind` / "inson aqli", `idea`, `money`, `growth`, `strategy`, `audience`, `time`, `problem`, `success`, `camera_media`, `security`, `rocket_launch`) into animated 2D SVGs ([`SemanticObjectSvg.tsx`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/components/SemanticObjectSvg.tsx)) in both full-screen/split scenes and floating overlay HUD cards.
 4. **7 SFX Templates & 14 Studio WAVs (`templates/sfx/`):** Curated sound templates (`collage_studio`, `brand_cinema`, `editorial_minimal`, `cyber_hud`, `documentary_warm`, `viral_punch`, `silent`) automatically paired to designs via `DEFAULT_SFX_BY_DESIGN`, with custom `.wav` drop-in override support.
 5. **B-Roll & Pro Video/Audio Editing Super App (`src/video_editor.py`):** Native B-Roll compositing (`fullscreen` / `pip` / `split` across Remotion `BRollLayer` and FFmpeg), `remove_silences` auto jump-cut, multi-clip `xfade` concat, cinematic color grading presets, pitch-safe speed ramps, YouTube/Instagram smart reframing, and `-14 LUFS` vocal polish.
+
+---
+
+## 14. Remotion MedKit & Remotion Lambda
+
+**What it is.** The picture renderer for explainer storyboards (Remotion is the only picture renderer, PROJECT_RULES
+Rule 0). The Python side (AnimationEngine) keeps voicing, QC and timing only; MedKit renders the picture in Remotion
+from the resolved `storyboard.json`. Voiced footage uses the sibling `FootageExplainer` composition (Rule 14.10). First film:
+*Prostata adenomasini lazer bilan davolash — HoLEP* (14 scenes, 220.3 s, 4K), the owner's chosen master.
+
+**Flow.** `remotion export` (props + narration stream-copied from a finished video) → stills check (one frame per
+scene at 75 %) → `render --draft` (1080p, ≈3 min) + flicker/freeze check → `render` 4K (`*.qa_pending.mp4`) →
+`publish()` (flicker, freezes ≥ 4 s, audio MD5 == source, cover art) → final path or `*.REJECTED.mp4`.
+
+**Code map (`studio/src/medkit/`).**
+| File | Holds |
+|---|---|
+| `MedExplainer.tsx` | composition, `calculateMetadata`, scene `<Sequence>`s, `SceneFrame` transitions, light leaks, `<Audio>` for Studio |
+| `scenes/templates.tsx` | `illustrated`, `grid`, `flowchart`, `comparison`, `timeline`, `stat_chart`, `outro` |
+| `art/heroes.tsx` | `anatomy`, `prostate_section` (holep/turp), `morcellation`, outline draw-in |
+| `ui/kit.tsx` | motion identity (`EASE`, `QUICK`/`STANDARD`/`SLOW`), `useScene`, `useReveal`, `useFocus`, `FocusTitle`, `Header` (emphasis + Lottie), `Card`, `Pictogram`, `Backdrop` |
+| `theme.ts`, `util.ts`, `types.ts` | palette + fonts (`cyrillic-ext`), easing/shape helpers, props types |
+
+**Motion identity** (LottieFiles `motion-design` skill, "Corporate"): one curve `cubic-bezier(0.2,0,0,1)`; cards
+0.45 s, text lands 0.12 s later; focus follows the narrator (ring + hand-drawn underline, earlier cards at 84 %);
+heading key word highlighted (`visual.emphasis`); hero art outline draws in 1.2 s, fills follow; three layers per
+scene (primary cards/art, secondary pop/underline/rings, ambient backdrop drift + 2.5 % push-in + shine).
+
+**Transitions by meaning** (`visual.transition` overrides): `push` illustrated/flowchart/timeline, `rise`
+grid/stat_chart, `split` comparison, `iris` outro. push/rise use a dip crossfade; split/iris paint a frame-offset
+`Backdrop` under the clip.
+
+**Lessons (each is now a rule or a test).**
+* `ffmpeg -shortest` dropped the last AAC packet → audio MD5 differed. `mux_audio` never uses it.
+* A full-width push at 25 fps moved bright panels ~⅓ of the frame per frame → flicker QA failed. Push is 28 % + crossfade.
+* A stat scene sat still > 4 s → freeze QA failed. Ambient push-in and shine keep every scene alive.
+* Auto-picked emphasis can land on a verb (`этилади`) → set `visual.emphasis` per heading.
+* After the owner renamed outputs, `export` lost its audio source; it now writes the new audio before deleting the old.
+
+**Remotion Lambda (optional, AWS).** Region `eu-central-1`; IAM role `remotion-lambda-role` (Remotion's role
+policy only); function `remotion-render-4-0-548-mem3008mb-disk10240mb-900sec`; site `medialab-medkit`
+(`./medialab remotion lambda-deploy` after template changes). Sign-in: `aws login` (temporary console
+credentials); Remotion needs `AWS_PROFILE=default` for that session, which the bridge sets. The site bucket is
+public-read, so `public/jobs/` (voice, narration text) is never uploaded and Lambda renders with `audio: null`.
+New accounts are limited to 10 concurrent Lambdas (`--max-lambdas 9`): measured 30 s at 1080p in 63 s for
+$0.016, i.e. no faster than the Mac until the concurrency quota (requested 10 → 1000 on 2026-12-06) is granted.
 
 ---
 > **Summary:** This manual is the definitive engineering reference for Medialab, ensuring uncompromising broadcast quality, reproducibility, and architectural excellence! 🚀

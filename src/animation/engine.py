@@ -6,7 +6,6 @@ audio-first timeline synchronization, and streaming Pillow/NumPy -> FFmpeg rende
 
 from __future__ import annotations
 
-import gc
 import json
 import os
 import subprocess

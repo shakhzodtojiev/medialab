@@ -340,6 +340,8 @@ Unified command-line interface:
 * `audio`: Domain engine for stem separation, transcription, synthesis, and mastering.
 * `image`: Domain engine for thumbnail generation, optimization, and social aspect cropping.
 * `subtitles`: Domain engine for exporting manifest to SRT and WebVTT.
+* `models`: Engine/voice/model selection and model slots (`list|use|voices|add-voice|test|slots|set|reset`).
+* `remotion`: Remotion MedKit (`icons`, `export`, `render [--draft|--frames|--lambda]`, `lambda-deploy`, `publish`), see §25.
 
 ---
 
@@ -461,7 +463,9 @@ Scans the environment and prints a formatted terminal audit report while returni
 
 ---
 
-## 20. Module: `src.thumbnail_generator`
+## 20. Module: `src.thumbnail_generator` (legacy)
+
+> Frozen by PROJECT_RULES Rule 0: new covers are Remotion renders (`remotion_medkit.render_thumbnail`, §25). Kept for old jobs only.
 
 Generates localized Uzbek YouTube thumbnails by clearing original foreign text plates and rendering high-impact typography with drop shadows.
 
@@ -551,3 +555,39 @@ ml.dub(...)      # Runs run_pipeline(...)
 * **`VideoEngine.change_speed(video_path, output_path, factor=1.25)`** (0.25x..4.0x pitch-safe `atempo`)
 * **`VideoEngine.reframe(video_path, output_path, platform="instagram", blur_bg=True, smart_track=False)`** (Smart YouTube/Instagram reframing + subject tracking)
 * **`AudioEngine.enhance_voice(media_path, output_path)`** & **`AudioEngine.fade_audio(media_path, output_path, fade_in=0.35, fade_out=0.60)`**
+
+---
+
+## 25. Module: `src.animation.remotion_medkit` (Remotion MedKit bridge)
+
+Renders a resolved explainer storyboard with the React templates in `studio/src/medkit/` (composition `MedExplainer`),
+reusing an existing narration bit-for-bit. Constants: `STUDIO_DIR`, `PUBLIC_DIR`, `ICON_LIB_DIR`,
+`COMPOSITION_ID = "MedExplainer"`, `SUPPORTED_SCENES = ("illustrated", "grid", "flowchart", "comparison", "timeline", "stat_chart", "outro")`,
+`ACCENT_ORDER`, `ICON_PX = 384`, `DESIGN_SIZE = (1920, 1080)`, `LAMBDA_REGION = "eu-central-1"`, `LAMBDA_SITE = "medialab-medkit"`.
+
+**Assets**
+* `accent_rgb(theme_name="corporate_clean") -> dict`: accent colours (primary, gold, success, secondary, danger).
+* `icon_filename(name, rgb, label="") -> str`, `render_icon_png(name, rgb, label="", out_dir=ICON_LIB_DIR, ...) -> Path`: a Python pictogram (`illustrations.ICONS`) as a fully revealed PNG.
+* `export_icon_library(theme_name="corporate_clean") -> list[Path]`: every pictogram × every accent + `index.json`.
+
+**Props**
+* `build_payload(storyboard, name, audio_rel, duration_sec=None) -> dict`: storyboard → `MedProps` (`fps`, `width`, `height`, `durationSec`, `transitionSec`, `audio`, `accents`, `scenes[{id, type, start, end, narration, visual}]`). Injects `accent` / `icon_src` per item, `lab_icon_src` for morcellation art, `takeaway_srcs` / `takeaway_accents` for the outro. Passes through `visual.emphasis`, `visual.lottie`, `visual.transition`. Raises `ValueError` for an unsupported scene type or an untimed scene. Never mutates the storyboard.
+* `export_job(storyboard_path, audio_path=None, name=None) -> Path`: writes `studio/public/jobs/<name>/props.json`; a video `audio_path` is stream-copied to `audio.m4a` (written to a temp name first, so a failure never deletes the previous audio).
+
+**Render & delivery**
+* `render_job(name, output, scale=2.0, draft=False, concurrency=None, frames=None, timeout_ms=120000) -> Path`: local `npx remotion render --muted` (master: CRF 16 `slow`; draft: 1080p CRF 23 `veryfast`), then `mux_audio`.
+* `render_job_lambda(name, output, scale=2.0, frames_per_lambda=None, region=LAMBDA_REGION, site=LAMBDA_SITE, max_lambdas=9) -> Path`: same on Remotion Lambda; props go up with `audio: null`, the audio is muxed locally.
+* `deploy_lambda_site(region=LAMBDA_REGION, site=LAMBDA_SITE)`: uploads the studio bundle without `public/jobs/`.
+* `work_dir(name) -> Path`: `data/jobs/remotion/<name>/`, home of pending/REJECTED/draft renders and temp stills.
+* `default_video_output(name, title=None, output_dir=OUTPUT_DIR) -> Path`: `data/output/<title>.mp4`, or `<title> (yangi).mp4` if taken.
+* `clean_output_dir(output_dir=OUTPUT_DIR) -> list[Path]`: removes folders, hidden, non-media and transient files (`TRANSIENT_MARKERS`) from `data/output/` (Rule 5.1).
+* `finished_films(output_dir=OUTPUT_DIR) -> list[Path]`: MP4s in `data/output/` that have sound; `has_audio(path) -> bool`.
+* `embed_cover(cover, videos=None) -> list[Path]`: embeds the cover (stream copy) into the given films or the one finished film; raises if the audio packets change.
+* `render_thumbnail(output=OUTPUT_DIR / "thumbnail.jpg", variant="savol", scale=2.0, brand_name=None, tag=None, quality=92) -> Path`: the film's one cover (Rule 8.6). Renders the `MedThumbnail` still at frame `THUMB_FRAME` (59), saves a 3840x2160 JPG and lowers quality until it is ≤ `THUMB_MAX_BYTES` (2 MB). `variant` ∈ `THUMB_VARIANTS = ("savol", "yechim", "tiklanish")` (kept equal to the TS list by a test); raises `ValueError` otherwise.
+* `mux_audio(picture, audio, output) -> Path`: `-c:v copy -c:a copy` (AAC/M4A), no `-shortest`.
+* `audio_packets_md5(path) -> str`: MD5 of the first audio stream's packets (identity check).
+* `freeze_spans(path, min_sec=4.0) -> list[(start, end)]`: stretches with no picture change (`freezedetect`).
+* `publish(pending, final, audio_source=None, cover=None, allow_freeze=False) -> dict`: QA gate (flicker audit, freezes, audio MD5 == source) → cover art → move to `final`; on failure `*.REJECTED.mp4`, report `passed: False`.
+
+**TypeScript side (`studio/src/medkit/`)**: `MedExplainer` + `medCalculateMetadata` (`MedExplainer.tsx`), `TEMPLATES` (`scenes/templates.tsx`), `HERO_ART` / `HeroArt` (`art/heroes.tsx`), `T`, `ART`, `FONT_HEAD`, `FONT_BODY` (`theme.ts`), `EASE`, `QUICK`, `STANDARD`, `SLOW`, `useScene`, `useReveal`, `useFocus`, `usePop`, `Backdrop`, `Header`, `Card`, `FocusTitle`, `Pictogram`, `Tag` (`ui/kit.tsx`), `transitionFor` (`push|rise|split|iris`), `MedThumbnail` / `THUMB_VARIANTS` (`Thumbnail.tsx`, the cover), `ClinicCard` / `ClinicEndCard` / `withClinicSec` / `loadClinicTiming` / `clinicCalculateMetadata` (`ClinicCard.tsx`, the Rule 8.7 contact end card; themes `light|navy`; voice-synced from `public/jobs/clinic_card/timing.json`; both film compositions take `clinic?: boolean`, `clinicTiming`). Python: `src.animation.clinic_card` (`LINES`, `voice()`, `export()`, `timeline()`, `total_sec(film_sec)`, `extend_vocals(film_vocals, film_sec, out, film_segments=None)`, `extend_music(src, total, out, cut_at, loop_from=20, xfade=3)`), `CLINIC` / `CLINIC_DESCRIPTION` (`brand.ts`), `FootageExplainer` + `footageCalculateMetadata` (`footage/FootageExplainer.tsx`: dubbed footage card + intro, step tracker, callouts, Lottie, end card; props `steps`, `cuts`, `callouts` of kind `underline|circle|pulse|lottie` in footage pixels, `intro`, `outro`). `render_job(..., composition=COMPOSITION_ID)` renders either composition.
+

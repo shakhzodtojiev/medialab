@@ -50,7 +50,7 @@ This guide documents resolutions for common runtime issues, environment errors, 
 
 ### Q2: Why is there only one video in `data/output/`?
 The pipeline strictly enforces a **single master localized output** policy:
-* Target: `data/output/video.mp4` (+ `thumbnail.jpg`). Alternate versions the owner chose to keep are named `video_<variant>.mp4` (e.g. `video_elevenlabs.mp4`).
+* Target: `data/output/video.mp4` (+ `thumbnail.jpg`) for a dubbing run. Finished films the owner chose to keep stay under the owner's names (2026-12-06: only `Prostata adenomasini lazer bilan davolash — HoLEP.mp4` + `thumbnail.jpg`). A render that would replace an owner-named file is written beside it as `… (yangi).mp4` until the owner picks one.
 * At the conclusion of every pipeline execution, any intermediate or redundant `.mp4` files are automatically pruned to prevent confusion and save disk space.
 
 ---
@@ -141,4 +141,38 @@ The pipeline strictly enforces a **single master localized output** policy:
 
 ### Issue 15: A natural pause between sentences was flagged as a gap
 * One breath (up to ~0.9 s) is licensed at each inner sentence end; longer silences or pauses inside a phrase still count. If a word keeps failing on every take, rephrase it (e.g. `to'qima` → `bo'laklar`) and check with `python -m src.tts_lexicon check <storyboard>`.
+
+---
+
+## 5. Remotion, MedKit & Remotion Lambda
+
+### FAQ: Can I add a motion effect, overlay or thumbnail in Python?
+* No (PROJECT_RULES Rule 0, owner rule). Everything you see is made in Remotion (`studio/`); Python only voices, times, mixes, exports props, muxes and QA-checks. The PIL/OpenCV visual modules are legacy and frozen.
+
+### Issue 16: First Remotion render times out ("delayRender ... 30000ms")
+* Fonts and the bundle load on the first frame. Pass `--timeout=60000` or more (MedKit passes 120000-180000).
+
+### Issue 17: Uzbek letters `ҳ ғ қ ў` render in a fallback font
+* Load Google fonts with `subsets: ["cyrillic", "cyrillic-ext", "latin"]` (`studio/src/medkit/theme.ts`). Check a rendered still before a full render.
+
+### Issue 18: The muxed audio is not identical to the source (MD5 differs)
+* `ffmpeg -shortest` drops the final AAC packet. `remotion_medkit.mux_audio` stream-copies without it; the picture is `ceil(duration × fps)` frames so it is never shorter. Verify with `remotion_medkit.audio_packets_md5()`.
+
+### Issue 19: QA rejected the master: flicker at a scene change
+* A fast, large move of high-contrast panels between frames reads as a flash. Keep transitions to the built-in set (`push` 28 % + dip crossfade, `rise`, `split`, `iris`); test a cut with `--frames A-B` and `VideoBuilder.detect_video_flicker` before a full render.
+
+### Issue 20: QA rejected the master: frozen stretch (≥ 4 s with no change)
+* Long narrated scenes with nothing moving fail `freeze_spans`. The ambient layer (backdrop drift, 2.5 % push-in, shine, pictogram float) covers it; a new template must keep one of these running.
+
+### Issue 21: `remotion export` failed and the job audio is gone
+* Fixed: export now writes the new `audio.m4a` before deleting the old one and errors if the source is missing. If a source video was renamed, point `--audio` at its new name (today: `data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4`).
+
+### Issue 22: Remotion Lambda says `AWS_ACCESS_KEY_ID` is not set after `aws login`
+* Its pre-check only looks for keys or `~/.aws/credentials`. Run with `AWS_PROFILE=default` (the MedKit bridge does this automatically).
+
+### Issue 23: Remotion Lambda is not faster than the Mac
+* New AWS accounts allow 10 concurrent Lambdas. Check `aws lambda get-account-settings`; the increase to 1000 was requested on 2026-12-06 (Service Quotas, `L-B99A9384`). Until then keep `--max-lambdas 9` or render locally.
+
+### Issue 24: Is my narration uploaded to AWS?
+* No. `lambda-deploy` skips `studio/public/jobs/` and `render --lambda` sends props with `audio: null`; the voice is muxed locally (PROJECT_RULES 14.9).
 

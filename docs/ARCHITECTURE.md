@@ -6,10 +6,11 @@ This document provides a comprehensive technical overview of the architecture, m
 
 ## 1. Unified Super App Architecture
 
-Medialab is built on a clean three-tier architecture:
+Medialab is built on a clean layered architecture:
 1. **Interface Layer:** Unified Bash CLI (`./medialab`) and Python SDK facade (`medialab.py`, `import medialab as ml`).
 2. **Domain Engine Layer:** Four specialized processing engines (`VideoEngine`, `AudioEngine`, `ImageEngine`, `LinguisticsEngine`).
-3. **Core Processing & Neural Pipeline Layer:** Neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2 or cloud ElevenLabs/VoiceLab, OpenAI Whisper, Uzbek ASR judge, Real-ESRGAN, Pillow, FFmpeg EBU R128). No model is hard-wired: each is resolved through the model registry / model slots (§1.1).
+3. **Renderers (PROJECT_RULES Rule 0):** Remotion is the only picture/motion/cover renderer (MedKit `MedExplainer`, `FootageExplainer`, studio compositions, `MedThumbnail`; §Stage 7). The Python `AnimationEngine` only voices, QCs and times the storyboard; its own picture path and the PIL thumbnail/overlay modules are legacy and frozen.
+4. **Core Processing & Neural Pipeline Layer:** Neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2 or cloud ElevenLabs/VoiceLab, OpenAI Whisper, Uzbek ASR judge, Real-ESRGAN, Pillow, FFmpeg EBU R128). No model is hard-wired: each is resolved through the model registry / model slots (§1.1).
 
 ```mermaid
 flowchart TD
@@ -32,11 +33,12 @@ flowchart TD
         WHISPER["OpenAI Whisper (tiny/base)<br/>Transcription & Automated QC Loop"]
         MIXER["AudioMixer (FFmpeg EBU R128)<br/>Dynamic Sidechain Ducking (-14 LUFS)"]
         BUILDER["VideoBuilder (Apple Silicon VideoToolbox)<br/>Hardware H.264 Remuxing"]
+        MEDKIT["Remotion MedKit (React templates)<br/>local Chrome or Remotion Lambda (AWS)"]
     end
 
     subgraph OUTPUT["4. Single Master Production Output"]
-        OUT_VID["data/output/video.mp4 (200MB 1080p)"]
-        OUT_THUMB["data/output/thumbnail.jpg (378KB)"]
+        OUT_VID["data/output/video.mp4 or owner-titled master (4K)"]
+        OUT_THUMB["data/output/thumbnail.jpg (cover art)"]
     end
 
     CLI --> ENGINES
@@ -48,6 +50,8 @@ flowchart TD
     AE --> WHISPER
     AE --> MIXER
     LE --> NAVOIY
+    CLI --> MEDKIT
+    MEDKIT --> OUTPUT
     ENGINES --> OUTPUT
 ```
 
@@ -248,6 +252,34 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 
 ---
 
+### Stage 7: Remotion MedKit, a second renderer for explainer storyboards ([`src/animation/remotion_medkit.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/remotion_medkit.py), [`studio/src/medkit/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/medkit/))
+
+```text
+resolved storyboard.json ──► remotion export ──► studio/public/jobs/<job>/props.json  (scenes, start/end, at, accents, icon_src)
+finished video.mp4 ───────► (ffmpeg -c:a copy) ─► studio/public/jobs/<job>/audio.m4a   (narration, bit-exact)
+Python icon library ──────► remotion icons ───► studio/public/medkit/icons/*.png
+                                   │
+                                   ▼
+          Remotion "MedExplainer" (React, frame-driven) ── npx remotion render --muted --scale=2
+          (local Chrome, or Remotion Lambda: picture only, props.audio = null)
+                                   │
+                                   ▼
+          mux_audio (-c:v copy -c:a copy, no -shortest) ──► *.qa_pending.mp4
+                                   │
+                                   ▼
+          publish(): flicker audit · freeze >= 4 s · audio MD5 == source ──► cover art ──► final (or *.REJECTED.mp4)
+```
+
+* **Composition `MedExplainer`** (`MedExplainer.tsx`): `calculateMetadata` loads `propsFile` (Studio) or takes inline props (render); each scene is a `<Sequence>` at its narration `start`/`end`; `SceneClock` gives templates scene progress, so every `at` cue lands on the spoken word. Laid out at 1920×1080, rendered `--scale=2` for 4K.
+* **Templates** (`scenes/templates.tsx`): `illustrated`, `grid`, `flowchart`, `comparison`, `timeline`, `stat_chart`, `outro`; registry `TEMPLATES` must equal `SUPPORTED_SCENES` (tested).
+* **Hero art** (`art/heroes.tsx`): `anatomy`, `prostate_section` (`holep` / `turp`), `morcellation`, SVG in the same 0..100 space as `illustrations.py`, with outline draw-in.
+* **Motion identity** (`ui/kit.tsx`): `EASE` = cubic-bezier(0.2,0,0,1), QUICK/STANDARD/SLOW = 0.25/0.45/1.2 s, `useReveal` (card then content), `useFocus` + `FocusTitle` (narrator focus, hand-drawn underline), heading highlight (`visual.emphasis`), `Backdrop` (noise drift, dot grid, frame-offset copy for clip transitions), 2.5 % push-in per scene.
+* **Transitions** (`SceneFrame`): by incoming scene type, `push` / `rise` (dip crossfade) / `split` / `iris` (own backdrop under the clip); light-leak overlay at every cut.
+* **Assets:** `theme.ts` (corporate_clean palette + art palette, Nunito/Inter with `cyrillic-ext`), Lottie objects from creator-mcp in `public/lottie/`.
+* **Remotion Lambda (optional):** `deploy_lambda_site()` uploads the bundle without `public/jobs/`; `render_job_lambda()` splits frames under the account concurrency limit (`--max-lambdas`, 9 for a new account) and muxes the audio locally. Region `eu-central-1`, function `remotion-render-4-0-548-mem3008mb-disk10240mb-900sec`, site `medialab-medkit`; credentials from `aws login` via `AWS_PROFILE=default`.
+
+---
+
 ## 3. Directory Layout & Artifact Registry
 
 ```text
@@ -257,7 +289,9 @@ medialab/
 │   │   ├── video.MP4                      # Original source video
 │   │   └── video_clean.mp4                # AI-inpainted clean visual master
 │   ├── output/
-│   │   └── video.mp4           # Single master localized MP4 video (Dubbed + Subtitles)
+│   │   ├── video.mp4                      # Master of a dubbing run (when present)
+│   │   ├── <owner title>.mp4              # Owner-kept finished films, e.g. "Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
+│   │   └── thumbnail.jpg                  # Cover art (also embedded in the MP4s)
 │   ├── audio/
 │   │   ├── stems/                         # Demucs extracted stems (no_vocals.wav, vocals.wav, ref_speaker.wav)
 │   │   ├── navoiy/                        # 12 synthesized speech segment WAV files
@@ -275,6 +309,9 @@ medialab/
 │   ├── example_vertical_9x16.json     # Example manifest for 9:16 Shorts/Reels
 │   └── example_horizontal_16x9.json   # Example manifest for 16:9 YouTube videos
 ├── studio/                            # React + Remotion compositions (`16:9`, `9:16`, `4:5`, `1:1`)
+│   ├── src/medkit/                    # MedKit: MedExplainer.tsx, theme.ts, util.ts, types.ts, ui/kit.tsx, art/heroes.tsx, scenes/templates.tsx
+│   ├── src/components/FxKit.tsx       # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
+│   └── public/                        # medkit/icons (PNG), lottie/ (JSON), jobs/<job>/props.json (+ git-ignored audio)
 ├── src/
 │   ├── assets/
 │   │   └── watermark_mask.png             # Dilated character-level mask (27.9% coverage)
@@ -290,6 +327,7 @@ medialab/
 │   ├── audio_mixer.py                     # 8-stage broadcast mastering & dynamic sidechain ducking
 │   ├── video_builder.py                   # Hardware-accelerated VideoToolbox compositor
 │   ├── animation/                         # Designs, overlays, semantic objects, SFX templates & Remotion bridge
+│   │   └── remotion_medkit.py             # MedKit bridge: icons, export, render (local/Lambda), mux, QA publish
 │   ├── config.py                          # Central timings, coordinates & script definitions
 │   ├── model_settings.py                  # Model choices (data/config/models.json) + model slots
 │   ├── uzbek_asr.py                       # Uzbek-native ASR judge for TTS QC
@@ -302,6 +340,6 @@ medialab/
 │   │   └── voicelab_engine.py             # VoiceLab.uz lison-v2 (cloud)
 │   ├── cli.py                             # Unified Medialab CLI entrypoint
 │   └── pipeline.py                        # Multi-video orchestrator
-├── tests/                                 # Automated test suite (154 unit & integration tests passing)
+├── tests/                                 # Automated test suite (166 unit & integration tests passing, incl. test_remotion_medkit.py)
 └── docs/                                  # Technical documentation suite
 ```

@@ -35,7 +35,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu \
-            pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch
+            pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp
+      - name: Create runtime data folders (git-ignored, expected by the project-structure test)
+        run: mkdir -p data/input data/output data/jobs
       - name: Run Python tests (excluding model-weight-dependent tests)
         run: |
           pytest -q \

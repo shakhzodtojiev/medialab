@@ -4,6 +4,12 @@ import { ViralExplainer } from "./compositions/ViralExplainer";
 import { ViralThumbnail } from "./compositions/ViralThumbnail";
 import timelineRaw from "./data/timeline.json";
 import { TimelineData } from "./types";
+import { FxShowcase } from "./compositions/FxShowcase";
+import { MedExplainer, medCalculateMetadata } from "./medkit/MedExplainer";
+import type { MedProps } from "./medkit/types";
+import { MedThumbnail, type ThumbProps } from "./medkit/Thumbnail";
+import { ClinicCard, clinicCalculateMetadata, type ClinicCardProps } from "./medkit/ClinicCard";
+import { FootageExplainer, footageCalculateMetadata, type FootageProps } from "./medkit/footage/FootageExplainer";
 
 const timeline = timelineRaw as TimelineData;
 
@@ -32,6 +38,29 @@ export const RemotionRoot: React.FC = () => {
 
   return (
     <>
+      <Composition<any, MedProps>
+        id="MedExplainer"
+        component={MedExplainer}
+        durationInFrames={250}
+        fps={25}
+        width={1920}
+        height={1080}
+        defaultProps={{ propsFile: "jobs/holep_toliq_rustamjon/props.json" }}
+        calculateMetadata={medCalculateMetadata}
+      />
+      <Composition<any, FootageProps>
+        id="FootageExplainer"
+        component={FootageExplainer}
+        durationInFrames={250}
+        fps={25}
+        width={1920}
+        height={1080}
+        defaultProps={{ propsFile: "jobs/holep_footage_rustamjon/props.json" }}
+        calculateMetadata={footageCalculateMetadata}
+      />
+      <Composition<any, ClinicCardProps> id="ClinicCard" component={ClinicCard} durationInFrames={200} fps={25} width={1920} height={1080} defaultProps={{ theme: "light" }} calculateMetadata={clinicCalculateMetadata} />
+      <Composition<any, ThumbProps> id="MedThumbnail" component={MedThumbnail} durationInFrames={60} fps={25} width={1920} height={1080} defaultProps={{ variant: "savol" }} />
+      <Composition id="FxShowcase9x16" component={FxShowcase} durationInFrames={150} fps={30} width={1080} height={1920} />
       <Composition<any, ExplainerProps>
         id="ViralExplainer16x9"
         component={ViralExplainer}

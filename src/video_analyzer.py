@@ -7,10 +7,8 @@ duration, and frame rates, and computes proportional subtitle card geometries.
 from __future__ import annotations
 
 import json
-import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional, Tuple
 
 from src.media_utils import run_checked
 

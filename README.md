@@ -55,7 +55,9 @@ An end-to-end, automated AI localization and restoration system engineered to du
   * **Zero-Leak Blank Base Layer (`blank_card.png`):** Continuously overlaid under all subtitle cards from `t=0.0s` to `t=99999s`, physically guaranteeing that underlying foreign text never peeks through during transitions, starts, or video endings.
   * Frame-accurate alignment across the entire video timeline without animations, blinking, or flicker.
 
-* **Automated Video-Derived Multi-Platform Thumbnails ([`src/thumbnail_generator.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/thumbnail_generator.py)):**
+* **Owner rule (PROJECT_RULES Rule 0): all picture, motion effects and thumbnails are made in Remotion only; Python only voices, times, mixes, exports and QA-checks.** The PIL thumbnail module below is legacy (kept for old jobs).
+
+* **Legacy: Video-Derived Multi-Platform Thumbnails ([`src/thumbnail_generator.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/thumbnail_generator.py)):**
   * **Zero External Image Requirement:** Automatically inspects the video, evaluates brightness balance and contrast variance, and extracts the optimal keyframe.
   * **Complete Social Media Suite:** Automatically formats for **YouTube (16:9)**, **Instagram Feed (1:1)**, **Reels/Shorts/TikTok (9:16)** with ambient blurred background fill, and **Portrait Feed (4:5)**.
   * **Zero Manual Effort:** Every dubbing run automatically generates the master localized thumbnail (`data/output/thumbnail.jpg`) and social pack.
@@ -68,9 +70,17 @@ An end-to-end, automated AI localization and restoration system engineered to du
   * **7 SFX Templates & 14 Studio 48kHz WAV Packs ([`templates/sfx/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/templates/sfx/), [`src/animation/sfx_templates.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/sfx_templates.py)):** `collage_studio`, `brand_cinema`, `editorial_minimal`, `cyber_hud`, `documentary_warm`, `viral_punch`, and `silent`, plus automatic design pairing and custom `.wav` override support.
   * **Zero-Flicker Chrome Guard (`src/video_builder.py`):** Captures headless Chrome frames safely (`--disable-shared-memory-capture`) and runs `VideoBuilder.detect_video_flicker()` with automatic software-GL single-worker retry.
 
+* **Remotion MedKit: storyboard → React templates → 4K, original voice kept ([`studio/src/medkit/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/medkit/), [`src/animation/remotion_medkit.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/animation/remotion_medkit.py)):**
+  * **Python times, Remotion draws (Rule 0):** a resolved Python storyboard (scene `start`/`end`, cue `at`) renders in Remotion with one template per scene type (`illustrated`, `grid`, `flowchart`, `comparison`, `timeline`, `stat_chart`, `outro`) and the medical hero art ported to self-drawing SVG (`anatomy`, `prostate_section`, `morcellation`).
+  * **No re-voicing:** narration is stream-copied from a finished video, the picture renders muted and the audio is muxed back with `-c:a copy` (MD5-identical).
+  * **Motion identity (LottieFiles `motion-design` skill):** one easing curve, focus staging that follows the narrator, hand-drawn heading highlights and card underlines (`@remotion/rough-notation`), transitions chosen by meaning (`push`, `rise`, `split`, `iris`), stat rings, creator-mcp Lottie objects.
+  * **QA gate:** full-timeline flicker audit, frozen-stretch check, audio MD5 check, cover art, `*.REJECTED.mp4` on failure (PROJECT_RULES §14).
+  * **Optional cloud render:** Remotion Lambda (AWS `eu-central-1`); the voice never leaves the machine.
+  * First film: *Prostata adenomasini lazer bilan davolash — HoLEP* (3:40, 4K).
+
 * **Hardware Acceleration & Single Output Guarantee:**
   * Native support for Apple Silicon VideoToolbox (`h264_videotoolbox`) on macOS and NVIDIA NVENC on Linux.
-  * Guarantees strictly **one master localized video** is maintained in `data/output/` (`video.mp4`).
+  * Guarantees strictly **one master video** in `data/output/` (`video.mp4` for a dubbing run) plus only the finished versions the owner chose to keep, under the owner's names (today: `Prostata adenomasini lazer bilan davolash — HoLEP.mp4` + `thumbnail.jpg`).
 
 ---
 
@@ -122,6 +132,7 @@ medialab/
 │   ├── cli.py                         # Unified Medialab CLI entrypoint & argument parser
 │   ├── pipeline.py                    # Multi-video orchestrator with Whisper QC
 │   ├── animation/                     # 2D animation, 9 UI/UX designs, semantic objects, SFX packs, video overlay & Remotion bridge
+│   │   └── remotion_medkit.py         # MedKit bridge: icons, export, render (local / Lambda), audio mux, QA publish
 │   └── tts/                           # Pluggable TTS engines package
 │       ├── __init__.py                # Package exports (create_tts_engine, engines)
 │       ├── registry.py                # Engine registry: resolve engine/voice/model, takes folders
@@ -130,12 +141,17 @@ medialab/
 │       ├── elevenlabs_engine.py       # ElevenLabs eleven_v4 (CLI, Keychain sign-in)
 │       └── voicelab_engine.py         # VoiceLab.uz lison / lison-v2 (VOICELAB_API_KEY in .env)
 ├── studio/                            # React + Remotion studio (16:9, 9:16, 4:5, 1:1 compositions + covers)
+│   ├── src/medkit/                    # MedKit: theme, ui/kit (motion identity), art/heroes (SVG), scenes/templates, MedExplainer
+│   ├── src/components/FxKit.tsx       # Lottie, light leak, draw-path, noise, hand-drawn annotations
+│   ├── public/medkit/icons/           # Python pictograms as PNG (generated by `medialab remotion icons`)
+│   ├── public/lottie/                 # Lottie objects (medkit_check / medkit_alert / medkit_laser, heartbeat, pulse)
+│   └── public/jobs/<name>/            # Exported MedKit jobs: props.json (+ audio.m4a, git-ignored)
 ├── templates/                         # Reusable manifest, UI/UX design & SFX templates
 │   ├── designs/                       # 9 starter storyboards + 16:9 / 9:16 preview MP4/JPG assets
 │   └── sfx/                           # 7 SFX templates, catalog.json & core_pack/ (14 48kHz stereo WAVs)
 ├── data/                              # Media assets & runtime workspaces (kept clean between jobs)
 │   ├── input/                         # Source video files
-│   ├── output/                        # Final single master exports (video.mp4, thumbnail.jpg)
+│   ├── output/                        # Final masters only (owner-named), thumbnail.jpg
 │   ├── config/models.json             # Your model choices (only what you changed; no secrets)
 │   ├── lexicon/                       # Uzbek TTS hard-word lexicon (fail rates + rewording tips)
 │   ├── voices/                        # 3 studio cloned voice profiles (donolik_sari, najot_nur, nurli_media)
@@ -245,6 +261,7 @@ Master output is guaranteed at: `data/output/video.mp4`.
 | `voices` | `./medialab voices list` | List, add, extract from video, set default, or test studio voice profiles. |
 | `probe` | `./medialab probe <video>` | Probe resolution, aspect ratio, frame rate, audio sample rate, and subtitle layout. |
 | `transcribe`| `./medialab transcribe <media>` | Transcribe foreign speech with Whisper (`tiny`, `base`, `small`). |
+| `remotion` | `./medialab remotion <subcmd>` | MedKit: `icons`, `export <storyboard> --audio <video>`, `render <job> --output … [--draft\|--frames\|--lambda]`, `lambda-deploy`, `publish`. |
 | `models` | `./medialab models` | Choose the TTS engine/voice/model (`use`, `voices`, `add-voice`, `test`) and every other model slot (`slots`, `set`, `reset`). |
 
 Global flags for any command: `--tts-engine`, `--tts-voice`, `--tts-model`, `--use-model slot=model`.
@@ -262,6 +279,30 @@ Global flags for any command: `--tts-engine`, `--tts-voice`, `--tts-model`, `--u
 
 Every engine goes through the same Uzbek-ASR quality loop; takes are kept per engine and voice.
 Projects can pin a model with `"tts_engine"` / `"tts_voice"`. See [docs/MODEL_SELECTION.md](docs/MODEL_SELECTION.md).
+
+### Motion Effects Toolkit (Remotion + Lottie)
+
+`studio/` ships Remotion 4.0.548 with effects (glow, light leaks, blur), Lottie objects, hand-drawn annotations,
+self-drawing paths, motion-blur trails and Cyrillic Google fonts (`studio/src/components/FxKit.tsx`, demo
+composition `FxShowcase9x16`). Claude Code skills: Remotion plugin, LottieFiles `motion-design`, project
+`medialab-video`. See [Recipe 21](docs/CLI_AND_WORKFLOWS.md#recipe-21-viral-motion-effects--objects-remotion-toolkit).
+
+**Remotion MedKit:** `./medialab remotion export|render` renders any resolved explainer storyboard with React
+templates (one per scene type, medical art as SVG), keeps the original narration bit-exact and QA-gates the 4K
+master. See [Recipe 22](docs/CLI_AND_WORKFLOWS.md#recipe-22-rebuild-an-explainer-in-remotion-with-its-original-voice-remotion) and PROJECT_RULES §14.
+
+```bash
+./medialab remotion export <job>/storyboard.json --audio "data/output/<finished video>.mp4" --name <job>
+./medialab remotion render <job> --output /tmp/draft.mp4 --draft          # 1080p preview, ~3 min
+./medialab remotion render <job> --output "data/output/<title>.mp4" --concurrency 7 \
+    --audio-source "data/output/<finished video>.mp4" --cover data/output/thumbnail.jpg   # 4K master, ~12-15 min
+./medialab remotion render <job> --lambda ...                              # same, on Remotion Lambda (AWS)
+```
+
+Which renderer (PROJECT_RULES Rule 0): **Remotion renders every picture, motion effect and cover**: MedKit
+for storyboard films, `FootageExplainer` for voiced footage, studio compositions for Shorts/intros,
+`MedThumbnail` for covers. Python never draws a frame: it voices and times the storyboard (TTS, QC, takes),
+mixes audio, exports props, muxes and runs the QA gates.
 
 ### Multi-Speaker Voice Cloning & Registration (`./medialab voices`)
 
@@ -325,6 +366,9 @@ The project includes automated unit and studio contract tests across Python engi
 # Run the entire Python unit test suite & Remotion TypeScript checks
 .venv/bin/pytest -q && (cd studio && npx tsc --noEmit)
 ```
+
+166 tests (2026-12-06), including `tests/test_remotion_medkit.py` (payload, template/scene-type parity, Cyrillic
+fonts, bit-exact audio mux, QA rejection).
 
 ---
 

@@ -7,14 +7,12 @@ and SRT/VTT subtitle serialization and card plate layout calculation.
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 from src.manifest import SpeechSegment, SubtitleCard
-from src.subtitle_cards import SubtitleCardRenderer
 from src.uzbek_normalizer import UzbekNormalizer
 
 

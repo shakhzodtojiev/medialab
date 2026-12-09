@@ -12,7 +12,6 @@ sys.path.insert(0, str(ROOT_DIR))
 import medialab as ml
 from src.animation import (
     DESIGN_TEMPLATES,
-    AnimationEngine,
     RemotionStudioBridge,
     StoryboardBuilder,
     SUPPORTED_THEMES,

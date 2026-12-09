@@ -23,14 +23,15 @@ The primary command-line tool is the root executable [`medialab`](file:///Users/
 | **`init`** | Initialize workspace & manifest for a new translation job. | `<video> [--speaker <id>] [--model tiny]` |
 | **`auto-subtitles`** | Automatically split manifest speech into subtitle cards. | `<manifest> [--max-chars 26]` |
 | **`run`** | Execute full end-to-end dubbing pipeline from manifest/video. | `<target> [--speaker <id>] [--burn-subtitles]` |
-| **`thumbnail`** | Generate localized Uzbek YouTube thumbnails. | `[target] [--variant 1-4] [--all]` |
+| **`thumbnail`** | Legacy PIL thumbnails (old jobs only). Every new cover: `remotion thumbnail` (Rules 0, 8.6). | `[target] [--variant 1-4] [--all]` |
 | **`voices`** | Multi-speaker profile manager (list, add, from-video, test). | `list \| add \| from-video \| test` |
 | **`video`** | Video engine domain tools (probe, trim, extract-audio, compress, upscale-ai). | `probe \| trim \| extract-audio \| compress \| upscale-ai` |
 | **`audio`** | Audio engine domain tools (separate, transcribe, synthesize, master). | `separate \| transcribe \| synthesize \| master` |
 | **`image`** | Image engine domain tools (thumbnail, optimize, crop, upscale-ai). | `thumbnail \| optimize \| crop \| upscale-ai` |
 | **`subtitles`** | Subtitle engine domain tools (export-srt, export-vtt). | `export-srt \| export-vtt` |
 | **`models`** | Choose the TTS engine/voice/model and every other model slot. | `list \| use \| voices \| add-voice \| test \| slots \| set \| reset` |
-| **`animate` / `studio` / `designs` / `overlay` / `sfx` / `concepts` / `formats`** | 2D animation, Remotion studio, motion designs, overlays, SFX packs, platform formats. | see Recipes 15-18 |
+| **`remotion`** | Remotion MedKit: render a resolved storyboard with React templates, original narration kept, QA-gated 4K (local or Remotion Lambda). | `icons \| export \| render \| lambda-deploy \| publish \| thumbnail` (Recipe 22) |
+| **`animate` / `studio` / `designs` / `overlay` / `sfx` / `concepts` / `formats`** | 2D animation, Remotion studio, motion designs, overlays, SFX packs, platform formats. | see Recipes 15-18, 21 |
 
 **Global model flags (work with any command, before or after it):**
 `--tts-engine NAME`, `--tts-voice VOICE`, `--tts-model MODEL`, `--use-model SLOT=MODEL` (repeatable).
@@ -112,6 +113,13 @@ Without flags the persisted choice in `data/config/models.json` is used (default
   ```bash
   ./medialab subtitles export-vtt data/jobs/why_algorithms/manifest.json --output data/output/subtitles.vtt
   ```
+
+### E. `medialab remotion` (Remotion MedKit)
+* **Icons:** `./medialab remotion icons [--theme corporate_clean]` → `studio/public/medkit/icons/*.png`
+* **Export a job:** `./medialab remotion export <storyboard.json> --audio <finished video or WAV> [--name <job>]`
+* **Render:** `./medialab remotion render <job> [--title <publish title> | --output <mp4>] [--draft] [--frames A-B] [--scale 2] [--concurrency N] [--audio-source <video>] [--cover <jpg>] [--lambda [--max-lambdas 9] [--frames-per-lambda N]]`
+* **Cloud bundle:** `./medialab remotion lambda-deploy` (after any template/icon/Lottie change)
+* **QA gate only:** `./medialab remotion publish <x.qa_pending.mp4> --output <final.mp4> [--audio-source <video>] [--cover <jpg>]`
 
 ---
 
@@ -554,7 +562,7 @@ Edit any raw video, A-Roll/B-Roll footage, or audio track directly via Apple Sil
 ./medialab models use voicelab --voice amir --model lison-v2
 ./medialab models use navoiy                          # local, offline, free
 
-# 3. One run only (nothing persisted)
+# 3. One run only (nothing persisted); `animate` voices/times only, the picture is Remotion (Rule 0)
 ./medialab animate storyboard.json --tts-engine elevenlabs --tts-voice farruh
 ./medialab run data/jobs/<job>/manifest.json --tts-engine voicelab --tts-voice jasur
 
@@ -576,3 +584,150 @@ Edit any raw video, A-Roll/B-Roll footage, or audio track directly via Apple Sil
 Per project: add `"tts_engine": "elevenlabs", "tts_voice": "farruh"` to a storyboard, overlay project or job manifest.
 Switching engines never mixes takes: each engine/voice has its own `audio/tts_<engine>_<voice>/` folder, and an
 unchanged scene reuses its QC'd take (no model load, no credits). Details: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+
+---
+
+### Recipe 21: Viral Motion Effects & Objects (Remotion toolkit)
+
+Installed for Claude Code: the official **Remotion plugin** (14 skills: best practices, effects, Lottie,
+transitions, captions, render, Elements ...), the official **LottieFiles `motion-design`** skill
+(`.claude/skills/motion-design/`), the project skill **`medialab-video`** (`.claude/skills/medialab-video/`) and the
+LottieFiles **`creator-mcp`** server (sign in once with `/mcp`).
+
+```bash
+cd studio
+npx remotion studio                                                  # live preview (Elements browser included)
+npx remotion render src/index.ts FxShowcase9x16 out/fx.mp4 --timeout=60000   # toolkit demo / smoke test
+npx remotion elements use <element-page-url> --composition <id>     # add a ready component (Remotion Elements, Remocn, snapcn)
+npx remotion upgrade                                                 # keep every @remotion/* on one version
+```
+
+Effects in `studio/src/components/FxKit.tsx`: `LottieAsset` (files in `studio/public/lottie/`), `LightLeakOverlay`,
+`DrawPath`, `NoiseDrift`, `HandUnderline` / `HandHighlight` / `HandCircle`; plus `@remotion/effects`
+(glow, blur, chromatic aberration, light leak ...), `@remotion/shapes`, `@remotion/motion-blur` `Trail`,
+`@remotion/google-fonts` (use `cyrillic-ext` for ў қ ғ ҳ). All motion must be driven by `useCurrentFrame()`.
+
+
+### Recipe 22: Rebuild an Explainer in Remotion with Its Original Voice (`remotion`)
+
+The **MedKit** templates (`studio/src/medkit/`) render any resolved Medialab storyboard in Remotion: one React
+template per `scene_type`, the medical hero art ported to SVG, the Python pictograms as PNGs, the same palette and
+timing. The narration of an existing video is reused bit-for-bit, so nothing is re-voiced (PROJECT_RULES §14).
+
+```bash
+# 1. once (or after icons change): Python pictograms -> studio/public/medkit/icons/*.png
+./medialab remotion icons
+
+# 2. storyboard + narration -> studio/public/jobs/<name>/props.json + audio.m4a (stream copy from the video)
+./medialab remotion export data/jobs/holep_prostate_manipal/extended/toliq_rustamjon/storyboard.json \
+    --audio "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --name holep_toliq_rustamjon
+
+# 3. preview: Studio (composition "MedExplainer"), a 1080p draft, or one frame range
+cd studio && npx remotion studio && cd ..
+./medialab remotion render holep_toliq_rustamjon --draft                 # -> data/jobs/remotion/holep_toliq_rustamjon/draft.mp4
+./medialab remotion render holep_toliq_rustamjon --frames 3440-3475      # -> …/frames_3440-3475.mp4 (previews never go to data/output)
+
+# 4. 4K master: muted render -> audio muxed with -c:a copy -> QA gate (flicker, freezes >= 4 s,
+#    audio MD5 == source) -> cover art (data/output/<title>.jpg) -> data/output/<title>.mp4
+#    (" (yangi)" if the name is taken). Pending/REJECTED files stay in data/jobs/remotion/<name>/.
+./medialab remotion render holep_toliq_rustamjon --title "Prostata adenomasini lazer bilan davolash — HoLEP" \
+    --concurrency 7 --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
+```
+
+| Scene type | Template | What moves |
+|---|---|---|
+| `illustrated` | art card + bullet cards | hero SVG (`anatomy`, `prostate_section`, `morcellation`), bullets slide in at `at`, active card glows |
+| `grid` | 2×N or 3-up cards | cards rise, pictogram pops, accent stripe |
+| `flowchart` | numbered steps | dashed arrows draw between steps |
+| `comparison` | two tinted panels + VS | two hero arts side by side, facts pop in |
+| `timeline` | milestone line | line draws, cards alternate above/below |
+| `stat_chart` | bar rows | bars grow with counting numbers, idle shine |
+| `outro` | summary card | Lottie check (made with creator-mcp), takeaways |
+
+Optional storyboard fields read only by MedKit (the Python renderer ignores them):
+
+| Field (in `visual`) | Effect |
+|---|---|
+| `emphasis` | key word of `heading` that gets the hand-drawn highlight (default: longest word) |
+| `lottie` | Lottie file from `studio/public/lottie/` shown next to the badge, e.g. `medkit_alert.json` |
+| `transition` | override the entry transition: `push`, `rise`, `split`, `iris` |
+
+Every card also gets focus staging (active card ring + hand-drawn underline, earlier cards dim) and the hero
+art draws its outline before the colours fill in. Check a full 1080p `--draft` (≈3 min) with
+`VideoBuilder.detect_video_flicker` and `remotion_medkit.freeze_spans` before the 4K master.
+
+The narration source today is the published master itself (the owner kept only that file; its audio is the
+original Rustamjon take, MD5 `65cff19b…`). A new render that would replace an owner-named file is written beside
+it as `… (yangi).mp4` until the owner chooses (PROJECT_RULES Rule 5).
+
+Speed reference (M-series, 8 cores): 220 s film = 5 508 frames; 1080p `--draft` ≈ 3 min; 4K `--concurrency 6-7`
+≈ 8.5 min (simple templates) to 15 min (with focus/annotations/draw-in).
+Adding a scene type: write the template, add it to `TEMPLATES` and to `SUPPORTED_SCENES` in
+`src/animation/remotion_medkit.py`; `tests/test_remotion_medkit.py` fails until both sides match.
+
+#### Rendering on Remotion Lambda (AWS)
+
+One-time setup (already done for this machine, region `eu-central-1`):
+
+```bash
+brew install awscli
+aws login --region eu-central-1          # browser sign-in; no access keys to store
+# IAM role "remotion-lambda-role" with `npx remotion lambda policies role` as its inline policy
+cd studio && AWS_PROFILE=default npx remotion lambda functions deploy --memory=3008 --disk=10240 --timeout=900
+```
+
+Every time:
+
+```bash
+./medialab remotion lambda-deploy                      # after any template/icon change (uploads bundle, never public/jobs)
+./medialab remotion render holep_toliq_rustamjon --lambda --title "Prostata adenomasini lazer bilan davolash — HoLEP" \
+    --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
+```
+
+Lambda renders the picture only (props sent with `audio: null`); the narration is muxed locally with
+`-c:a copy`, then the same QA gate runs. Measured: 30 s at 1080p = 63 s and $0.016 on 9 Lambdas.
+New AWS accounts allow only 10 concurrent Lambdas (`--max-lambdas 9` default), so Lambda is not faster than
+the Mac until the concurrency quota is raised (requested: 1000); then raise `--max-lambdas`.
+
+**Dubbed footage + motion overlays (`FootageExplainer`, PROJECT_RULES Rule 14.10)**
+
+```bash
+uv run python data/jobs/holep_prostate_manipal/footage/build_footage.py voice mix export
+./medialab remotion render holep_footage_rustamjon --composition FootageExplainer --draft      # 1080p check
+./medialab remotion render holep_footage_rustamjon --composition FootageExplainer --title "HoLEP amaliyoti qanday o'tadi"
+```
+
+The silent footage becomes a rounded card on the brand backdrop with an animated intro, a step tracker,
+push-ins across cuts, hand-drawn callouts and Lottie badges (`overlays.json`, footage coordinates) and an
+end card. Takes are reused; only changed sentences are re-voiced. The footage copy in `studio/public/jobs/`
+is git-ignored.
+
+**Clinic end card in every film (PROJECT_RULES Rule 8.7)**
+
+`MedExplainer` and `FootageExplainer` end with the `ClinicCard` in the film's own style (clinic name,
+"Қўнғироқ қилинг ва консультацияга ёзилинг", phone, site, address, QR code to yangizamon.uz), fully voiced by
+the films' voice, then 6 s of reading time while the film's own music keeps playing:
+
+```bash
+uv run python -m src.animation.clinic_card voice export     # once: ElevenLabs takes + timing.json
+# per film: append the card voice to the film's own vocals and extend its music bed
+uv run python data/jobs/holep_prostate_manipal/extended/remix_clinic.py          # MedKit HoLEP film
+uv run python data/jobs/holep_prostate_manipal/footage/build_footage.py mix export   # footage film
+```
+ Contact data lives only in
+`studio/src/medkit/brand.ts`; preview with composition `ClinicCard` in `./medialab studio`. `clinic: false`
+in props.json turns it off. The same text in Latin (`CLINIC_DESCRIPTION`) goes under every YouTube video.
+
+**Cover: one thumbnail, made in Remotion (PROJECT_RULES Rule 8.6)**
+
+```bash
+./medialab remotion thumbnail [--variant savol|yechim|tiklanish|jarayon] [--video <film.mp4>] [--no-embed] \
+    [--brand-name "ПРОСТАТА БЕЗИ АДЕНОМАСИ"] [--tag "HoLEP АМАЛИЁТИ"]
+# → data/output/<film>.jpg (3840x2160 JPG < 2 MB, named after the film given with --video), embedded into that
+#   film (stream copy, audio verified unchanged). Default layout savol: symptom question + "ЛАЗЕР БИЛАН ДАВОЛАШ";
+#   jarayon: "HoLEP АМАЛИЁТИ ҚАНДАЙ ЎТАДИ?" for step-by-step films.
+./medialab remotion thumbnail --variant jarayon --video "data/output/HoLEP amaliyoti qanday o'tadi.mp4"
+```
+
+Finished files always land in `data/output/` (PROJECT_RULES Rule 5.1); everything temporary stays in `data/jobs/remotion/<name>/`.
+Edit the look in `studio/src/medkit/Thumbnail.tsx` (preview: `./medialab studio`, composition `MedThumbnail`).

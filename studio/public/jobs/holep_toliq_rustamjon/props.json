@@ -1,0 +1,795 @@
+{
+  "name": "holep_toliq_rustamjon",
+  "title": "HoLEP — to'liq animatsion video",
+  "theme": "corporate_clean",
+  "fps": 25,
+  "width": 1920,
+  "height": 1080,
+  "durationSec": 220.31,
+  "transitionSec": 0.35,
+  "audio": "jobs/holep_toliq_rustamjon/audio_clinic.m4a",
+  "accents": {
+    "primary": "#2563eb",
+    "secondary": "#0284c7",
+    "gold": "#d97706",
+    "success": "#059669",
+    "danger": "#dc2626"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "illustrated",
+      "start": 0.35,
+      "end": 13.74,
+      "narration": "Kechasi bir necha marta hojatxonaga turasizmi? Siydik oqimi sustlashib, oxirigacha bo'shay olmayotgandek his qilasizmi? Ko'pincha bunga prostata bezining kattalashishi sabab bo'ladi.",
+      "visual": {
+        "badge": "Урология",
+        "heading": "Простата лазер жарроҳлиги — ХОЛЕП",
+        "subheading": "Кимга керак, қандай ўтади ва тикланиш қандай кечади",
+        "art": {
+          "name": "anatomy",
+          "growth": 1.0,
+          "labels": {
+            "bladder": "Қовуқ",
+            "prostate": "Простата",
+            "urethra": "Сийдик йўли"
+          },
+          "labels_at": 0.6716
+        },
+        "bullets": [
+          {
+            "icon": "moon_night",
+            "title": "Тунда тез-тез уйғониш",
+            "desc": "Кечаси бир неча марта ҳожатга туриш",
+            "at": 0.0,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/moon_night_2563eb.png"
+          },
+          {
+            "icon": "weak_stream",
+            "title": "Суст оқим",
+            "desc": "Сийдик оқими заиф, узилиб келади",
+            "at": 0.231,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/weak_stream_d97706.png"
+          },
+          {
+            "icon": "bladder_residual",
+            "title": "Тўлиқ бўшамаслик",
+            "desc": "Қовуқ охиригача бўшамаётгандек",
+            "at": 0.3485,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/bladder_residual_059669.png"
+          }
+        ],
+        "emphasis": "ХОЛЕП"
+      }
+    },
+    {
+      "id": "symptoms",
+      "type": "illustrated",
+      "start": 13.74,
+      "end": 25.2,
+      "narration": "Yosh o'tgan sari ko'pchilik erkaklarda prostata bezi kattalashadi. Natijada siydik yo'li siqilib, quyidagi belgilar paydo bo'ladi.",
+      "visual": {
+        "badge": "Простата аденомаси",
+        "heading": "Без катталашса нима бўлади?",
+        "art": {
+          "name": "anatomy",
+          "growth_from": 0.0,
+          "growth": 1.0,
+          "labels": {
+            "bladder": "Қовуқ",
+            "prostate": "Простата",
+            "urethra": "Сийдик йўли"
+          },
+          "grow_window": [
+            0.2768,
+            0.5052
+          ],
+          "labels_at": 0.189
+        },
+        "bullets": [
+          {
+            "icon": "weak_stream",
+            "title": "Суст оқим",
+            "desc": "Сийдик заиф ва узилиб-узилиб келади",
+            "at": 0.5579,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/weak_stream_2563eb.png"
+          },
+          {
+            "icon": "moon_night",
+            "title": "Тунда сийиш",
+            "desc": "Кечаси бир неча марта уйғониш",
+            "at": 0.5972,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/moon_night_d97706.png"
+          },
+          {
+            "icon": "urgency",
+            "title": "Кучли чақирув",
+            "desc": "Ушлаб туриш қийинлашади",
+            "at": 0.6365,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/urgency_059669.png"
+          },
+          {
+            "icon": "bladder_residual",
+            "title": "Тўлиқ бўшамаслик",
+            "desc": "Қовуқ тўладек туюлади",
+            "at": 0.6757,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/bladder_residual_0284c7.png"
+          }
+        ],
+        "emphasis": "катталашса"
+      }
+    },
+    {
+      "id": "who",
+      "type": "grid",
+      "start": 25.2,
+      "end": 42.22,
+      "narration": "Dorilar yordam bermasa, siydik tutilib qolsa, siydik pufagida tosh paydo bo'lsa yoki infeksiya qaytalansa, shifokor jarrohlikni tavsiya qiladi. Bu usul har qanday hajmdagi, hatto juda katta prostatada ham qo'llaniladi.",
+      "visual": {
+        "badge": "Кўрсатмалар",
+        "heading": "Холеп кимга тавсия этилади?",
+        "items": [
+          {
+            "icon": "pills",
+            "tag": "ДОРИЛАР",
+            "title": "Даволаш наф бермаса",
+            "desc": "Дорилар белгиларни камайтирмаса",
+            "at": 0.0,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/pills_2563eb.png"
+          },
+          {
+            "icon": "retention",
+            "tag": "ТУТИЛИШ",
+            "title": "Сийдик тутилиб қолса",
+            "desc": "Катетер билан юришга мажбур бўлганлар",
+            "at": 0.0858,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/retention_d97706.png"
+          },
+          {
+            "icon": "stone_infection",
+            "tag": "АСОРАТ",
+            "title": "Тош ва инфекция",
+            "desc": "Қовуқда тош ёки қайталанувчи инфекция",
+            "at": 0.1988,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/stone_infection_059669.png"
+          },
+          {
+            "icon": "size_large",
+            "icon_label": "80+ мл",
+            "tag": "ҲАЖМ",
+            "title": "Ҳар қандай ҳажм",
+            "desc": "Жуда катта безларда ҳам самарали",
+            "at": 0.6385,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/size_large_0284c7_78b3fe15.png"
+          }
+        ],
+        "emphasis": "Холеп"
+      }
+    },
+    {
+      "id": "preop",
+      "type": "flowchart",
+      "start": 42.22,
+      "end": 57.03,
+      "narration": "Amaliyotdan oldin siydik va qon tahlillari olinadi, ultratovush bilan bez hajmi o'lchanadi. Qon suyultiruvchi dori ichsangiz, albatta shifokorga ayting. Endi amaliyot qanday o'tishini ko'rib chiqamiz.",
+      "visual": {
+        "badge": "Тайёргарлик",
+        "heading": "Амалиётдан олдинги текширувлар",
+        "nodes": [
+          {
+            "icon": "lab_tubes",
+            "title": "Таҳлиллар",
+            "desc": "Сийдик, қон ва ПСА",
+            "at": 0.0777,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/lab_tubes_2563eb.png"
+          },
+          {
+            "icon": "ultrasound",
+            "title": "Ультратовуш",
+            "desc": "Без ҳажми ва қолдиқ сийдик",
+            "at": 0.2399,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/ultrasound_d97706.png"
+          },
+          {
+            "icon": "flow_meter",
+            "title": "Оқим тезлиги",
+            "desc": "Сийдик оқими ўлчанади",
+            "at": 0.3615,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/flow_meter_059669.png"
+          },
+          {
+            "icon": "blood_thinner",
+            "title": "Дорилар",
+            "desc": "Қон суюлтирувчиларни айтинг",
+            "at": 0.4156,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/blood_thinner_0284c7.png"
+          }
+        ],
+        "emphasis": "текширувлар"
+      }
+    },
+    {
+      "id": "whatis",
+      "type": "illustrated",
+      "start": 57.03,
+      "end": 75.77,
+      "narration": "Lazer usulida kattalashgan prostata bezi tanani kesmasdan olib tashlanadi. Maxsus asbob siydik yo'li orqali kiritiladi, shuning uchun teri kesilmaydi va chandiq qolmaydi. Bez to'liq olingani uchun natija uzoq yillar saqlanadi.",
+      "visual": {
+        "badge": "Усул ҳақида",
+        "heading": "Лазер усули нима?",
+        "art": {
+          "name": "anatomy",
+          "growth_from": 1.0,
+          "growth": 0.0,
+          "labels": {
+            "bladder": "Қовуқ",
+            "prostate": "Простата",
+            "urethra": "Сийдик йўли"
+          },
+          "check": true,
+          "labels_at": 0.1051,
+          "grow_window": [
+            0.2355,
+            0.5672
+          ]
+        },
+        "bullets": [
+          {
+            "icon": "laser",
+            "title": "Лазер билан",
+            "desc": "Катталашган без олиб ташланади",
+            "at": 0.2355,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/laser_2563eb.png"
+          },
+          {
+            "icon": "doctor",
+            "title": "Кесиксиз",
+            "desc": "Асбоб сийдик йўли орқали киритилади",
+            "at": 0.3539,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/doctor_d97706.png"
+          },
+          {
+            "icon": "shield_check",
+            "title": "Узоқ натижа",
+            "desc": "Без тўлиқ олинади",
+            "at": 0.6857,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/shield_check_059669.png"
+          }
+        ],
+        "lottie": "medkit_laser.json",
+        "emphasis": "Лазер"
+      }
+    },
+    {
+      "id": "steps",
+      "type": "illustrated",
+      "start": 75.77,
+      "end": 95.9,
+      "narration": "Amaliyot narkoz ostida o'tadi, bemor og'riq sezmaydi. Shifokor asbobni siydik yo'li orqali prostata bezigacha olib boradi. Lazer kattalashgan to'qimani bez qobig'idan, xuddi apelsin po'chog'idan ajratgandek ajratadi. Ajratilgan bo'laklar siydik pufagiga suriladi.",
+      "visual": {
+        "badge": "Амалиёт",
+        "heading": "Амалиёт қандай ўтади?",
+        "art": {
+          "name": "prostate_section",
+          "mode": "holep",
+          "labels": {
+            "capsule": "Без қобиғи"
+          },
+          "start": 0.4278,
+          "end": 0.748
+        },
+        "bullets": [
+          {
+            "icon": "hospital_bed",
+            "title": "Наркоз",
+            "desc": "Бемор оғриқ сезмайди",
+            "at": 0.0276,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/hospital_bed_2563eb.png"
+          },
+          {
+            "icon": "doctor",
+            "title": "Асбоб киритилади",
+            "desc": "Сийдик йўли орқали",
+            "at": 0.2077,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/doctor_d97706.png"
+          },
+          {
+            "icon": "laser",
+            "title": "Лазер ажратади",
+            "desc": "Тўқима қобиғидан ажралади",
+            "at": 0.4278,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/laser_059669.png"
+          },
+          {
+            "icon": "bladder_residual",
+            "title": "Қовуққа сурилади",
+            "desc": "Кейин майдалаб олинади",
+            "at": 0.838,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/bladder_residual_0284c7.png"
+          }
+        ],
+        "emphasis": "Амалиёт"
+      }
+    },
+    {
+      "id": "morcel",
+      "type": "illustrated",
+      "start": 95.9,
+      "end": 110.51,
+      "narration": "Ajratilgan to'qima maxsus maydalovchi asbob bilan bo'laklarga bo'linadi va so'rib olinadi. Olingan to'qima laboratoriyada tekshiriladi, natija odatda ikki-uch haftada tayyor bo'ladi.",
+      "visual": {
+        "badge": "Муҳим босқич",
+        "heading": "Тўқима қандай олиб чиқилади?",
+        "art": {
+          "name": "morcellation",
+          "labels": {
+            "tissue": "Ажратилган тўқима",
+            "tool": "Майдалагич",
+            "lab": "2–3 ҳафта"
+          },
+          "mince_window": [
+            0.1062,
+            0.4213
+          ],
+          "lab_at": 0.5035,
+          "lab_icon_src": "medkit/icons/microscope_059669.png"
+        },
+        "bullets": [
+          {
+            "icon": "laser",
+            "title": "Ажратиш",
+            "desc": "Лазер безни капсуладан ажратади",
+            "at": 0.0,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/laser_2563eb.png"
+          },
+          {
+            "icon": "morcellator",
+            "title": "Майдалаш ва сўриш",
+            "desc": "Махсус асбоб бўлаклаб сўриб олади",
+            "at": 0.1062,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/morcellator_d97706.png"
+          },
+          {
+            "icon": "microscope",
+            "title": "Лаборатория",
+            "desc": "Натижа 2–3 ҳафтада тайёр",
+            "at": 0.5035,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/microscope_059669.png"
+          }
+        ],
+        "emphasis": "Тўқима"
+      }
+    },
+    {
+      "id": "result",
+      "type": "grid",
+      "start": 110.51,
+      "end": 123.17,
+      "narration": "Amaliyot odatda bir-ikki soat davom etadi. Ko'pchilik bemorlar bir-ikki kundan keyin uyiga qaytadi. Siydik oqimi tezda yaxshilanadi va tunda kamroq uyg'onasiz.",
+      "visual": {
+        "badge": "Натижа",
+        "heading": "Амалиётдан кейин нима ўзгаради?",
+        "items": [
+          {
+            "icon": "calendar",
+            "icon_label": "1–2",
+            "tag": "ВАҚТ",
+            "title": "1–2 соат",
+            "desc": "Амалиёт давомийлиги",
+            "at": 0.1391,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/calendar_2563eb_e8278c35.png"
+          },
+          {
+            "icon": "hospital_bed",
+            "tag": "ШИФОХОНА",
+            "title": "1–2 кун",
+            "desc": "Сўнг уйга қайтилади",
+            "at": 0.4567,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/hospital_bed_d97706.png"
+          },
+          {
+            "icon": "flow_meter",
+            "tag": "ОҚИМ",
+            "title": "Кучли оқим",
+            "desc": "Сийдик оқими тез яхшиланади",
+            "at": 0.552,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/flow_meter_059669.png"
+          },
+          {
+            "icon": "moon_night",
+            "tag": "УЙҚУ",
+            "title": "Тинч тун",
+            "desc": "Тунда камроқ уйғонасиз",
+            "at": 0.7584,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/moon_night_0284c7.png"
+          }
+        ],
+        "emphasis": "ўзгаради"
+      }
+    },
+    {
+      "id": "compare",
+      "type": "comparison",
+      "start": 123.17,
+      "end": 138.13,
+      "narration": "An'anaviy usulga nisbatan lazer usulida qon kam yo'qotiladi, siydik naychasi bilan yurish va shifoxonada yotish muddati qisqaroq. Bez to'liq olingani uchun qayta jarrohlik juda kam kerak bo'ladi.",
+      "visual": {
+        "badge": "Афзалликлар",
+        "heading": "Холеп ва анъанавий усул",
+        "left": {
+          "tag": "АНЪАНАВИЙ УСУЛ (ТУРП)",
+          "title": "Қисман қириб олинади",
+          "art": {
+            "name": "prostate_section",
+            "mode": "turp",
+            "start": 0.05,
+            "end": 0.35
+          },
+          "facts": [
+            {
+              "icon": "blood_drop",
+              "text": "Кўпроқ қон",
+              "color": [
+                220,
+                38,
+                38
+              ],
+              "at": 0.1934,
+              "accent": "#dc2626",
+              "icon_src": "medkit/icons/blood_drop_dc2626.png"
+            },
+            {
+              "icon": "hospital_bed",
+              "text": "Узоқроқ ётиш",
+              "color": [
+                220,
+                38,
+                38
+              ],
+              "at": 0.4167,
+              "accent": "#dc2626",
+              "icon_src": "medkit/icons/hospital_bed_dc2626.png"
+            },
+            {
+              "icon": "repeat_surgery",
+              "text": "Қайта ўсиши мумкин",
+              "color": [
+                220,
+                38,
+                38
+              ],
+              "at": 0.7056,
+              "accent": "#dc2626",
+              "icon_src": "medkit/icons/repeat_surgery_dc2626.png"
+            }
+          ]
+        },
+        "right": {
+          "tag": "ХОЛЕП",
+          "title": "Без тўлиқ ажратилади",
+          "art": {
+            "name": "prostate_section",
+            "mode": "holep",
+            "start": 0.12,
+            "end": 0.5874
+          },
+          "facts": [
+            {
+              "icon": "less_blood",
+              "text": "Кам қон",
+              "color": [
+                5,
+                150,
+                105
+              ],
+              "at": 0.1934,
+              "accent": "#059669",
+              "icon_src": "medkit/icons/less_blood_059669.png"
+            },
+            {
+              "icon": "catheter",
+              "text": "Қисқа муддат",
+              "color": [
+                5,
+                150,
+                105
+              ],
+              "at": 0.3116,
+              "accent": "#059669",
+              "icon_src": "medkit/icons/catheter_059669.png"
+            },
+            {
+              "icon": "shield_check",
+              "text": "10 йилда 2% дан кам",
+              "color": [
+                5,
+                150,
+                105
+              ],
+              "at": 0.7056,
+              "accent": "#059669",
+              "icon_src": "medkit/icons/shield_check_059669.png"
+            }
+          ]
+        },
+        "emphasis": "Холеп"
+      }
+    },
+    {
+      "id": "recovery",
+      "type": "timeline",
+      "start": 138.13,
+      "end": 154.75,
+      "narration": "Odatda bir necha kun ichida siydik naychasi olinadi. Birinchi haftada ko'proq suv iching va kamida ikki hafta og'ir yuk ko'tarmang. Ko'pchilik bir-ikki haftada ishga qaytadi, nazorat tekshiruvi taxminan uch oydan keyin bo'ladi.",
+      "visual": {
+        "badge": "Тикланиш",
+        "heading": "Амалиётдан кейинги кунлар",
+        "milestones": [
+          {
+            "icon": "catheter",
+            "year": "1–3 КУН",
+            "title": "Катетер",
+            "desc": "Сўнг олинади",
+            "at": 0.1296,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/catheter_2563eb.png"
+          },
+          {
+            "icon": "water_glass",
+            "year": "1-ҲАФТА",
+            "title": "Кўп сув",
+            "desc": "Кўпроқ суюқлик ичинг",
+            "at": 0.3103,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/water_glass_d97706.png"
+          },
+          {
+            "icon": "no_lifting",
+            "year": "2 ҲАФТА",
+            "title": "Юк кўтарманг",
+            "desc": "Камида икки ҳафта",
+            "at": 0.4428,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/no_lifting_059669.png"
+          },
+          {
+            "icon": "briefcase",
+            "year": "1–2 ҲАФТА",
+            "title": "Ишга қайтиш",
+            "desc": "Кўпчилик учун",
+            "at": 0.6236,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/briefcase_0284c7.png"
+          },
+          {
+            "icon": "calendar",
+            "icon_label": "3",
+            "year": "3 ОЙ",
+            "title": "Назорат",
+            "desc": "Оқим қайта текширилади",
+            "at": 0.6838,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/calendar_2563eb_77de68da.png"
+          }
+        ],
+        "emphasis": "кунлар"
+      }
+    },
+    {
+      "id": "normal",
+      "type": "grid",
+      "start": 154.75,
+      "end": 171.67,
+      "narration": "Dastlabki haftalarda siyganda achishish, siydikda ozroq qon va tez-tez hojatga chiqish normal holat. Siydikni ushlab turish vaqtincha qiyinlashishi mumkin, bu odatda bir necha haftada o'tadi. Tos tubi mashqlari tiklanishni tezlashtiradi.",
+      "visual": {
+        "badge": "Бу нормал ҳолат",
+        "heading": "Дастлабки ҳафталарда нималар бўлади?",
+        "items": [
+          {
+            "icon": "flame",
+            "tag": "АЧИШИШ",
+            "title": "Сийганда ачишиш",
+            "desc": "Бир неча ҳафта давом этиши мумкин",
+            "at": 0.1075,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/flame_2563eb.png"
+          },
+          {
+            "icon": "blood_drop",
+            "tag": "ҚОН",
+            "title": "Сийдикда озроқ қон",
+            "desc": "Кўп сув ичиш ёрдам беради",
+            "at": 0.1808,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/blood_drop_d97706.png"
+          },
+          {
+            "icon": "frequency",
+            "tag": "ЧАСТОТА",
+            "title": "Тез-тез сийиш",
+            "desc": "Вақт ўтиб яхшиланади",
+            "at": 0.2297,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/frequency_059669.png"
+          },
+          {
+            "icon": "pelvic_exercise",
+            "tag": "МАШҚ",
+            "title": "Вақтинча томизиш",
+            "desc": "Тос туби машқлари тезлаштиради",
+            "at": 0.3642,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/pelvic_exercise_0284c7.png"
+          }
+        ],
+        "emphasis": "ҳафталарда"
+      }
+    },
+    {
+      "id": "risks",
+      "type": "stat_chart",
+      "start": 171.67,
+      "end": 191.47,
+      "narration": "Eng ko'p uchraydigan holat: urug' suyuqligi tashqariga chiqmay, siydik pufagiga tushadi. Bu sog'liq uchun xavfsiz, lekin farzand rejalashtirayotganlar buni oldindan bilishi kerak. Jinsiy quvvat odatda saqlanadi, siydik yo'li torayishi va qayta jarrohlik kam uchraydi.",
+      "visual": {
+        "badge": "Эҳтимолий оқибатлар",
+        "heading": "Беморларнинг неча фоизида учрайди?",
+        "bars": [
+          {
+            "icon": "retrograde",
+            "label": "Уруғ суюқлиги қовуққа тушади (хавфсиз)",
+            "value": 75,
+            "max": 100,
+            "suffix": "%",
+            "at": 0.0738,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/retrograde_2563eb.png"
+          },
+          {
+            "icon": "drip",
+            "label": "Вақтинча сийдик тутолмаслик",
+            "value": 10,
+            "max": 100,
+            "suffix": "% гача",
+            "at": 0.3977,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/drip_d97706.png"
+          },
+          {
+            "icon": "narrowing",
+            "label": "Сийдик йўли торайиши",
+            "value": 4,
+            "max": 100,
+            "suffix": "%",
+            "at": 0.7756,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/narrowing_059669.png"
+          },
+          {
+            "icon": "repeat_surgery",
+            "label": "Қайта жарроҳлик (10 йил ичида)",
+            "value": 2,
+            "max": 100,
+            "suffix": "% гача",
+            "at": 0.8296,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/repeat_surgery_0284c7.png"
+          }
+        ],
+        "emphasis": "фоизида"
+      }
+    },
+    {
+      "id": "warning",
+      "type": "grid",
+      "start": 191.47,
+      "end": 204.52,
+      "narration": "Harorat o'ttiz sakkiz darajadan oshsa, siydikda quyuq qon bo'laklari paydo bo'lsa, siya olmay qolsangiz yoki og'riq dori bilan qolmasa, zudlik bilan shifokorga murojaat qiling.",
+      "visual": {
+        "badge": "Диққат",
+        "heading": "Дарҳол шифокорга мурожаат қилинг",
+        "items": [
+          {
+            "icon": "thermometer",
+            "tag": "ИСИТМА",
+            "title": "Ҳарорат 38°C дан юқори",
+            "desc": "Инфекция белгиси бўлиши мумкин",
+            "at": 0.0,
+            "accent": "#2563eb",
+            "icon_src": "medkit/icons/thermometer_2563eb.png"
+          },
+          {
+            "icon": "clot",
+            "tag": "ҚОН",
+            "title": "Қон лахталари",
+            "desc": "Қуюқ қизил сийдик ёки лахталар",
+            "at": 0.2683,
+            "accent": "#d97706",
+            "icon_src": "medkit/icons/clot_d97706.png"
+          },
+          {
+            "icon": "blocked",
+            "tag": "ТУТИЛИШ",
+            "title": "Сия олмаслик",
+            "desc": "Сийдик умуман чиқмай қолса",
+            "at": 0.3894,
+            "accent": "#059669",
+            "icon_src": "medkit/icons/blocked_059669.png"
+          },
+          {
+            "icon": "pain_bolt",
+            "tag": "ОҒРИҚ",
+            "title": "Кучли оғриқ",
+            "desc": "Дори билан қолмайдиган оғриқ",
+            "at": 0.5256,
+            "accent": "#0284c7",
+            "icon_src": "medkit/icons/pain_bolt_0284c7.png"
+          }
+        ],
+        "lottie": "medkit_alert.json",
+        "emphasis": "Дарҳол"
+      }
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "start": 204.52,
+      "end": 220.31,
+      "narration": "Lazer usuli kattalashgan prostata uchun zamonaviy va uzoq muddatli natija beradi. Ushbu video umumiy ma'lumot uchun tayyorlangan. Davolash bo'yicha qarorni albatta urologingiz bilan birga qabul qiling.",
+      "visual": {
+        "badge": "Хулоса",
+        "title": "ХОЛЕП — ЗАМОНАВИЙ УСУЛ",
+        "subtitle": "Видео умумий маълумот учун. Даволаш қарорини уролог билан бирга қабул қилинг.",
+        "takeaways": [
+          "Ҳар қандай ҳажмдаги без",
+          "Кам қон йўқотиш",
+          "Узоқ муддатли натижа"
+        ],
+        "takeaway_icons": [
+          "size_large",
+          "less_blood",
+          "shield_check"
+        ],
+        "takeaway_srcs": [
+          "medkit/icons/size_large_2563eb.png",
+          "medkit/icons/less_blood_d97706.png",
+          "medkit/icons/shield_check_059669.png"
+        ],
+        "takeaway_accents": [
+          "#2563eb",
+          "#d97706",
+          "#059669"
+        ]
+      }
+    }
+  ]
+}

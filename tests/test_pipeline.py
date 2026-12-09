@@ -6,13 +6,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from src.config import (
-    ROOT_DIR, DATA_DIR, INPUT_DIR, OUTPUT_DIR, AUDIO_DIR,
-    STEMS_DIR, NAVOIY_DIR, MIXED_DIR, SUBTITLES_DIR, VOICES_DIR
+    ROOT_DIR, DATA_DIR, INPUT_DIR, OUTPUT_DIR, VOICES_DIR
 )
 from src.tts import NavoiyTTSEngine, TTSEngine
 from src.subtitle_cards import SubtitleCardRenderer
-from src.audio_mixer import AudioMixer
-from src.ai_inpaint import AIWatermarkRemover
 
 def test_project_structure():
     print("Checking directories...")

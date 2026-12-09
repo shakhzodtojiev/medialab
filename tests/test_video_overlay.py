@@ -1,4 +1,3 @@
-import json
 import shutil
 import subprocess
 import sys
@@ -58,6 +57,8 @@ class TestVideoOverlay(unittest.TestCase):
         self.assertIn(("cutaway", "code_demo"), modes_by_type)
         self.assertIn(("cutaway", "outro"), modes_by_type)
 
+    @unittest.skipUnless((ROOT_DIR / "studio" / "node_modules").exists(),
+                         "studio npm deps not installed (end-to-end Remotion render needs studio/node_modules)")
     def test_init_and_end_to_end_remotion_render_with_offthread_video(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)

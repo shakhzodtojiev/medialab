@@ -1,6 +1,4 @@
-import pytest
 import numpy as np
-import torch
 from PIL import Image
 from src.ai_inpaint import AIWatermarkRemover, NATIVE_X0, NATIVE_Y0, NATIVE_X1, NATIVE_Y1
 

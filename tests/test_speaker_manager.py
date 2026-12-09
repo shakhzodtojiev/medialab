@@ -1,5 +1,4 @@
 import unittest
-import shutil
 import tempfile
 from pathlib import Path
 import sys
@@ -9,8 +8,8 @@ import soundfile as sf
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from src.speaker_manager import SpeakerManager, SpeakerProfile, slugify_speaker_id
-from src.config import DEFAULT_SPEAKER, VOICES_DIR
+from src.speaker_manager import SpeakerManager, slugify_speaker_id
+from src.config import DEFAULT_SPEAKER
 
 
 class TestSpeakerManager(unittest.TestCase):

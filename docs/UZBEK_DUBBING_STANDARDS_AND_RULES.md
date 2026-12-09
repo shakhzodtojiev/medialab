@@ -33,10 +33,16 @@ All localization and dubbing workflows must strictly adhere to the following pri
   ```text
   data/output/video.mp4
   ```
-  plus `thumbnail.jpg`, and only those alternate versions the owner explicitly chose to keep (`video_<variant>.mp4`, e.g. `video_elevenlabs.mp4`, `video_toliq_rustamjon.mp4`).
+  plus `thumbnail.jpg`, and only those finished versions the owner explicitly chose to keep, under the owner's names (2026-12-06: `Prostata adenomasini lazer bilan davolash — HoLEP.mp4`, the Remotion MedKit master; every other render was removed by the owner).
+* **Reusing a finished narration:** when a film is re-rendered (e.g. in Remotion MedKit), its voice is stream-copied from the finished file and never re-generated; the published audio must be MD5-identical to the source (PROJECT_RULES §14.2).
 * All intermediate render cuts, audio stems, and temporary files must be cleaned automatically.
 
-### 1.4. Automated Video-Derived Thumbnails & Container Cover Art
+### 1.3b. Picture, Motion & Covers Are Remotion Only (PROJECT_RULES Rule 0)
+Every on-screen plate, motion effect, intro/end card and every thumbnail of a dubbed or voiced video is rendered in
+Remotion (`FootageExplainer`, `MedThumbnail`, studio compositions). Python dubs: transcription, translation, TTS + QC,
+ADR timing, stems, mix and mastering, inpainting of foreign text, mux and QA. Python never draws motion or covers.
+
+### 1.4. Automated Video-Derived Thumbnails & Container Cover Art (legacy PIL flow; new covers: Remotion, Rule 8.6)
 * Never require manual image sourcing: the system extracts the optimal keyframe directly from the video using intelligent contrast and brightness scoring. When a high-res approved image (`thumbnail_maxres.jpg`) is present, it serves as the primary base.
 * The master thumbnail is saved to `data/output/thumbnail.jpg` (3840x2160 4K UHD via Real-ESRGAN).
 * **Container Cover Art:** The thumbnail is embedded directly into [`data/output/video.mp4`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/data/output/video.mp4) as official container metadata (`attached_pic`), enabling native poster frame preview in macOS Finder, Windows Explorer, Telegram, and mobile operating systems.
