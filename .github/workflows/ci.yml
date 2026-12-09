@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [main]
 
+# Read-only token: CI only reads the code, it never writes to the repository.
+permissions:
+  contents: read
+
+# A new push cancels the still-running check of the same branch / pull request.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   studio-typecheck:
     runs-on: ubuntu-latest
