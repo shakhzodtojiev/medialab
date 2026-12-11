@@ -94,17 +94,10 @@ class TemplateCoverageTests(unittest.TestCase):
         root = (ROOT / "studio/src/Root.tsx").read_text(encoding="utf-8")
         self.assertIn(f'id="{mk.COMPOSITION_ID}"', root)
 
-    def test_footage_explainer_registered_and_footage_ignored(self):
-        root = (ROOT / "studio/src/Root.tsx").read_text(encoding="utf-8")
-        self.assertIn('id="FootageExplainer"', root)
-        self.assertIn("footageCalculateMetadata", root)
-        # third-party footage copied into the studio must never reach the public repo
-        self.assertIn("studio/public/jobs/*/footage.*", (ROOT / ".gitignore").read_text(encoding="utf-8"))
-
     def test_clinic_end_card_in_every_film(self):
         root = (ROOT / "studio/src/Root.tsx").read_text(encoding="utf-8")
         self.assertIn('id="ClinicCard"', root)
-        for comp in ("studio/src/medkit/MedExplainer.tsx", "studio/src/medkit/footage/FootageExplainer.tsx"):
+        for comp in ("studio/src/medkit/MedExplainer.tsx", "studio/src/docfilm/DocFilm.tsx"):
             src = (ROOT / comp).read_text(encoding="utf-8")
             self.assertIn("<ClinicEndCard", src)
             self.assertIn("withClinicSec(", src)
@@ -206,23 +199,34 @@ def test_render_thumbnail_rejects_unknown_variant(tmp_path):
 
 
 def test_clean_output_dir_keeps_only_finished_media(tmp_path):
+    """One folder per film (owner 2026-12-11): loose finished files move into data/output/<title>/."""
     from src.animation import remotion_medkit as mk
 
-    keep = ["Film — HoLEP.mp4", "thumbnail.jpg", "video_uzbek_visuals.mp4"]
+    keep = ["Film — HoLEP.mp4", "Film — HoLEP.jpg", "thumbnail.jpg", "Film — HoLEP — YouTube.txt", "Film — HoLEP — tekshirish.txt"]
     drop = [".DS_Store", "Film.qa_pending.mp4", "Film.picture.mp4", "Film.REJECTED.mp4",
             "Film.cover_temp.mp4", "audio.tmp.m4a", "notes.txt"]
     for n in keep + drop:
         (tmp_path / n).write_bytes(b"x")
-    (tmp_path / "thumbnails").mkdir()
+    (tmp_path / "empty").mkdir()
+    old = tmp_path / "Old film"
+    (old / "scratch").mkdir(parents=True)
+    (old / "Old film.mp4").write_bytes(b"x")
+    (old / ".DS_Store").write_bytes(b"x")
     mk.clean_output_dir(tmp_path)
-    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(keep)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["Film — HoLEP", "Old film", "thumbnail"]
+    assert sorted(p.name for p in (tmp_path / "Film — HoLEP").iterdir()) == sorted(keep[:2] + keep[3:])
+    assert [p.name for p in old.iterdir()] == ["Old film.mp4"]
 
 
 def test_default_video_output_never_overwrites_owner_file(tmp_path):
     from src.animation import remotion_medkit as mk
 
     first = mk.default_video_output("job", "Prostata — HoLEP", tmp_path)
-    assert first == tmp_path / "Prostata — HoLEP.mp4"
+    assert first == tmp_path / "Prostata — HoLEP" / "Prostata — HoLEP.mp4"
+    first.parent.mkdir()
     first.write_bytes(b"x")
-    assert mk.default_video_output("job", "Prostata — HoLEP", tmp_path).name == "Prostata — HoLEP (yangi).mp4"
+    second = mk.default_video_output("job", "Prostata — HoLEP", tmp_path)
+    assert second == first.parent / "Prostata — HoLEP (yangi).mp4"
+    assert mk.film_stem(second.name) == "Prostata — HoLEP"
     assert mk.default_video_output("job", None, tmp_path).name == "job.mp4"
+    assert mk.in_output_dir(first.parent, tmp_path) and not mk.in_output_dir(tmp_path.parent, tmp_path)

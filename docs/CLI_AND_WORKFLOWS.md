@@ -619,18 +619,18 @@ timing. The narration of an existing video is reused bit-for-bit, so nothing is 
 ./medialab remotion icons
 
 # 2. storyboard + narration -> studio/public/jobs/<name>/props.json + audio.m4a (stream copy from the video)
-./medialab remotion export data/jobs/holep_prostate_manipal/extended/toliq_rustamjon/storyboard.json \
-    --audio "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --name holep_toliq_rustamjon
+./medialab remotion export data/jobs/<job>/storyboard.json \
+    --audio "<finished film>.mp4" --name <job>
 
 # 3. preview: Studio (composition "MedExplainer"), a 1080p draft, or one frame range
 cd studio && npx remotion studio && cd ..
-./medialab remotion render holep_toliq_rustamjon --draft                 # -> data/jobs/remotion/holep_toliq_rustamjon/draft.mp4
-./medialab remotion render holep_toliq_rustamjon --frames 3440-3475      # -> …/frames_3440-3475.mp4 (previews never go to data/output)
+./medialab remotion render <job> --draft                 # -> data/jobs/remotion/<job>/draft.mp4
+./medialab remotion render <job> --frames 3440-3475      # -> …/frames_3440-3475.mp4 (previews never go to data/output)
 
 # 4. 4K master: muted render -> audio muxed with -c:a copy -> QA gate (flicker, freezes >= 4 s,
 #    audio MD5 == source) -> cover art (data/output/<title>.jpg) -> data/output/<title>.mp4
 #    (" (yangi)" if the name is taken). Pending/REJECTED files stay in data/jobs/remotion/<name>/.
-./medialab remotion render holep_toliq_rustamjon --title "Prostata adenomasini lazer bilan davolash — HoLEP" \
+./medialab remotion render <job> --title "<publish title>" \
     --concurrency 7 --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
 ```
 
@@ -680,7 +680,7 @@ Every time:
 
 ```bash
 ./medialab remotion lambda-deploy                      # after any template/icon change (uploads bundle, never public/jobs)
-./medialab remotion render holep_toliq_rustamjon --lambda --title "Prostata adenomasini lazer bilan davolash — HoLEP" \
+./medialab remotion render <job> --lambda --title "<publish title>" \
     --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
 ```
 
@@ -689,30 +689,16 @@ Lambda renders the picture only (props sent with `audio: null`); the narration i
 New AWS accounts allow only 10 concurrent Lambdas (`--max-lambdas 9` default), so Lambda is not faster than
 the Mac until the concurrency quota is raised (requested: 1000); then raise `--max-lambdas`.
 
-**Dubbed footage + motion overlays (`FootageExplainer`, PROJECT_RULES Rule 14.10)**
-
-```bash
-uv run python data/jobs/holep_prostate_manipal/footage/build_footage.py voice mix export
-./medialab remotion render holep_footage_rustamjon --composition FootageExplainer --draft      # 1080p check
-./medialab remotion render holep_footage_rustamjon --composition FootageExplainer --title "HoLEP amaliyoti qanday o'tadi"
-```
-
-The silent footage becomes a rounded card on the brand backdrop with an animated intro, a step tracker,
-push-ins across cuts, hand-drawn callouts and Lottie badges (`overlays.json`, footage coordinates) and an
-end card. Takes are reused; only changed sentences are re-voiced. The footage copy in `studio/public/jobs/`
-is git-ignored.
-
 **Clinic end card in every film (PROJECT_RULES Rule 8.7)**
 
-`MedExplainer` and `FootageExplainer` end with the `ClinicCard` in the film's own style (clinic name,
+`MedExplainer` and `DocFilm` end with the `ClinicCard` in the film's own style (clinic name,
 "Қўнғироқ қилинг ва консультацияга ёзилинг", phone, site, address, QR code to yangizamon.uz), fully voiced by
 the films' voice, then 6 s of reading time while the film's own music keeps playing:
 
 ```bash
 uv run python -m src.animation.clinic_card voice export     # once: ElevenLabs takes + timing.json
 # per film: append the card voice to the film's own vocals and extend its music bed
-uv run python data/jobs/holep_prostate_manipal/extended/remix_clinic.py          # MedKit HoLEP film
-uv run python data/jobs/holep_prostate_manipal/footage/build_footage.py mix export   # footage film
+# (per-film remix scripts lived in the film's job folder; finished films are removed after delivery)
 ```
  Contact data lives only in
 `studio/src/medkit/brand.ts`; preview with composition `ClinicCard` in `./medialab studio`. `clinic: false`
@@ -726,7 +712,6 @@ in props.json turns it off. The same text in Latin (`CLINIC_DESCRIPTION`) goes u
 # → data/output/<film>.jpg (3840x2160 JPG < 2 MB, named after the film given with --video), embedded into that
 #   film (stream copy, audio verified unchanged). Default layout savol: symptom question + "ЛАЗЕР БИЛАН ДАВОЛАШ";
 #   jarayon: "HoLEP АМАЛИЁТИ ҚАНДАЙ ЎТАДИ?" for step-by-step films.
-./medialab remotion thumbnail --variant jarayon --video "data/output/HoLEP amaliyoti qanday o'tadi.mp4"
 ```
 
 Finished files always land in `data/output/` (PROJECT_RULES Rule 5.1); everything temporary stays in `data/jobs/remotion/<name>/`.

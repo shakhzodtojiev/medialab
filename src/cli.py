@@ -1024,7 +1024,7 @@ def cmd_remotion(args):
         if args.draft or args.frames:
             # previews are never finished media: they stay in data/jobs/remotion/<name>/
             out = Path(args.output) if args.output else work / ("draft.mp4" if args.draft else f"frames_{args.frames}.mp4")
-            if out.resolve().parent == mk.OUTPUT_DIR.resolve():
+            if mk.in_output_dir(out.parent):
                 out = work / out.name
             mk.render_job(args.name, out, draft=args.draft, frames=args.frames, concurrency=args.concurrency,
                           composition=args.composition)
@@ -1047,7 +1047,7 @@ def cmd_remotion(args):
         # one cover per film, named after it (<film>.jpg) when the film is given
         default = mk.cover_path(args.video[0]) if args.video and len(args.video) == 1 else mk.OUTPUT_DIR / "thumbnail.jpg"
         cover = mk.render_thumbnail(args.output or default, variant=args.variant, brand_name=args.brand_name, tag=args.tag)
-        if cover.parent.resolve() == mk.OUTPUT_DIR.resolve() and not args.no_embed:
+        if mk.in_output_dir(cover.parent) and not args.no_embed:
             mk.embed_cover(cover, args.video)
     elif sub == "publish":
         report = mk.publish(args.pending, args.output, audio_source=args.audio_source, cover=args.cover)
@@ -1470,7 +1470,7 @@ def main():
     rm_ren.add_argument("name", help="Job name used at export")
     rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: data/output/<title>.mp4, ' (yangi)' if taken)")
     rm_ren.add_argument("--composition", default="MedExplainer",
-                        help="MedExplainer (storyboard film) or FootageExplainer (dubbed footage + motion overlays)")
+                        help="Remotion composition id (default MedExplainer, the storyboard film)")
     rm_ren.add_argument("--title", default=None, help="Publish title = file name in data/output (default: job name)")
     rm_ren.add_argument("--scale", type=float, default=2.0, help="2 = 3840x2160 (default), 1 = 1080p")
     rm_ren.add_argument("--concurrency", type=int, default=None)

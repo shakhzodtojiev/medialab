@@ -306,10 +306,10 @@ graph TD
 ./medialab run data/jobs/why_algorithms/manifest.json --tts-engine voicelab --use-model separator=htdemucs_ft
 
 # 21. Remotion MedKit: rebuild an explainer in Remotion with its original voice (see §14)
-./medialab remotion export data/jobs/holep_prostate_manipal/extended/toliq_rustamjon/storyboard.json \
-    --audio "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --name holep_toliq_rustamjon
-./medialab remotion render holep_toliq_rustamjon --output /tmp/draft.mp4 --draft
-./medialab remotion render holep_toliq_rustamjon --output "data/output/<title> (yangi).mp4" --concurrency 7 \
+./medialab remotion export data/jobs/<job>/storyboard.json \
+    --audio "<finished film>.mp4" --name <job>
+./medialab remotion render <job> --output /tmp/draft.mp4 --draft
+./medialab remotion render <job> --output "data/output/<title> (yangi).mp4" --concurrency 7 \
     --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --cover data/output/thumbnail.jpg
 ```
 
@@ -599,7 +599,7 @@ To execute near real-time 3-minute 4K AI upscaling:
 
 **What it is.** The picture renderer for explainer storyboards (Remotion is the only picture renderer, PROJECT_RULES
 Rule 0). The Python side (AnimationEngine) keeps voicing, QC and timing only; MedKit renders the picture in Remotion
-from the resolved `storyboard.json`. Voiced footage uses the sibling `FootageExplainer` composition (Rule 14.10). First film:
+from the resolved `storyboard.json`. First film:
 *Prostata adenomasini lazer bilan davolash — HoLEP* (14 scenes, 220.3 s, 4K), the owner's chosen master.
 
 **Flow.** `remotion export` (props + narration stream-copied from a finished video) → stills check (one frame per

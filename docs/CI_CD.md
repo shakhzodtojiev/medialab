@@ -73,7 +73,7 @@ the older run (`concurrency`).
 | `actions/checkout@v4` | Checks out the commit. |
 | `actions/setup-node@v4` (Node 20, npm cache keyed on `studio/package-lock.json`) | Installs Node and restores the npm cache. |
 | `npm ci` (in `studio/`) | Installs the exact versions from `package-lock.json` (fails if the lock file and `package.json` disagree). |
-| `npm run typecheck` → `tsc --noEmit` | Type-checks every composition: `MedExplainer`, `FootageExplainer`, `ClinicCard`, `MedThumbnail`, FxKit, the viral templates. |
+| `npm run typecheck` → `tsc --noEmit` | Type-checks every composition: `MedExplainer`, `DocFilm`, `ClinicCard`, `MedThumbnail`, FxKit, the viral templates. |
 
 It catches wrong props, renamed exports, missing imports and API changes after a Remotion upgrade. It does
 **not** render video (see §4).
@@ -217,7 +217,7 @@ deploy would add risk without saving work.
 
 | Action | Why it stays manual |
 | :--- | :--- |
-| Uploading films to YouTube/Instagram | The owner reviews every film; some footage is third-party (e.g. Manipal) and needs rights clearance first; clinic contact data must be correct (Rule 8.7). |
+| Uploading films to YouTube/Instagram | The owner reviews every film; third-party footage needs rights clearance first; clinic contact data must be correct (Rule 8.7). |
 | Voicing (ElevenLabs/VoiceLab) | Paid credits and owner-approved voices; keys stay on the Mac. |
 | Anything that copies narration audio, footage or finished media off the Mac | Privacy and copyright (Rule 5.1, §14.9). |
 

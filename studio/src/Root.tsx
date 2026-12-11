@@ -9,7 +9,9 @@ import { MedExplainer, medCalculateMetadata } from "./medkit/MedExplainer";
 import type { MedProps } from "./medkit/types";
 import { MedThumbnail, type ThumbProps } from "./medkit/Thumbnail";
 import { ClinicCard, clinicCalculateMetadata, type ClinicCardProps } from "./medkit/ClinicCard";
-import { FootageExplainer, footageCalculateMetadata, type FootageProps } from "./medkit/footage/FootageExplainer";
+import { DocCover, coverCalculateMetadata } from "./docfilm/Cover";
+import { DocReel, reelCalculateMetadata } from "./docfilm/DocReel";
+import { DocFilm, docCalculateMetadata } from "./docfilm/DocFilm";
 
 const timeline = timelineRaw as TimelineData;
 
@@ -45,18 +47,38 @@ export const RemotionRoot: React.FC = () => {
         fps={25}
         width={1920}
         height={1080}
-        defaultProps={{ propsFile: "jobs/holep_toliq_rustamjon/props.json" }}
+        defaultProps={{}}
         calculateMetadata={medCalculateMetadata}
       />
-      <Composition<any, FootageProps>
-        id="FootageExplainer"
-        component={FootageExplainer}
+      <Composition<any, any>
+        id="DocFilm"
+        component={DocFilm}
         durationInFrames={250}
         fps={25}
         width={1920}
         height={1080}
-        defaultProps={{ propsFile: "jobs/holep_footage_rustamjon/props.json" }}
-        calculateMetadata={footageCalculateMetadata}
+        defaultProps={{}}
+        calculateMetadata={docCalculateMetadata}
+      />
+      <Composition<any, any>
+        id="DocCover"
+        component={DocCover}
+        durationInFrames={100}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{}}
+        calculateMetadata={coverCalculateMetadata}
+      />
+      <Composition<any, any>
+        id="DocReel"
+        component={DocReel}
+        durationInFrames={250}
+        fps={25}
+        width={1080}
+        height={1920}
+        defaultProps={{}}
+        calculateMetadata={reelCalculateMetadata}
       />
       <Composition<any, ClinicCardProps> id="ClinicCard" component={ClinicCard} durationInFrames={200} fps={25} width={1920} height={1080} defaultProps={{ theme: "light" }} calculateMetadata={clinicCalculateMetadata} />
       <Composition<any, ThumbProps> id="MedThumbnail" component={MedThumbnail} durationInFrames={60} fps={25} width={1920} height={1080} defaultProps={{ variant: "savol" }} />

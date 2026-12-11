@@ -1,7 +1,8 @@
 /**
  * ClinicCard: the clinic contact end card of every film (PROJECT_RULES Rule 8.7).
  *
- * - Same look as the film it closes: theme "light" = MedKit (MedExplainer), theme "navy" = FootageExplainer.
+ * - Same look as the film it closes: theme "light" = MedKit (MedExplainer),
+ *   theme "premium" = DocFilm (white, black type, champagne gold; owner 2026-12-09).
  * - Fully voiced (the films' ElevenLabs voice, src/animation/clinic_card.py): each row appears when its line
  *   starts and is highlighted while it is spoken; then the card holds for reading while the film's own
  *   music keeps playing under it (no new music).
@@ -20,7 +21,7 @@ import { Backdrop, EASE, QUICK, STANDARD } from "./ui/kit";
 // ─────────────────────────────── timing ───────────────────────────────
 export type ClinicSeg = { id: "name" | "call" | "phone" | "site" | "address" | "wish"; start: number; end: number };
 export type ClinicTiming = { durationSec: number; segments: ClinicSeg[] };
-export type ClinicTheme = "light" | "navy";
+export type ClinicTheme = "light" | "premium";
 
 /** Used only until timing.json exists (silent preview). */
 const FALLBACK: ClinicTiming = {
@@ -53,9 +54,7 @@ export const withClinicSec = (filmSec: number, clinic?: boolean, timing?: Clinic
   clinic === false ? filmSec : filmSec - CLINIC_OVERLAP_SEC + (timing ?? FALLBACK).durationSec;
 
 // ─────────────────────────────── palettes ───────────────────────────────
-const NAVY = "#0b2350";
-const NAVY2 = "#163f8c";
-const YELLOW = "#ffd21f";
+const GLOBE_BLUE = "#163f8c"; // light card globe icon (unchanged look of the HoLEP film)
 const RED = "#e11d2e";
 
 type Pal = {
@@ -63,12 +62,15 @@ type Pal = {
   phoneBg: string; phoneInk: string; phoneIconBg: string; phoneIcon: string;
   rowBg: string; rowInk: string; rowBorder: string; shadow: string; qrInk: string; wish: string; sun: string; glow: string;
 };
+const INK = "#0a0a0a";
+const GOLD = "#c9a96e";
+const GOLD_DEEP = "#a8864a";
 const PAL: Record<ClinicTheme, Pal> = {
-  navy: {
-    head: "#fff", accent: YELLOW, underline: YELLOW, pillBg: RED, pillInk: "#fff",
-    phoneBg: YELLOW, phoneInk: NAVY, phoneIconBg: NAVY, phoneIcon: YELLOW,
-    rowBg: "#fff", rowInk: NAVY, rowBorder: "rgba(255,255,255,0)", shadow: "0 24px 50px -24px rgba(0,0,0,0.55)",
-    qrInk: NAVY, wish: "rgba(255,255,255,0.92)", sun: YELLOW, glow: YELLOW,
+  premium: {
+    head: INK, accent: GOLD_DEEP, underline: GOLD, pillBg: INK, pillInk: GOLD,
+    phoneBg: INK, phoneInk: "#fff", phoneIconBg: GOLD, phoneIcon: INK,
+    rowBg: "#fff", rowInk: INK, rowBorder: "rgba(10,10,10,0.12)", shadow: "0 24px 50px -28px rgba(0,0,0,0.35)",
+    qrInk: INK, wish: "#6b6b6b", sun: GOLD, glow: GOLD,
   },
   light: {
     head: T.ink, accent: T.primary, underline: T.gold, pillBg: T.primary, pillInk: "#fff",
@@ -132,11 +134,12 @@ const Row: React.FC<{ t: number; at: number; hi: number; pal: Pal; bg: string; b
   );
 };
 
-const NavyBackdrop: React.FC<{ t: number }> = ({ t }) => (
-  <AbsoluteFill style={{ background: `radial-gradient(120% 120% at 50% 0%, ${NAVY2} 0%, ${NAVY} 55%, #06142f 100%)` }}>
+
+const PremiumBackdrop: React.FC<{ t: number }> = ({ t }) => (
+  <AbsoluteFill style={{ background: "radial-gradient(120% 120% at 50% 30%, #ffffff 0%, #ffffff 40%, #ececec 100%)" }}>
     {[
-      { x: 15, y: 85, r: 520, c: "rgba(37,99,235,0.35)", sp: 0.05 },
-      { x: 88, y: 12, r: 460, c: "rgba(255,210,31,0.10)", sp: 0.04 },
+      { x: 12, y: 88, r: 520, c: "rgba(201,169,110,0.16)", sp: 0.05 },
+      { x: 90, y: 10, r: 460, c: "rgba(201,169,110,0.12)", sp: 0.04 },
     ].map((b, i) => (
       <div
         key={i}
@@ -157,7 +160,7 @@ const NavyBackdrop: React.FC<{ t: number }> = ({ t }) => (
 // ─────────────────────────────── card ───────────────────────────────
 export type ClinicCardProps = { clinic?: Clinic; theme?: ClinicTheme; timing?: ClinicTiming };
 
-export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic = CLINIC, theme = "navy", timing = FALLBACK }) => {
+export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic = CLINIC, theme = "light", timing = FALLBACK }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -198,7 +201,7 @@ export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic = CLINIC, theme =
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT_HEAD, overflow: "hidden", opacity: ease(t / CLINIC_OVERLAP_SEC) }}>
-      {theme === "light" ? <Backdrop /> : <NavyBackdrop t={t} />}
+      {theme === "light" ? <Backdrop /> : <PremiumBackdrop t={t} />}
 
       <AbsoluteFill style={{ flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 46, translate: `0px ${Math.sin(t * 1.1) * 7}px` }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
@@ -262,10 +265,10 @@ export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic = CLINIC, theme =
                 />
               </div>
             </Row>
-            <Row t={t} at={siteAt} hi={siteHi} pal={pal} bg={pal.rowBg} border={pal.rowBorder} iconBg="#e0ebff" icon={<Globe size={50} color={NAVY2} strokeWidth={2.4} />}>
+            <Row t={t} at={siteAt} hi={siteHi} pal={pal} bg={pal.rowBg} border={pal.rowBorder} iconBg={theme === "premium" ? "#f3ead9" : "#e0ebff"} icon={<Globe size={50} color={theme === "premium" ? GOLD_DEEP : GLOBE_BLUE} strokeWidth={2.4} />}>
               <span style={{ fontWeight: 900, fontSize: 54, color: pal.rowInk, whiteSpace: "nowrap" }}>{clinic.site}</span>
             </Row>
-            <Row t={t} at={at(sAddr, 1.6)} hi={speaking(t, sAddr)} pal={pal} bg={pal.rowBg} border={pal.rowBorder} iconBg="#ffe4e6" icon={<MapPin size={50} color={RED} strokeWidth={2.4} />}>
+            <Row t={t} at={at(sAddr, 1.6)} hi={speaking(t, sAddr)} pal={pal} bg={pal.rowBg} border={pal.rowBorder} iconBg={theme === "premium" ? "#f3ead9" : "#ffe4e6"} icon={<MapPin size={50} color={theme === "premium" ? GOLD_DEEP : RED} strokeWidth={2.4} />}>
               <div style={{ display: "flex", flexDirection: "column", fontWeight: 800, fontSize: 36, lineHeight: 1.25, color: pal.rowInk, whiteSpace: "nowrap" }}>
                 {clinic.address.map((l) => (
                   <span key={l}>{l}</span>

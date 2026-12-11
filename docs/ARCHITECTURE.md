@@ -9,7 +9,7 @@ This document provides a comprehensive technical overview of the architecture, m
 Medialab is built on a clean layered architecture:
 1. **Interface Layer:** Unified Bash CLI (`./medialab`) and Python SDK facade (`medialab.py`, `import medialab as ml`).
 2. **Domain Engine Layer:** Four specialized processing engines (`VideoEngine`, `AudioEngine`, `ImageEngine`, `LinguisticsEngine`).
-3. **Renderers (PROJECT_RULES Rule 0):** Remotion is the only picture/motion/cover renderer (MedKit `MedExplainer`, `FootageExplainer`, studio compositions, `MedThumbnail`; §Stage 7). The Python `AnimationEngine` only voices, QCs and times the storyboard; its own picture path and the PIL thumbnail/overlay modules are legacy and frozen.
+3. **Renderers (PROJECT_RULES Rule 0):** Remotion is the only picture/motion/cover renderer (MedKit `MedExplainer`, `DocFilm`, studio compositions, `MedThumbnail`; §Stage 7). The Python `AnimationEngine` only voices, QCs and times the storyboard; its own picture path and the PIL thumbnail/overlay modules are legacy and frozen.
 4. **Core Processing & Neural Pipeline Layer:** Neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2 or cloud ElevenLabs/VoiceLab, OpenAI Whisper, Uzbek ASR judge, Real-ESRGAN, Pillow, FFmpeg EBU R128). No model is hard-wired: each is resolved through the model registry / model slots (§1.1).
 
 ```mermaid

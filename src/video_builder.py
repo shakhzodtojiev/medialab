@@ -287,7 +287,8 @@ class VideoBuilder:
         keep_video: Path,
         keep_thumb: Optional[Path] = None,
     ) -> None:
-        """Enforces PROJECT_RULES.md Rule 5: only the master MP4 and thumbnail may live in output_dir."""
+        """Enforces PROJECT_RULES.md Rule 5: only the master MP4 and thumbnail may lie loose in output_dir.
+        Sub-folders are finished films (data/output/<title>/, owner 2026-12-11) and are never touched."""
         resolved_dir = Path(output_dir).resolve()
         if not resolved_dir.exists() or Path(keep_video).resolve().parent != resolved_dir:
             return
@@ -299,12 +300,11 @@ class VideoBuilder:
             if resolved_item in keep_paths:
                 continue
             if item.is_dir():
-                shutil.rmtree(item, ignore_errors=True)
-            else:
-                try:
-                    item.unlink()
-                except OSError:
-                    pass
+                continue
+            try:
+                item.unlink()
+            except OSError:
+                pass
 
     @staticmethod
     def find_frame_flickers(

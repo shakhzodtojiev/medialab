@@ -6,6 +6,8 @@ All documents are interlinked and kept up to date:
 
 | Document | Description | Focus Area |
 | :--- | :--- | :--- |
+| **[`CLAUDE.md`](../CLAUDE.md)** | ⭐ **Start here (agents, every new chat)** | Who the owner is, the clinic, the goal, non-negotiable rules, the cheap path for the next film, current state. |
+| **[`OWNER_REQUIREMENTS.md`](OWNER_REQUIREMENTS.md)** | ⭐ **Complete record of the owner's requirements and decisions** | Purpose, honesty, Cyrillic naming, story, look, clinic presence, covers, Instagram reels, YouTube publishing, workflow, decision log. |
 | **[`DEVELOPER_MANUAL.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/DEVELOPER_MANUAL.md)** | ⭐ **Master Developer & AI Agent Manual (Qomusiy Qo'llanma)** | Complete single source of truth for architecture, invariants, motion designs, SFX packs, semantic objects, Remotion MedKit, 4K Super-Resolution, and troubleshooting. |
 | **[`ARCHITECTURE.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/ARCHITECTURE.md)** | **System Architecture & Technical Design** | Super App architecture, pipeline flowcharts, Big-LaMa 1:1 inpainting math, Remotion Motion Studio / Overlay stages, MedKit renderer and Remotion Lambda. |
 | **[`API_REFERENCE.md`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/docs/API_REFERENCE.md)** | **Complete API & SDK Reference** | Full technical reference for Python modules (`platforms`, `animation`, `video_overlay`, `semantic_objects`, `sfx_templates`, `remotion_medkit`) and SDK (`import medialab as ml`). |

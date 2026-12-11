@@ -39,6 +39,9 @@ COMPOSITION_ID = "MedExplainer"
 OUTPUT_DIR = ROOT_DIR / "data" / "output"        # finished media only (Rule 5)
 WORK_ROOT = ROOT_DIR / "data" / "jobs" / "remotion"  # pending/rejected/draft renders, temp stills
 MEDIA_EXTS = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".m4a", ".mp3", ".wav"}
+# owner 2026-12-10: each film's YouTube text and its to-do list sit beside it in data/output
+# owner 2026-12-11: every film lives in its own folder named after it: data/output/<title>/<title>.mp4 (+ .jpg, texts)
+COMPANION_SUFFIXES = (" — Ютуб.txt", " — текшириш.txt", " — YouTube.txt", " — tekshirish.txt")  # Cyrillic since 2026-12-11
 TRANSIENT_MARKERS = (".qa_pending", ".picture", ".REJECTED", ".cover_temp", ".render", ".tmp", ".part")
 
 SUPPORTED_SCENES = ("illustrated", "grid", "flowchart", "comparison", "timeline", "stat_chart", "outro")
@@ -287,32 +290,74 @@ def work_dir(name: str) -> Path:
     return d
 
 
+def film_stem(name: str) -> str:
+    """The film a data/output file belongs to: "<title> — YouTube.txt", "<title>.jpg", "<title> (yangi).mp4" -> "<title>"."""
+    for suf in COMPANION_SUFFIXES:
+        if name.endswith(suf):
+            return name[: -len(suf)]
+    stem = Path(name).stem
+    return stem[: -len(" (yangi)")] if stem.endswith(" (yangi)") else stem
+
+
+def film_dir(title: str, output_dir: Path = OUTPUT_DIR) -> Path:
+    """data/output/<title>/: the film, its cover and its texts together (owner 2026-12-11)."""
+    return Path(output_dir) / title.strip().replace("/", "-")
+
+
 def default_video_output(name: str, title: Optional[str] = None, output_dir: Path = OUTPUT_DIR) -> Path:
-    """Finished film path in data/output. An existing owner file is never overwritten: the new render is
-    written beside it as `<title> (yangi).mp4` until the owner picks (Rule 5)."""
+    """Finished film path: data/output/<title>/<title>.mp4. An existing owner file is never overwritten: the new
+    render is written beside it as `<title> (yangi).mp4` until the owner picks (Rule 5)."""
     stem = (title or name).strip().replace("/", "-")
-    out = Path(output_dir) / f"{stem}.mp4"
+    folder = film_dir(stem, output_dir)
+    out = folder / f"{stem}.mp4"
     if out.exists():
-        out = Path(output_dir) / f"{stem} (yangi).mp4"
+        out = folder / f"{stem} (yangi).mp4"
     return out
 
 
+def in_output_dir(path: str | Path, output_dir: Path = OUTPUT_DIR) -> bool:
+    """True for data/output itself and its film folders."""
+    p, d = Path(path).resolve(), Path(output_dir).resolve()
+    return p == d or d in p.parents
+
+
+def _junk(item: Path) -> bool:
+    transient = any(m in item.name for m in TRANSIENT_MARKERS)
+    return item.name.startswith(".") or transient or (item.suffix.lower() not in MEDIA_EXTS and not item.name.endswith(COMPANION_SUFFIXES))
+
+
 def clean_output_dir(output_dir: Path = OUTPUT_DIR) -> List[Path]:
-    """Keep only finished media in data/output: drops folders, hidden files (.DS_Store), non-media files
-    and transient renders (*.qa_pending, *.picture, *.REJECTED, *.cover_temp, *.render, *.tmp)."""
+    """Keep data/output as one folder per film (owner 2026-12-11): a loose finished file moves into
+    data/output/<title>/ (its cover and "<title> — YouTube.txt" / "— tekshirish.txt" with it). Drops hidden files
+    (.DS_Store), other non-media files, sub-folders inside a film folder, empty folders and transient renders
+    (*.qa_pending, *.picture, *.REJECTED, *.cover_temp, *.render, *.tmp). Never deletes a finished film."""
     removed: List[Path] = []
     d = Path(output_dir)
     if not d.is_dir():
         return removed
-    for item in d.iterdir():
-        transient = any(m in item.name for m in TRANSIENT_MARKERS)
+    for item in sorted(d.iterdir()):
         if item.is_dir():
-            shutil.rmtree(item, ignore_errors=True)
-        elif item.name.startswith(".") or transient or item.suffix.lower() not in MEDIA_EXTS:
+            for sub in item.iterdir():
+                if sub.is_dir():
+                    shutil.rmtree(sub, ignore_errors=True)
+                elif _junk(sub):
+                    sub.unlink(missing_ok=True)
+                else:
+                    continue
+                removed.append(sub)
+            if not any(item.iterdir()):
+                item.rmdir()
+                removed.append(item)
+        elif _junk(item):
             item.unlink(missing_ok=True)
+            removed.append(item)
         else:
-            continue
-        removed.append(item)
+            folder = film_dir(film_stem(item.name), d)
+            folder.mkdir(exist_ok=True)
+            dst = folder / item.name
+            if dst.exists():
+                dst = folder / f"{Path(item.name).stem} (yangi){item.suffix}"
+            item.replace(dst)
     if removed:
         print(f"[MedKit] data/output cleaned: {[r.name for r in removed]}")
     return removed
@@ -325,8 +370,8 @@ def has_audio(path: str | Path) -> bool:
 
 
 def finished_films(output_dir: Path = OUTPUT_DIR) -> List[Path]:
-    """Finished films in data/output: MP4s with sound (silent picture tracks are not films)."""
-    return sorted(p for p in Path(output_dir).glob("*.mp4")
+    """Finished films in data/output and its film folders: MP4s with sound (silent picture tracks are not films)."""
+    return sorted(p for p in [*Path(output_dir).glob("*.mp4"), *Path(output_dir).glob("*/*.mp4")]
                   if not any(m in p.name for m in TRANSIENT_MARKERS) and has_audio(p))
 
 
@@ -367,7 +412,7 @@ def render_thumbnail(output: str | Path = OUTPUT_DIR / "thumbnail.jpg", variant:
             break
         q -= 4
     png.unlink()
-    if jpg.parent.resolve() == OUTPUT_DIR.resolve():
+    if in_output_dir(jpg.parent):
         clean_output_dir()
     print(f"[MedKit] cover {jpg}: {im.size[0]}x{im.size[1]}, {jpg.stat().st_size / 1e6:.2f} MB")
     return jpg

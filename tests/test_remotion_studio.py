@@ -174,7 +174,8 @@ class TestRemotionStudio(unittest.TestCase):
             (stray_dir / "extra.jpg").write_bytes(b"x")
 
             VideoBuilder.enforce_single_output_dir(out_dir, vid, thumb)
-            self.assertEqual(sorted(p.name for p in out_dir.iterdir()), ["thumbnail.jpg", "video.mp4"])
+            # folders are finished films (data/output/<title>/) and stay
+            self.assertEqual(sorted(p.name for p in out_dir.iterdir()), ["thumbnail.jpg", "thumbnails", "video.mp4"])
 
     def test_viral_storyboard_timeline_prepare_dry_run(self):
         import shutil

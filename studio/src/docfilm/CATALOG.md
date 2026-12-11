@@ -1,0 +1,123 @@
+# DocFilm object catalogue
+
+Read this, not the TSX, when writing a new film's `shots.json`. One shot = one narrated sentence = one `kind`.
+Stage 1600 × 700 under the headline. Labels default to the first film (prostate, old vs modern surgery); pass params to change them.
+Text: Cyrillic on screen, Latin narration. Motion comes from shot progress (draws in while the voice speaks).
+
+## Shot fields
+`id` (unique, any string) · `chapter` (an id from `chapters`) · `era`: `archive` (premium black) | `modern` (warm ivory)
+· `narration` (Latin, numbers as words) · `kind` · `title` (Cyrillic headline, ≤ 34 chars; skipped for chapter,
+titleTimeline, laserWrite, calendar) · `p` (params below) · optional `lottie` (file in studio/public/lottie, max one,
+only when it means something) + `lottiePos: "left"` · `src` (source, goes to the YouTube description, never on screen)
+· `check: true` (owner must approve the claim).
+Top level: `name` (= studio/public/jobs/<name>), `title` (publish title), `fps: 30`, `chapters: [{id, label}]`
+(label shown in the pill, e.g. "II · ТУР"; "" = none), `timeline: [{year, label}]` for the mini timeline, optional `voice`.
+
+## Structure
+| kind | what you see | p |
+|---|---|---|
+| chapter | big 3D numeral + chapter name, mini timeline | `num` "I" (omit for an unnumbered chapter), `name`, `full`, `year`, `active` (timeline index), `noTimeline` |
+| titleTimeline | film title + the timeline of years drawing in | `title`, `sweep` |
+| calendar | old wall calendar pages flipping to a year, laser line behind | `year`, `to`, `laser` |
+| clipping | aged newspaper clipping with a red year stamp | `kicker`, `headline`, `lines[]`, `stamp` |
+| blueprint | patent-style blueprint of an instrument | – |
+| globe | 3D globe: `spread` arcs from a point, or a pin | `mode` "spread" (else a pin), `lon`, `lat`, `label` |
+| book | open book with turning year pages ("still being studied") | `years[]` |
+| question | big gold "?" Lottie + question text | `text` |
+| doctor | doctor + patient, "decide with your urologist" | – |
+| laserWrite | words written by a laser beam (clinic / method names) | `words[]`, `kicker`, `foot` (default "НАВОИЙ", "" = none) |
+| table | comparison table, cells flip in (≤ 4 rows) | `cols[]` (data columns only, no empty first), `rows[{name, cells[[text, "bad"/"mid"/"good"/"muted"]]}]`, `hi` (gold last N cols, 2) |
+
+## Numbers and comparisons
+| kind | what you see | p |
+|---|---|---|
+| counter | big 3D number counts up + dots row | `to`, `unit`, `dots`, `dotsLabel`, `years` |
+| peopleGrid | 100 person icons, N marked | `total`, `mark` |
+| twoGrids | two person grids side by side | `left`/`right`: `{label, total, mark}` |
+| splitGrid | a group split into two arms | `total`, `labels[2]` |
+| dots1000 | 1000 dots, some red, some fade away | `red`, `fade` |
+| bars | bar chart, highlighted bar + oval note | `bars[{label, v, hi}]`, `max`, `unit`, `note`, `oneIn`, `hiColor` "red" |
+| ring | progress ring to a %, green/red legend | `value`, `labels[2]` (legend; default reoperation) |
+| gauge | dial with threshold | `max`, `value`, `threshold`, `unit` |
+| scale | balance scale, two pans | `labels[2]`, `drops[2]`, `tilt` |
+| clocks | clock faces of hours saved | `items[{label, h}]` |
+| stopwatch | stopwatch Lottie + "+N min" bars | `plus`, `labels[2]` |
+| bedCounter | hospital bed + day counter | `to`, `plus` (shows "+"), `catheter` |
+| learning | learning curve with a gold band a–b | `from`, `to` |
+| converge | two lines converging over time | `a[]`, `b[]`, `x[]` labels, `labels[2]` |
+| shrink | number shrinking from → to (%) | `from`, `to`, `labels[2]` |
+| flow | flow-rate bars equal in both arms | `value`, `labels[2]` |
+| tanks | two liquid tanks, litres | `items[{label, v}]` |
+| sizes | instrument diameters (Fr / mm) | `items[{fr, mm}]` |
+| clinics | row of clinics, N tagged | `n`, `tagged`, `tag` |
+| growth | gland grows over years, +% | `years`, `rate` (% per year) |
+| delay | rising "later = harder" curve, green → red | – |
+| halfMen | row of men, every 2nd lights up, % | `n` |
+
+## Anatomy and procedures
+| kind | what you see | p |
+|---|---|---|
+| squeeze | enlarged gland pinching the urethra, slow flow | – |
+| incision | lower-abdomen incision line | – |
+| bloodDrop | big blood drop filling | – |
+| pathway | instrument path through the urethra (no cut) | `tool` "laser" (else loop) |
+| loopCut | electric loop slicing tissue | – |
+| section | cross-section: partial (turp) or full removal | `mode` "turp" (else full removal) |
+| orange | peeling an orange = enucleation along the capsule | – |
+| morcellation | tissue minced and suctioned in the bladder | – |
+| urethra | thinner instrument stretches the urethra less | – |
+| fluid | irrigation fluid absorbed into blood | – |
+| fluids | two irrigation fluids compared | `left`/`right`: `{label, liquid}` |
+| retention | bladder overfills, red alarm, catheter drains | – |
+| stairs | descending steps with icons (complications) | `steps[4]` |
+
+## Daily life (character: older man in a doppi, `Man` in life.tsx)
+| kind | what you see | p |
+|---|---|---|
+| dayNight | 24-h dial, sun/moon, drops round the clock | `hours[]` |
+| dayFreq | day timeline 07–21 with WC trips, "N МАРТА" | `trips[]` (hours) |
+| urgency | bladder alarm, man hurries to the WC door | – |
+| nightWake | bed, sleep bar broken by wake-ups | `wakes[]` (hours after midnight, -2..6) |
+| dribble | tap metaphor: stream weakens to drips, % meter | – |
+| tahorat | ablution jug pours; ✓ turns to ✗ after a drop | – |
+| reWudu | prayer rug, 1-2-3 jugs, worried thought | – |
+| mosque | Friday prayer row, one man leaves, gap stays | – |
+| gathering | dastarkhan, one guest stands up and leaves, ×3 | – |
+| whereWc | city map, pulsing WC pins, "where is the WC?" | – |
+| road | bus on a long road, km counter, worry bubble | – |
+| checklist | gold mirror with the man + ticked symptom list | `items[]` (≤ 6) |
+| patient | big expressive old man on the bed edge at night, hand on belly, red pain glow, clock, WC sign (covers, hook) | `time` "03:00", `day`, `mood` "calm" (relieved morning, smiling, no pain), `thought` "scalpel" (fear-of-surgery bubble), `thoughtSide` "right", `scene` "road" (roadside + sign to Тошкент/Фарғона km, travel bag; `to[{label, km}]`), `layer` "bg"/"fg" (cover pop-out) |
+
+## Adding a new kind
+Write it in `life.tsx` (or a new file) with the helpers exported from `objects.tsx` (`Svg`, `T` text with halo,
+`Text3D`, `Glow`, `Draw`, `Drop`, `Person`, `Man`) and `useSpan()` / `usePopAt()` from `kit.tsx`; colours only from
+`useShot().P` (gold = `P.shine`). Register it in the file's `*_OBJECTS` map, add a row here. Rules: no line may
+cross text (`T` draws a halo), keep the top-left/right corners free for the Lottie badge, fades only.
+
+## Clinic (owner rule 2026-12-10: name, phone and experienced doctors mentioned mid-film where it fits)
+| kind | shows | params |
+|---|---|---|
+| clinicCall | big clinic logo + name + gold phone pill (typed in, ringing icon); no headline | `name` [2 lines], `phone` (default brand.ts), `sub` |
+| clinicTeam | three doctors in white coats + ticked chips | `items[]` (≤ 2) |
+| clinicCare | logo in the centre, services on a ring ("everything in one place") | `items[]` {icon: scan/lab/laser/bed/care, label}, `banner` (null = none) |
+The corner logo hides itself on clinic* shots. Phone in narration as words: "to'qson to'qqiz, besh yuz to'rt, nol uch, nol uch".
+
+## Patient journey (care.tsx, 2026-12-10)
+| kind | shows | params |
+|---|---|---|
+| icons | 1–4 round icon cards, staggered; tone gold / green (✓ badges) / red (pulsing, ! badges) | `items[{icon, label ("|" = line break), at}]`, `tone`, `banner` |
+| journey | road with markers lit one by one (time above, icon, label below) | `items[{at, label, icon}]`, `upto`, `from` (already lit) |
+| travel | map: Navoiy pin, roads with km to far cities; `away` = red roads + bus, `home` = roads crossed out, Navoiy glows with the clinic logo | `mode`, `home{label, sub, x, y}`, `to[{label, km, x, y}]` (default by road: Тошкент ≈ 445 км, Фарғона ≈ 625 км) |
+| surgeryBed | patient asleep under the lamp, monitor heartbeat, Zzz, chip | `chip` (default "ОҒРИҚ СЕЗИЛМАЙДИ") |
+Icons (ICON in care.tsx): scan laser bed care heart lab urine blood drop flow pill calendar clock water weight noLift work
+walk fire wc shield family ok thermo ban bolt exercise catheter home stone germ doctor mosque bus money.
+
+## Second-film objects (story.tsx, 2026-12-11): use these so a new film does not repeat an earlier film's frames
+| kind | shows | params |
+|---|---|---|
+| report | research report card: kicker, headline, rows fill in one by one, magnifier, red "ИЛМИЙ ТАДҚИҚОТ" stamp | `kicker`, `head`, `rows[{label, value, tone good/bad/mid/muted}]` (≤ 4), `hi` (row index), `stamp` |
+| endoscope | OR monitor with the camera view inside the urethra | `stage` narrow / enter / laser / morcel / clear, `chips[]`, `tone` (chip colour red/green) |
+| crossSection | two urethra cross-sections around a thick and a thin instrument | `mode` "tools" / "stretch", `items[{fr, mm, label}]`, `tags[2]` |
+| askDoctor | patient asks (bubble), doctor answers (bubble) | `q`, `a` ("|" = line break), `tone` (answer border green/red/gold) |
+peopleGrid also takes `color` "green" / "gold" (default red).
+

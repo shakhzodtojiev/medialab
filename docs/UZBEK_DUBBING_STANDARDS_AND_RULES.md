@@ -39,7 +39,7 @@ All localization and dubbing workflows must strictly adhere to the following pri
 
 ### 1.3b. Picture, Motion & Covers Are Remotion Only (PROJECT_RULES Rule 0)
 Every on-screen plate, motion effect, intro/end card and every thumbnail of a dubbed or voiced video is rendered in
-Remotion (`FootageExplainer`, `MedThumbnail`, studio compositions). Python dubs: transcription, translation, TTS + QC,
+Remotion (`MedThumbnail`, studio compositions). Python dubs: transcription, translation, TTS + QC,
 ADR timing, stems, mix and mastering, inpainting of foreign text, mux and QA. Python never draws motion or covers.
 
 ### 1.4. Automated Video-Derived Thumbnails & Container Cover Art (legacy PIL flow; new covers: Remotion, Rule 8.6)
