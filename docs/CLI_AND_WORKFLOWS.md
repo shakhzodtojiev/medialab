@@ -473,6 +473,18 @@ uv run python -m src.films.docfilm cover  <job>                  # the one cover
 uv run python -m src.films.docfilm description <job>             # YouTube text: chapters, sources, clinic
 ```
 
+**Start from a clinic article.** `./medialab article` turns an article (a yangizamon.uz page URL, or a local
+`.html`, `.md` or `.json` file) into a draft `shots.json`: the opening paragraphs become the hook, each section a
+numbered chapter, every sentence one shot (Latin narration with numbers in words, Cyrillic headlines, medical
+acronyms kept in Latin), and the clinic call at the end. Shots start as neutral `question` / `laserWrite` cards:
+swap in the right catalogue objects before voicing. It never overwrites an edited draft without `--force`.
+
+```bash
+./medialab article https://yangizamon.uz/blog/<slug> --job <job>   # -> data/jobs/<job>/shots.json + article.json
+./medialab article notes/maqola.md --job <job> --max-words 300 --max-chapters 4
+uv run python -m src.films.docfilm check <job>                      # the draft passes; then edit, stills, voice
+```
+
 ---
 
 ### Recipe 17: Pro Video & Audio Editing Suite (B-Roll, Jump-Cut, Concat, Color Grade, Reframe, Speed)

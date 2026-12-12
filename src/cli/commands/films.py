@@ -1,4 +1,4 @@
-"""Films rendered in Remotion: MedKit (storyboard -> MedExplainer, covers, Lambda)."""
+"""Films rendered in Remotion: MedKit (storyboard -> MedExplainer, covers, Lambda) and article -> DocFilm drafts."""
 
 from __future__ import annotations
 
@@ -6,6 +6,24 @@ import sys
 from pathlib import Path
 
 
+def cmd_article(args):
+    """Draft a golden-style DocFilm shots.json from a clinic article (nothing is voiced or rendered)."""
+    from src.films import article as art
+
+    try:
+        article = art.read_article(args.source)
+        shots = art.build_shots(article, name=args.job, max_words=args.max_words, max_chapters=args.max_chapters)
+        path = art.write_job(article, shots, force=args.force)
+    except art.ArticleError as e:
+        print(f"[article] {e}")
+        sys.exit(1)
+    job = shots["name"]
+    chapters = sum(1 for s in shots["shots"] if s["kind"] == "chapter")
+    print(f"[article] draft -> {path}")
+    print(f"          {len(shots['shots'])} shots, {chapters} chapters, {art.narration_words(shots)} narration words")
+    print("          Next: pick real objects for the shots (studio/src/docfilm/CATALOG.md), then")
+    print(f"            uv run python -m src.films.docfilm check  {job}")
+    print(f"            uv run python -m src.films.docfilm stills {job}")
 
 
 def cmd_remotion(args):

@@ -10,7 +10,7 @@ from src.cli.commands.system import cmd_status, cmd_formats, cmd_styles
 from src.cli.commands.media import cmd_download, cmd_probe, cmd_video, cmd_audio, cmd_image, cmd_subtitles
 from src.cli.commands.dubbing import cmd_transcribe, cmd_init, cmd_auto_subtitles, cmd_run, cmd_cover
 from src.cli.commands.voice import cmd_voices, _apply_model_flags, cmd_models
-from src.cli.commands.films import cmd_remotion
+from src.cli.commands.films import cmd_remotion, cmd_article
 
 
 def main():
@@ -288,6 +288,14 @@ def main():
     p_sg_vtt.add_argument("manifest", help="Path to job manifest JSON")
     p_sg_vtt.add_argument("--output", default=None, help="Output .vtt path")
 
+    # Command: article (a clinic article -> draft DocFilm shots.json in the golden style)
+    p_art = subparsers.add_parser("article", help="Draft a golden-style DocFilm (shots.json) from a clinic article")
+    p_art.add_argument("source", help="Article page URL, or a local .html / .md / .json file")
+    p_art.add_argument("--job", default=None, help="Job name (default: article_<slug>) -> data/jobs/<job>/")
+    p_art.add_argument("--max-words", type=int, default=450, help="Narration word budget (~450 = 3 min)")
+    p_art.add_argument("--max-chapters", type=int, default=6, help="Numbered chapters, one per article section (max 8)")
+    p_art.add_argument("--force", action="store_true", help="Replace an existing shots.json")
+
     # Command: remotion (MedKit: Python storyboard -> Remotion templates -> 4K, original audio kept)
     p_rm = subparsers.add_parser("remotion", help="Render a storyboard with the Remotion MedKit templates (reuses existing narration)")
     rm_subs = p_rm.add_subparsers(dest="remotion_cmd")
@@ -383,6 +391,7 @@ def main():
         "subtitles": cmd_subtitles,
         "models": cmd_models,
         "remotion": cmd_remotion,
+        "article": cmd_article,
     }
 
     handler = dispatch.get(args.subcommand)

@@ -80,7 +80,8 @@ art, cta), an optional voice track and the cover. See `studio/src/viral/samples.
 
 ### DocFilm
 
-A film is only `data/jobs/<job>/shots.json`. See `.claude/skills/docfilm/SKILL.md` and `examples/docfilm/`.
+A film is only `data/jobs/<job>/shots.json`. See `.claude/skills/docfilm/SKILL.md` and `examples/docfilm/`. `./medialab article <url | file>` drafts one
+from a clinic article.
 
 ```bash
 uv run python -m src.films.docfilm check  <job>     # catalogue kinds exist, speech has no digits or hard words
@@ -117,6 +118,7 @@ uv run python -m src.films.docfilm cover  <job>
 | `voices`, `models` | Voice profiles; choose the TTS engine, voice and every model slot |
 | `video`, `audio`, `image`, `subtitles` | Media tools: b-roll, jump-cut, concat, grade, reframe, upscale; separate, master; SRT/VTT |
 | `remotion` | MedKit: `icons` (SVG pictogram list), `export`, `render` (local or Lambda), `publish` |
+| `article` | A clinic article (page URL or .html / .md / .json) -> draft DocFilm `shots.json` in the golden style |
 
 Model flags work on any command: `--tts-engine`, `--tts-voice`, `--tts-model`, `--use-model slot=model`.
 TTS engines: `navoiy` (local CosyVoice2 + Navoiy-TTS), `elevenlabs`, `voicelab`. Every engine goes through
