@@ -69,9 +69,9 @@ uv run python -m src.audio.viral_sfx      # build the viral sound packs (studio/
 ```bash
 cd studio
 node scripts/viral-preview.mjs out/preview savol,top3                       # fast stills of chosen templates
-npx remotion render src/index.ts V01-savol-reel out/reel.mp4 --scale 2      # 4K reel (2160x3840)
-npx remotion still  src/index.ts V01-savol-cover out/cover.jpg --scale 2    # 4K cover
-npx remotion render src/index.ts V01-savol-reel out/my.mp4 --props my_spec.json   # your own content
+npx remotion render src/index.ts sunburst-reel out/reel.mp4 --scale 2      # 4K reel (2160x3840)
+npx remotion still  src/index.ts sunburst-cover out/cover.jpg --scale 2    # 4K cover
+npx remotion render src/index.ts sunburst-reel out/my.mp4 --props my_spec.json   # your own content
 ```
 
 A spec lists the template, beats (hook, point, stat, myth, fact, split, versus, chat, time, quiz, result,

@@ -6,7 +6,7 @@ import argparse
 import sys
 
 from src.core.config import DEFAULT_SPEAKER
-from src.cli.commands.system import cmd_status, cmd_formats
+from src.cli.commands.system import cmd_status, cmd_formats, cmd_styles
 from src.cli.commands.media import cmd_download, cmd_probe, cmd_video, cmd_audio, cmd_image, cmd_subtitles
 from src.cli.commands.dubbing import cmd_transcribe, cmd_init, cmd_auto_subtitles, cmd_run, cmd_cover
 from src.cli.commands.voice import cmd_voices, _apply_model_flags, cmd_models
@@ -27,6 +27,10 @@ def main():
 
     # Command: formats
     subparsers.add_parser("formats", help="Show supported YouTube & Instagram video/thumbnail presets")
+
+    # Command: styles (every video style by its unique name: golden, sunburst, neon, ...)
+    p_styles = subparsers.add_parser("styles", help="List every video style by its unique name, or show one and how to render it")
+    p_styles.add_argument("name", nargs="?", help="Style name, e.g. golden, neon, paper (omit to list all)")
 
     # Command: download
     p_dl = subparsers.add_parser("download", help="Download YouTube video in 4K or best quality")
@@ -363,6 +367,7 @@ def main():
     dispatch = {
         "status": cmd_status,
         "formats": cmd_formats,
+        "styles": cmd_styles,
         "download": cmd_download,
         "probe": cmd_probe,
         "transcribe": cmd_transcribe,

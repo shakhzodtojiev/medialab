@@ -446,10 +446,10 @@ uv run python -m src.audio.viral_sfx                       # build sound packs -
 cd studio
 npx remotion studio                                        # folders Viral-01-savol ... Viral-10-test
 node scripts/viral-preview.mjs out/preview savol,versus    # quick half-size stills of chosen templates
-npx remotion render src/index.ts V01-savol-reel out/reel.mp4 --scale 2        # 4K reel 2160x3840
-npx remotion render src/index.ts V01-savol-film out/film.mp4 --scale 2        # 4K film 3840x2160
-npx remotion still  src/index.ts V01-savol-cover out/cover.jpg --scale 2      # 4K cover
-npx remotion render src/index.ts V09-versus-reel out/my.mp4 --props my_spec.json   # your own beats/voice
+npx remotion render src/index.ts sunburst-reel out/reel.mp4 --scale 2        # 4K reel 2160x3840
+npx remotion render src/index.ts sunburst-film out/film.mp4 --scale 2        # 4K film 3840x2160
+npx remotion still  src/index.ts sunburst-cover out/cover.jpg --scale 2      # 4K cover
+npx remotion render src/index.ts arena-reel out/my.mp4 --props my_spec.json   # your own beats/voice
 ```
 
 A spec (`ViralSpec`, `studio/src/viral/types.ts`) holds the template, beats, optional `audio` (voice), `music`,

@@ -7,7 +7,7 @@
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
     "preview:viral": "node scripts/viral-preview.mjs out/viral-preview",
-    "render:viral-reel": "remotion render src/index.ts V01-savol-reel out/V01-savol-reel.mp4 --scale 2"
+    "render:viral-reel": "remotion render src/index.ts sunburst-reel out/sunburst-reel.mp4 --scale 2"
   },
   "dependencies": {
     "@remotion/captions": "4.0.549",

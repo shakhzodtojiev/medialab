@@ -1,0 +1,73 @@
+"""Every video style has one unique name, and the catalogue, the Remotion code and the samples agree on it."""
+
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.remotion.styles import CATALOG, ROOT, StyleError, get_style, load_styles, render_commands
+
+VIRAL = ROOT / "studio" / "src" / "viral"
+
+
+class StyleCatalogTest(unittest.TestCase):
+    def setUp(self):
+        self.styles = load_styles()
+        self.viral = [s for s in self.styles if s["system"] == "viral"]
+
+    def test_names_are_unique_lowercase_words(self):
+        names = [s["name"] for s in self.styles]
+        self.assertEqual(len(names), len(set(names)))
+        for n in names:
+            self.assertRegex(n, r"^[a-z]+$")
+        ids = [s["id"] for s in self.viral]
+        self.assertFalse(set(names) & set(ids), "a style name must not equal another style's internal id")
+
+    def test_golden_is_docfilm(self):
+        st = get_style("golden")
+        self.assertEqual(st["system"], "docfilm")
+        self.assertEqual(st["compositions"]["film"], "DocFilm")
+
+    def test_viral_names_match_styles_ts(self):
+        ts = (VIRAL / "styles.ts").read_text(encoding="utf-8")
+        pairs = dict(re.findall(r'id: "(\w+)", key: "(\w+)"', ts))
+        self.assertEqual(pairs, {s["id"]: s["name"] for s in self.viral})
+        for s in self.viral:
+            self.assertEqual(s["compositions"], {f: f"{s['name']}-{f}" for f in ("reel", "film", "cover", "reelcover")})
+
+    def test_samples_choose_by_style_name(self):
+        samples = (VIRAL / "samples.ts").read_text(encoding="utf-8")
+        self.assertNotIn("template:", samples)
+        self.assertEqual(sorted(re.findall(r'style: "(\w+)"', samples)), sorted(s["name"] for s in self.viral))
+
+    def test_lookup_accepts_case_and_old_ids_and_suggests(self):
+        self.assertEqual(get_style("Neon")["name"], "neon")
+        self.assertEqual(get_style("oldinKeyin")["name"], "bokeh")
+        self.assertEqual(get_style("savol")["name"], "sunburst")
+        with self.assertRaises(StyleError) as ctx:
+            get_style("nion")
+        self.assertIn("Did you mean 'neon'", str(ctx.exception))
+
+    def test_duplicate_name_is_rejected(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        data["styles"].append(dict(data["styles"][1]))
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "styles.json"
+            p.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(StyleError):
+                load_styles(p)
+
+    def test_render_commands_use_the_name(self):
+        cmds = render_commands(get_style("arena"))
+        self.assertTrue(all("arena-" in c for c in cmds))
+        self.assertIn("src.films.docfilm", render_commands(get_style("golden"))[0])
+
+    def test_no_old_composition_ids_left(self):
+        for path in [ROOT / "README.md", ROOT / "studio" / "package.json", VIRAL / "TEMPLATES.md",
+                     ROOT / "studio" / "scripts" / "viral-preview.mjs", ROOT / "studio" / "src" / "Root.tsx"]:
+            self.assertIsNone(re.search(r"V\d\d-\w+-(reel|film|cover)", path.read_text(encoding="utf-8")), path)
+
+
+if __name__ == "__main__":
+    unittest.main()

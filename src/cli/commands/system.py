@@ -30,5 +30,37 @@ def cmd_formats(args):
         print("-" * 82)
     print("Namuna buyruqlar:")
     print("  • DocFilm (16:9, 4K):       uv run python -m src.films.docfilm render --final <job>")
-    print("  • Viral reel (9:16, 4K):    cd studio && npx remotion render src/index.ts V01-savol-reel out.mp4 --scale 2")
+    print("  • Viral reel (9:16, 4K):    cd studio && npx remotion render src/index.ts sunburst-reel out.mp4 --scale 2")
+    print("  • Barcha uslublar:          ./medialab styles\n")
     print("  • Dublyaj:                  ./medialab init video.mp4 && ./medialab run data/jobs/<job>/manifest.json\n")
+
+
+def cmd_styles(args):
+    """Lists every video style by its unique name, or shows one style and how to render it."""
+    from src.remotion.styles import StyleError, get_style, load_styles, render_commands
+
+    if getattr(args, "name", None):
+        try:
+            st = get_style(args.name)
+        except StyleError as exc:
+            print(f"❌ {exc}")
+            raise SystemExit(1)
+        print(f"\n🎨 {st['name']}  ({st['label']}, {st['system']})")
+        print(f"  Nima uchun: {st['use']}")
+        print(f"  Ko'rinishi: {st['look']}")
+        print("  Studio id:  " + ", ".join(f"{k} = {v}" for k, v in st["compositions"].items()))
+        if st["system"] == "viral":
+            print(f'  Spec:       "style": "{st["name"]}"')
+        print("  Render (studio/ ichida):" if st["system"] == "viral" else "  Render (loyiha ildizida):")
+        for line in render_commands(st):
+            print(f"    {line}")
+        print()
+        return
+    styles = load_styles()
+    print("\n" + "=" * 82)
+    print(f"🎨 MEDIALAB USLUBLARI ({len(styles)} ta, har birining o'z nomi bor)")
+    print("=" * 82)
+    for st in styles:
+        print(f"• {st['name']:<10s} {st['system']:<8s} {st['label']:<22s} {st['use']}")
+    print("-" * 82)
+    print("Bittasini batafsil ko'rish: ./medialab styles <nom>   (masalan: ./medialab styles neon)\n")

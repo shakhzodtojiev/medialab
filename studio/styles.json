@@ -1,0 +1,159 @@
+{
+  "about": "Every video style of Medialab, each with a unique name. Pick a style by this name: `style` in a viral spec, the Studio composition ids below, `./medialab styles <name>`. Names are lowercase Latin, one word, used nowhere else as a style name.",
+  "styles": [
+    {
+      "name": "golden",
+      "system": "docfilm",
+      "label": "Oltin hujjatli film",
+      "use": "Long documentary film (history, old vs modern methods)",
+      "look": "Premium black with polished gold for the old era, warm ivory with rich gold for the modern era; 3D numerals, laser writing, gold shine",
+      "compositions": {
+        "film": "DocFilm",
+        "reel": "DocReel",
+        "cover": "DocCover",
+        "reelcover": "DocReelCover"
+      },
+      "spec": "shots.json, objects in studio/src/docfilm/CATALOG.md"
+    },
+    {
+      "name": "sunburst",
+      "system": "viral",
+      "id": "savol",
+      "label": "Катта савол",
+      "use": "One big question as the hook",
+      "look": "Black with yellow sun rays, Montserrat, words pop, yellow box highlight, punch cut, giant ?",
+      "compositions": {
+        "reel": "sunburst-reel",
+        "film": "sunburst-film",
+        "cover": "sunburst-cover",
+        "reelcover": "sunburst-reelcover"
+      }
+    },
+    {
+      "name": "neon",
+      "system": "viral",
+      "id": "top3",
+      "label": "Топ-3",
+      "use": "Top-3 list counting down",
+      "look": "Synthwave grid and neon sun, Tektur, cyan/magenta gradient, whip cut, giant neon numerals 3-2-1",
+      "compositions": {
+        "reel": "neon-reel",
+        "film": "neon-film",
+        "cover": "neon-cover",
+        "reelcover": "neon-reelcover"
+      }
+    },
+    {
+      "name": "paper",
+      "system": "viral",
+      "id": "afsona",
+      "label": "Афсона ва ҳақиқат",
+      "use": "Myth, then the fact",
+      "look": "Paper with halftone, Onest, marker highlight, stamped words, slam cut, АФСОНА stamp then a green tick",
+      "compositions": {
+        "reel": "paper-reel",
+        "film": "paper-film",
+        "cover": "paper-cover",
+        "reelcover": "paper-reelcover"
+      }
+    },
+    {
+      "name": "glitch",
+      "system": "viral",
+      "id": "raqam",
+      "label": "Рақам-шок",
+      "use": "One shocking number",
+      "look": "Black with red scanlines, Roboto Condensed, glitch words and cuts, number counts up with a 100-person grid",
+      "compositions": {
+        "reel": "glitch-reel",
+        "film": "glitch-film",
+        "cover": "glitch-cover",
+        "reelcover": "glitch-reelcover"
+      }
+    },
+    {
+      "name": "bokeh",
+      "system": "viral",
+      "id": "oldinKeyin",
+      "label": "Олдин / кейин",
+      "use": "Before and after",
+      "look": "Cold-to-warm bokeh, Montserrat Alternates, wipe cut, grey before half and golden after half",
+      "compositions": {
+        "reel": "bokeh-reel",
+        "film": "bokeh-film",
+        "cover": "bokeh-cover",
+        "reelcover": "bokeh-reelcover"
+      }
+    },
+    {
+      "name": "messenger",
+      "system": "viral",
+      "id": "chat",
+      "label": "Бемор сўрайди",
+      "use": "Patient asks, doctor answers",
+      "look": "Messenger chat, Inter, bubbles type in with typing dots, slide-up cut",
+      "compositions": {
+        "reel": "messenger-reel",
+        "film": "messenger-film",
+        "cover": "messenger-cover",
+        "reelcover": "messenger-reelcover"
+      }
+    },
+    {
+      "name": "dusk",
+      "system": "viral",
+      "id": "kun",
+      "label": "Бир кун",
+      "use": "A day in someone's life, hour by hour",
+      "look": "Sky that turns to night, Golos, underline highlight, dissolve cut, flipping clock",
+      "compositions": {
+        "reel": "dusk-reel",
+        "film": "dusk-film",
+        "cover": "dusk-cover",
+        "reelcover": "dusk-reelcover"
+      }
+    },
+    {
+      "name": "hazard",
+      "system": "viral",
+      "id": "xato",
+      "label": "3 хато",
+      "use": "Mistakes to avoid",
+      "look": "Hazard tape, Oswald, slammed words, tape highlight, white flash, ХАТО №n with a red cross",
+      "compositions": {
+        "reel": "hazard-reel",
+        "film": "hazard-film",
+        "cover": "hazard-cover",
+        "reelcover": "hazard-reelcover"
+      }
+    },
+    {
+      "name": "arena",
+      "system": "viral",
+      "id": "versus",
+      "label": "А ёки Б",
+      "use": "A versus B comparison",
+      "look": "Red/blue diagonal, Exo 2 italic, VS badge, flash cut, the winner's row glows",
+      "compositions": {
+        "reel": "arena-reel",
+        "film": "arena-film",
+        "cover": "arena-cover",
+        "reelcover": "arena-reelcover"
+      }
+    },
+    {
+      "name": "confetti",
+      "system": "viral",
+      "id": "test",
+      "label": "Ўзингизни текширинг",
+      "use": "Self-test quiz with a score",
+      "look": "Purple to pink with confetti, Nunito, bounce cut, ҲА/ЙЎҚ cards with a timer, result gauge",
+      "compositions": {
+        "reel": "confetti-reel",
+        "film": "confetti-film",
+        "cover": "confetti-cover",
+        "reelcover": "confetti-reelcover"
+      }
+    }
+  ]
+}

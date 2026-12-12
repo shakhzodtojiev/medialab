@@ -1,6 +1,6 @@
 /**
  * ViralVideo (reel 1080x1920 or film 1920x1080, render 4K with --scale 2) and ViralCover (both orientations)
- * from one ViralSpec. The template look comes from STYLES[spec.template]; beats come from spec.beats.
+ * from one ViralSpec. The look comes from styleOf(spec.style); beats come from spec.beats.
  */
 import { Audio } from "@remotion/media";
 import React from "react";
@@ -8,7 +8,7 @@ import { AbsoluteFill, CalculateMetadataFunction, interpolate, random, Sequence,
 import { GoldDefs } from "../docfilm/kit";
 import { BeatView } from "./beats";
 import { ArtPanel, Backdrop, BrandPill, Hi, VCtx, clamp, fit, pop } from "./parts";
-import { STYLES, fontOf, type Style } from "./styles";
+import { fontOf, styleOf, type Style } from "./styles";
 import type { ViralSpec } from "./types";
 import { layout } from "./timing";
 import { Camera, FxOverlay, SfxTrack, cuesFor } from "./fx";
@@ -60,7 +60,7 @@ const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolea
 };
 
 export const ViralVideo: React.FC<ViralSpec> = (spec) => {
-  const st = STYLES[spec.template] ?? STYLES.savol;
+  const st = styleOf(spec.style ?? spec.template);
   const font = fontOf(st.id);
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -147,7 +147,7 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
 };
 
 export const ViralCover: React.FC<ViralSpec> = (spec) => {
-  const st = STYLES[spec.template] ?? STYLES.savol;
+  const st = styleOf(spec.style ?? spec.template);
   const font = fontOf(st.id);
   const { width, height } = useVideoConfig();
   const V = height > width;

@@ -1,7 +1,8 @@
 /**
  * Every picture of the project is a composition here (Remotion only):
- *   Viral-NN-<id>  10 viral templates: reel 9:16, film 16:9, cover, reel cover   (src/viral, TEMPLATES.md)
- *   DocFilm        documentary films, their reel and covers                       (src/docfilm, CATALOG.md)
+ *   Viral-NN-<name> 10 viral styles, each by its unique name: <name>-reel 9:16, <name>-film 16:9,
+ *                  <name>-cover, <name>-reelcover (src/viral, TEMPLATES.md; all names: studio/styles.json)
+ *   DocFilm        style "golden": documentary films, their reel and covers        (src/docfilm, CATALOG.md)
  *   MedKit         explainer films, clinic end card, thumbnails, icon library    (src/medkit)
  *   Dubbing        cover of a dubbed video, subtitle plates                       (src/dubbing)
  * Render 4K with --scale 2.
@@ -20,19 +21,20 @@ import { MedThumbnail, type ThumbProps } from "./medkit/Thumbnail";
 import type { MedProps } from "./medkit/types";
 import { ViralCover, ViralVideo, viralCalculateMetadata } from "./viral/ViralTemplate";
 import { SAMPLES } from "./viral/samples";
-import { TEMPLATE_IDS } from "./viral/styles";
+import { STYLES, TEMPLATE_IDS } from "./viral/styles";
 import type { ViralSpec } from "./viral/types";
 
 export const RemotionRoot: React.FC = () => (
   <>
     {TEMPLATE_IDS.map((id, i) => {
       const n = String(i + 1).padStart(2, "0");
+      const k = STYLES[id].key;
       return (
-        <Folder key={id} name={`Viral-${n}-${id}`}>
-          <Composition<any, ViralSpec> id={`V${n}-${id}-reel`} component={ViralVideo} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
-          <Composition<any, ViralSpec> id={`V${n}-${id}-film`} component={ViralVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
-          <Still<any, ViralSpec> id={`V${n}-${id}-cover`} component={ViralCover} width={1920} height={1080} defaultProps={SAMPLES[id]} />
-          <Still<any, ViralSpec> id={`V${n}-${id}-reelcover`} component={ViralCover} width={1080} height={1920} defaultProps={SAMPLES[id]} />
+        <Folder key={id} name={`Viral-${n}-${k}`}>
+          <Composition<any, ViralSpec> id={`${k}-reel`} component={ViralVideo} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
+          <Composition<any, ViralSpec> id={`${k}-film`} component={ViralVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
+          <Still<any, ViralSpec> id={`${k}-cover`} component={ViralCover} width={1920} height={1080} defaultProps={SAMPLES[id]} />
+          <Still<any, ViralSpec> id={`${k}-reelcover`} component={ViralCover} width={1080} height={1920} defaultProps={SAMPLES[id]} />
         </Folder>
       );
     })}

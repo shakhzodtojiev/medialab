@@ -9,7 +9,7 @@ const CTA = { type: "cta" as const, text: "Кечиктирманг — *қўн�
 
 export const SAMPLES: Record<string, ViralSpec> = {
   savol: {
-    template: "savol", title: "Кечаси неча марта турасиз?", brand: BRAND,
+    style: "sunburst", title: "Кечаси неча марта турасиз?", brand: BRAND,
     cover: { lines: ["КЕЧАСИ", "НЕЧА МАРТА", "ТУРАСИЗ?"], mark: "?", art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 }, badge: "03:00" },
     beats: [
       { type: "hook", sub: "Бир савол", text: "Кечаси ҳожатга *неча марта* турасиз?", art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 } },
@@ -20,7 +20,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   top3: {
-    template: "top3", title: "Простата катталашишининг 3 белгиси", brand: BRAND,
+    style: "neon", title: "Простата катталашишининг 3 белгиси", brand: BRAND,
     cover: { lines: ["ПРОСТАТАНИНГ", "3 БЕЛГИСИ"], mark: "3", kicker: "Топ-3", art: { kind: "dribble", zoom: 1.3 } },
     beats: [
       { type: "hook", sub: "Топ-3", text: "Простата катталашганини *қандай* билиш мумкин?" },
@@ -31,7 +31,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   afsona: {
-    template: "afsona", title: "Простата ҳақида 3 афсона", brand: BRAND,
+    style: "paper", title: "Простата ҳақида 3 афсона", brand: BRAND,
     cover: { lines: ["ПРОСТАТА", "ҲАҚИДА", "3 АФСОНА"], mark: "АФСОНА?", art: { kind: "doctor", zoom: 1.4 } },
     beats: [
       { type: "hook", sub: "Афсона ва ҳақиқат", text: "Простата ҳақида *3 та афсона*" },
@@ -45,7 +45,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   raqam: {
-    template: "raqam", title: "Ҳар иккинчи эркакда", brand: BRAND,
+    style: "glitch", title: "Ҳар иккинчи эркакда", brand: BRAND,
     cover: { lines: ["ҲАР ИККИНЧИ", "ЭРКАКДА"], kicker: "51–60 ёшда", mark: "50%" },
     beats: [
       { type: "hook", text: "Бу *рақам* сизни ҳайрон қолдиради" },
@@ -58,7 +58,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   oldinKeyin: {
-    template: "oldinKeyin", title: "Даволанмаса ва даволангандан кейин", brand: BRAND,
+    style: "bokeh", title: "Даволанмаса ва даволангандан кейин", brand: BRAND,
     cover: { lines: ["ОЛДИН", "ВА КЕЙИН"], mark: "➜", art: { kind: "patient", p: { mood: "calm" }, zoom: 1.9 } },
     beats: [
       { type: "hook", text: "Даволаниш ҳаётни *қандай* ўзгартиради?" },
@@ -71,7 +71,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   chat: {
-    template: "chat", title: "Урологга энг кўп бериладиган савол", brand: BRAND,
+    style: "messenger", title: "Урологга энг кўп бериладиган савол", brand: BRAND,
     cover: { lines: ["УРОЛОГГА", "САВОЛ"], mark: "...", art: { kind: "askDoctor", p: { q: "Бу нормалми?", a: "Текширамиз" }, zoom: 1.5 } },
     beats: [
       { type: "hook", sub: "Уролог жавоб беради", text: "Беморлар *энг кўп* сўрайдиган савол" },
@@ -89,7 +89,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   kun: {
-    template: "kun", title: "Простата катталашган эркакнинг бир куни", brand: BRAND,
+    style: "dusk", title: "Простата катталашган эркакнинг бир куни", brand: BRAND,
     cover: { lines: ["БИР КУН", "ПРОСТАТА", "БИЛАН"], mark: "03:00", art: { kind: "nightWake", zoom: 1.25 } },
     beats: [
       { type: "hook", text: "Простата катталашган эркакнинг *бир куни*" },
@@ -102,7 +102,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   xato: {
-    template: "xato", title: "Простата бўйича 3 та катта хато", brand: BRAND,
+    style: "hazard", title: "Простата бўйича 3 та катта хато", brand: BRAND,
     cover: { lines: ["3 ТА", "КАТТА ХАТО"], mark: "✕", art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 } },
     beats: [
       { type: "hook", text: "Простата бўйича *3 та катта* хато" },
@@ -113,7 +113,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   versus: {
-    template: "versus", title: "Очиқ операция ёки лазер", brand: BRAND,
+    style: "arena", title: "Очиқ операция ёки лазер", brand: BRAND,
     cover: { lines: ["ОЧИҚ", "ЁКИ ЛАЗЕР?"], mark: "VS", art: { kind: "endoscope", p: { stage: "laser" }, zoom: 1.4 } },
     beats: [
       { type: "hook", text: "Очиқ операция ёки *лазер*?" },
@@ -127,7 +127,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   test: {
-    template: "test", title: "5 саволлик простата тести", brand: BRAND,
+    style: "confetti", title: "5 саволлик простата тести", brand: BRAND,
     cover: { lines: ["5 САВОЛЛИК", "ТЕСТ"], kicker: "Ўзингизни текширинг", mark: "✓", art: { kind: "checklist", p: { items: ["Тез-тез ҳожат", "Кечаси уйғониш", "Суст оқим"] }, zoom: 1.5 } },
     beats: [
       { type: "hook", sub: "Тест", text: "*5 та савол* — ўзингизни текширинг" },
