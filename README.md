@@ -68,6 +68,7 @@ uv run python -m src.audio.viral_sfx      # build the viral sound packs (studio/
 ```bash
 cd studio
 node scripts/viral-preview.mjs out/preview savol,top3                       # fast stills of chosen templates
+node scripts/ci-smoke.mjs out/smoke                                         # one cover + reel frame of every style (what CI renders)
 npx remotion render src/index.ts sunburst-reel out/reel.mp4 --scale 2      # 4K reel (2160x3840)
 npx remotion still  src/index.ts sunburst-cover out/cover.jpg --scale 2    # 4K cover
 npx remotion render src/index.ts sunburst-reel out/my.mp4 --props my_spec.json   # your own content
