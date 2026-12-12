@@ -1,5 +1,5 @@
 /**
- * FxKit: reusable motion effects for Medialab compositions (Remotion 4.0.548).
+ * FxKit: reusable motion effects for Medialab compositions (Remotion 4.0.549).
  * Every animation is driven by useCurrentFrame() so renders are deterministic.
  *
  *  - LottieAsset         ready-made Lottie animations from public/lottie/*.json (LottieFiles etc.)

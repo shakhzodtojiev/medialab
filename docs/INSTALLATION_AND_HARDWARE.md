@@ -86,8 +86,9 @@ cd medialab
 uv venv --python 3.11 .venv
 source .venv/bin/activate
 
-# Install all production dependencies
-uv pip install -r requirements.txt
+# Install all dependencies (+ pytest/ruff). Do not run `uv sync`: uv.lock lists only the dev tools,
+# so it would remove torch, whisper, demucs and the rest from .venv.
+uv pip install -r requirements.txt -e ".[dev]"
 ```
 
 ### 4.3 Download Model Weights (Only if using Navoiy-TTS)
@@ -113,7 +114,7 @@ See [MODEL_SELECTION.md](MODEL_SELECTION.md).
 
 ### 4.5 Remotion Studio (motion graphics & MedKit)
 ```bash
-cd studio && npm install          # Remotion 4.0.548; every @remotion/* is pinned to the same version
+cd studio && npm install          # Remotion 4.0.549; every @remotion/* is pinned to the same version
 npx tsc --noEmit                  # type check
 npx remotion studio               # preview: Viral-01..10 templates, DocFilm, MedKit
 cd .. && ./medialab remotion icons   # list MedKit's SVG pictograms (studio/src/medkit/art/icons.tsx)
@@ -134,7 +135,7 @@ brew install awscli
 aws login --region eu-central-1     # browser sign-in, temporary credentials; no access keys stored
 aws configure set region eu-central-1
 # one-time: IAM role "remotion-lambda-role" (trust: lambda.amazonaws.com, inline policy = `npx remotion lambda policies role`)
-cd studio && npm install --save-exact @remotion/lambda@4.0.548
+cd studio && npm install --save-exact @remotion/lambda@4.0.549
 AWS_PROFILE=default npx remotion lambda functions deploy --memory=3008 --disk=10240 --timeout=900
 cd .. && ./medialab remotion lambda-deploy
 aws lambda get-account-settings --query 'AccountLimit.ConcurrentExecutions'   # 10 on a new account
