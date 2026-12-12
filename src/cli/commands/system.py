@@ -46,21 +46,21 @@ def cmd_styles(args):
             print(f"❌ {exc}")
             raise SystemExit(1)
         print(f"\n🎨 {st['name']}  ({st['label']}, {st['system']})")
-        print(f"  Nima uchun: {st['use']}")
-        print(f"  Ko'rinishi: {st['look']}")
+        print(f"  Use:        {st['use']}")
+        print(f"  Look:       {st['look']}")
         print("  Studio id:  " + ", ".join(f"{k} = {v}" for k, v in st["compositions"].items()))
         if st["system"] == "viral":
             print(f'  Spec:       "style": "{st["name"]}"')
-        print("  Render (studio/ ichida):" if st["system"] == "viral" else "  Render (loyiha ildizida):")
+        print("  Render (from studio/):" if st["system"] == "viral" else "  Render (from the project root):")
         for line in render_commands(st):
             print(f"    {line}")
         print()
         return
     styles = load_styles()
     print("\n" + "=" * 82)
-    print(f"🎨 MEDIALAB USLUBLARI ({len(styles)} ta, har birining o'z nomi bor)")
+    print(f"🎨 MEDIALAB STYLES ({len(styles)}, each with its own unique name)")
     print("=" * 82)
     for st in styles:
         print(f"• {st['name']:<10s} {st['system']:<8s} {st['label']:<22s} {st['use']}")
     print("-" * 82)
-    print("Bittasini batafsil ko'rish: ./medialab styles <nom>   (masalan: ./medialab styles neon)\n")
+    print("Details of one style: ./medialab styles <name>   (e.g. ./medialab styles neon)\n")

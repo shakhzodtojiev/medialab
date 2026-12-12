@@ -50,7 +50,7 @@ This guide documents resolutions for common runtime issues, environment errors, 
 
 ### Q2: Why is there only one video in `data/output/`?
 The pipeline strictly enforces a **single master localized output** policy:
-* Target: `data/output/video.mp4` (+ `thumbnail.jpg`) for a dubbing run. Finished films the owner chose to keep stay under the owner's names (2026-12-06: only `Prostata adenomasini lazer bilan davolash — HoLEP.mp4` + `thumbnail.jpg`). A render that would replace an owner-named file is written beside it as `… (yangi).mp4` until the owner picks one.
+* Target: `data/output/video.mp4` (+ `thumbnail.jpg`) for a dubbing run. Finished films the owner chose to keep stay under the owner's names (2026-12-06: only `Prostata adenomasini lazer bilan davolash — HoLEP.mp4` + `thumbnail.jpg`). A render that would replace an owner-named file is written beside it as `… (new).mp4` until the owner picks one.
 * At the conclusion of every pipeline execution, any intermediate or redundant `.mp4` files are automatically pruned to prevent confusion and save disk space.
 
 ---

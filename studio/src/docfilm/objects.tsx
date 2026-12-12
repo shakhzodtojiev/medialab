@@ -54,7 +54,7 @@ const Hatch: React.FC<{ d: string; o?: number; cross?: boolean }> = ({ d, o = 1,
 /** Hand-drawn annotation: a wobbly pencil ellipse or underline that draws itself (red pencil in the
  *  white chalk on the black era, black marker on the white era). */
 export const Annot: React.FC<{ x: number; y: number; rx: number; ry?: number; at: number; kind?: "circle" | "underline"; seed?: string }> = ({ x, y, rx, ry = rx * 0.55, at, kind = "circle", seed = "a" }) => {
-  const { P, m } = useShot();
+  const { P } = useShot();
   const col = P.ink;
   let d = "";
   if (kind === "circle") {
@@ -161,7 +161,6 @@ const MiniTimeline: React.FC<{ y: number; x0: number; x1: number; active: number
       {timeline.map((t, i) => {
         const on = sweep ? runX >= xs[i] - 2 : i === active || active < 0;
         const pop = span(appear[0] + (i / n) * (appear[1] - appear[0]), appear[0] + ((i + 1) / n) * (appear[1] - appear[0]));
-        const old = i < 2;
         const col = on ? P.shine : P.muted;
         const r = (big ? 16 : 11) * (i === active ? 1.35 : 1);
         return (
@@ -1542,7 +1541,7 @@ const Book: Obj = ({ p }) => {
 /* ------------------------------------------------------------------ epilog */
 
 const Table: Obj = ({ p }) => {
-  const { P, m } = useShot();
+  const { P } = useShot();
   const span = useSpan();
   // cols = column heads; rows[].cells = [text, "bad" | "mid" | "good" | "muted"]; the last `hi` columns are gold-framed
   const cols: string[] = p.cols ?? ["ОЧИҚ ОПЕРАЦИЯ", "ТУР", "ХОЛЕП", "МИЛЕП"];

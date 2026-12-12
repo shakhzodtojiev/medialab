@@ -6,11 +6,10 @@ import path from "node:path";
 const out = process.argv[2]; const only = process.argv[3];
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 const browser = await openBrowser("chrome");
-// unique style names in catalogue order (old ids savol, top3 … are accepted in the filter too)
+// unique style names in catalogue order
 const ids = ["sunburst","neon","paper","glitch","bokeh","messenger","dusk","hazard","arena","confetti"];
-const legacy = ["savol","top3","afsona","raqam","oldinKeyin","chat","kun","xato","versus","test"];
-for (const [i, id] of ids.entries()) {
-  if (only && !only.split(",").some((w) => w === id || w === legacy[i])) continue;
+for (const id of ids) {
+  if (only && !only.split(",").includes(id)) continue;
   for (const kind of ["cover", "reelcover"]) {
     const c = await selectComposition({ serveUrl, id: `${id}-${kind}`, puppeteerInstance: browser });
     await renderStill({ composition: c, serveUrl, output: `${out}/${id}_${kind}.png`, puppeteerInstance: browser, scale: 0.5 });

@@ -21,20 +21,19 @@ import { MedThumbnail, type ThumbProps } from "./medkit/Thumbnail";
 import type { MedProps } from "./medkit/types";
 import { ViralCover, ViralVideo, viralCalculateMetadata } from "./viral/ViralTemplate";
 import { SAMPLES } from "./viral/samples";
-import { STYLES, TEMPLATE_IDS } from "./viral/styles";
+import { TEMPLATE_IDS } from "./viral/styles";
 import type { ViralSpec } from "./viral/types";
 
 export const RemotionRoot: React.FC = () => (
   <>
     {TEMPLATE_IDS.map((id, i) => {
       const n = String(i + 1).padStart(2, "0");
-      const k = STYLES[id].key;
       return (
-        <Folder key={id} name={`Viral-${n}-${k}`}>
-          <Composition<any, ViralSpec> id={`${k}-reel`} component={ViralVideo} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
-          <Composition<any, ViralSpec> id={`${k}-film`} component={ViralVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
-          <Still<any, ViralSpec> id={`${k}-cover`} component={ViralCover} width={1920} height={1080} defaultProps={SAMPLES[id]} />
-          <Still<any, ViralSpec> id={`${k}-reelcover`} component={ViralCover} width={1080} height={1920} defaultProps={SAMPLES[id]} />
+        <Folder key={id} name={`Viral-${n}-${id}`}>
+          <Composition<any, ViralSpec> id={`${id}-reel`} component={ViralVideo} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
+          <Composition<any, ViralSpec> id={`${id}-film`} component={ViralVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
+          <Still<any, ViralSpec> id={`${id}-cover`} component={ViralCover} width={1920} height={1080} defaultProps={SAMPLES[id]} />
+          <Still<any, ViralSpec> id={`${id}-reelcover`} component={ViralCover} width={1080} height={1920} defaultProps={SAMPLES[id]} />
         </Folder>
       );
     })}
@@ -48,7 +47,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition<any, MedProps> id="MedExplainer" component={MedExplainer} durationInFrames={250} fps={25} width={1920} height={1080} defaultProps={{}} calculateMetadata={medCalculateMetadata} />
       <Composition<any, ClinicCardProps> id="ClinicCard" component={ClinicCard} durationInFrames={200} fps={25} width={1920} height={1080} defaultProps={{ theme: "light" }} calculateMetadata={clinicCalculateMetadata} />
       <Still id="MedIcons" component={IconSheet} width={1920} height={1080} defaultProps={{ accent: "#2563eb" }} />
-      <Composition<any, ThumbProps> id="MedThumbnail" component={MedThumbnail} durationInFrames={60} fps={25} width={1920} height={1080} defaultProps={{ variant: "savol" }} />
+      <Composition<any, ThumbProps> id="MedThumbnail" component={MedThumbnail} durationInFrames={60} fps={25} width={1920} height={1080} defaultProps={{ variant: "question" }} />
     </Folder>
     <Folder name="Dubbing">
       <Still<any, DubCoverProps> id="DubCover" component={DubCover} width={1920} height={1080} defaultProps={{ platform: "youtube", lines: ["ПРОСТАТА", "ЛАЗЕР БИЛАН", "ДАВОЛАШ"] }} calculateMetadata={dubCoverMetadata} />

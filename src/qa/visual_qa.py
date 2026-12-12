@@ -54,55 +54,6 @@ class FrameLeakFinding:
     detail: str
 
 
-def find_white_cut_boundaries(
-    video_path: str | Path,
-    max_duration: Optional[float] = None,
-    fps: float = 25.0,
-    ignore_top_corners: bool = True,
-    white_threshold: int = 245,
-    max_nonwhite_pixels: int = 20,
-) -> List[Tuple[int, int, float, float]]:
-    """
-    Scan every frame of a slide-based explainer video at proxy resolution (480x270)
-    to locate exact pure-white cut frames between scenes.
-
-    Returns list of (start_frame, end_frame, start_sec, end_sec) for each white gap.
-    """
-    v_path = Path(video_path)
-    if not v_path.exists():
-        raise FileNotFoundError(f"Video not found: {v_path}")
-
-    pw, ph = 480, 270
-    cmd = ["ffmpeg", "-v", "error", "-i", str(v_path)]
-    if max_duration is not None:
-        cmd.extend(["-t", f"{max_duration:.3f}"])
-    cmd.extend(["-vf", f"scale={pw}:{ph}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
-
-    raw = subprocess.check_output(cmd)
-    n_frames = len(raw) // (pw * ph * 3)
-    if n_frames == 0:
-        return []
-    arr = np.frombuffer(raw[: n_frames * pw * ph * 3], dtype=np.uint8).reshape(n_frames, ph, pw, 3)
-
-    roi_mask = np.ones((ph, pw), dtype=bool)
-    if ignore_top_corners:
-        roi_mask[:28, :90] = False
-        roi_mask[:28, 445:] = False
-
-    nonwhite = np.sum(np.min(arr, axis=3)[:, roi_mask] < white_threshold, axis=1)
-    white_indices = [i for i, cnt in enumerate(nonwhite) if cnt <= max_nonwhite_pixels]
-
-    groups: List[List[int]] = []
-    for idx in white_indices:
-        if not groups or idx > groups[-1][1] + 1:
-            groups.append([idx, idx])
-        else:
-            groups[-1][1] = idx
-
-    safe_fps = fps if fps > 0 else 25.0
-    return [(a, b, round(a / safe_fps, 3), round(b / safe_fps, 3)) for a, b in groups]
-
-
 def _text_ink(fr: np.ndarray, colors: Sequence[Tuple[int, int, int]], tol: int) -> np.ndarray:
     ink = np.zeros(fr.shape[:2], dtype=bool)
     f16 = fr.astype(np.int16)
@@ -299,27 +250,6 @@ def _scan_slides(
             )
         )
     return total, findings
-
-
-def audit_source_mask_coverage(
-    source_video: str | Path,
-    slides: Sequence[SlideMaskSpec],
-    ignore_boxes_by_slide: Optional[Dict[str, Sequence[Box]]] = None,
-    min_leak_pixels: int = 12,
-) -> Dict[str, object]:
-    """
-    PRE-RENDER gate: scan 100% of SOURCE frames in each slide window, full-frame.
-
-    Every non-white pixel outside the slide's mask_boxes (and outside declared diagram
-    ignore_boxes / the top logo band) is original content that will stay visible after
-    the overlay. If foreign slide text ever reaches there - including on the few frames of
-    an elastic zoom/bounce overshoot - the masks are too small and rendering must not start.
-    """
-    src = Path(source_video)
-    if not src.exists():
-        raise FileNotFoundError(f"Source video not found: {src}")
-    total, findings = _scan_slides(src, slides, ignore_boxes_by_slide or {}, None, min_leak_pixels)
-    return {"passed": not findings, "total_frames_scanned": total, "leak_findings": findings}
 
 
 def audit_overlay_video_all_frames(

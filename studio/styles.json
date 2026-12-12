@@ -4,7 +4,7 @@
     {
       "name": "golden",
       "system": "docfilm",
-      "label": "Oltin hujjatli film",
+      "label": "Golden documentary",
       "use": "Long documentary film (history, old vs modern methods)",
       "look": "Premium black with polished gold for the old era, warm ivory with rich gold for the modern era; 3D numerals, laser writing, gold shine",
       "compositions": {
@@ -18,7 +18,7 @@
     {
       "name": "sunburst",
       "system": "viral",
-      "id": "savol",
+      "legacy_id": "savol",
       "label": "Катта савол",
       "use": "One big question as the hook",
       "look": "Black with yellow sun rays, Montserrat, words pop, yellow box highlight, punch cut, giant ?",
@@ -32,7 +32,7 @@
     {
       "name": "neon",
       "system": "viral",
-      "id": "top3",
+      "legacy_id": "top3",
       "label": "Топ-3",
       "use": "Top-3 list counting down",
       "look": "Synthwave grid and neon sun, Tektur, cyan/magenta gradient, whip cut, giant neon numerals 3-2-1",
@@ -46,7 +46,7 @@
     {
       "name": "paper",
       "system": "viral",
-      "id": "afsona",
+      "legacy_id": "afsona",
       "label": "Афсона ва ҳақиқат",
       "use": "Myth, then the fact",
       "look": "Paper with halftone, Onest, marker highlight, stamped words, slam cut, АФСОНА stamp then a green tick",
@@ -60,7 +60,7 @@
     {
       "name": "glitch",
       "system": "viral",
-      "id": "raqam",
+      "legacy_id": "raqam",
       "label": "Рақам-шок",
       "use": "One shocking number",
       "look": "Black with red scanlines, Roboto Condensed, glitch words and cuts, number counts up with a 100-person grid",
@@ -74,7 +74,7 @@
     {
       "name": "bokeh",
       "system": "viral",
-      "id": "oldinKeyin",
+      "legacy_id": "oldinKeyin",
       "label": "Олдин / кейин",
       "use": "Before and after",
       "look": "Cold-to-warm bokeh, Montserrat Alternates, wipe cut, grey before half and golden after half",
@@ -88,7 +88,7 @@
     {
       "name": "messenger",
       "system": "viral",
-      "id": "chat",
+      "legacy_id": "chat",
       "label": "Бемор сўрайди",
       "use": "Patient asks, doctor answers",
       "look": "Messenger chat, Inter, bubbles type in with typing dots, slide-up cut",
@@ -102,7 +102,7 @@
     {
       "name": "dusk",
       "system": "viral",
-      "id": "kun",
+      "legacy_id": "kun",
       "label": "Бир кун",
       "use": "A day in someone's life, hour by hour",
       "look": "Sky that turns to night, Golos, underline highlight, dissolve cut, flipping clock",
@@ -116,7 +116,7 @@
     {
       "name": "hazard",
       "system": "viral",
-      "id": "xato",
+      "legacy_id": "xato",
       "label": "3 хато",
       "use": "Mistakes to avoid",
       "look": "Hazard tape, Oswald, slammed words, tape highlight, white flash, ХАТО №n with a red cross",
@@ -130,7 +130,7 @@
     {
       "name": "arena",
       "system": "viral",
-      "id": "versus",
+      "legacy_id": "versus",
       "label": "А ёки Б",
       "use": "A versus B comparison",
       "look": "Red/blue diagonal, Exo 2 italic, VS badge, flash cut, the winner's row glows",
@@ -144,7 +144,7 @@
     {
       "name": "confetti",
       "system": "viral",
-      "id": "test",
+      "legacy_id": "test",
       "label": "Ўзингизни текширинг",
       "use": "Self-test quiz with a score",
       "look": "Purple to pink with confetti, Nunito, bounce cut, ҲА/ЙЎҚ cards with a timer, result gauge",

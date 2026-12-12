@@ -240,7 +240,7 @@ def drone(d: float = 1.6) -> np.ndarray:
 
 # ------------------------------------------------------------------ packs
 
-S = G  # existing synths: whoosh pop impact chime tick riser sub_drop shimmer camera_shutter typewriter marker_swipe stamp glitch_blip page_flip
+S = G  # existing synths: whoosh pop impact chime tick riser shimmer camera_shutter marker_swipe stamp glitch_blip page_flip
 
 BASE: Dict[str, Callable[[], np.ndarray]] = {
     "intro": lambda: _mix((boom(48), 1, 0), (S.synthesize_shimmer(SR), 0.5, 0.02)),
@@ -266,9 +266,9 @@ BASE: Dict[str, Callable[[], np.ndarray]] = {
 
 PACKS: Dict[str, Dict[str, Callable[[], np.ndarray]]] = {
     # 01 bold black/yellow: punchy pops and sub booms
-    "savol": {"hi": lambda: _mix((_pitch(S.synthesize_pop(SR), 0.75), 1, 0), (boom(80, 0.25), 0.35, 0))},
+    "sunburst": {"hi": lambda: _mix((_pitch(S.synthesize_pop(SR), 0.75), 1, 0), (boom(80, 0.25), 0.35, 0))},
     # 02 synthwave: lasers and filtered synth sweeps
-    "top3": {
+    "neon": {
         "intro": lambda: _mix((laser(3200, 90, 0.6), 0.8, 0), (boom(45), 1, 0.05)),
         "cut": lambda: synth_whoosh(),
         "hi": lambda: laser(900, 2600, 0.14),
@@ -277,7 +277,7 @@ PACKS: Dict[str, Dict[str, Callable[[], np.ndarray]]] = {
         "sparkle": lambda: laser(3000, 5000, 0.2),
     },
     # 03 paper: page flips, marker swipes, heavy rubber stamp
-    "afsona": {
+    "paper": {
         "intro": lambda: _mix((S.synthesize_page_flip(SR), 1, 0), (_pitch(S.synthesize_stamp(SR), 0.85), 0.9, 0.12)),
         "cut": lambda: S.synthesize_page_flip(SR),
         "hi": lambda: S.synthesize_marker_swipe(SR),
@@ -286,7 +286,7 @@ PACKS: Dict[str, Dict[str, Callable[[], np.ndarray]]] = {
         "bad": lambda: buzzer(120, 0.35),
     },
     # 04 shock numbers: glitch blips, digital counter
-    "raqam": {
+    "glitch": {
         "intro": lambda: _mix((S.synthesize_glitch_blip(SR), 1, 0), (S.synthesize_glitch_blip(SR), 0.8, 0.08), (boom(42, 0.9), 1, 0.1)),
         "cut": lambda: _mix((S.synthesize_glitch_blip(SR), 1, 0), (_pitch(S.synthesize_glitch_blip(SR), 1.5), 0.7, 0.05)),
         "hi": lambda: _pitch(S.synthesize_glitch_blip(SR), 1.3),
@@ -295,14 +295,14 @@ PACKS: Dict[str, Dict[str, Callable[[], np.ndarray]]] = {
         "good": lambda: S.synthesize_shimmer(SR),
     },
     # 05 before/after: soft sweeps, warm chimes
-    "oldinKeyin": {
+    "bokeh": {
         "intro": lambda: _mix((reverse_swell(0.5), 0.8, 0), (boom(55, 0.6), 0.7, 0.45)),
         "cut": lambda: _pitch(S.synthesize_whoosh(SR), 0.8),
         "hi": lambda: _pitch(S.synthesize_pop(SR), 1.1),
         "good": lambda: _mix((S.synthesize_chime(SR), 1, 0), (S.synthesize_shimmer(SR), 0.5, 0.1)),
     },
     # 06 messenger: notification pings, bubbles, key clicks
-    "chat": {
+    "messenger": {
         "intro": lambda: ping(1046.5, 1568),
         "cut": lambda: bubble(300, 900),
         "hi": lambda: bubble(),
@@ -310,15 +310,15 @@ PACKS: Dict[str, Dict[str, Callable[[], np.ndarray]]] = {
         "typing": lambda: key_click(),
     },
     # 07 a day: clock ticks, morning chime, night pad
-    "kun": {
+    "dusk": {
         "intro": lambda: _mix((S.synthesize_chime(SR), 1, 0), (S.synthesize_shimmer(SR), 0.6, 0.1)),
         "cut": lambda: _pitch(S.synthesize_whoosh(SR), 0.85),
         "hi": lambda: _pitch(S.synthesize_pop(SR), 1.25),
         "tick": lambda: clock_tick(),
         "night": lambda: drone(),
     },
-    # 08 mistakes: alarm, slams, buzzer
-    "xato": {
+    # 08 hazard: alarm, slams, buzzer
+    "hazard": {
         "intro": lambda: _mix((alarm(), 0.8, 0), (boom(48, 0.7), 1, 0)),
         "cut": lambda: _mix((_pitch(S.synthesize_impact(SR), 1.2), 0.8, 0), (S.synthesize_camera_shutter(SR), 0.5, 0)),
         "hi": lambda: _pitch(S.synthesize_stamp(SR), 1.1),
@@ -326,14 +326,14 @@ PACKS: Dict[str, Dict[str, Callable[[], np.ndarray]]] = {
         "bad": lambda: buzzer(110, 0.5),
     },
     # 09 versus: fighting-game hits
-    "versus": {
+    "arena": {
         "intro": lambda: vs_hit(),
         "cut": lambda: _mix((S.synthesize_whoosh(SR), 1, 0), (_pitch(S.synthesize_impact(SR), 1.1), 0.6, 0.15)),
         "hi": lambda: _mix((_pitch(S.synthesize_pop(SR), 0.7), 1, 0), (boom(75, 0.25), 0.4, 0)),
         "good": lambda: ding(1568),
     },
     # 10 quiz show: dings, buzzers, ticks, confetti
-    "test": {
+    "confetti": {
         "intro": lambda: _mix((ding(1318.5), 0.9, 0), (ding(1760), 0.9, 0.12), (confetti(), 0.5, 0.2)),
         "cut": lambda: bubble(420, 1100),
         "hi": lambda: _pitch(S.synthesize_pop(SR), 1.3),

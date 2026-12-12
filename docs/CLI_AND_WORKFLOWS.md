@@ -195,7 +195,7 @@ python src/voice/speaker_manager.py add \
     --id alisher \
     --audio /path/to/clear_speech.wav \
     --emotion calm \
-    --description "Tadbirkorlik va biznes mavzusidagi xotirjam ovoz"
+    --description "Calm voice for business and entrepreneurship topics"
 
 # 4. Extract and register a speaker directly from an existing video
 python src/voice/speaker_manager.py from-video \
@@ -444,8 +444,8 @@ and visual FX locked to the animation.
 ```bash
 uv run python -m src.audio.viral_sfx                       # build sound packs -> studio/public/sfx/viral/
 cd studio
-npx remotion studio                                        # folders Viral-01-savol ... Viral-10-test
-node scripts/viral-preview.mjs out/preview savol,versus    # quick half-size stills of chosen templates
+npx remotion studio                                        # folders Viral-01-sunburst ... Viral-10-confetti
+node scripts/viral-preview.mjs out/preview sunburst,arena   # quick half-size stills of chosen templates
 npx remotion render src/index.ts sunburst-reel out/reel.mp4 --scale 2        # 4K reel 2160x3840
 npx remotion render src/index.ts sunburst-film out/film.mp4 --scale 2        # 4K film 3840x2160
 npx remotion still  src/index.ts sunburst-cover out/cover.jpg --scale 2      # 4K cover
@@ -459,7 +459,7 @@ A spec (`ViralSpec`, `studio/src/viral/types.ts`) holds the template, beats, opt
 
 ### Recipe 16: DocFilm Documentary
 
-A film is only `data/jobs/<job>/shots.json` (plus SSENARIY.md / RESEARCH.md for people); worked examples in
+A film is only `data/jobs/<job>/shots.json` (plus SCRIPT.md / RESEARCH.md for people); worked examples in
 `examples/docfilm/`, object catalogue in `studio/src/docfilm/CATALOG.md`, full workflow in the `docfilm` skill.
 
 ```bash
@@ -594,7 +594,7 @@ cd studio && npx remotion studio && cd ..
 
 # 4. 4K master: muted render -> audio muxed with -c:a copy -> QA gate (flicker, freezes >= 4 s,
 #    audio MD5 == source) -> cover art (data/output/<title>.jpg) -> data/output/<title>.mp4
-#    (" (yangi)" if the name is taken). Pending/REJECTED files stay in data/jobs/remotion/<name>/.
+#    (" (new)" if the name is taken). Pending/REJECTED files stay in data/jobs/remotion/<name>/.
 ./medialab remotion render <job> --title "<publish title>" \
     --concurrency 7 --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
 ```
@@ -623,7 +623,7 @@ art draws its outline before the colours fill in. Check a full 1080p `--draft` (
 
 The narration source today is the published master itself (the owner kept only that file; its audio is the
 original Rustamjon take, MD5 `65cff19b…`). A new render that would replace an owner-named file is written beside
-it as `… (yangi).mp4` until the owner chooses.
+it as `… (new).mp4` until the owner chooses.
 
 Speed reference (M-series, 8 cores): 220 s film = 5 508 frames; 1080p `--draft` ≈ 3 min; 4K `--concurrency 6-7`
 ≈ 8.5 min (simple templates) to 15 min (with focus/annotations/draw-in).
@@ -672,11 +672,11 @@ in props.json turns it off. The same text in Latin (`CLINIC_DESCRIPTION`) goes u
 **Cover: one thumbnail, made in Remotion**
 
 ```bash
-./medialab remotion thumbnail [--variant savol|yechim|tiklanish|jarayon] [--video <film.mp4>] [--no-embed] \
+./medialab remotion thumbnail [--variant question|solution|recovery|process] [--video <film.mp4>] [--no-embed] \
     [--brand-name "ПРОСТАТА БЕЗИ АДЕНОМАСИ"] [--tag "HoLEP АМАЛИЁТИ"]
 # → data/output/<film>.jpg (3840x2160 JPG < 2 MB, named after the film given with --video), embedded into that
-#   film (stream copy, audio verified unchanged). Default layout savol: symptom question + "ЛАЗЕР БИЛАН ДАВОЛАШ";
-#   jarayon: "HoLEP АМАЛИЁТИ ҚАНДАЙ ЎТАДИ?" for step-by-step films.
+#   film (stream copy, audio verified unchanged). Default layout question: symptom question + "ЛАЗЕР БИЛАН ДАВОЛАШ";
+#   process: "HoLEP АМАЛИЁТИ ҚАНДАЙ ЎТАДИ?" for step-by-step films.
 ```
 
 Finished files always land in `data/output/`; everything temporary stays in `data/jobs/remotion/<name>/`.

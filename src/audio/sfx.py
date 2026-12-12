@@ -1,50 +1,18 @@
 """
 Procedural Sound Effects (SFX) synthesizer for cinematic 3D & viral motion videos.
 Generates broadcast-clean whooshes, UI pops, sub-bass impacts, cinematic risers,
-deep sub drops, crystalline shimmers, chimes, and mechanical ticks with stereo
-room acoustics in pure NumPy/SciPy.
+crystalline shimmers, chimes, ticks, stamps and glitches with stereo room acoustics
+in pure NumPy/SciPy (the viral sound packs in src/audio/viral_sfx.py are built from them).
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Dict, Iterable
-
 import numpy as np
 import scipy.signal
-import soundfile as sf
-
-
-@dataclass(frozen=True)
-class SFXCue:
-    """Single sound-effect trigger on the master timeline."""
-
-    kind: str  # "whoosh" | "pop" | "impact" | "chime" | "tick" | "riser" | "sub_drop" | "shimmer"
-    time_sec: float
-    gain: float = 0.7
-    pan: float = 0.0  # -1.0 (left) to +1.0 (right)
 
 
 class SFXGenerator:
-    """Synthesizes realistic procedural cinematic SFX and mixes stereo cue tracks."""
-
-    SUPPORTED_KINDS = (
-        "whoosh",
-        "pop",
-        "impact",
-        "chime",
-        "tick",
-        "riser",
-        "sub_drop",
-        "shimmer",
-        "camera_shutter",
-        "typewriter",
-        "marker_swipe",
-        "stamp",
-        "glitch_blip",
-        "page_flip",
-    )
+    """Synthesizes procedural cinematic SFX clips (stereo float32)."""
 
     @staticmethod
     def _to_stereo(mono: np.ndarray, pan: float = 0.0) -> np.ndarray:
@@ -52,18 +20,6 @@ class SFXGenerator:
         l_gain = np.sqrt(0.5 * (1.0 - pan))
         r_gain = np.sqrt(0.5 * (1.0 + pan))
         return np.stack([mono * l_gain, mono * r_gain], axis=1).astype(np.float32)
-
-    @staticmethod
-    def _apply_pan(stereo: np.ndarray, pan: float) -> np.ndarray:
-        pan = float(np.clip(pan, -1.0, 1.0))
-        if abs(pan) < 1e-3:
-            return stereo
-        l_gain = np.sqrt(1.0 - max(0.0, pan))
-        r_gain = np.sqrt(1.0 + min(0.0, pan))
-        out = stereo.copy()
-        out[:, 0] *= l_gain
-        out[:, 1] *= r_gain
-        return out
 
     @staticmethod
     def _add_room_tail(stereo: np.ndarray, sample_rate: int, wet: float = 0.25) -> np.ndarray:
@@ -148,28 +104,6 @@ class SFXGenerator:
         stereo = cls._add_room_tail(stereo, sample_rate, wet=0.32)
         peak = float(np.max(np.abs(stereo))) or 1.0
         return stereo * (0.68 / peak)
-
-    @classmethod
-    def synthesize_sub_drop(cls, sample_rate: int = 48000, duration: float = 0.95) -> np.ndarray:
-        """Deep cinema trailer 808/taiko sub-bass drop with punchy attack and hall tail."""
-        n = int(sample_rate * duration)
-        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
-        freq = 32.0 + 96.0 * np.exp(-t * 9.5)
-        phase = 2.0 * np.pi * np.cumsum(freq) / sample_rate
-        sub = np.tanh(1.8 * np.sin(phase)) * np.exp(-t * 3.1)
-
-        # Low-mid chest punch
-        punch = np.sin(2.0 * np.pi * (145.0 * np.exp(-t * 24.0) + 55.0) * t) * np.exp(-t * 18.0) * 0.45
-        rng = np.random.default_rng(19)
-        air_hit = rng.normal(0.0, 1.0, n).astype(np.float32) * np.exp(-t * 22.0)
-        sos_bp = scipy.signal.butter(2, [180.0, 1800.0], btype="bandpass", fs=sample_rate, output="sos")
-        air_hit = scipy.signal.sosfilt(sos_bp, air_hit) * 0.22
-
-        mono = (sub + punch + air_hit) * np.minimum(1.0, t / 0.003)
-        stereo = cls._to_stereo(mono)
-        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.35)
-        peak = float(np.max(np.abs(stereo))) or 1.0
-        return stereo * (0.72 / peak)
 
     @classmethod
     def synthesize_riser(cls, sample_rate: int = 48000, duration: float = 0.72) -> np.ndarray:
@@ -273,22 +207,6 @@ class SFXGenerator:
         return stereo * (0.50 / peak)
 
     @classmethod
-    def synthesize_typewriter(cls, sample_rate: int = 48000, duration: float = 0.065) -> np.ndarray:
-        """Tactile mechanical keycap strike for editorial & caption steps."""
-        n = int(sample_rate * duration)
-        t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
-        rng = np.random.default_rng(314)
-        noise = rng.normal(0.0, 1.0, n).astype(np.float32)
-        sos_bp = scipy.signal.butter(2, [1100.0, 4800.0], btype="bandpass", fs=sample_rate, output="sos")
-        snap = scipy.signal.sosfilt(sos_bp, noise) * np.exp(-t * 140.0)
-        thock = np.sin(2.0 * np.pi * (380.0 * np.exp(-t * 30.0) + 120.0) * t) * np.exp(-t * 70.0) * 0.65
-        mono = (snap * 0.85 + thock) * np.minimum(1.0, t / 0.001)
-        stereo = cls._to_stereo(mono)
-        stereo = cls._add_room_tail(stereo, sample_rate, wet=0.12)
-        peak = float(np.max(np.abs(stereo))) or 1.0
-        return stereo * (0.38 / peak)
-
-    @classmethod
     def synthesize_marker_swipe(cls, sample_rate: int = 48000, duration: float = 0.28) -> np.ndarray:
         """Dry felt marker / highlight brush stroke across matte paper."""
         n = int(sample_rate * duration)
@@ -358,103 +276,4 @@ class SFXGenerator:
         peak = float(np.max(np.abs(stereo))) or 1.0
         return stereo * (0.44 / peak)
 
-    @classmethod
-    def _generators(cls):
-        return {
-            "whoosh": cls.synthesize_whoosh,
-            "pop": cls.synthesize_pop,
-            "impact": cls.synthesize_impact,
-            "chime": cls.synthesize_chime,
-            "tick": cls.synthesize_tick,
-            "riser": cls.synthesize_riser,
-            "sub_drop": cls.synthesize_sub_drop,
-            "shimmer": cls.synthesize_shimmer,
-            "camera_shutter": cls.synthesize_camera_shutter,
-            "typewriter": cls.synthesize_typewriter,
-            "marker_swipe": cls.synthesize_marker_swipe,
-            "stamp": cls.synthesize_stamp,
-            "glitch_blip": cls.synthesize_glitch_blip,
-            "page_flip": cls.synthesize_page_flip,
-        }
 
-    @classmethod
-    def _load_custom_clip(cls, path: Path, sample_rate: int) -> np.ndarray:
-        data, sr = sf.read(str(path), always_2d=True, dtype="float32")
-        if data.shape[1] == 1:
-            data = np.repeat(data, 2, axis=1)
-        elif data.shape[1] > 2:
-            data = data[:, :2]
-        if sr != sample_rate and len(data) > 0:
-            up = int(sample_rate)
-            down = int(sr)
-            g = int(np.gcd(up, down))
-            data = scipy.signal.resample_poly(data, up // g, down // g, axis=0).astype(np.float32)
-        peak = float(np.max(np.abs(data))) if len(data) else 0.0
-        if peak > 0.92:
-            data = data * (0.78 / peak)
-        return data
-
-    @classmethod
-    def build_bank(
-        cls,
-        sample_rate: int = 48000,
-        custom_dir: str | Path | None = None,
-    ) -> Dict[str, np.ndarray]:
-        """Build 48kHz stereo SFX sample bank, preferring custom WAV overrides when present."""
-        bank = {kind: fn(sample_rate=sample_rate) for kind, fn in cls._generators().items()}
-        if custom_dir:
-            cdir = Path(custom_dir)
-            if cdir.is_dir():
-                for kind in cls.SUPPORTED_KINDS:
-                    for ext in (".wav", ".flac", ".ogg"):
-                        cand = cdir / f"{kind}{ext}"
-                        if cand.exists():
-                            bank[kind] = cls._load_custom_clip(cand, sample_rate)
-                            break
-        return bank
-
-    @classmethod
-    def export_pack(cls, out_dir: str | Path, sample_rate: int = 48000) -> Dict[str, Path]:
-        """Generates all standard SFX WAV assets inside out_dir."""
-        d = Path(out_dir)
-        d.mkdir(parents=True, exist_ok=True)
-        paths: Dict[str, Path] = {}
-        for kind, fn in cls._generators().items():
-            wav_path = d / f"{kind}.wav"
-            sf.write(str(wav_path), fn(sample_rate=sample_rate), sample_rate, subtype="PCM_16")
-            paths[kind] = wav_path
-        return paths
-
-    @classmethod
-    def assemble_sfx_track(
-        cls,
-        cues: Iterable[SFXCue],
-        total_duration_sec: float,
-        output_path: str | Path,
-        sample_rate: int = 48000,
-        custom_dir: str | Path | None = None,
-    ) -> Path:
-        """Places stereo SFX cues onto a single timeline WAV."""
-        out = Path(output_path)
-        out.parent.mkdir(parents=True, exist_ok=True)
-
-        total_samples = max(sample_rate, int(total_duration_sec * sample_rate))
-        track = np.zeros((total_samples, 2), dtype=np.float32)
-
-        bank = cls.build_bank(sample_rate=sample_rate, custom_dir=custom_dir)
-
-        for cue in cues:
-            clip = bank.get(cue.kind)
-            if clip is None:
-                continue
-            panned = cls._apply_pan(clip, cue.pan)
-            start_idx = max(0, int(cue.time_sec * sample_rate))
-            if start_idx >= total_samples:
-                continue
-            end_idx = min(total_samples, start_idx + len(panned))
-            avail = end_idx - start_idx
-            track[start_idx:end_idx] += panned[:avail] * float(cue.gain)
-
-        track = np.clip(track, -0.95, 0.95)
-        sf.write(str(out), track, sample_rate, subtype="PCM_16")
-        return out

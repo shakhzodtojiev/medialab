@@ -31,7 +31,7 @@ medialab/
 │   │                        #   lexicon, Uzbek ASR judge, word aligner, speaker profiles
 │   ├── audio/               # mixer and mastering, stem separation, SFX synthesis, viral sound packs
 │   ├── films/               # docfilm (DocFilm pipeline), remotion_medkit (MedKit bridge), clinic_card
-│   ├── remotion/            # bridge to Remotion (stage, still, stills, render), covers (DubCover), subtitle plates
+│   ├── remotion/            # bridge to Remotion (stage, stills, render), covers (DubCover), subtitle plates
 │   ├── media/               # real-footage tools: probe, frames, edit, encode, upscale, inpaint, crop
 │   ├── dubbing/             # pipeline, transcriber
 │   └── qa/                  # visual QA (flicker, freezes)
@@ -67,7 +67,7 @@ uv run python -m src.audio.viral_sfx      # build the viral sound packs (studio/
 
 ```bash
 cd studio
-node scripts/viral-preview.mjs out/preview savol,top3                       # fast stills of chosen templates
+node scripts/viral-preview.mjs out/preview sunburst,neon                    # fast stills of chosen templates
 node scripts/ci-smoke.mjs out/smoke                                         # one cover + reel frame of every style (what CI renders)
 npx remotion render src/index.ts sunburst-reel out/reel.mp4 --scale 2      # 4K reel (2160x3840)
 npx remotion still  src/index.ts sunburst-cover out/cover.jpg --scale 2    # 4K cover

@@ -13,7 +13,7 @@ import { F, headFont } from "./theme";
 
 export const SKIN = "#e9b48c";
 export const BEARD = "#e4ded3";
-export const DOPPI = "#121212";
+export const SKULLCAP = "#121212";
 
 /* ------------------------------------------------------------------ the character */
 
@@ -46,7 +46,7 @@ export const Man: React.FC<{ x: number; y: number; s?: number; pose?: Pose; ph?:
         </g>
         <circle cx={0} cy={-176} r={24} fill={SKIN} />
         <path d="M -20 -172 Q -22 -146 0 -140 Q 22 -146 20 -172 Q 10 -162 0 -164 Q -10 -162 -20 -172 Z" fill={BEARD} />
-        <path d="M -23 -186 L -20 -206 Q 0 -212 20 -206 L 23 -186 Q 0 -190 -23 -186 Z" fill={DOPPI} stroke={P.line} strokeWidth={1.5} />
+        <path d="M -23 -186 L -20 -206 Q 0 -212 20 -206 L 23 -186 Q 0 -190 -23 -186 Z" fill={SKULLCAP} stroke={P.line} strokeWidth={1.5} />
         {[-12, 0, 12].map((dx) => (
           <path key={dx} d={`M ${dx} -203 q 4 6 0 12 q -4 -6 0 -12 Z`} fill="#ffffff" opacity={0.85} />
         ))}
@@ -69,7 +69,7 @@ const WcSign: React.FC<{ x: number; y: number; s?: number; o?: number; c?: strin
 };
 
 /** Ablution jug (oftoba): body, long spout, handle; tilt in degrees about its base. */
-const Oftoba: React.FC<{ x: number; y: number; s?: number; tilt?: number }> = ({ x, y, s = 1, tilt = 0 }) => {
+const AblutionJug: React.FC<{ x: number; y: number; s?: number; tilt?: number }> = ({ x, y, s = 1, tilt = 0 }) => {
   const { P } = useShot();
   return (
     <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
@@ -299,7 +299,7 @@ const NightWake: Obj = ({ p }) => {
         <rect x={560} y={400} width={20} height={110} rx={6} fill={P.line} />
         <ellipse cx={200} cy={410} rx={60} ry={24} fill={P.card} stroke={P.line} strokeWidth={3} />
         <circle cx={236} cy={384} r={26} fill={SKIN} />
-        <path d="M 214 378 L 218 358 Q 236 352 254 358 L 258 378 Z" fill={DOPPI} />
+        <path d="M 214 378 L 218 358 Q 236 352 254 358 L 258 378 Z" fill={SKULLCAP} />
         <path d="M 250 410 Q 380 360 560 400 L 560 432 L 250 432 Z" fill={P.shine} opacity={0.85} />
       </g>
       {!lamp
@@ -377,7 +377,7 @@ const Dribble: Obj = () => {
 
 /* ------------------------------------------------------------------ ablution */
 
-const Tahorat: Obj = () => {
+const Ablution: Obj = () => {
   const { P, m, ts } = useShot();
   const span = useSpan();
   const pour = span(0.05, 0.4);
@@ -386,7 +386,7 @@ const Tahorat: Obj = () => {
   const broken = drop >= 1;
   return (
     <Svg>
-      <Oftoba x={330} y={430} s={1.3} tilt={38 * pour} />
+      <AblutionJug x={330} y={430} s={1.3} tilt={38 * pour} />
       {(() => {
         const th = (38 * pour * Math.PI) / 180;
         const tx = 330 + 1.3 * (117 * Math.cos(th) + 148 * Math.sin(th));
@@ -436,7 +436,7 @@ const ReWudu: Obj = () => {
         const x = 1180 + i * 0;
         return (
           <g key={i} opacity={t}>
-            <Oftoba x={1080 + i * 150} y={200} s={0.55} />
+            <AblutionJug x={1080 + i * 150} y={200} s={0.55} />
             <T x={1080 + i * 150} y={250} s={36} c={P.ink} f={headFont(m)} w={900}>
               {i + 1}
             </T>
@@ -599,7 +599,7 @@ const Road: Obj = () => {
         ))}
         <g transform="translate(270 432) scale(0.42)">
           <circle cx={0} cy={-176} r={24} fill={SKIN} />
-          <path d="M -23 -186 L -20 -206 Q 0 -212 20 -206 L 23 -186 Q 0 -190 -23 -186 Z" fill={DOPPI} />
+          <path d="M -23 -186 L -20 -206 Q 0 -212 20 -206 L 23 -186 Q 0 -190 -23 -186 Z" fill={SKULLCAP} />
         </g>
         {[90, 370].map((x) => (
           <g key={x} transform={`rotate(${ts * 400} ${x} 520)`}>
@@ -969,7 +969,7 @@ const Patient: Obj = ({ p }) => {
       <ellipse cx={734} cy={196} rx={11} ry={18} fill={skin} />
       <ellipse cx={866} cy={196} rx={11} ry={18} fill={skin} />
       {/* doppi */}
-      <path d="M 738 160 L 744 118 Q 800 100 856 118 L 862 160 Q 800 150 738 160 Z" fill={DOPPI} />
+      <path d="M 738 160 L 744 118 Q 800 100 856 118 L 862 160 Q 800 150 738 160 Z" fill={SKULLCAP} />
       {[-34, -12, 12, 34].map((dx) => (
         <path key={dx} d={`M ${800 + dx} 120 q 7 12 0 24 q -7 -12 0 -24 Z`} fill="#ffffff" opacity={0.9} />
       ))}
@@ -1026,7 +1026,7 @@ export const LIFE_OBJECTS: Record<string, Obj> = {
   urgency: Urgency,
   nightWake: NightWake,
   dribble: Dribble,
-  tahorat: Tahorat,
+  ablution: Ablution,
   reWudu: ReWudu,
   mosque: Mosque,
   gathering: Gathering,

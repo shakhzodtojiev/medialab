@@ -89,3 +89,48 @@ def test_foreign_flag_needs_uzbek_asr_corroboration(tmp_path):
 def test_word_split_by_asr_is_not_missing():
     missing, extra = word_diff("Rezektoskop ichiga lazer kiritilib", "rezekto skop ichiga lazer kiritilib")
     assert missing == [] and extra == []
+
+
+def _qc_run(tmp_path, scores):
+    """Run the navoiy QC loop on fake takes; `scores(i)` gives the AsrScore of take i. Returns the seeds synthesised."""
+    from pathlib import Path
+    from unittest.mock import MagicMock, patch
+
+    import soundfile as sf
+
+    from src.voice.tts.navoiy_engine import NavoiyTTSEngine
+
+    engine = NavoiyTTSEngine.__new__(NavoiyTTSEngine)
+    engine.emotions, engine.emotion_lookup, engine.seed = [], {}, 2026
+    engine.model = MagicMock(sample_rate=SR)
+    seen = []
+
+    def fake_synth(text, speaker_wav, output_path, **kw):
+        seen.append(kw.get("seed"))
+        sf.write(str(output_path), _tone(1.0), SR)
+        return Path(output_path)
+
+    fake_asr = MagicMock()
+    fake_asr.score.side_effect = lambda *a, **k: scores(len(seen) - 1)
+    with patch.object(engine, "synthesize", side_effect=fake_synth), \
+         patch("src.voice.word_aligner.WordAligner.align_segment", return_value=([], "buni davolasa boladi")), \
+         patch("src.voice.uzbek_asr.UzbekASR", return_value=fake_asr):
+        engine.synthesize_with_qc("Buni davolasa bo'ladi.", tmp_path / "ref.wav", tmp_path / "seg.wav",
+                                  use_uzbek_asr=True, accept_after=3)
+    return seen
+
+
+def test_qc_stops_when_the_same_word_is_missed_in_every_take(tmp_path):
+    from src.voice.uzbek_asr import AsrScore
+
+    # The ASR hears "bo'ladi" as "bo'ldi" whatever the seed: more seeds cannot fix it.
+    seen = _qc_run(tmp_path, lambda i: AsrScore("buni davolasa boldi", 0.01, 0.33, ["boladi"], ["boldi"]))
+    assert len(seen) == 3  # was 14 (both seed waves) before the persistent-miss rule
+
+
+def test_qc_keeps_trying_when_missed_words_change_between_takes(tmp_path):
+    from src.voice.uzbek_asr import AsrScore
+
+    words = ["buni", "davolasa", "boladi"]
+    seen = _qc_run(tmp_path, lambda i: AsrScore("x", 0.01, 0.33, [words[i % 3]], []))
+    assert len(seen) > 3  # a real slip that moves between seeds still gets more takes

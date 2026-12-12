@@ -47,22 +47,6 @@ def _run(cmd: Sequence[str], label: str) -> None:
     subprocess.run(list(cmd), cwd=STUDIO_DIR, check=True)
 
 
-def still(composition: str, output: str | Path, props: Optional[Dict[str, Any]] = None, frame: int = 0,
-          scale: float = 1.0, image_format: str = "png") -> Path:
-    """Render one still of a composition (props go through calculateMetadata)."""
-    out = Path(output).resolve()
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
-        json.dump(props or {}, fh, ensure_ascii=False)
-        props_file = fh.name
-    try:
-        _run(["npx", "remotion", "still", ENTRY, composition, str(out), f"--frame={frame}", f"--scale={scale}",
-              f"--props={props_file}", f"--image-format={image_format}", f"--timeout={TIMEOUT_MS}"], f"still {composition}")
-    finally:
-        Path(props_file).unlink(missing_ok=True)
-    return out
-
-
 def stills(jobs: Iterable[Dict[str, Any]]) -> List[Path]:
     """Render many stills with one bundle and one browser (studio/scripts/render-stills.mjs).
 

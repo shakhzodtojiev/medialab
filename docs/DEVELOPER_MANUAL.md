@@ -56,7 +56,7 @@ medialab/
 ├── src/                         # Core Application Source Code
 │   ├── __init__.py, __main__.py # Package and 'python -m src' entry point
 │   ├── cli/                     # ./medialab: app.py (parser, dispatch), commands/{system,media,dubbing,voice,films}.py
-│   ├── remotion/                # The one bridge to Remotion: bridge (stage, still(s), render, to_jpeg), covers, subtitles
+│   ├── remotion/                # The one bridge to Remotion: bridge (stage, stills, render, to_jpeg), covers, subtitles
 │   ├── sdk.py                   # Python SDK ('from src import sdk as ml')
 │   ├── core/                    # config, model_settings (data/config/models.json, slots, .env), platforms,
 │   │                            #   manifest (JobManifest, SpeechSegment, SubtitleCard), media_utils, status_reporter
@@ -249,7 +249,7 @@ uv run python -m src.films.docfilm check <job>
 ./medialab remotion export data/jobs/<job>/storyboard.json \
     --audio "<finished film>.mp4" --name <job>
 ./medialab remotion render <job> --output /tmp/draft.mp4 --draft
-./medialab remotion render <job> --output "data/output/<title> (yangi).mp4" --concurrency 7 \
+./medialab remotion render <job> --output "data/output/<title> (new).mp4" --concurrency 7 \
     --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --cover data/output/thumbnail.jpg
 ```
 
@@ -510,7 +510,7 @@ To execute near real-time 3-minute 4K AI upscaling:
 
 ## 13. Viral Templates, DocFilm & Multi-Format Architecture
 
-1. **10 viral templates (`studio/src/viral/`, catalogue `TEMPLATES.md`)**, each chosen by its unique style name: `sunburst`, `neon`, `paper`, `glitch`, `bokeh`, `messenger`, `dusk`, `hazard`, `arena`, `confetti` (internal ids `savol` … `test` stay for sounds and samples). Every style name, DocFilm's `golden` included, is in `studio/styles.json` (`./medialab styles`). Each is registered in `Root.tsx` as a reel (9:16), film (16:9), cover and reel cover (`sunburst-reel` ...); a spec picks its look with `"style": "<name>"`. Files: `styles.ts` (look, font, glyph width), `beats.tsx` (13 beat types), `timing.ts` (shared timing constants), `fx.tsx` (sound cues + visual FX), `parts.tsx` (backdrops, kinetic text, highlights, DocFilm art panels), `samples.ts` (sample content). Every font covers Uzbek Cyrillic (Қ Ғ Ҳ Ў).
+1. **10 viral templates (`studio/src/viral/`, catalogue `TEMPLATES.md`)**, each chosen by its unique style name: `sunburst`, `neon`, `paper`, `glitch`, `bokeh`, `messenger`, `dusk`, `hazard`, `arena`, `confetti` (the same name keys its sounds and sample; pre-2026-12-13 ids such as `savol` still work in old specs). Every style name, DocFilm's `golden` included, is in `studio/styles.json` (`./medialab styles`). Each is registered in `Root.tsx` as a reel (9:16), film (16:9), cover and reel cover (`sunburst-reel` ...); a spec picks its look with `"style": "<name>"`. Files: `styles.ts` (look, font, glyph width), `beats.tsx` (13 beat types), `timing.ts` (shared timing constants), `fx.tsx` (sound cues + visual FX), `parts.tsx` (backdrops, kinetic text, highlights, DocFilm art panels), `samples.ts` (sample content). Every font covers Uzbek Cyrillic (Қ Ғ Ҳ Ў).
 2. **Sound packs (`src/audio/viral_sfx.py`):** one synthesized WAV per template and role, written to git-ignored `studio/public/sfx/viral/`; regenerate with `uv run python -m src.audio.viral_sfx`.
 3. **DocFilm (`src/films/docfilm.py`, `studio/src/docfilm/`):** one `shots.json` per film; check → voice → mix → render → reel → cover → description. Worked examples in `examples/docfilm/`.
 4. **YouTube & Instagram Platform Matrix (`src/core/platforms.py`):** `youtube` `1920x1080` / `3840x2160`; `instagram` / `reels` / `shorts` `1080x1920` / `2160x3840` (mobile safe zones); `feed` `1080x1350`; `square` `1080x1080`. Remotion renders 4K with `--scale 2`.

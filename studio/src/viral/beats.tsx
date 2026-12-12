@@ -1,6 +1,6 @@
 /**
  * One renderer per beat type. Layout adapts to vertical (reel, safe area y 290-1480) and horizontal (film).
- * Signature looks per template (giant numerals in top3, hazard banner in xato, …) are switched on `st.id`.
+ * Signature looks per template (giant numerals in neon, hazard banner in hazard, …) are switched on `st.id`.
  */
 import React from "react";
 import { AbsoluteFill, interpolate, random } from "remotion";
@@ -61,14 +61,14 @@ const Hook: React.FC<{ b: Beat }> = ({ b }) => {
 const Numeral: React.FC<{ n: number; size: number }> = ({ n, size }) => {
   const v = useV();
   const s = pop(v.frame, 0, v.fps, 10);
-  if (v.st.id === "top3")
+  if (v.st.id === "neon")
     return (
       <div style={{ fontSize: size, fontWeight: 800, lineHeight: 0.9, color: "transparent", WebkitTextStroke: `${size * 0.025}px ${v.st.accent}`, backgroundImage: `linear-gradient(180deg, ${v.st.accent2}, ${v.st.accent} 90%)`,
         WebkitBackgroundClip: "text", backgroundClip: "text", filter: `drop-shadow(0 0 30px ${v.st.accent2}aa)`, transform: `translateX(${(1 - s) * -400}px) skewX(${(1 - clamp(s)) * -20}deg)` }}>
         {n}
       </div>
     );
-  if (v.st.id === "xato")
+  if (v.st.id === "hazard")
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 24, transform: `rotate(-3deg) scale(${interpolate(clamp(v.frame / 6), [0, 1], [2, 1])})`, opacity: clamp(v.frame / 3) }}>
         <div style={{ background: v.st.accent, color: v.st.accentInk, padding: "6px 30px", fontSize: size * 0.32, fontWeight: 700, letterSpacing: 3, boxShadow: "0 10px 0 rgba(0,0,0,0.5)" }}>ХАТО №{n}</div>
@@ -90,15 +90,15 @@ const Point: React.FC<{ b: Beat }> = ({ b }) => {
   const v = useBox();
   const text = b.text ?? "";
   const size = fit(text, b.art && !v.V ? 820 : v.w, v.V ? 104 : 92, v.V ? 3.5 : 2.4, v.st);
-  const numSize = v.st.id === "top3" ? (v.V ? 420 : 380) : v.V ? 230 : 200;
+  const numSize = v.st.id === "neon" ? (v.V ? 420 : 380) : v.V ? 230 : 200;
   return (
-    <Box gap={v.V ? 46 : 60} row={!!b.art || v.st.id === "top3"}>
-      <div style={{ display: "flex", flexDirection: v.V || v.st.id !== "top3" ? "column" : "row", alignItems: "center", gap: v.V ? 30 : 50, flex: !v.V ? 1 : undefined }}>
+    <Box gap={v.V ? 46 : 60} row={!!b.art || v.st.id === "neon"}>
+      <div style={{ display: "flex", flexDirection: v.V || v.st.id !== "neon" ? "column" : "row", alignItems: "center", gap: v.V ? 30 : 50, flex: !v.V ? 1 : undefined }}>
         {b.n != null ? <Numeral n={b.n} size={numSize} /> : null}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: v.V || (!b.art && v.st.id !== "top3") ? "center" : "flex-start", gap: 22 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: v.V || (!b.art && v.st.id !== "neon") ? "center" : "flex-start", gap: 22 }}>
           {b.icon && !b.art ? <div style={{ transform: `scale(${pop(v.frame, 6, v.fps)})` }}><Icon name={b.icon} size={v.V ? 150 : 130} color={v.st.accent} /></div> : null}
-          <Kinetic text={text} size={size} {...words(b, v.dur, false)} align={v.V || (!b.art && v.st.id !== "top3") ? "center" : "left"} />
-          {b.sub ? <div style={{ fontSize: size * 0.42, fontWeight: 500, color: v.st.id === "kun" ? v.ink : v.st.muted, opacity: span(v.k, 0.3, 0.4), textAlign: v.V ? "center" : undefined, maxWidth: v.V ? 900 : 1000 }}>{b.sub}</div> : null}
+          <Kinetic text={text} size={size} {...words(b, v.dur, false)} align={v.V || (!b.art && v.st.id !== "neon") ? "center" : "left"} />
+          {b.sub ? <div style={{ fontSize: size * 0.42, fontWeight: 500, color: v.st.id === "dusk" ? v.ink : v.st.muted, opacity: span(v.k, 0.3, 0.4), textAlign: v.V ? "center" : undefined, maxWidth: v.V ? 900 : 1000 }}>{b.sub}</div> : null}
         </div>
       </div>
       {b.art ? <div style={{ opacity: span(v.k, 0.12, 0.25) }}><ArtPanel art={b.art} w={v.V ? 900 : 760} h={v.V ? 520 : 560} /></div> : null}

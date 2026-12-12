@@ -69,7 +69,7 @@ export type ViralSpec = {
   /** unique style name that picks the look: sunburst, neon, paper, glitch, bokeh, messenger, dusk, hazard,
    *  arena, confetti (catalogue: studio/styles.json, `./medialab styles`) */
   style?: string;
-  /** older specs: the internal template id (savol, top3 …); used only when `style` is missing */
+  /** older specs: the style id they were written with (also the pre-2026-12-13 ids); used only when `style` is missing */
   template?: string;
   title: string;
   /** pill at the top (e.g. channel name); omit for none */

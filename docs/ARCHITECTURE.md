@@ -235,7 +235,7 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 ---
 
 ### Stage 6: Remotion picture side: viral templates, DocFilm, shared FX ([`studio/`](../studio/))
-* **Viral templates (`studio/src/viral/`):** 10 styles (`savol`, `top3`, `afsona`, `raqam`, `oldinKeyin`, `chat`, `kun`, `xato`, `versus`, `test`), each registered as a reel (9:16), film (16:9), cover and reel cover. A `ViralSpec` (template, beats, optional voice track, cover) drives `ViralVideo`; `timing.ts` holds the shared constants that place both the animation and the sound cues (`fx.tsx` `cuesFor`), so they land on the same frame. Visual FX (camera shake/pulse, rings, bursts, confetti, glitch, streaks, flashes) are in `fx.tsx`. Catalogue: [`TEMPLATES.md`](../studio/src/viral/TEMPLATES.md).
+* **Viral templates (`studio/src/viral/`):** 10 styles (`sunburst`, `neon`, `paper`, `glitch`, `bokeh`, `messenger`, `dusk`, `hazard`, `arena`, `confetti`), each registered as a reel (9:16), film (16:9), cover and reel cover. A `ViralSpec` (template, beats, optional voice track, cover) drives `ViralVideo`; `timing.ts` holds the shared constants that place both the animation and the sound cues (`fx.tsx` `cuesFor`), so they land on the same frame. Visual FX (camera shake/pulse, rings, bursts, confetti, glitch, streaks, flashes) are in `fx.tsx`. Catalogue: [`TEMPLATES.md`](../studio/src/viral/TEMPLATES.md).
 * **Viral sound packs (`src/audio/viral_sfx.py`):** synthesizes one WAV per template and role (`studio/public/sfx/viral/<template>/<role>.wav`, 48 kHz, git-ignored) from procedural synths built on `SFXGenerator` (`src/audio/sfx.py`).
 * **DocFilm (`src/films/docfilm.py`, `studio/src/docfilm/`):** one `shots.json` per film; Python checks, voices, mixes and QA-gates, Remotion renders the film, reel and covers from a 60+ object catalogue ([`CATALOG.md`](../studio/src/docfilm/CATALOG.md)).
 * **Shared FX (`studio/src/shared/FxKit.tsx`):** Lottie, light leak, draw-path, noise drift, hand-drawn annotations; used by DocFilm and MedKit.
@@ -315,7 +315,7 @@ medialab/
 │   ├── films/                             # docfilm, remotion_medkit, clinic_card (films drive their Remotion compositions)s)
 │   ├── media/                             # video_analyzer, video_builder, video_editor, video_engine, image_engine,
 │   │                                      #   ai_inpaint (Big-LaMa), frames (pick / extract real frames), assets/
-│   ├── remotion/                          # bridge (stage, still, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard)
+│   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard)
 │   ├── dubbing/                           # pipeline (multi-video orchestrator), transcriber (Whisper)
 │   └── qa/visual_qa.py                    # Flicker and freeze audit
 ├── tests/                                 # pytest suite (139 tests, 2026-12-12)

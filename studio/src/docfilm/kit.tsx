@@ -4,7 +4,7 @@
  */
 import { noise2D } from "@remotion/noise";
 import React, { createContext, useContext } from "react";
-import { AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { F, Pal, headFont, pal } from "./theme";
 
 export const EASE = Easing.bezier(0.2, 0, 0, 1);

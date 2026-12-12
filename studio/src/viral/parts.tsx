@@ -21,8 +21,8 @@ export const useV = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const k = clamp(frame / Math.max(1, c.dur));
-  /** night-aware ink for the "kun" sky template */
-  const ink = c.st.id === "kun" && c.night > 0.5 ? "#ffffff" : c.st.ink;
+  /** night-aware ink for the "dusk" sky template */
+  const ink = c.st.id === "dusk" && c.night > 0.5 ? "#ffffff" : c.st.ink;
   return { ...c, frame, fps, width, height, k, ink };
 };
 

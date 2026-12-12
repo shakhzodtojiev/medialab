@@ -109,7 +109,7 @@ const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕ
   return (
     <AbsoluteFill style={{ alignItems: "center", paddingTop: 300, background: "radial-gradient(ellipse 80% 60% at 50% 40%, #2a1e0c 0%, #0b0805 60%, #050302 100%)" }}>
       <div style={{ width: 330, height: 330, borderRadius: "50%", overflow: "hidden", border: "8px solid #ffc94a", boxShadow: "0 0 60px rgba(255,190,60,0.55)", background: "#fff", scale: String(0.6 + 0.4 * pop(0)), opacity: pop(0), translate: `0 ${float}px` }}>
-        <Img src={staticFile("brand/logo_kirill.png")} style={{ width: "100%", height: "100%" }} />
+        <Img src={staticFile("brand/logo_cyrillic.png")} style={{ width: "100%", height: "100%" }} />
       </div>
       <div style={{ marginTop: 46, fontFamily: F.head, fontWeight: 900, fontSize: 92, lineHeight: 1, color: "#ffffff", opacity: pop(6), translate: `0 ${(1 - pop(6)) * 30}px` }}>ЯНГИ ЗАМОН</div>
       <div style={{ marginTop: 14, fontFamily: F.head, fontWeight: 800, fontSize: 40, letterSpacing: 3, ...GOLD_TEXT, opacity: pop(9) }}>УРОЛОГИЯ ТИББИЁТ МАРКАЗИ</div>

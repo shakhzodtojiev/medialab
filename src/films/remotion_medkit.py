@@ -11,7 +11,7 @@ into `studio/public/jobs/<name>/`, then drives `npx remotion render`. Pictograms
     ./medialab remotion render <name> [--title T | --output out.mp4] [--draft] [--frames A-B] [--scale 2] [--lambda]
                        [--audio-source <video>] [--cover thumbnail.jpg]   # master: QA-gated via publish()
     ./medialab remotion lambda-deploy               # Remotion Lambda bundle (never uploads public/jobs/)
-    ./medialab remotion thumbnail [--variant savol]   # the one cover -> data/output/thumbnail.jpg, embedded in the film
+    ./medialab remotion thumbnail [--variant question]   # the one cover -> data/output/thumbnail.jpg, embedded in the film
 Finished files go to data/output/ only (render default: data/output/<title>.mp4); pending, rejected and
 draft renders live in data/jobs/remotion/<name>/, and data/output is cleaned of anything that is not finished media.
 
@@ -39,9 +39,13 @@ COMPOSITION_ID = "MedExplainer"
 OUTPUT_DIR = ROOT_DIR / "data" / "output"        # finished media only
 WORK_ROOT = ROOT_DIR / "data" / "jobs" / "remotion"  # pending/rejected/draft renders, temp stills
 MEDIA_EXTS = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".m4a", ".mp3", ".wav"}
-# each film's YouTube text and its to-do list sit beside it in data/output
+# each film's YouTube text sits beside it in data/output
 # every film lives in its own folder named after it: data/output/<title>/<title>.mp4 (+ .jpg, texts)
-COMPANION_SUFFIXES = (" — Ютуб.txt", " — текшириш.txt", " — YouTube.txt", " — tekshirish.txt")  # Cyrillic since 2026-12-11
+COMPANION_SUFFIXES = (" — YouTube.txt",)
+# names written before 2026-12-13 (Cyrillic, then Uzbek Latin): still recognised so old folders tidy up correctly
+LEGACY_COMPANION_SUFFIXES = (" — Ютуб.txt", " — текшириш.txt", " — tekshirish.txt", " — review.txt")
+NEW_MARK = " (new)"  # beside an owner file that must not be overwritten
+LEGACY_NEW_MARKS = (" (yangi)",)
 TRANSIENT_MARKERS = (".qa_pending", ".picture", ".REJECTED", ".cover_temp", ".render", ".tmp", ".part")
 
 SUPPORTED_SCENES = ("illustrated", "grid", "flowchart", "comparison", "timeline", "stat_chart", "outro")
@@ -266,12 +270,15 @@ def work_dir(name: str) -> Path:
 
 
 def film_stem(name: str) -> str:
-    """The film a data/output file belongs to: "<title> — YouTube.txt", "<title>.jpg", "<title> (yangi).mp4" -> "<title>"."""
-    for suf in COMPANION_SUFFIXES:
+    """The film a data/output file belongs to: "<title> — YouTube.txt", "<title>.jpg", "<title> (new).mp4" -> "<title>"."""
+    for suf in COMPANION_SUFFIXES + LEGACY_COMPANION_SUFFIXES:
         if name.endswith(suf):
             return name[: -len(suf)]
     stem = Path(name).stem
-    return stem[: -len(" (yangi)")] if stem.endswith(" (yangi)") else stem
+    for mark in (NEW_MARK,) + LEGACY_NEW_MARKS:
+        if stem.endswith(mark):
+            return stem[: -len(mark)]
+    return stem
 
 
 def film_dir(title: str, output_dir: Path = OUTPUT_DIR) -> Path:
@@ -281,12 +288,12 @@ def film_dir(title: str, output_dir: Path = OUTPUT_DIR) -> Path:
 
 def default_video_output(name: str, title: Optional[str] = None, output_dir: Path = OUTPUT_DIR) -> Path:
     """Finished film path: data/output/<title>/<title>.mp4. An existing owner file is never overwritten: the new
-    render is written beside it as `<title> (yangi).mp4` until the owner picks."""
+    render is written beside it as `<title> (new).mp4` until the owner picks."""
     stem = (title or name).strip().replace("/", "-")
     folder = film_dir(stem, output_dir)
     out = folder / f"{stem}.mp4"
     if out.exists():
-        out = folder / f"{stem} (yangi).mp4"
+        out = folder / f"{stem}{NEW_MARK}.mp4"
     return out
 
 
@@ -298,12 +305,12 @@ def in_output_dir(path: str | Path, output_dir: Path = OUTPUT_DIR) -> bool:
 
 def _junk(item: Path) -> bool:
     transient = any(m in item.name for m in TRANSIENT_MARKERS)
-    return item.name.startswith(".") or transient or (item.suffix.lower() not in MEDIA_EXTS and not item.name.endswith(COMPANION_SUFFIXES))
+    return item.name.startswith(".") or transient or (item.suffix.lower() not in MEDIA_EXTS and not item.name.endswith(COMPANION_SUFFIXES + LEGACY_COMPANION_SUFFIXES))
 
 
 def clean_output_dir(output_dir: Path = OUTPUT_DIR) -> List[Path]:
     """Keep data/output as one folder per film: a loose finished file moves into
-    data/output/<title>/ (its cover and "<title> — YouTube.txt" / "— tekshirish.txt" with it). Drops hidden files
+    data/output/<title>/ (its cover and "<title> — YouTube.txt" with it). Drops hidden files
     (.DS_Store), other non-media files, sub-folders inside a film folder, empty folders and transient renders
     (*.qa_pending, *.picture, *.REJECTED, *.cover_temp, *.render, *.tmp). Never deletes a finished film."""
     removed: List[Path] = []
@@ -331,7 +338,7 @@ def clean_output_dir(output_dir: Path = OUTPUT_DIR) -> List[Path]:
             folder.mkdir(exist_ok=True)
             dst = folder / item.name
             if dst.exists():
-                dst = folder / f"{Path(item.name).stem} (yangi){item.suffix}"
+                dst = folder / f"{Path(item.name).stem}{NEW_MARK}{item.suffix}"
             item.replace(dst)
     if removed:
         print(f"[MedKit] data/output cleaned: {[r.name for r in removed]}")
@@ -352,17 +359,17 @@ def finished_films(output_dir: Path = OUTPUT_DIR) -> List[Path]:
 
 # ───────────────────────────── cover (thumbnail) ─────────────────────────────
 THUMB_COMPOSITION = "MedThumbnail"
-THUMB_VARIANTS: Tuple[str, ...] = ("savol", "yechim", "tiklanish", "jarayon")  # layouts; must match studio/src/medkit/Thumbnail.tsx
+THUMB_VARIANTS: Tuple[str, ...] = ("question", "solution", "recovery", "process")  # layouts; must match studio/src/medkit/Thumbnail.tsx
 THUMB_FRAME = 59  # art draw-in and icon pops have settled (SceneClock durFrames = 50)
 THUMB_MAX_BYTES = 2_000_000  # YouTube thumbnail upload limit
 
 
-def render_thumbnail(output: str | Path = OUTPUT_DIR / "thumbnail.jpg", variant: str = "savol", scale: float = 2.0, brand_name: Optional[str] = None,
+def render_thumbnail(output: str | Path = OUTPUT_DIR / "thumbnail.jpg", variant: str = "question", scale: float = 2.0, brand_name: Optional[str] = None,
                      tag: Optional[str] = None, quality: int = 92) -> Path:
     """Render the film's one cover with the Remotion MedThumbnail template.
 
     3840x2160 JPG, quality lowered until it is under YouTube's 2 MB limit. `variant` picks the layout:
-    savol (symptom question, default), yechim (before -> after), tiklanish (recovery numbers)."""
+    question (symptom question, default), solution (before -> after), recovery (recovery numbers)."""
     from PIL import Image
 
     if variant not in THUMB_VARIANTS:

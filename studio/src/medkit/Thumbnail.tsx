@@ -3,7 +3,7 @@
  * Audience-first: older men with the condition. One question they recognise, one answer, three
  * concrete benefits; huge type (readable on a phone at 160 px wide), max ~12 words.
  *
- * Render (4K): npx remotion still src/index.ts MedThumbnail out.png --frame=59 --scale=2 --props='{"variant":"savol"}'
+ * Render (4K): npx remotion still src/index.ts MedThumbnail out.png --frame=59 --scale=2 --props='{"variant":"question"}'
  * Frame 59: the art's draw-in and the icon pops have settled (SceneClock durFrames = 50).
  */
 import React from "react";
@@ -14,11 +14,11 @@ import { Anatomy } from "./art/heroes";
 import { FONT_HEAD } from "./theme";
 import { SceneClock } from "./ui/kit";
 
-/** Layouts for the film's ONE cover (default savol):
- *  savol = the symptom question (dark), yechim = before → after (light), tiklanish = recovery numbers (yellow),
- *  jarayon = "how the operation goes" (dark; the step-by-step footage film). */
-export type ThumbVariant = "savol" | "yechim" | "tiklanish" | "jarayon";
-export const THUMB_VARIANTS: ThumbVariant[] = ["savol", "yechim", "tiklanish", "jarayon"];
+/** Layouts for the film's ONE cover (default question):
+ *  question = the symptom question (dark), solution = before → after (light), recovery = recovery numbers (yellow),
+ *  process = "how the operation goes" (dark; the step-by-step footage film). */
+export type ThumbVariant = "question" | "solution" | "recovery" | "process";
+export const THUMB_VARIANTS: ThumbVariant[] = ["question", "solution", "recovery", "process"];
 /** brandName: channel name pill top-left; logo: optional round logo in public/ beside it (no logo); localTag: ribbon on the art (the operation name). */
 export type ThumbProps = { variant?: ThumbVariant; logo?: string; localTag?: string; brandName?: string };
 
@@ -334,13 +334,13 @@ const Jarayon: React.FC<ThumbProps> = ({ logo, brandName }) => (
   </AbsoluteFill>
 );
 
-export const MedThumbnail: React.FC<ThumbProps> = ({ variant = "savol", logo, localTag = "HoLEP АМАЛИЁТИ", brandName = "ПРОСТАТА БЕЗИ АДЕНОМАСИ" }) => (
+export const MedThumbnail: React.FC<ThumbProps> = ({ variant = "question", logo, localTag = "HoLEP АМАЛИЁТИ", brandName = "ПРОСТАТА БЕЗИ АДЕНОМАСИ" }) => (
   <SceneClock.Provider value={{ durFrames: 50 }}>
-    {variant === "yechim" ? (
+    {variant === "solution" ? (
       <Yechim logo={logo} localTag={localTag} brandName={brandName} />
-    ) : variant === "jarayon" ? (
+    ) : variant === "process" ? (
       <Jarayon logo={logo} localTag={localTag} brandName={brandName} />
-    ) : variant === "tiklanish" ? (
+    ) : variant === "recovery" ? (
       <Tiklanish logo={logo} localTag={localTag} brandName={brandName} />
     ) : (
       <Savol logo={logo} localTag={localTag} brandName={brandName} />

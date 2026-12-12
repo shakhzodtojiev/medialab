@@ -38,11 +38,11 @@ def load_styles(path: Path = CATALOG) -> List[Dict]:
 
 
 def get_style(name: str, path: Path = CATALOG) -> Dict:
-    """The style with this unique name (old viral ids such as `savol` are accepted too)."""
+    """The style with this unique name (a pre-2026-12-13 viral id such as `savol` is accepted too)."""
     key = (name or "").strip().lower()
     styles = load_styles(path)
     for st in styles:
-        if key in (st["name"], (st.get("id") or "").lower()):
+        if key in (st["name"], (st.get("legacy_id") or "").lower()):
             return st
     names = [st["name"] for st in styles]
     close = difflib.get_close_matches(key.lower(), names, n=1)

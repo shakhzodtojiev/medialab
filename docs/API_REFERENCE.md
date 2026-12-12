@@ -551,11 +551,11 @@ reusing an existing narration bit-for-bit. Constants: `STUDIO_DIR`, `PUBLIC_DIR`
 * `render_job_lambda(name, output, scale=2.0, frames_per_lambda=None, region=LAMBDA_REGION, site=LAMBDA_SITE, max_lambdas=9) -> Path`: same on Remotion Lambda; props go up with `audio: null`, the audio is muxed locally.
 * `deploy_lambda_site(region=LAMBDA_REGION, site=LAMBDA_SITE)`: uploads the studio bundle without `public/jobs/`.
 * `work_dir(name) -> Path`: `data/jobs/remotion/<name>/`, home of pending/REJECTED/draft renders and temp stills.
-* `default_video_output(name, title=None, output_dir=OUTPUT_DIR) -> Path`: `data/output/<title>.mp4`, or `<title> (yangi).mp4` if taken.
+* `default_video_output(name, title=None, output_dir=OUTPUT_DIR) -> Path`: `data/output/<title>.mp4`, or `<title> (new).mp4` if taken.
 * `clean_output_dir(output_dir=OUTPUT_DIR) -> list[Path]`: removes folders, hidden, non-media and transient files (`TRANSIENT_MARKERS`) from `data/output/`.
 * `finished_films(output_dir=OUTPUT_DIR) -> list[Path]`: MP4s in `data/output/` that have sound; `has_audio(path) -> bool`.
 * `embed_cover(cover, videos=None) -> list[Path]`: embeds the cover (stream copy) into the given films or the one finished film; raises if the audio packets change.
-* `render_thumbnail(output=OUTPUT_DIR / "thumbnail.jpg", variant="savol", scale=2.0, brand_name=None, tag=None, quality=92) -> Path`: the film's one cover. Renders the `MedThumbnail` still at frame `THUMB_FRAME` (59), saves a 3840x2160 JPG and lowers quality until it is ≤ `THUMB_MAX_BYTES` (2 MB). `variant` ∈ `THUMB_VARIANTS = ("savol", "yechim", "tiklanish")` (kept equal to the TS list by a test); raises `ValueError` otherwise.
+* `render_thumbnail(output=OUTPUT_DIR / "thumbnail.jpg", variant="question", scale=2.0, brand_name=None, tag=None, quality=92) -> Path`: the film's one cover. Renders the `MedThumbnail` still at frame `THUMB_FRAME` (59), saves a 3840x2160 JPG and lowers quality until it is ≤ `THUMB_MAX_BYTES` (2 MB). `variant` ∈ `THUMB_VARIANTS = ("question", "solution", "recovery")` (kept equal to the TS list by a test); raises `ValueError` otherwise.
 * `mux_audio(picture, audio, output) -> Path`: `-c:v copy -c:a copy` (AAC/M4A), no `-shortest`.
 * `audio_packets_md5(path) -> str`: MD5 of the first audio stream's packets (identity check).
 * `freeze_spans(path, min_sec=4.0) -> list[(start, end)]`: stretches with no picture change (`freezedetect`).

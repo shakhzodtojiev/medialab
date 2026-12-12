@@ -29,13 +29,13 @@ MAX_BYTES = 2_000_000  # YouTube thumbnail upload limit
 
 # Headline presets of the first dubbing job (`./medialab thumbnail --variant N`).
 PRESET_VARIANTS: Dict[str, Dict] = {
-    "1": {"id": "asoschisi", "description": "Eng muvozanatli va qat'iy (Algoritm asoschisi bo'lgan Al-Xorazmiy)",
+    "1": {"id": "founder", "description": "Most balanced and firm (Al-Khwarizmi, the founder of the algorithm)",
           "t1": "ALGORITM", "t2": "ASOSCHISI BO'LGAN", "t3": "AL-XORAZMIY", "f1_size": 92, "f2_size": 68, "f3_size": 76},
-    "2": {"id": "kashf_etgan_inson", "description": "Asl inglizcha sarlavhaga to'liq mos (Algoritmlarni kashf etgan inson)",
+    "2": {"id": "discoverer", "description": "Closest to the original English title (the man who discovered algorithms)",
           "t1": "ALGORITMLARNI", "t2": "KASHF ETGAN INSON", "t3": "AL-XORAZMIY", "f1_size": 68, "f2_size": 70, "f3_size": 76},
-    "3": {"id": "buyuk_daho", "description": "Yirik va qisqa harflar (Algoritmni kashf etgan buyuk daho)",
+    "3": {"id": "great_genius", "description": "Large, short words (the great genius who discovered the algorithm)",
           "t1": "ALGORITMNI", "t2": "KASHF ETGAN", "t3": "BUYUK DAHO", "f1_size": 88, "f2_size": 82, "f3_size": 84},
-    "4": {"id": "kim_kashf_etgan", "description": "Intriga / Savol uslubi (Algoritmni kim kashf etgan?)",
+    "4": {"id": "who_discovered", "description": "Intrigue / question style (who discovered the algorithm?)",
           "t1": "ALGORITMNI", "t2": "KIM KASHF ETGAN?", "t3": "AL-XORAZMIY", "f1_size": 88, "f2_size": 70, "f3_size": 76},
 }
 

@@ -213,7 +213,7 @@ def test_clean_output_dir_keeps_only_finished_media(tmp_path):
     """One folder per film: loose finished files move into data/output/<title>/."""
     from src.films import remotion_medkit as mk
 
-    keep = ["Film — HoLEP.mp4", "Film — HoLEP.jpg", "thumbnail.jpg", "Film — HoLEP — YouTube.txt", "Film — HoLEP — tekshirish.txt"]
+    keep = ["Film — HoLEP.mp4", "Film — HoLEP.jpg", "thumbnail.jpg", "Film — HoLEP — YouTube.txt"]
     drop = [".DS_Store", "Film.qa_pending.mp4", "Film.picture.mp4", "Film.REJECTED.mp4",
             "Film.cover_temp.mp4", "audio.tmp.m4a", "notes.txt"]
     for n in keep + drop:
@@ -237,7 +237,7 @@ def test_default_video_output_never_overwrites_owner_file(tmp_path):
     first.parent.mkdir()
     first.write_bytes(b"x")
     second = mk.default_video_output("job", "Prostata — HoLEP", tmp_path)
-    assert second == first.parent / "Prostata — HoLEP (yangi).mp4"
+    assert second == first.parent / "Prostata — HoLEP (new).mp4"
     assert mk.film_stem(second.name) == "Prostata — HoLEP"
     assert mk.default_video_output("job", None, tmp_path).name == "job.mp4"
     assert mk.in_output_dir(first.parent, tmp_path) and not mk.in_output_dir(tmp_path.parent, tmp_path)

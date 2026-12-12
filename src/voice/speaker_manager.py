@@ -130,7 +130,7 @@ class SpeakerManager:
                 "id": "donolik_sari",
                 "name": "Donolik Sari",
                 "rel_path": "data/voices/donolik_sari/reference.wav",
-                "description": "Donolik Sari kanali diktori (Luqmoni Hakim nasihatlari) - vazmin, hikmatli, falsafiy monolog ovozi",
+                "description": "Narrator of the Donolik Sari channel (Luqmoni Hakim teachings) - calm, wise, philosophical monologue voice",
                 "default_emotion": "clone",  # zero-shot: full voice + speaking-style clone
                 "default_duration": 7.60,
                 "candidate_sources": [],
@@ -139,7 +139,7 @@ class SpeakerManager:
                 "id": "najot_nur",
                 "name": "Najot Nur",
                 "rel_path": "data/voices/najot_nur/reference.wav",
-                "description": "Najot Nur - Rasmiy YouTube Shorts audio namunasidan olingan toza vokal (SzdHjvN65Uk)",
+                "description": "Najot Nur - clean vocal taken from an official YouTube Shorts audio sample (SzdHjvN65Uk)",
                 "default_emotion": "calm",
                 "default_duration": 6.90,
                 "candidate_sources": [
@@ -152,7 +152,7 @@ class SpeakerManager:
                 "id": "nurli_media",
                 "name": "Nurli Media",
                 "rel_path": "data/voices/nurli_media/reference.wav",
-                "description": "Nurli Media - Paolo Koelo hikmatlari videosidan olingan sokin va falsafiy notiq ovozi",
+                "description": "Nurli Media - quiet, philosophical speaker voice taken from a Paulo Coelho quotes video",
                 "default_emotion": "calm",
                 "default_duration": 6.93,
                 "candidate_sources": [],
@@ -287,8 +287,8 @@ class SpeakerManager:
         # Not found: provide clear error with available options
         available = [f"'{s.name}' (ID: {s.id})" for s in speakers.values()]
         raise KeyError(
-            f"Ovoz / Spiker '{name_or_id}' topilmadi!\n"
-            f"Mavjud ro'yxatdan birini tanlang:\n  - " + "\n  - ".join(available)
+            f"Voice / speaker '{name_or_id}' not found.\n"
+            f"Choose one of the registered voices:\n  - " + "\n  - ".join(available)
         )
 
     @classmethod
@@ -395,13 +395,13 @@ class SpeakerManager:
         speakers = cls._ensure_initialized()
         sid = slugify_speaker_id(speaker_id or name)
         if not sid:
-            raise ValueError(f"Noto'g'ri spiker ID: '{speaker_id or name}'")
+            raise ValueError(f"Invalid speaker ID: '{speaker_id or name}'")
         if not overwrite and sid in speakers:
-            raise FileExistsError(f"Spiker ID '{sid}' allaqachon mavjud (overwrite=False).")
+            raise FileExistsError(f"Speaker ID '{sid}' already exists (overwrite=False).")
 
         src_audio = Path(audio_path)
         if not src_audio.exists():
-            raise FileNotFoundError(f"Audio fayli topilmadi: {src_audio}")
+            raise FileNotFoundError(f"Audio file not found: {src_audio}")
 
         target_dir = cls.VOICES_DIR / sid
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -442,7 +442,7 @@ class SpeakerManager:
 
         speakers[sid] = profile
         cls._save_registry(speakers)
-        print(f"✅ Spiker muvaffaqiyatli ro'yxatdan o'tkazildi: '{profile.name}' (ID: {sid})")
+        print(f"✅ Speaker registered: '{profile.name}' (ID: {sid})")
         print(f"   Audio: {rel_path} ({duration:.2f}s, {sample_rate}Hz)")
         return profile
 
@@ -468,11 +468,11 @@ class SpeakerManager:
 
         v_path = Path(video_path)
         if not v_path.exists():
-            raise FileNotFoundError(f"Video fayl topilmadi: {v_path}")
+            raise FileNotFoundError(f"Video file not found: {v_path}")
 
         sid = slugify_speaker_id(speaker_id or name)
         if not sid:
-            raise ValueError(f"Noto'g'ri spiker ID: '{speaker_id or name}'")
+            raise ValueError(f"Invalid speaker ID: '{speaker_id or name}'")
         temp_dir = cls.VOICES_DIR / ".temp" / sid
         temp_dir.mkdir(parents=True, exist_ok=True)
 
@@ -487,7 +487,7 @@ class SpeakerManager:
                 name=name,
                 audio_path=temp_ref,
                 speaker_id=sid,
-                description=description or f"Videodan ajratilgan ovoz: {v_path.name}",
+                description=description or f"Voice extracted from video: {v_path.name}",
                 prompt_text=prompt_text,
                 default_emotion=default_emotion,
                 auto_transcribe=auto_transcribe,
@@ -509,7 +509,7 @@ class SpeakerManager:
         sid = profile.id
 
         if sid == cls._get_default_speaker_id() or sid == DEFAULT_SPEAKER:
-            raise ValueError(f"Asosiy standart spiker '{sid}' ni o'chirib bo'lmaydi!")
+            raise ValueError(f"The built-in default speaker '{sid}' cannot be removed.")
 
         del speakers[sid]
         cls._save_registry(speakers)
@@ -519,7 +519,7 @@ class SpeakerManager:
             if speaker_dir.exists():
                 shutil.rmtree(speaker_dir)
 
-        print(f"🗑️ Spiker ro'yxatdan o'chirildi: {profile.name} (ID: {sid})")
+        print(f"🗑️ Speaker removed: {profile.name} (ID: {sid})")
         return True
 
     @classmethod
@@ -528,17 +528,17 @@ class SpeakerManager:
         speakers = cls.list_speakers()
         active_default = cls._get_default_speaker_id()
         print("\n" + "=" * 80)
-        print("🎤 RO'YXATDAN O'TGAN DUB DVIJOK OVOZLARI (SPEAKER PROFILES)")
+        print("🎤 REGISTERED VOICES (SPEAKER PROFILES)")
         print("=" * 80)
         for s in speakers:
             is_default = " (DEFAULT)" if s.id == active_default else ""
-            print(f"• ID: {s.id:<16} | Ism: {s.name}{is_default}")
-            print(f"  Davomiyligi: {s.duration:.2f}s | Hissiyot: {s.default_emotion} | Dvijok: {s.engine}")
-            print(f"  Fayl: {s.audio_path}")
+            print(f"• ID: {s.id:<16} | Name: {s.name}{is_default}")
+            print(f"  Duration: {s.duration:.2f}s | Emotion: {s.default_emotion} | Engine: {s.engine}")
+            print(f"  File: {s.audio_path}")
             if s.description:
-                print(f"  Tavsif: {s.description}")
+                print(f"  Description: {s.description}")
             print("-" * 80)
-        print("Foydalanish: medialab run <manifest_or_video> --speaker <id_yoki_ism>\n")
+        print("Usage: medialab run <manifest_or_video> --speaker <id_or_name>\n")
 
 
 def main():
@@ -546,48 +546,48 @@ def main():
     subparsers = parser.add_subparsers(dest="command", help="Amallar")
 
     # list
-    subparsers.add_parser("list", help="Barcha spikerlar ro'yxatini ko'rsatish")
+    subparsers.add_parser("list", help="List all speakers")
 
     # show
-    show_parser = subparsers.add_parser("show", help="Bitta spiker ma'lumotlarini ko'rsatish")
-    show_parser.add_argument("speaker", help="Spiker nomi yoki ID si")
+    show_parser = subparsers.add_parser("show", help="Show one speaker's details")
+    show_parser.add_argument("speaker", help="Speaker name or ID")
 
     # add
-    add_parser = subparsers.add_parser("add", help="Yangi spiker ovozini ro'yxatdan o'tkazish")
-    add_parser.add_argument("--name", required=True, help="Spikerning to'liq ismi (masalan, 'Najot Nur')")
-    add_parser.add_argument("--audio", required=True, type=Path, help="Ovoz namunasi (WAV yoki MP3)")
+    add_parser = subparsers.add_parser("add", help="Register a new speaker voice")
+    add_parser.add_argument("--name", required=True, help="Speaker's full name (e.g. 'Najot Nur')")
+    add_parser.add_argument("--audio", required=True, type=Path, help="Voice sample (WAV or MP3)")
     add_parser.add_argument("--id", default=None, help="Ixtiyoriy qisqa ID (agar berilmasa, ismdan olinadi)")
-    add_parser.add_argument("--emotion", default="calm", help="Standart hissiyot (calm, happy, warm, etc.)")
-    add_parser.add_argument("--description", default="", help="Spiker haqida qisqacha tavsif")
-    add_parser.add_argument("--prompt-text", default="", help="Zero-shot uchun namuna audio matni")
+    add_parser.add_argument("--emotion", default="calm", help="Default emotion (calm, happy, warm, etc.)")
+    add_parser.add_argument("--description", default="", help="Short description of the speaker")
+    add_parser.add_argument("--prompt-text", default="", help="Transcript of the sample audio (for zero-shot cloning)")
     add_parser.add_argument("--transcribe", action="store_true", help="Whisper orqali prompt_text avtomatik aniqlash")
 
     # from-video
-    video_parser = subparsers.add_parser("from-video", help="Videodan spiker ovozini ajratib ro'yxatdan o'tkazish")
-    video_parser.add_argument("--video", required=True, type=Path, help="Video fayl yo'li")
-    video_parser.add_argument("--name", required=True, help="Spikerning to'liq ismi")
+    video_parser = subparsers.add_parser("from-video", help="Extract a speaker voice from a video and register it")
+    video_parser.add_argument("--video", required=True, type=Path, help="Video file path")
+    video_parser.add_argument("--name", required=True, help="Speaker's full name")
     video_parser.add_argument("--id", default=None, help="Ixtiyoriy qisqa ID")
-    video_parser.add_argument("--start", type=float, default=0.0, help="Ovoz boshlanish vaqti (soniyalarda)")
-    video_parser.add_argument("--duration", type=float, default=6.0, help="Ovoz namunasi davomiyligi (soniyalarda)")
-    video_parser.add_argument("--emotion", default="calm", help="Standart hissiyot")
-    video_parser.add_argument("--description", default="", help="Spiker haqida tavsif")
-    video_parser.add_argument("--prompt-text", default="", help="Zero-shot uchun namuna audio matni")
+    video_parser.add_argument("--start", type=float, default=0.0, help="Voice start time (seconds)")
+    video_parser.add_argument("--duration", type=float, default=6.0, help="Voice sample length (seconds)")
+    video_parser.add_argument("--emotion", default="calm", help="Default emotion")
+    video_parser.add_argument("--description", default="", help="Speaker description")
+    video_parser.add_argument("--prompt-text", default="", help="Transcript of the sample audio (for zero-shot cloning)")
     video_parser.add_argument("--transcribe", action="store_true", help="Whisper orqali prompt_text avtomatik aniqlash")
 
     # default
-    def_parser = subparsers.add_parser("default", help="Standart spikerni o'rnatish")
-    def_parser.add_argument("speaker", help="Spiker nomi yoki ID si")
+    def_parser = subparsers.add_parser("default", help="Set the default speaker")
+    def_parser.add_argument("speaker", help="Speaker name or ID")
 
     # remove
-    rm_parser = subparsers.add_parser("remove", help="Spikerni ro'yxatdan o'chirish")
-    rm_parser.add_argument("speaker", help="Spiker nomi yoki ID si")
-    rm_parser.add_argument("--delete-files", action="store_true", help="Fayllarini ham o'chirish")
+    rm_parser = subparsers.add_parser("remove", help="Remove a speaker")
+    rm_parser.add_argument("speaker", help="Speaker name or ID")
+    rm_parser.add_argument("--delete-files", action="store_true", help="Also delete its files")
 
     # test
-    test_parser = subparsers.add_parser("test", help="Spiker ovozida sinov audiosini generatsiya qilish")
-    test_parser.add_argument("speaker", help="Spiker nomi yoki ID si")
+    test_parser = subparsers.add_parser("test", help="Synthesize test audio in a speaker voice")
+    test_parser.add_argument("speaker", help="Speaker name or ID")
     test_parser.add_argument("--text", default="Jimlik orzularni asraydi.", help="Sintez qilinadigan matn")
-    test_parser.add_argument("--out", default=None, help="Natijaviy WAV yo'li")
+    test_parser.add_argument("--out", default=None, help="Output WAV path")
 
     args = parser.parse_args()
 
@@ -620,7 +620,7 @@ def main():
         )
     elif args.command == "default":
         prof = SpeakerManager.set_default_speaker(args.speaker)
-        print(f"✅ Standart spiker o'rnatildi: {prof.name} ({prof.id})")
+        print(f"✅ Default speaker set: {prof.name} ({prof.id})")
     elif args.command == "remove":
         SpeakerManager.remove_speaker(args.speaker, delete_files=args.delete_files)
     elif args.command == "test":

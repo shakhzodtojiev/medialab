@@ -30,16 +30,16 @@ const FX: Partial<Record<Role, Fx[]>> = {
   vs: ["flash", "shake", "ring"], row: ["pulse"], result: ["confetti"], hi: ["pulse"], bad: ["redflash"], split: ["streak"],
 };
 const FX_TPL: Record<string, Partial<Record<Role, Fx[]>>> = {
-  savol: { hi: ["pulse"], intro: ["flash", "shake", "ring"] },
-  top3: { intro: ["streak", "ring"], num: ["shake", "ring", "streak"], hi: ["pulse"] },
-  afsona: { hi: [], intro: ["shake"] },
-  raqam: { intro: ["glitch", "shake"], cut: ["glitch"], hi: ["glitch"], land: ["glitch", "shake", "flash"], good: [] },
-  oldinKeyin: { intro: ["streak"], good: ["burst"] },
-  chat: { hi: [], msg: ["pulse"], intro: [] },
-  kun: { intro: ["streak"], hi: [] },
-  xato: { intro: ["redflash", "shake"], num: ["shake", "redflash", "ring"], hi: ["pulse"], cut: ["shake"] },
-  versus: { intro: ["flash", "shake", "ring"], cut: ["flash"], hi: ["pulse"] },
-  test: { good: ["confetti"], intro: ["confetti"] },
+  sunburst: { hi: ["pulse"], intro: ["flash", "shake", "ring"] },
+  neon: { intro: ["streak", "ring"], num: ["shake", "ring", "streak"], hi: ["pulse"] },
+  paper: { hi: [], intro: ["shake"] },
+  glitch: { intro: ["glitch", "shake"], cut: ["glitch"], hi: ["glitch"], land: ["glitch", "shake", "flash"], good: [] },
+  bokeh: { intro: ["streak"], good: ["burst"] },
+  messenger: { hi: [], msg: ["pulse"], intro: [] },
+  dusk: { intro: ["streak"], hi: [] },
+  hazard: { intro: ["redflash", "shake"], num: ["shake", "redflash", "ring"], hi: ["pulse"], cut: ["shake"] },
+  arena: { intro: ["flash", "shake", "ring"], cut: ["flash"], hi: ["pulse"] },
+  confetti: { good: ["confetti"], intro: ["confetti"] },
 };
 
 export function cuesFor(spec: ViralSpec, st: Style, fps: number): Cue[] {
@@ -65,7 +65,7 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number): Cue[] {
     switch (b.type) {
       case "hook": if (b.art) add(at(0.1), "sparkle"); break;
       case "point":
-        if (b.n != null) { add(from + 1, "num"); if (st.id === "xato") add(at(0.05), "bad", 0.7); }
+        if (b.n != null) { add(from + 1, "num"); if (st.id === "hazard") add(at(0.05), "bad", 0.7); }
         else if (b.icon) add(from + 6, "sparkle");
         break;
       case "stat":
@@ -151,7 +151,7 @@ const Burst: React.FC<{ d: number; seed: string; colors: string[] }> = ({ d, see
 };
 
 const Confetti: React.FC<{ d: number; seed: string; colors: string[] }> = ({ d, seed, colors }) => {
-  const { width, height } = useVideoConfig();
+  const { width } = useVideoConfig();
   return (
     <>
       {Array.from({ length: 90 }, (_, i) => {
@@ -201,7 +201,7 @@ export const FxOverlay: React.FC<{ cues: Cue[]; st: Style }> = ({ cues, st }) =>
             {c.fx.includes("glitch") ? <Glitch d={d} seed={k} /> : null}
             {c.fx.includes("streak") ? <Streak d={d} color={st.accent} /> : null}
             {c.fx.includes("flash") && d < 7 ? <AbsoluteFill style={{ background: "#ffffff", opacity: 0.35 * (1 - d / 7) }} /> : null}
-            {c.fx.includes("redflash") && d < 12 ? <AbsoluteFill style={{ boxShadow: `inset 0 0 ${220 - d * 8}px ${st.id === "xato" ? "#ff1f1f" : st.bad}`, background: "rgba(255,30,30,0.10)", opacity: 1 - d / 12 }} /> : null}
+            {c.fx.includes("redflash") && d < 12 ? <AbsoluteFill style={{ boxShadow: `inset 0 0 ${220 - d * 8}px ${st.id === "hazard" ? "#ff1f1f" : st.bad}`, background: "rgba(255,30,30,0.10)", opacity: 1 - d / 12 }} /> : null}
           </React.Fragment>
         );
       })}

@@ -8,7 +8,7 @@ const BRAND = "ЯНГИ ЗАМОН · НАВОИЙ";
 const CTA = { type: "cta" as const, text: "Кечиктирманг — *қўнғироқ қилинг*" };
 
 export const SAMPLES: Record<string, ViralSpec> = {
-  savol: {
+  sunburst: {
     style: "sunburst", title: "Кечаси неча марта турасиз?", brand: BRAND,
     cover: { lines: ["КЕЧАСИ", "НЕЧА МАРТА", "ТУРАСИЗ?"], mark: "?", art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 }, badge: "03:00" },
     beats: [
@@ -19,7 +19,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
       CTA,
     ],
   },
-  top3: {
+  neon: {
     style: "neon", title: "Простата катталашишининг 3 белгиси", brand: BRAND,
     cover: { lines: ["ПРОСТАТАНИНГ", "3 БЕЛГИСИ"], mark: "3", kicker: "Топ-3", art: { kind: "dribble", zoom: 1.3 } },
     beats: [
@@ -30,7 +30,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
       { ...CTA, text: "Белги бўлса — *урологга* учранг" },
     ],
   },
-  afsona: {
+  paper: {
     style: "paper", title: "Простата ҳақида 3 афсона", brand: BRAND,
     cover: { lines: ["ПРОСТАТА", "ҲАҚИДА", "3 АФСОНА"], mark: "АФСОНА?", art: { kind: "doctor", zoom: 1.4 } },
     beats: [
@@ -44,7 +44,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
       CTA,
     ],
   },
-  raqam: {
+  glitch: {
     style: "glitch", title: "Ҳар иккинчи эркакда", brand: BRAND,
     cover: { lines: ["ҲАР ИККИНЧИ", "ЭРКАКДА"], kicker: "51–60 ёшда", mark: "50%" },
     beats: [
@@ -57,7 +57,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
       CTA,
     ],
   },
-  oldinKeyin: {
+  bokeh: {
     style: "bokeh", title: "Даволанмаса ва даволангандан кейин", brand: BRAND,
     cover: { lines: ["ОЛДИН", "ВА КЕЙИН"], mark: "➜", art: { kind: "patient", p: { mood: "calm" }, zoom: 1.9 } },
     beats: [
@@ -70,7 +70,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
       CTA,
     ],
   },
-  chat: {
+  messenger: {
     style: "messenger", title: "Урологга энг кўп бериладиган савол", brand: BRAND,
     cover: { lines: ["УРОЛОГГА", "САВОЛ"], mark: "...", art: { kind: "askDoctor", p: { q: "Бу нормалми?", a: "Текширамиз" }, zoom: 1.5 } },
     beats: [
@@ -88,20 +88,20 @@ export const SAMPLES: Record<string, ViralSpec> = {
       CTA,
     ],
   },
-  kun: {
+  dusk: {
     style: "dusk", title: "Простата катталашган эркакнинг бир куни", brand: BRAND,
     cover: { lines: ["БИР КУН", "ПРОСТАТА", "БИЛАН"], mark: "03:00", art: { kind: "nightWake", zoom: 1.25 } },
     beats: [
       { type: "hook", text: "Простата катталашган эркакнинг *бир куни*" },
       { type: "time", time: "07:00", text: "Тонгда — *суст* ва узилиб келадиган оқим", art: { kind: "dribble" } },
-      { type: "time", time: "13:00", text: "Пешинда — *таҳоратни* сақлаш қийин", art: { kind: "tahorat" } },
+      { type: "time", time: "13:00", text: "Пешинда — *таҳоратни* сақлаш қийин", art: { kind: "ablution" } },
       { type: "time", time: "19:00", text: "Тўйда — *ўрнидан* тез-тез туриш", art: { kind: "gathering" } },
       { type: "time", time: "03:00", night: true, text: "Кечаси — яна *уйғониш*", art: { kind: "nightWake" } },
       { type: "point", icon: "ok", text: "Бу кунни *ўзгартирса* бўлади", sub: "Текширувдан бошланг" },
       CTA,
     ],
   },
-  xato: {
+  hazard: {
     style: "hazard", title: "Простата бўйича 3 та катта хато", brand: BRAND,
     cover: { lines: ["3 ТА", "КАТТА ХАТО"], mark: "✕", art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 } },
     beats: [
@@ -112,7 +112,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
       CTA,
     ],
   },
-  versus: {
+  arena: {
     style: "arena", title: "Очиқ операция ёки лазер", brand: BRAND,
     cover: { lines: ["ОЧИҚ", "ЁКИ ЛАЗЕР?"], mark: "VS", art: { kind: "endoscope", p: { stage: "laser" }, zoom: 1.4 } },
     beats: [
@@ -126,7 +126,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
       CTA,
     ],
   },
-  test: {
+  confetti: {
     style: "confetti", title: "5 саволлик простата тести", brand: BRAND,
     cover: { lines: ["5 САВОЛЛИК", "ТЕСТ"], kicker: "Ўзингизни текширинг", mark: "✓", art: { kind: "checklist", p: { items: ["Тез-тез ҳожат", "Кечаси уйғониш", "Суст оқим"] }, zoom: 1.5 } },
     beats: [

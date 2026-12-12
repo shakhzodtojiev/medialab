@@ -341,42 +341,6 @@ class AudioMixer:
         return out
 
     @staticmethod
-    def assemble_continuous_vocal_track(
-        speech_audio_path: str | Path,
-        total_duration: float,
-        output_path: str | Path,
-        start_offset: float = 0.20,
-        sample_rate: int = 48000,
-    ) -> Path:
-        out = Path(output_path)
-        out.parent.mkdir(parents=True, exist_ok=True)
-
-        d, file_sr = sf.read(str(speech_audio_path))
-        if d.ndim > 1:
-            d = d.mean(axis=1)
-
-        # Trim leading silence
-        trimmed = AudioMixer.trim_silence(d, file_sr)
-
-        # Resample to sample_rate if necessary
-        if file_sr != sample_rate:
-            g = math.gcd(sample_rate, file_sr)
-            trimmed = scipy.signal.resample_poly(trimmed, sample_rate // g, file_sr // g)
-
-        total_samples = int(total_duration * sample_rate)
-        master = np.zeros(total_samples, dtype=np.float32)
-
-        start_sample = int(start_offset * sample_rate)
-        end_sample = min(total_samples, start_sample + len(trimmed))
-        avail = end_sample - start_sample
-
-        master[start_sample:end_sample] = trimmed[:avail]
-
-        sf.write(str(out), master, sample_rate, subtype="PCM_24")
-        print(f"[AudioMixer] Assembled continuous master vocal track: {out} ({total_duration:.2f}s, {sample_rate}Hz)")
-        return out
-
-    @staticmethod
     def mix(
         background_music_path: str | Path,
         vocal_track_path: str | Path,

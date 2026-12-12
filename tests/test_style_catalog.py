@@ -21,8 +21,8 @@ class StyleCatalogTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         for n in names:
             self.assertRegex(n, r"^[a-z]+$")
-        ids = [s["id"] for s in self.viral]
-        self.assertFalse(set(names) & set(ids), "a style name must not equal another style's internal id")
+        legacy = [s["legacy_id"] for s in self.viral]
+        self.assertFalse(set(names) & set(legacy), "a style name must not equal another style's old id")
 
     def test_golden_is_docfilm(self):
         st = get_style("golden")
@@ -31,8 +31,8 @@ class StyleCatalogTest(unittest.TestCase):
 
     def test_viral_names_match_styles_ts(self):
         ts = (VIRAL / "styles.ts").read_text(encoding="utf-8")
-        pairs = dict(re.findall(r'id: "(\w+)", key: "(\w+)"', ts))
-        self.assertEqual(pairs, {s["id"]: s["name"] for s in self.viral})
+        pairs = dict(re.findall(r'id: "(\w+)", legacyId: "(\w+)"', ts))
+        self.assertEqual(pairs, {s["name"]: s["legacy_id"] for s in self.viral})
         for s in self.viral:
             self.assertEqual(s["compositions"], {f: f"{s['name']}-{f}" for f in ("reel", "film", "cover", "reelcover")})
 

@@ -488,6 +488,12 @@ class NavoiyVoice2(CosyVoice2):
         self._speaker_feature_cache = cache
 
 
+def _persistent_misses(takes: List[Dict[str, Any]]) -> set:
+    """Words the Uzbek ASR reported missing in every freshly synthesised take (none if no fresh take)."""
+    fresh = [set(t.get("missing_words") or []) for t in takes if t.get("seed") is not None]
+    return set.intersection(*fresh) if fresh else set()
+
+
 def resolve_tts_device() -> str:
     """TTS compute device: MEDIALAB_TTS_DEVICE (cpu|mps|cuda) or the best available one."""
     want = os.environ.get("MEDIALAB_TTS_DEVICE", "auto").strip().lower()
@@ -588,10 +594,6 @@ class NavoiyTTSEngine:
             0.55,
             "calm",
         )
-
-    def get_instruction(self, emotion: str) -> str:
-        instruct, _, _ = self.get_emotion_spec(emotion)
-        return instruct
 
     def synthesize(
         self,
@@ -919,6 +921,18 @@ class NavoiyTTSEngine:
                 if n_new >= accept_after and _good_enough(best_so_far):
                     print(f"[NavoiyTTS] QC: accepting near-clean take for {out_file.name} "
                           f"(penalty={best_so_far['penalty']}) after {n_new} takes")
+                    break
+                # A word the Uzbek ASR misses in EVERY take is not fixed by another seed: it is the
+                # ASR's own limit (e.g. it hears "bo'ladi" as "bo'ldi") or the model's steady
+                # pronunciation. Judge the best take without those words instead of burning the
+                # escalation wave on them (measured: 14+ takes, ~35 min, and take 0 won anyway).
+                persistent = _persistent_misses(takes)
+                if n_new >= accept_after and persistent and _good_enough(
+                    {**best_so_far, "missing_words": [w for w in best_so_far["missing_words"] if w not in persistent]}
+                ):
+                    print(f"[NavoiyTTS] QC: {sorted(persistent)} missed in all {n_new} takes (ASR limit or steady "
+                          f"pronunciation; another seed won't change it): accepting best take for {out_file.name} "
+                          f"(penalty={best_so_far['penalty']}). Listen to those words.")
                     break
                 if (
                     attempt_idx + 1 == len(self.QC_SEEDS)

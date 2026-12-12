@@ -306,7 +306,7 @@ def main():
     rm_exp.add_argument("--name", default=None, help="Job name (default: storyboard folder name)")
     rm_ren = rm_subs.add_parser("render", help="Render an exported job; master = 4K, QA-gated, original audio muxed bit-exact")
     rm_ren.add_argument("name", help="Job name used at export")
-    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: data/output/<title>.mp4, ' (yangi)' if taken)")
+    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: data/output/<title>.mp4, ' (new)' if taken)")
     rm_ren.add_argument("--composition", default="MedExplainer",
                         help="Remotion composition id (default MedExplainer, the storyboard film)")
     rm_ren.add_argument("--title", default=None, help="Publish title = file name in data/output (default: job name)")
@@ -325,9 +325,9 @@ def main():
     rm_th.add_argument("--output", default=None, help="Default: data/output/<film>.jpg with one --video, else data/output/thumbnail.jpg")
     rm_th.add_argument("--video", nargs="*", default=None, help="Film(s) to embed the cover into (default: the one film in data/output)")
     rm_th.add_argument("--no-embed", action="store_true", help="Only write the JPG")
-    rm_th.add_argument("--variant", default="savol", choices=["savol", "yechim", "tiklanish", "jarayon"],
-                       help="Layout: savol = symptom question (default), yechim = before/after, tiklanish = recovery numbers, "
-                            "jarayon = how the operation goes (step-by-step film)")
+    rm_th.add_argument("--variant", default="question", choices=["question", "solution", "recovery", "process"],
+                       help="Layout: question = symptom question (default), solution = before/after, recovery = recovery numbers, "
+                            "process = how the operation goes (step-by-step film)")
     rm_th.add_argument("--brand-name", default=None, help="Channel name pill (default: ПРОСТАТА БЕЗИ АДЕНОМАСИ)")
     rm_th.add_argument("--tag", default=None, help="Ribbon text: the operation name (default: HoLEP АМАЛИЁТИ)")
     rm_pub = rm_subs.add_parser("publish", help="QA-gate a *.qa_pending.mp4 and move it to its final path")

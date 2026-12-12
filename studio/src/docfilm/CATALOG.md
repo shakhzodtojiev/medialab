@@ -79,7 +79,7 @@ Top level: `name` (= studio/public/jobs/<name>), `title` (publish title), `fps: 
 | urgency | bladder alarm, man hurries to the WC door | – |
 | nightWake | bed, sleep bar broken by wake-ups | `wakes[]` (hours after midnight, -2..6) |
 | dribble | tap metaphor: stream weakens to drips, % meter | – |
-| tahorat | ablution jug pours; ✓ turns to ✗ after a drop | – |
+| ablution | ablution jug pours; ✓ turns to ✗ after a drop | – |
 | reWudu | prayer rug, 1-2-3 jugs, worried thought | – |
 | mosque | Friday prayer row, one man leaves, gap stays | – |
 | gathering | dastarkhan, one guest stands up and leaves, ×3 | – |

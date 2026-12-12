@@ -1,5 +1,5 @@
 {
- "name": "eski_va_zamonaviy",
+ "name": "old_vs_modern",
  "title": "Простата аденомаси — эски ва замонавий даволаш усуллари",
  "ytTitle": "Kechayu kunduz hojatga borasizmi? Prostata adenomasi: eski va zamonaviy davolash usullari",
  "description": "Kechasi ham, kunduzi ham tez-tez hojatga borasizmi? Tahoratingiz tez buziladimi? Bu belgilar ko'pincha prostata bezi kattalashganidan (prostata adenomasi) dalolat beradi.\n\nBu videoda kasallik inson hayotini qanday o'zgartirishini, davolanmasa nima bo'lishini va bir asr ichida davolash usullari qanday o'zgarganini ko'rasiz: ochiq operatsiya, TUR, Xolep (HoLEP) va Milep (MiLEP). Har bir raqam ilmiy tadqiqotlardan olingan, manbalar pastda.",
@@ -131,7 +131,7 @@
    "chapter": "hook",
    "era": "modern",
    "narration": "Tahoratingiz tez buziladimi, namozda ham xotirjam bo'lolmaysizmi?",
-   "kind": "tahorat",
+   "kind": "ablution",
    "title": "ТАҲОРАТИНГИЗ ТЕЗ БУЗИЛАДИМИ?",
    "check": true
   },

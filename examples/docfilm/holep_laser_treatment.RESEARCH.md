@@ -1,7 +1,7 @@
 # HoLEP (Xolep) — facts behind the DocFilm remake (2026-12-10)
 
 Sources of the first HoLEP film (data/jobs/holep_prostate_manipal/extended/RESEARCH.md) plus the trial data of
-data/jobs/eski_va_zamonaviy_usullar/RESEARCH.md. Numbers are said as words in the film.
+data/jobs/old_vs_modern/RESEARCH.md. Numbers are said as words in the film.
 
 | # | Fact | In the film | Source |
 |---|---|---|---|

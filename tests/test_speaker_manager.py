@@ -62,7 +62,7 @@ class TestSpeakerManager(unittest.TestCase):
     def test_unknown_speaker_raises_key_error(self):
         with self.assertRaises(KeyError) as ctx:
             SpeakerManager.get_speaker("unknown_speaker_xyz_999")
-        self.assertIn("topilmadi", str(ctx.exception))
+        self.assertIn("not found", str(ctx.exception))
         self.assertIn("Najot Nur", str(ctx.exception))
 
     def test_register_and_remove_speaker(self):
@@ -80,7 +80,7 @@ class TestSpeakerManager(unittest.TestCase):
                 name=test_name,
                 audio_path=test_wav,
                 speaker_id=test_id,
-                description="Test ovoz profili",
+                description="Test voice profile",
                 default_emotion="calm",
             )
 

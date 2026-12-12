@@ -251,7 +251,7 @@ const Travel: Obj = ({ p }) => {
         {home ? (
           <g opacity={span(0.35, 0.55)} transform={`scale(${0.6 + 0.4 * span(0.35, 0.55)})`}>
             <circle r={98} fill="#ffffff" stroke={P.shine} strokeWidth={10} />
-            <image href={staticFile("brand/logo_kirill.png")} x={-90} y={-90} width={180} height={180} />
+            <image href={staticFile("brand/logo_cyrillic.png")} x={-90} y={-90} width={180} height={180} />
           </g>
         ) : (
           <g>

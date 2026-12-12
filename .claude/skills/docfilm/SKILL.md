@@ -1,6 +1,6 @@
 ---
 name: docfilm
-description: Make a new documentary / explainer film in the premium gold DocFilm style (one sentence = one animated scene, hook first, Farruh voice, clinic end card). Use for any request for a new documentary, a film like "eski va zamonaviy usullar", or to change/re-voice/re-render a DocFilm job. Only a shots.json is written per film; the kit, pipeline and object catalogue are reused.
+description: Make a new documentary / explainer film in the premium gold DocFilm style (one sentence = one animated scene, hook first, Farruh voice, clinic end card). Use for any request for a new documentary, a film like the "old vs modern methods" example (eski va zamonaviy usullar), or to change/re-voice/re-render a DocFilm job. Only a shots.json is written per film; the kit, pipeline and object catalogue are reused.
 ---
 
 # DocFilm: new film = one shots.json
@@ -12,7 +12,7 @@ Spend tokens on the story, not on code:
 
 ## Steps
 1. Research (PubMed E-utilities with curl) → `data/jobs/<job>/RESEARCH.md` (fact table with PMIDs).
-2. Write `data/jobs/<job>/shots.json` (+ `SSENARIY.md`, Uzbek): story first.
+2. Write `data/jobs/<job>/shots.json` (+ `SCRIPT.md`, Uzbek): story first.
 3. `uv run python -m src.films.docfilm check <job>` (kinds exist, no digits, no TTS hard words), then `timing <job>`.
 4. `stills <job> --k 0.5,0.9` → read `data/jobs/remotion/<name>/sheet_*.png`; fix overlaps (no line over text).
 5. `check: true` claims approved → `voice <job>` (one take per line) → re-voice only real slips with
@@ -21,17 +21,17 @@ Spend tokens on the story, not on code:
    flicker/freeze QA) → OK → `render <job> --final` (4K, QA-gated, data/output/<title>/<title>.mp4: one folder per film) →
    `cover <job>` (the ONE cover from the `cover` block: question lines, answer chip, tag, art = any catalogue kind;
    embedded into the film) → `description <job>` (YOUTUBE.txt: `description` intro, chapter timestamps from `yt`
-   names, sources from RESEARCH.md, clinic text; also writes data/output/<title>/<title> — Ютуб.txt with `ytTitle`,
-   description and `tags`, and <title> — текшириш.txt: `check` claims + `listen` lines with timestamps).
+   names, sources from RESEARCH.md, clinic text; also writes data/output/<title>/<title> — YouTube.txt with `ytTitle`,
+   description and `tags`).
    Publish title: no ":" (macOS file names), use " — ".
    **All in Cyrillic:** `title` (= folder/file names) and `ytTitle` in Cyrillic, HoLEP/MiLEP as
-   ХОЛЕП/МИЛЕП; `description` turns the description, chapters, tags and to-do list into Cyrillic (`to_cyr`); only
+   ХОЛЕП/МИЛЕП; `description` turns the description, chapters and tags into Cyrillic (`to_cyr`); only
    the sources (authors, journals, PMIDs, URLs) stay Latin.
 Renders take 10–20 min: run them in the background.
 
 ## Clinic logo
 Every DocFilm shows the clinic logo as a 3D coin top right (`BrandLogo.tsx`, props `logo`, default
-`brand/logo_kirill.png`; `"logo": null` in shots.json turns it off). Keep the top-right 160x160 px of every shot free. It stays on chapter cards;
+`brand/logo_cyrillic.png`; `"logo": null` in shots.json turns it off). Keep the top-right 160x160 px of every shot free. It stays on chapter cards;
 it hides only on clinic* shots and the end card.
 
 ## Look (built into the kit)

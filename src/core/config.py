@@ -15,8 +15,6 @@ VOICES_DIR = DATA_DIR / "voices"
 # Default File Paths
 DEFAULT_INPUT_VIDEO = INPUT_DIR / "why_algorithms.mp4"
 DEFAULT_CLEAN_VIDEO = INPUT_DIR / "why_algorithms_clean.mp4"
-DEFAULT_OUTPUT_FULL = OUTPUT_DIR / "video.mp4"
-DEFAULT_OUTPUT_DUBBED = OUTPUT_DIR / "video_uzbek_dubbed.mp4"
 DEFAULT_SPEAKER = "donolik_sari"
 WATERMARK_INPAINT_BBOX = (165, 115, 915, 235)
 
@@ -31,7 +29,6 @@ CARD_OVERLAY_X = 131
 CARD_OVERLAY_Y = 972
 
 # Default TTS Synthesis Settings (Navoiy-TTS CosyVoice2)
-DEFAULT_EMOTION = "calm"
 DEFAULT_SPEED = 1.0
 
 # Script Phrasing & Timings (Pronunciation-optimized phrasing, uniform tempo, rhythmic cadence, zero choppy cuts, verified seeds)

@@ -12,7 +12,7 @@ import { H, Obj, Svg, T, W } from "./objects";
 import { F, headFont } from "./theme";
 import { ICON } from "./care";
 
-const LOGO = "brand/logo_kirill.png";
+const LOGO = "brand/logo_cyrillic.png";
 
 /** Logo disc with a gold rim and a slow light sweep. */
 const LogoDisc: React.FC<{ size: number; pop: number; ts: number }> = ({ size, pop, ts }) => {

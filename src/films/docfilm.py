@@ -1,6 +1,6 @@
 """DocFilm pipeline: one shots.json -> voiced, timed, QA'd documentary in the premium gold DocFilm style.
 
-A film is ONLY `data/jobs/<job>/shots.json` (+ SSENARIY.md / RESEARCH.md for people). Everything else is
+A film is ONLY `data/jobs/<job>/shots.json` (+ SCRIPT.md / RESEARCH.md for people). Everything else is
 this module and the Remotion kit in studio/src/docfilm/ (object catalogue: studio/src/docfilm/CATALOG.md).
 Python never draws: it checks, times, voices, mixes and QA-gates; Remotion renders.
 
@@ -144,7 +144,7 @@ def timing(job: Job, takes: dict | None = None) -> dict:
     old = json.loads(job.props.read_text(encoding="utf-8")) if job.props.exists() else {}
     props = {"name": job.data["name"], "title": job.data.get("title"), "cover": job.data.get("cover"), "fps": job.data["fps"], "width": 1920, "height": 1080, "durationSec": round(t, 3),
              "chapters": job.data["chapters"], "timeline": job.data.get("timeline", []),
-             "logo": job.data.get("logo", "brand/logo_kirill.png"),  # clinic logo, 3D coin top right
+             "logo": job.data.get("logo", "brand/logo_cyrillic.png"),  # clinic logo, 3D coin top right
              "audio": old.get("audio") if takes else None, "estimated": takes is None, "shots": shots}
     if takes and old.get("clinicTiming"):
         props["clinicTiming"] = old["clinicTiming"]
@@ -377,8 +377,8 @@ def cover(job: Job, title: str | None) -> Path:
     return jpg
 
 
-# titles, file/folder names and the YouTube/to-do texts are all in Cyrillic (like the screen text).
-YT_SUFFIX, TODO_SUFFIX = " — Ютуб.txt", " — текшириш.txt"
+# the file-name suffix is English; the YouTube text inside stays in Cyrillic (like the screen text).
+YT_SUFFIX = " — YouTube.txt"
 _KEEP = re.compile(r"https?://\S+|\S+@\S+|\b[\w-]+\.uz\b|\b[IVX]+\b(?= ·)|\+?\d[\d -]{6,}\d")
 _BRANDS = [
     (re.compile(r"\b(?:Xolep|HoLEP)\s*\((?:HoLEP|Xolep)\)"), "ХОЛЕП"), (re.compile(r"\b(?:Milep|MiLEP)\s*\((?:MiLEP|Milep)\)"), "МИЛЕП"),
@@ -410,7 +410,7 @@ def to_cyr(text: str) -> str:
 
 
 def description(job: Job) -> Path:
-    """YouTube description -> data/jobs/<job>/YOUTUBE.txt and data/output/<title> — YouTube.txt (+ — tekshirish.txt).
+    """YouTube description -> data/jobs/<job>/YOUTUBE.txt and data/output/<title> — YouTube.txt.
 
     Intro = `description` in shots.json (Latin). Chapter names = `yt` of each chapter, else its label in Latin
     (hook -> "Sizda ham shundaymi?", first unlabelled chapter -> "Kirish"). Sources = last column of RESEARCH.md's
@@ -463,29 +463,9 @@ def description(job: Job) -> Path:
     (folder / f"{title}{YT_SUFFIX}").write_text(
         f"САРЛАВҲА:\n{to_cyr(job.data.get('ytTitle', title))}\n\nТАВСИФ:\n{text}\n"
         + (f"\nТЕГЛАР:\n{tags}\n" if tags else ""), encoding="utf-8")
-    todo = _todo(job, props)
-    (folder / f"{title}{TODO_SUFFIX}").write_text(todo, encoding="utf-8")
     print(f"[description] {len(marks)} chapters, {len(sources)} sources -> {out.relative_to(ROOT)} + data/output/{title}/ "
-          f"(Ютуб.txt, текшириш.txt)")
+          f"(YouTube.txt)")
     return out
-
-
-def _todo(job: Job, props: dict) -> str:
-    """What the owner still has to do before publishing: approve `check` claims, listen to `listen` lines."""
-    narr = {str(s["id"]): s["narration"] for s in job.shots}
-    at = {str(s["id"]): int(s["start"]) for s in props["shots"]}
-    ts = lambda i: f"{at[i] // 60}:{at[i] % 60:02d}"  # noqa: E731
-    checks = [str(s["id"]) for s in job.shots if s.get("check")]
-    listen = sorted((str(i) for i in job.data.get("listen", [])), key=lambda i: at[i])
-    lines = [f"{job.data.get('title', job.data['name'])} — жойлашдан олдин", ""]
-    if checks:
-        lines += ["1. Азиз ака тасдиқлаши керак (тўғрими, шундай айтилсинми?):"]
-        lines += [f"   [ ] {ts(i)}  {to_cyr(narr[i])}" for i in checks] + [""]
-    if listen:
-        lines += [f"{2 if checks else 1}. Қулоқ билан текширинг (овоз текширувчи дастур шубҳа қилган сўзлар; хато бўлса фақат шу гап қайта ўқитилади):"]
-        lines += [f"   [ ] {ts(i)}  {to_cyr(narr[i])}" for i in listen] + [""]
-    lines += [f"Кейин: Ютубга юклаш, сарлавҳа/тавсиф/теглар — \"{YT_SUFFIX.strip(' —')}\" файлидан, муқова — .jpg файл."]
-    return "\n".join(lines) + "\n"
 
 
 # ------------------------------------------------------------------ Instagram reel
@@ -566,7 +546,7 @@ def reel(job: Job, final: bool, stills: bool = False) -> Path:
     rel = f"jobs/{job.public_name}/reel_audio.m4a"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mwav), "-c:a", "aac", "-b:a", "256k", "-ar", "48000", str(STUDIO / "public" / rel)], check=True)
     props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
-             "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", "brand/logo_kirill.png"),
+             "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", "brand/logo_cyrillic.png"),
              "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
     rprops = job.public / "reel_props.json"
     rprops.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")

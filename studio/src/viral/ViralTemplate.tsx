@@ -107,29 +107,29 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
   const m = mark ?? "?";
   const big: React.CSSProperties = { fontSize: size, fontWeight: 900, lineHeight: 0.85 };
   switch (st.id) {
-    case "top3":
+    case "neon":
       return <div style={{ ...big, color: "transparent", WebkitTextStroke: `${size * 0.03}px ${st.accent}`, backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", filter: `drop-shadow(0 0 40px ${st.accent2})` }}>{m}</div>;
-    case "afsona":
+    case "paper":
       return <div style={{ border: `${size * 0.05}px solid ${st.bad}`, color: st.bad, padding: `0 ${size * 0.15}px`, borderRadius: size * 0.1, fontSize: size * 0.42, fontWeight: 800, transform: "rotate(-12deg)", background: "rgba(255,255,255,0.85)", letterSpacing: 4 }}>{m}</div>;
-    case "raqam":
+    case "glitch":
       return <div style={{ ...big, fontSize: size * 0.8, color: st.accent, textShadow: `10px 0 #00f0ff, -10px 0 #ff004c, 0 0 60px ${st.accent}` }}>{m}</div>;
-    case "oldinKeyin":
+    case "bokeh":
       return <div style={{ width: size * 0.7, height: size * 0.7, borderRadius: "50%", background: "#ffffff", color: "#1d1d1d", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.45, fontWeight: 900, boxShadow: "0 0 50px rgba(255,255,255,0.7)" }}>{m}</div>;
-    case "chat":
+    case "messenger":
       return (
         <div style={{ padding: `${size * 0.08}px ${size * 0.2}px`, borderRadius: size * 0.2, borderBottomLeftRadius: size * 0.04, background: st.accent, color: "#fff", fontSize: size * 0.4, fontWeight: 800, letterSpacing: size * 0.05, boxShadow: "0 20px 40px -10px rgba(0,0,0,0.35)" }}>{m}</div>
       );
-    case "kun":
+    case "dusk":
       return <div style={{ padding: `${size * 0.05}px ${size * 0.16}px`, borderRadius: size * 0.14, background: "rgba(10,12,40,0.85)", color: "#ffffff", fontSize: size * 0.42, fontWeight: 800, fontVariantNumeric: "tabular-nums", boxShadow: `0 0 50px ${st.accent2}` }}>{m}</div>;
-    case "xato":
+    case "hazard":
       return (
         <svg width={size * 0.8} height={size * 0.8} viewBox="-50 -50 100 100" style={{ filter: "drop-shadow(0 10px 0 rgba(0,0,0,0.5))" }}>
           <g stroke={st.accent2} strokeWidth={20} strokeLinecap="round"><path d="M -34 -34 L 34 34" /><path d="M 34 -34 L -34 34" /></g>
         </svg>
       );
-    case "versus":
+    case "arena":
       return <div style={{ width: size * 0.75, height: size * 0.75, borderRadius: "50%", background: st.accent, color: st.accentInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.38, fontWeight: 900, fontStyle: "italic", transform: "rotate(-8deg)", boxShadow: `0 0 60px ${st.accent}` }}>{m}</div>;
-    case "test":
+    case "confetti":
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: size * 0.05, background: "#ffffff", borderRadius: size * 0.1, padding: size * 0.08, transform: "rotate(6deg)", boxShadow: "0 30px 60px -20px rgba(0,0,0,0.5)" }}>
           {[1, 1, 0].map((on, i) => (
@@ -140,7 +140,7 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
           ))}
         </div>
       );
-    case "savol":
+    case "sunburst":
     default:
       return <div style={{ ...big, color: st.accent, WebkitTextStroke: `${size * 0.02}px #000`, transform: "rotate(12deg)", filter: `drop-shadow(0 0 40px ${st.accent}aa)` }}>{m}</div>;
   }
@@ -172,8 +172,8 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
   return (
     <AbsoluteFill style={{ fontFamily: font, overflow: "hidden" }}>
       <GoldDefs />
-      <VCtx.Provider value={{ st, font, V, dur: 100, still: true, night: st.id === "kun" ? 1 : 0 }}>
-        <Backdrop st={st} night={st.id === "kun" ? 0.15 : 0} />
+      <VCtx.Provider value={{ st, font, V, dur: 100, still: true, night: st.id === "dusk" ? 1 : 0 }}>
+        <Backdrop st={st} night={st.id === "dusk" ? 0.15 : 0} />
         <AbsoluteFill style={{ display: "flex", flexDirection: V ? "column" : "row", alignItems: "center", justifyContent: "center", gap: V ? 60 : 70, padding: V ? "250px 60px 300px" : "60px 90px" }}>
           {text}
           {c.art ? (
