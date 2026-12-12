@@ -36,7 +36,7 @@ medialab/
 │   ├── dubbing/             # pipeline, transcriber
 │   └── qa/                  # visual QA (flicker, freezes)
 ├── studio/                  # Remotion 4 (React): every picture of the project
-│   ├── src/Root.tsx         # All compositions: Viral-NN-*, DocFilm, MedKit, Dubbing
+│   ├── src/Root.tsx         # All compositions: <style>-reel/-film/-cover/-reelcover, DocFilm, MedKit, Dubbing
 │   ├── src/viral/           # 10 viral templates: styles, beats, FX, sound cues, samples
 │   ├── src/docfilm/         # DocFilm kit and its 60+ animated object catalogue
 │   ├── src/medkit/          # MedKit explainer templates, SVG pictograms (art/icons.tsx), clinic card, thumbnail

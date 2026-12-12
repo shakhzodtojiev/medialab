@@ -1,6 +1,6 @@
 /**
  * Every picture of the project is a composition here (Remotion only):
- *   Viral-NN-<name> 10 viral styles, each by its unique name: <name>-reel 9:16, <name>-film 16:9,
+ *   <name>-*        10 viral styles, each by its unique name: <name>-reel 9:16, <name>-film 16:9,
  *                  <name>-cover, <name>-reelcover (src/viral, TEMPLATES.md; all names: studio/styles.json)
  *   DocFilm        style "golden": documentary films, their reel and covers        (src/docfilm, CATALOG.md)
  *   MedKit         explainer films, clinic end card, thumbnails, icon library    (src/medkit)

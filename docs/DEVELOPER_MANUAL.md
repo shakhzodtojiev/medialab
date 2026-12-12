@@ -72,7 +72,7 @@ medialab/
 │   └── qa/visual_qa.py          # Flicker, freeze and foreign-text audit
 │
 ├── studio/                      # React + Remotion 4.0.549 (pinned @remotion/* incl. lambda, effects, lottie, rough-notation)
-│   ├── src/Root.tsx             # All compositions (Viral-NN-*, DocFilm, MedKit, Dubbing)
+│   ├── src/Root.tsx             # All compositions (<style>-reel/-film/-cover/-reelcover, DocFilm, MedKit, Dubbing)
 │   ├── src/viral/               # 10 viral templates (see §13, TEMPLATES.md)
 │   ├── src/docfilm/             # DocFilm kit + object catalogue (CATALOG.md)
 │   ├── src/medkit/              # MedKit templates, SVG pictograms art/icons.tsx

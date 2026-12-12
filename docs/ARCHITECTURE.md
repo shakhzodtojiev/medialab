@@ -298,7 +298,7 @@ medialab/
 │   ├── docfilm/                       # Two finished films (shots.json, research) as worked examples
 │   └── dubbing/job_manifest.template.json   # Universal dubbing manifest schema
 ├── studio/                            # Remotion: every picture of the project
-│   ├── src/Root.tsx                   # All compositions (Viral-NN-*, DocFilm, MedKit)
+│   ├── src/Root.tsx                   # All compositions (<style>-reel/-film/-cover/-reelcover, DocFilm, MedKit)
 │   ├── src/viral/                     # 10 viral templates: styles, beats, timing, FX, samples
 │   ├── src/docfilm/                   # DocFilm kit and object catalogue
 │   ├── src/medkit/                    # MedKit: MedExplainer.tsx, theme.ts, util.ts, types.ts, ui/kit.tsx, art/heroes.tsx, scenes/templates.tsx
