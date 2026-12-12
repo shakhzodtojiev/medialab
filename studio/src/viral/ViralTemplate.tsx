@@ -1,0 +1,197 @@
+/**
+ * ViralVideo (reel 1080x1920 or film 1920x1080, render 4K with --scale 2) and ViralCover (both orientations)
+ * from one ViralSpec. The template look comes from STYLES[spec.template]; beats come from spec.beats.
+ */
+import { Audio } from "@remotion/media";
+import React from "react";
+import { AbsoluteFill, CalculateMetadataFunction, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { GoldDefs } from "../docfilm/kit";
+import { BeatView } from "./beats";
+import { ArtPanel, Backdrop, BrandPill, Hi, VCtx, clamp, fit, pop } from "./parts";
+import { STYLES, fontOf, type Style } from "./styles";
+import type { ViralSpec } from "./types";
+import { layout } from "./timing";
+import { Camera, FxOverlay, SfxTrack, cuesFor } from "./fx";
+export { beatSec } from "./timing";
+
+export const viralCalculateMetadata: CalculateMetadataFunction<ViralSpec> = async ({ props }) => {
+  let spec = props;
+  if (props.propsFile) {
+    const res = await fetch(staticFile(props.propsFile));
+    spec = { ...props, ...(await res.json()) };
+  }
+  const fps = spec.fps ?? 30;
+  const total = layout(spec, fps).reduce((a, x) => a + x.dur, 0);
+  return { props: spec, fps, durationInFrames: Math.max(1, total) };
+};
+
+/** enter cut of a beat (the template's own), short fade out at its end */
+const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolean; seed: string; children: React.ReactNode }> = ({ st, dur, first, last, seed, children }) => {
+  const f = useCurrentFrame();
+  const { fps, width } = useVideoConfig();
+  const t = first ? 99 : f;
+  const e = clamp(t / 10);
+  const out = last ? 1 : interpolate(f, [dur - 5, dur], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  let style: React.CSSProperties = {};
+  let flash = 0;
+  switch (st.cut) {
+    case "punch": {
+      const s = pop(t, 0, fps, 14);
+      const sh = t < 8 ? (random(`${seed}${t}`) - 0.5) * 24 : 0;
+      style = { transform: `scale(${1.25 - 0.25 * s}) translate(${sh}px, ${-sh}px)` };
+      break;
+    }
+    case "whip": style = { transform: `translateX(${(1 - e) * width * 0.7}px)`, filter: e < 1 ? `blur(${(1 - e) * 24}px)` : undefined }; break;
+    case "fade": style = { opacity: e }; break;
+    case "glitch": style = t < 7 ? { transform: `translateX(${(random(`${seed}g${t}`) - 0.5) * 80}px)`, filter: `hue-rotate(${t * 40}deg) contrast(1.6)` } : {}; break;
+    case "wipe": style = { clipPath: `inset(0 ${(1 - e) * 100}% 0 0)` }; break;
+    case "slideUp": style = { transform: `translateY(${(1 - e) * 160}px)`, opacity: e }; break;
+    case "dissolve": style = { opacity: clamp(t / 14), filter: t < 14 ? `blur(${(1 - t / 14) * 14}px)` : undefined }; break;
+    case "slam": style = { transform: `scale(${interpolate(clamp(t / 6), [0, 1], [1.5, 1])}) rotate(${interpolate(clamp(t / 6), [0, 1], [-4, 0])}deg)`, opacity: clamp(t / 3) }; break;
+    case "flash": style = { transform: `scale(${1.08 - 0.08 * e})` }; flash = 1 - clamp(t / 7); break;
+    case "bounce": { const s = pop(t, 0, fps, 9); style = { transform: `scale(${0.6 + 0.4 * s})`, opacity: clamp(t / 4) }; break; }
+  }
+  return (
+    <AbsoluteFill style={{ opacity: out }}>
+      <AbsoluteFill style={style}>{children}</AbsoluteFill>
+      {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: 0.35 * flash }} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+export const ViralVideo: React.FC<ViralSpec> = (spec) => {
+  const st = STYLES[spec.template] ?? STYLES.savol;
+  const font = fontOf(st.id);
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const V = height > width;
+  const beats = layout(spec, fps);
+  const cues = React.useMemo(() => cuesFor(spec, st, fps), [spec, st, fps]);
+  // with a voice the effects sit lower under it
+  const sfxVol = spec.sfxVolume ?? (spec.audio ? 0.55 : 1);
+  const fx = spec.fx !== false;
+  // sky template: day/night mix follows the beats, with a 15-frame blend at each cut
+  const cur = beats.findIndex((x) => frame >= x.from && frame < x.from + x.dur);
+  const nightOf = (i: number) => (beats[i]?.b.night ? 1 : 0);
+  const night = cur <= 0 ? nightOf(Math.max(0, cur)) : interpolate(frame - beats[cur].from, [0, 15], [nightOf(cur - 1), nightOf(cur)], { extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ fontFamily: font, overflow: "hidden" }}>
+      <GoldDefs />
+      <VCtx.Provider value={{ st, font, V, dur: 1, still: false, night }}>
+        <Backdrop st={st} night={night} />
+        <Camera cues={fx ? cues : []}>
+          {beats.map(({ b, from, dur }, i) => (
+            <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
+              <VCtx.Provider value={{ st, font, V, dur, still: false, night }}>
+                <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} seed={`${i}`}>
+                  <BeatView b={b} />
+                </BeatFrame>
+              </VCtx.Provider>
+            </Sequence>
+          ))}
+        </Camera>
+        {fx ? <FxOverlay cues={cues} st={st} /> : null}
+        {spec.brand && !beats[cur]?.b.type.match(/split/) ? <BrandPill text={spec.brand} /> : null}
+      </VCtx.Provider>
+      {spec.audio ? <Audio src={staticFile(spec.audio)} /> : null}
+      {spec.sfx !== false ? <SfxTrack cues={cues} tpl={st.id} volume={sfxVol} /> : null}
+      {spec.music ? <Audio src={staticFile(spec.music)} volume={spec.musicVolume ?? 0.12} loop /> : null}
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ cover */
+
+/** the template's signature mark on the cover */
+const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, size }) => {
+  const m = mark ?? "?";
+  const big: React.CSSProperties = { fontSize: size, fontWeight: 900, lineHeight: 0.85 };
+  switch (st.id) {
+    case "top3":
+      return <div style={{ ...big, color: "transparent", WebkitTextStroke: `${size * 0.03}px ${st.accent}`, backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", filter: `drop-shadow(0 0 40px ${st.accent2})` }}>{m}</div>;
+    case "afsona":
+      return <div style={{ border: `${size * 0.05}px solid ${st.bad}`, color: st.bad, padding: `0 ${size * 0.15}px`, borderRadius: size * 0.1, fontSize: size * 0.42, fontWeight: 800, transform: "rotate(-12deg)", background: "rgba(255,255,255,0.85)", letterSpacing: 4 }}>{m}</div>;
+    case "raqam":
+      return <div style={{ ...big, fontSize: size * 0.8, color: st.accent, textShadow: `10px 0 #00f0ff, -10px 0 #ff004c, 0 0 60px ${st.accent}` }}>{m}</div>;
+    case "oldinKeyin":
+      return <div style={{ width: size * 0.7, height: size * 0.7, borderRadius: "50%", background: "#ffffff", color: "#1d1d1d", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.45, fontWeight: 900, boxShadow: "0 0 50px rgba(255,255,255,0.7)" }}>{m}</div>;
+    case "chat":
+      return (
+        <div style={{ padding: `${size * 0.08}px ${size * 0.2}px`, borderRadius: size * 0.2, borderBottomLeftRadius: size * 0.04, background: st.accent, color: "#fff", fontSize: size * 0.4, fontWeight: 800, letterSpacing: size * 0.05, boxShadow: "0 20px 40px -10px rgba(0,0,0,0.35)" }}>{m}</div>
+      );
+    case "kun":
+      return <div style={{ padding: `${size * 0.05}px ${size * 0.16}px`, borderRadius: size * 0.14, background: "rgba(10,12,40,0.85)", color: "#ffffff", fontSize: size * 0.42, fontWeight: 800, fontVariantNumeric: "tabular-nums", boxShadow: `0 0 50px ${st.accent2}` }}>{m}</div>;
+    case "xato":
+      return (
+        <svg width={size * 0.8} height={size * 0.8} viewBox="-50 -50 100 100" style={{ filter: "drop-shadow(0 10px 0 rgba(0,0,0,0.5))" }}>
+          <g stroke={st.accent2} strokeWidth={20} strokeLinecap="round"><path d="M -34 -34 L 34 34" /><path d="M 34 -34 L -34 34" /></g>
+        </svg>
+      );
+    case "versus":
+      return <div style={{ width: size * 0.75, height: size * 0.75, borderRadius: "50%", background: st.accent, color: st.accentInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.38, fontWeight: 900, fontStyle: "italic", transform: "rotate(-8deg)", boxShadow: `0 0 60px ${st.accent}` }}>{m}</div>;
+    case "test":
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: size * 0.05, background: "#ffffff", borderRadius: size * 0.1, padding: size * 0.08, transform: "rotate(6deg)", boxShadow: "0 30px 60px -20px rgba(0,0,0,0.5)" }}>
+          {[1, 1, 0].map((on, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: size * 0.05 }}>
+              <div style={{ width: size * 0.16, height: size * 0.16, borderRadius: size * 0.04, background: on ? st.good : "#e5e7eb", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.12, fontWeight: 900 }}>{on ? "✓" : ""}</div>
+              <div style={{ width: size * 0.4, height: size * 0.05, borderRadius: size * 0.03, background: "#e5e7eb" }} />
+            </div>
+          ))}
+        </div>
+      );
+    case "savol":
+    default:
+      return <div style={{ ...big, color: st.accent, WebkitTextStroke: `${size * 0.02}px #000`, transform: "rotate(12deg)", filter: `drop-shadow(0 0 40px ${st.accent}aa)` }}>{m}</div>;
+  }
+};
+
+export const ViralCover: React.FC<ViralSpec> = (spec) => {
+  const st = STYLES[spec.template] ?? STYLES.savol;
+  const font = fontOf(st.id);
+  const { width, height } = useVideoConfig();
+  const V = height > width;
+  const c = spec.cover;
+  const acc = c.accent ?? c.lines.length - 1;
+  const size = fit(c.lines.reduce((a, l) => (l.length > a.length ? l : a), ""), V ? 940 : 960, V ? 160 : 150, 1, st, true);
+  const ink = st.ink;
+  const text = (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: V ? "center" : "flex-start", gap: 26 }}>
+      {c.kicker ? (
+        <div style={{ padding: "10px 28px", borderRadius: 999, background: st.accent, color: st.accentInk, fontSize: V ? 40 : 36, fontWeight: st.weight, letterSpacing: 2, textTransform: "uppercase" }}>{c.kicker}</div>
+      ) : null}
+      <div style={{ fontSize: size, fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined, lineHeight: 1.02, textTransform: "uppercase", color: ink, textAlign: V ? "center" : "left",
+        textShadow: st.dark ? "0 8px 30px rgba(0,0,0,0.6)" : undefined, whiteSpace: "nowrap" }}>
+        {c.lines.map((l, i) => (
+          <div key={i}>{i === acc ? <Hi k={1} size={size}>{l}</Hi> : l}</div>
+        ))}
+      </div>
+    </div>
+  );
+  const artW = V ? 940 : 760, artH = V ? 760 : 820;
+  return (
+    <AbsoluteFill style={{ fontFamily: font, overflow: "hidden" }}>
+      <GoldDefs />
+      <VCtx.Provider value={{ st, font, V, dur: 100, still: true, night: st.id === "kun" ? 1 : 0 }}>
+        <Backdrop st={st} night={st.id === "kun" ? 0.15 : 0} />
+        <AbsoluteFill style={{ display: "flex", flexDirection: V ? "column" : "row", alignItems: "center", justifyContent: "center", gap: V ? 60 : 70, padding: V ? "250px 60px 300px" : "60px 90px" }}>
+          {text}
+          {c.art ? (
+            <div style={{ position: "relative" }}>
+              <ArtPanel art={c.art} w={artW} h={artH} radius={V ? 60 : 70} />
+              {c.badge ? (
+                <div style={{ position: "absolute", left: "50%", bottom: -34, transform: "translateX(-50%)", padding: "12px 34px", borderRadius: 16, background: st.panel === "#ffffff" ? st.accent : "#0b0b0d", border: `4px solid ${st.accent}`, color: st.panel === "#ffffff" ? st.accentInk : st.accent, fontSize: 44, fontWeight: st.weight, whiteSpace: "nowrap" }}>{c.badge}</div>
+              ) : null}
+              <div style={{ position: "absolute", ...(V ? { right: -30, bottom: -150 } : { left: -150, bottom: -50 }) }}>
+                <Mark st={st} mark={c.mark} size={V ? 260 : 340} />
+              </div>
+            </div>
+          ) : (
+            <Mark st={st} mark={c.mark} size={V ? 400 : 480} />
+          )}
+        </AbsoluteFill>
+        {spec.brand ? <BrandPill text={spec.brand} /> : null}
+      </VCtx.Provider>
+    </AbsoluteFill>
+  );
+};

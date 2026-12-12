@@ -1,0 +1,42 @@
+{
+  "name": "medialab-motion-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion studio: every picture of Medialab (viral templates, DocFilm, MedKit)",
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "preview:viral": "node scripts/viral-preview.mjs out/viral-preview",
+    "render:viral-reel": "remotion render src/index.ts V01-savol-reel out/V01-savol-reel.mp4 --scale 2"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.548",
+    "@remotion/effects": "4.0.548",
+    "@remotion/gif": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/lambda": "4.0.548",
+    "@remotion/layout-utils": "4.0.548",
+    "@remotion/lottie": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "@remotion/motion-blur": "4.0.548",
+    "@remotion/noise": "4.0.548",
+    "@remotion/paths": "4.0.548",
+    "@remotion/rough-notation": "4.0.548",
+    "@remotion/shapes": "4.0.548",
+    "@remotion/transitions": "4.0.548",
+    "lottie-web": "5.13.0",
+    "lucide-react": "^0.487.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.548",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "typescript": "^5.7.3"
+  }
+}

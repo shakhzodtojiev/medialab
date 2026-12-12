@@ -1,0 +1,1816 @@
+{
+ "name": "holep_lazer",
+ "title": "Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП",
+ "ytTitle": "МИЛЕП энди Навоийда! Простата аденомасини кесмасдан, лазер билан даволаш — ХОЛЕП ва МИЛЕП",
+ "description": "Kechasi ham, kunduzi ham tez-tez hojatga borasizmi? Operatsiya kerak deyishsa, qorin kesilishidan qo'rqasizmi? Bugun prostata bezi tanani kesmasdan, lazer bilan olib tashlanadi — va buning uchun Toshkentga yoki vodiyga borish shart emas: Xolep (HoLEP) va Milep (MiLEP) Navoiyning o'zida, Yangi Zamon urologiya tibbiyot markazida bajariladi.\n\nBu videoda ikki zamonaviy lazer usuli haqida to'liq ma'lumot: qanday bajariladi, ilmiy tadqiqotlar natijalari, ular orasidagi farq, operatsiya kimga kerak, unga qanday tayyorlaniladi va operatsiyadan keyin qanday tiklaniladi. Har bir raqam ilmiy tadqiqotlardan olingan, manbalar pastda.",
+ "tags": [
+  "HoLEP",
+  "Xolep",
+  "prostata adenomasi",
+  "prostata",
+  "prostata bezi",
+  "lazer operatsiya",
+  "prostata lazer",
+  "kechasi hojatga turish",
+  "siydik oqimi sust",
+  "urolog",
+  "urologiya",
+  "Navoiy",
+  "Yangi Zamon",
+  "MiLEP",
+  "Milep",
+  "простата аденомаси",
+  "ХОЛЕП",
+  "аденома простаты",
+  "HoLEP Uzbekistan",
+  "prostata operatsiyasi",
+  "MiLEP natijalari",
+  "prostata operatsiyasidan qo'rqish",
+  "MiLEP Navoiy",
+  "HoLEP Navoiy",
+  "Navoiy urolog",
+  "prostata Navoiy"
+ ],
+ "fps": 25,
+ "cover": {
+  "lines": [
+   "ДАВОЛАНИШГА",
+   "ТОШКЕНТГА",
+   "БОРАСИЗМИ?"
+  ],
+  "answer": "МИЛЕП — НАВОИЙНИНГ ЎЗИДА",
+  "tag": "КЕСМАСДАН, ЛАЗЕР БИЛАН",
+  "layout": "artLeft",
+  "frame": "arch",
+  "art": {
+   "kind": "patient",
+   "p": {
+    "scene": "road"
+   },
+   "k": 0.3,
+   "scale": 1.05,
+   "x": -62,
+   "y": -10,
+   "popOut": {
+    "scale": 1.35,
+    "x": -48,
+    "y": 0
+   }
+  }
+ },
+ "listen": [
+  "s5",
+  "x1",
+  "x8"
+ ],
+ "chapters": [
+  {
+   "id": "hook",
+   "label": "",
+   "yt": "Sizda ham shundaymi?"
+  },
+  {
+   "id": "prolog",
+   "label": "",
+   "yt": "Bir otaxonning hikoyasi"
+  },
+  {
+   "id": "I",
+   "label": "I · ХОЛЕП",
+   "yt": "I · Xolep (HoLEP)"
+  },
+  {
+   "id": "II",
+   "label": "II · МИЛЕП",
+   "yt": "II · Milep (MiLEP)"
+  },
+  {
+   "id": "III",
+   "label": "III · КИМГА КЕРАК",
+   "yt": "III · Operatsiya kimga kerak"
+  },
+  {
+   "id": "IV",
+   "label": "IV · ОПЕРАЦИЯ КУНИ",
+   "yt": "IV · Tayyorgarlik va operatsiya kuni"
+  },
+  {
+   "id": "V",
+   "label": "V · ТИКЛАНИШ",
+   "yt": "V · Operatsiyadan keyin"
+  },
+  {
+   "id": "VI",
+   "label": "VI · САВОЛЛАР",
+   "yt": "VI · Ko'p beriladigan savollar"
+  },
+  {
+   "id": "epilog",
+   "label": "",
+   "yt": "Xulosa"
+  }
+ ],
+ "timeline": [],
+ "shots": [
+  {
+   "id": "h1",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Kechasi uyqudan turib, yana hojatga borasizmi?",
+   "kind": "patient",
+   "title": "ЯНА ҲОЖАТГА ТУРДИНГИЗМИ?",
+   "p": {
+    "time": "03:00"
+   }
+  },
+  {
+   "id": "h2",
+   "chapter": "hook",
+   "era": "archive",
+   "narration": "Yo'lda, namozda, to'y-ma'rakada — har joyda avval hojatxonani o'ylaysizmi?",
+   "kind": "icons",
+   "title": "ҲАР ЖОЙДА — ҲОЖАТ ХАЁЛИ",
+   "p": {
+    "tone": "red",
+    "items": [
+     {
+      "icon": "bus",
+      "label": "ЙЎЛДА"
+     },
+     {
+      "icon": "mosque",
+      "label": "НАМОЗДА"
+     },
+     {
+      "icon": "family",
+      "label": "ТЎЙ-МАЪРАКАДА"
+     }
+    ]
+   }
+  },
+  {
+   "id": "h4",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Operatsiya kerak, deyishsa, qorin kesilishidan qo'rqasizmi?",
+   "kind": "patient",
+   "title": "ОПЕРАЦИЯДАН ҚЎРҚАСИЗМИ?",
+   "p": {
+    "time": "10:00",
+    "day": true,
+    "thought": "scalpel"
+   }
+  },
+  {
+   "id": "h5",
+   "chapter": "hook",
+   "era": "archive",
+   "narration": "Bilingki, siz yolg'iz emassiz: ellik-oltmish yoshdagi har yuz erkakdan ellik nafarida prostata adenomasi bo'ladi.",
+   "kind": "peopleGrid",
+   "title": "51–60 ЁШ: 100 ЭРКАКДАН 50 ТАСИДА",
+   "p": {
+    "total": 100,
+    "mark": 50,
+    "color": "gold",
+    "unit": "ЭРКАК"
+   }
+  },
+  {
+   "id": "h6",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Yaxshi xabar: bugun adenoma tanaga birorta ham kesik qilinmasdan, lazer bilan davolanadi.",
+   "kind": "icons",
+   "p": {
+    "tone": "green",
+    "items": [
+     {
+      "icon": "laser",
+      "label": "ЛАЗЕР|БИЛАН"
+     },
+     {
+      "icon": "shield",
+      "label": "ТАНАДА|КЕСИК ЙЎҚ"
+     }
+    ]
+   },
+   "title": "БУГУН — КЕСМАСДАН"
+  },
+  {
+   "id": "h7",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Eng yangi usulda esa asbob yanada ingichka: bu Milep.",
+   "kind": "laserWrite",
+   "p": {
+    "words": [
+     "МИЛЕП"
+    ],
+    "kicker": "ЭНГ ЯНГИСИ — ИНГИЧКА АСБОБ",
+    "foot": ""
+   }
+  },
+  {
+   "id": "h8",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Va eng muhimi: buning uchun endi Toshkentga yoki vodiyga borish shart emas.",
+   "kind": "travel",
+   "title": "НАВОИЙНИНГ ЎЗИДА",
+   "p": {
+    "mode": "home",
+    "to": [
+     {
+      "label": "ТОШКЕНТ",
+      "km": "≈ 445 КМ",
+      "x": 1090,
+      "y": 230
+     },
+     {
+      "label": "ФАРҒОНА",
+      "km": "≈ 625 КМ",
+      "x": 1400,
+      "y": 400
+     }
+    ]
+   }
+  },
+  {
+   "id": "s1",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Tasavvur qiling: oltmish besh yoshli bir otaxon har kecha uch-to'rt marta uyg'onadi.",
+   "kind": "journey",
+   "title": "ҲАР КЕЧА 3–4 МАРТА",
+   "p": {
+    "items": [
+     {
+      "at": "ТУНДА",
+      "label": "3–4 МАРТА|УЙҒОНАДИ",
+      "icon": "clock"
+     },
+     {
+      "at": "ЖУМАДА",
+      "label": "САФДАН|ЧИҚИБ КЕТАДИ",
+      "icon": "mosque"
+     },
+     {
+      "at": "ТЎЙДА",
+      "label": "КАМ|БОРАДИ",
+      "icon": "family"
+     }
+    ],
+    "upto": 1
+   }
+  },
+  {
+   "id": "s2",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Juma kuni masjidda «safdan chiqib ketmasam edi» deb, xavotirda o'tiradi.",
+   "kind": "journey",
+   "title": "ЖУМАДА — ХАВОТИРДА",
+   "p": {
+    "items": [
+     {
+      "at": "ТУНДА",
+      "label": "3–4 МАРТА|УЙҒОНАДИ",
+      "icon": "clock"
+     },
+     {
+      "at": "ЖУМАДА",
+      "label": "САФДАН|ЧИҚИБ КЕТАДИ",
+      "icon": "mosque"
+     },
+     {
+      "at": "ТЎЙДА",
+      "label": "КАМ|БОРАДИ",
+      "icon": "family"
+     }
+    ],
+    "upto": 2,
+    "from": 1
+   }
+  },
+  {
+   "id": "s3",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "To'y va ma'rakalarga borishni ham kamaytiradi.",
+   "kind": "journey",
+   "title": "ТЎЙ-МАЪРАКАГА КАМ БОРАДИ",
+   "p": {
+    "items": [
+     {
+      "at": "ТУНДА",
+      "label": "3–4 МАРТА|УЙҒОНАДИ",
+      "icon": "clock"
+     },
+     {
+      "at": "ЖУМАДА",
+      "label": "САФДАН|ЧИҚИБ КЕТАДИ",
+      "icon": "mosque"
+     },
+     {
+      "at": "ТЎЙДА",
+      "label": "КАМ|БОРАДИ",
+      "icon": "family"
+     }
+    ],
+    "upto": 3,
+    "from": 2
+   }
+  },
+  {
+   "id": "s4",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Doktorga borishni esa paysalga soladi: qorin kesiladi, uzoq yotaman, deb qo'rqadi.",
+   "kind": "icons",
+   "title": "«ҚОРИН КЕСИЛАДИ» ДЕБ ҚЎРҚАДИ",
+   "p": {
+    "tone": "red",
+    "items": [
+     {
+      "icon": "bolt",
+      "label": "«ҚОРИН|КЕСИЛАДИ»"
+     },
+     {
+      "icon": "bed",
+      "label": "«УЗОҚ|ЁТАМАН»"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4b",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Lazer operatsiyasi haqida eshitgan, lekin uni faqat Toshkentda yoki vodiyda qilishadi, deb o'ylaydi.",
+   "kind": "travel",
+   "title": "«ФАҚАТ ТОШКЕНТДА» ДЕБ ЎЙЛАЙДИ",
+   "p": {
+    "mode": "away",
+    "to": [
+     {
+      "label": "ТОШКЕНТ",
+      "km": "≈ 445 КМ",
+      "x": 1090,
+      "y": 230
+     },
+     {
+      "label": "ФАРҒОНА",
+      "km": "≈ 625 КМ",
+      "x": 1400,
+      "y": 400
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4c",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Uzoq yo'l, ijara, hamroh farzandlarning ishdan qolishi — bularning hammasi vaqt va pul.",
+   "kind": "icons",
+   "title": "ВАҚТ ВА ПУЛ",
+   "p": {
+    "tone": "red",
+    "items": [
+     {
+      "icon": "bus",
+      "label": "УЗОҚ ЙЎЛ"
+     },
+     {
+      "icon": "bed",
+      "label": "ИЖАРА,|МЕҲМОНХОНА"
+     },
+     {
+      "icon": "family",
+      "label": "ҲАМРОҲ|ФАРЗАНДЛАР"
+     },
+     {
+      "icon": "money",
+      "label": "ВАҚТ ВА ПУЛ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sa",
+   "chapter": "prolog",
+   "era": "archive",
+   "kind": "icons",
+   "title": "АДЕНОМА НИМА?",
+   "narration": "Prostata adenomasi saraton emas: bu yosh o'tishi bilan bezning yaxshi sifatli kattalashishi.",
+   "p": {
+    "tone": "green",
+    "items": [
+     {
+      "icon": "shield",
+      "label": "САРАТОН|ЭМАС"
+     },
+     {
+      "icon": "calendar",
+      "label": "ЁШ БИЛАН|КАТТАЛАШАДИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "k1",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Prostata bezi siydik yo'lini halqadek o'rab turadi; u kattalashsa, yo'l torayib, siydik qiyin chiqadi.",
+   "kind": "icons",
+   "title": "БЕЗ КАТТАЛАШСА",
+   "p": {
+    "tone": "red",
+    "items": [
+     {
+      "icon": "flow",
+      "label": "ОҚИМ|СУСАЯДИ"
+     },
+     {
+      "icon": "wc",
+      "label": "ТЕЗ-ТЕЗ|ҲОЖАТ"
+     },
+     {
+      "icon": "clock",
+      "label": "КЕЧАСИ|УЙҒОНИШ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s5",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Adenoma o'z-o'zidan yo'qolmaydi: yillar o'tib kattalashaveradi, o'n yilda qariyb o'n yetti foizga.",
+   "kind": "icons",
+   "title": "ЎЗ-ЎЗИДАН ЎТМАЙДИ",
+   "p": {
+    "tone": "red",
+    "items": [
+     {
+      "icon": "calendar",
+      "at": "10 ЙИЛ",
+      "label": "ЎТИБ"
+     },
+     {
+      "icon": "weight",
+      "at": "+17%",
+      "label": "БЕЗ ҲАЖМИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s7",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Eng xavflisi — siydik to'satdan butunlay to'xtab qolishi: bunda kuchli og'riq bo'ladi va shoshilinch naycha qo'yiladi.",
+   "kind": "icons",
+   "title": "ЭНГ ХАВФЛИСИ",
+   "p": {
+    "tone": "red",
+    "items": [
+     {
+      "icon": "ban",
+      "label": "СИЙДИК|ТЎХТАЙДИ"
+     },
+     {
+      "icon": "bolt",
+      "label": "КУЧЛИ|ОҒРИҚ"
+     },
+     {
+      "icon": "catheter",
+      "label": "ШОШИЛИНЧ|НАЙЧА"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s8",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Aslida bugun bu qo'rquvlarning ko'pi o'tmishda qoldi.",
+   "kind": "calendar",
+   "p": {
+    "year": "1900",
+    "to": "2026",
+    "laser": true
+   }
+  },
+  {
+   "id": "s9",
+   "chapter": "prolog",
+   "era": "modern",
+   "narration": "Bu videoda ikki zamonaviy lazer usuli — Xolep va Milepni, ular kimga kerakligini, operatsiyadan keyin nima bo'lishini va bemorlar ko'p beradigan savollarni ko'ramiz.",
+   "kind": "journey",
+   "title": "БУ ВИДЕОДА",
+   "p": {
+    "items": [
+     {
+      "at": "I",
+      "label": "ХОЛЕП",
+      "icon": "laser"
+     },
+     {
+      "at": "II",
+      "label": "МИЛЕП",
+      "icon": "laser"
+     },
+     {
+      "at": "III",
+      "label": "КИМГА|КЕРАК",
+      "icon": "scan"
+     },
+     {
+      "at": "IV",
+      "label": "ОПЕРАЦИЯ|КУНИ",
+      "icon": "bed"
+     },
+     {
+      "at": "V",
+      "label": "ТИКЛАНИШ",
+      "icon": "home"
+     },
+     {
+      "at": "VI",
+      "label": "САВОЛЛАР",
+      "icon": "doctor"
+     }
+    ]
+   }
+  },
+  {
+   "id": "x0",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Birinchi qism — Xolep usuli: bez lazer bilan ichkaridan ajratib olinadi.",
+   "kind": "chapter",
+   "p": {
+    "num": "I",
+    "name": "ХОЛЕП",
+    "full": "ГОЛЬМИЙ ЛАЗЕР БИЛАН ЭНУКЛЕАЦИЯ",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "x1",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Bu usulning ilk natijalari bir ming to'qqiz yuz to'qson sakkizinchi yilda, Yangi Zelandiyada e'lon qilingan.",
+   "kind": "clipping",
+   "p": {
+    "kicker": "ЯНГИ ЗЕЛАНДИЯ · 1998",
+    "headline": "ХОЛЕП",
+    "lines": [
+     "Гольмий лазер билан",
+     "безни ажратиб олиш:",
+     "илк натижалар"
+    ],
+    "stamp": "1998"
+   }
+  },
+  {
+   "id": "x2",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Asbob tabiiy yo'l — siydik yo'li orqali kiritiladi, shuning uchun tanada hech qanday kesik qolmaydi.",
+   "kind": "endoscope",
+   "title": "ТАНАДА КЕСИК ҚОЛМАЙДИ",
+   "p": {
+    "stage": "enter",
+    "chips": [
+     "ТАБИИЙ ЙЎЛ ОРҚАЛИ"
+    ]
+   }
+  },
+  {
+   "id": "x2b",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Ekranda ko'rinib turibdi: kattalashgan bez ikki tomondan siydik yo'lini qisib qo'ygan.",
+   "kind": "endoscope",
+   "title": "БЕЗ ЙЎЛНИ ҚИСГАН",
+   "p": {
+    "stage": "narrow",
+    "chips": [
+     "ЙЎЛ ТОРАЙГАН"
+    ],
+    "tone": "red"
+   }
+  },
+  {
+   "id": "x3",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Lazer nuri o'sgan to'qimani bez qobig'i bo'ylab ajratib chiqadi.",
+   "kind": "endoscope",
+   "title": "ЛАЗЕР АЖРАТАДИ",
+   "p": {
+    "stage": "laser"
+   }
+  },
+  {
+   "id": "x4",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Keyin bu to'qima siydik pufagi ichida mayda bo'laklarga bo'linadi va tashqariga so'rib chiqariladi.",
+   "kind": "endoscope",
+   "title": "БЎЛАКЛАНИБ, ЧИҚАРИЛАДИ",
+   "p": {
+    "stage": "morcel"
+   }
+  },
+  {
+   "id": "x4b",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Natijada siydik yo'li keng ochiladi va siydik yana erkin oqadi.",
+   "kind": "endoscope",
+   "title": "ЙЎЛ ОЧИЛДИ",
+   "p": {
+    "stage": "clear",
+    "chips": [
+     "СИЙДИК ЭРКИН ОҚАДИ"
+    ],
+    "tone": "green"
+   }
+  },
+  {
+   "id": "x5",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Xolep juda katta bezlarda ham qo'llanadi: Germaniyada bezi yuz grammdan og'ir bo'lgan bir yuz yigirma bemorda u ochiq operatsiya bilan solishtirilgan.",
+   "kind": "report",
+   "title": "КАТТА БЕЗЛАРДА ҲАМ",
+   "p": {
+    "kicker": "ГЕРМАНИЯ · ҚУРЪА БИЛАН",
+    "head": "БЕЗ 100 Г ДАН КАТТА · 120 БЕМОР",
+    "hi": 0,
+    "rows": [
+     {
+      "label": "ҚОН ҚУЙИЛДИ: ЛАЗЕР",
+      "value": "0 БЕМОР",
+      "tone": "good"
+     },
+     {
+      "label": "ҚОН ҚУЙИЛДИ: ОЧИҚ ОПЕРАЦИЯ",
+      "value": "8 БЕМОР",
+      "tone": "bad"
+     },
+     {
+      "label": "5 ЙИЛДАН КЕЙИН ОҚИМ",
+      "value": "БИР ХИЛ",
+      "tone": "good"
+     }
+    ]
+   },
+   "src": "Kuntz & Lehrich, J Urol 2002; Kuntz va hamk., Eur Urol 2008"
+  },
+  {
+   "id": "x6",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Lazer guruhida birorta bemorga qon quyilmadi, besh yildan keyin esa natijalar ochiq operatsiya bilan bir xil bo'ldi.",
+   "kind": "icons",
+   "title": "НАТИЖА",
+   "p": {
+    "tone": "green",
+    "items": [
+     {
+      "icon": "drop",
+      "at": "0",
+      "label": "ҚОН ҚУЙИШ"
+     },
+     {
+      "icon": "flow",
+      "at": "5 ЙИЛ",
+      "label": "НАТИЖА|БИР ХИЛ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "x8",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Kanadadagi katta tadqiqotda o'n besh yildan ortiq vaqt ichida bajarilgan bir ming ikki yuzdan ortiq Xolep operatsiyasi tahlil qilingan.",
+   "kind": "report",
+   "title": "КАНАДА: 1 216 ОПЕРАЦИЯ",
+   "p": {
+    "kicker": "КАНАДА · 1998–2013",
+    "head": "1 216 ОПЕРАЦИЯ · 14 ЙИЛГАЧА КУЗАТУВ",
+    "hi": 2,
+    "rows": [
+     {
+      "label": "НАЙЧА (ЎРТАЧА)",
+      "value": "1,4 КУН",
+      "tone": "good"
+     },
+     {
+      "label": "ШИФОХОНАДА ЁТИШ",
+      "value": "1,3 КУН",
+      "tone": "good"
+     },
+     {
+      "label": "10 ЙИЛДА ҚАЙТА ОПЕРАЦИЯСИЗ",
+      "value": "95%",
+      "tone": "good"
+     }
+    ]
+   },
+   "src": "Elkoushy, Elshal, Elhilali, J Endourol 2015"
+  },
+  {
+   "id": "x9",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Har yuz bemordan to'qson beshtasi o'n yil o'tib ham qayta operatsiyaga muhtoj bo'lmagan.",
+   "kind": "peopleGrid",
+   "title": "10 ЙИЛ ЎТИБ: 100 ДАН 95 ТАСИ",
+   "p": {
+    "total": 100,
+    "mark": 95,
+    "color": "green"
+   }
+  },
+  {
+   "id": "x11",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Sakkizta ilmiy sinov jamlanganda, lazer elektr halqa bilan kesish usulidan ko'ra qon quyishni olti barobar kam talab qilgan.",
+   "kind": "report",
+   "title": "8 ИЛМИЙ СИНОВ",
+   "p": {
+    "kicker": "8 ИЛМИЙ СИНОВ · 855 БЕМОР",
+    "head": "ЛАЗЕР ВА ЭЛЕКТР ҲАЛҚА",
+    "hi": 0,
+    "rows": [
+     {
+      "label": "ҚОН ҚУЙИШ",
+      "value": "6 БАРОБАР КАМ",
+      "tone": "good"
+     },
+     {
+      "label": "НАЙЧА",
+      "value": "≈ 20 СОАТ ҚИСҚА",
+      "tone": "good"
+     },
+     {
+      "label": "ШИФОХОНАДА ЁТИШ",
+      "value": "≈ 25 СОАТ ҚИСҚА",
+      "tone": "good"
+     }
+    ]
+   },
+   "src": "Li va hamk., PLoS One 2014"
+  },
+  {
+   "id": "x13",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Bemor naycha bilan yigirma soat kam yurgan, shifoxonadan esa bir kundan ko'proq oldin chiqqan.",
+   "kind": "icons",
+   "title": "ТЕЗРОҚ УЙГА",
+   "p": {
+    "items": [
+     {
+      "icon": "catheter",
+      "at": "−20 СОАТ",
+      "label": "НАЙЧА"
+     },
+     {
+      "icon": "home",
+      "at": "−25 СОАТ",
+      "label": "ШИФОХОНАДА|ЁТИШ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "x14",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Bu nozik operatsiya: urolog uni puxta egallashi uchun yigirma beshdan ellikkacha operatsiya bajarishi kerak bo'ladi.",
+   "kind": "icons",
+   "title": "МАҲОРАТ ТАЛАБ ҚИЛАДИ",
+   "p": {
+    "items": [
+     {
+      "icon": "doctor",
+      "at": "25–50",
+      "label": "ОПЕРАЦИЯ|ТАЖРИБАСИ"
+     },
+     {
+      "icon": "laser",
+      "label": "ЗАМОНАВИЙ|ЛАЗЕР УСКУНАСИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c1",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Navoiydagi Yangi Zamon urologiya markazida Xolep va Milepni katta tajribaga ega urologlar bajaradi.",
+   "kind": "clinicTeam",
+   "title": "ЯНГИ ЗАМОН УРОЛОГИЯ МАРКАЗИ",
+   "p": {
+    "items": [
+     "ХОЛЕП ВА МИЛЕП",
+     "ТАЖРИБАЛИ УРОЛОГЛАР"
+    ]
+   }
+  },
+  {
+   "id": "c2",
+   "chapter": "I",
+   "era": "modern",
+   "narration": "Maslahat uchun qo'ng'iroq qiling: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch.",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "НАВОИЙ · МАСЛАҲАТ УЧУН"
+   }
+  },
+  {
+   "id": "m0",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Ikkinchi qism — Milep: xuddi shu lazer operatsiyasi, faqat ancha ingichka asbob bilan.",
+   "kind": "chapter",
+   "p": {
+    "num": "II",
+    "name": "МИЛЕП",
+    "full": "ИНГИЧКА АСБОБ БИЛАН ХОЛЕП",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "m1",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Milep asbobi yetti millimetrdan sal yo'g'on, odatdagisi esa deyarli to'qqiz millimetr.",
+   "kind": "crossSection",
+   "title": "АСБОБ ДИАМЕТРИ",
+   "p": {
+    "mode": "tools"
+   }
+  },
+  {
+   "id": "m2",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Asbob ingichka bo'lgani uchun siydik yo'li kamroq cho'ziladi.",
+   "kind": "crossSection",
+   "title": "КАМРОҚ ЧЎЗИЛАДИ",
+   "p": {
+    "mode": "stretch"
+   }
+  },
+  {
+   "id": "m3",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Maqsad — siydik yo'lini ehtiyot qilish va operatsiyadan keyin siydikni tuta olmaslik holatini kamaytirish.",
+   "kind": "icons",
+   "title": "МАҚСАД",
+   "p": {
+    "items": [
+     {
+      "icon": "shield",
+      "label": "СИЙДИК ЙЎЛИ|ЭҲТИЁТ ҚИЛИНАДИ"
+     },
+     {
+      "icon": "clock",
+      "label": "ТУТА ОЛМАСЛИК|КАМРОҚ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m4",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Isroilda o'tkazilgan qur'a tadqiqotida to'qson nafar bemorning yarmiga Xolep, yarmiga Milep qilindi.",
+   "kind": "report",
+   "title": "ИСРОИЛ: ХОЛЕП ВА МИЛЕП",
+   "p": {
+    "kicker": "ИСРОИЛ · 2026",
+    "head": "90 БЕМОР · ҚУРЪА БИЛАН 45 + 45",
+    "hi": 0,
+    "rows": [
+     {
+      "label": "1 ОЙДА ТУТА ОЛМАСЛИК",
+      "value": "51% → 22%",
+      "tone": "good"
+     },
+     {
+      "label": "ЙЎЛНИ КЕНГАЙТИРИШ",
+      "value": "51% → 15%",
+      "tone": "good"
+     },
+     {
+      "label": "ЮВИШ СУЮҚЛИГИ",
+      "value": "24 → 16 Л",
+      "tone": "good"
+     },
+     {
+      "label": "≈ 2 ЙИЛДАН КЕЙИН",
+      "value": "ФАРҚ СЕЗИЛАРСИЗ",
+      "tone": "muted"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m5",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Bir oy o'tib, siydikni tuta olmaslik Milep guruhida ikki barobardan ko'proq kam uchradi.",
+   "kind": "twoGrids",
+   "title": "1 ОЙДА ТУТА ОЛМАСЛИК: 23 ВА 10",
+   "p": {
+    "left": {
+     "label": "ХОЛЕП",
+     "total": 45,
+     "mark": 23
+    },
+    "right": {
+     "label": "МИЛЕП",
+     "total": 45,
+     "mark": 10
+    }
+   }
+  },
+  {
+   "id": "m6",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Siydik yo'lini kengaytirishga ehtiyoj ham, yuvish suyuqligi ham Milepda ancha kam bo'ldi.",
+   "kind": "icons",
+   "title": "МИЛЕПДА КАМРОҚ",
+   "p": {
+    "tone": "green",
+    "items": [
+     {
+      "icon": "flow",
+      "at": "51% → 15%",
+      "label": "ЙЎЛНИ|КЕНГАЙТИРИШ"
+     },
+     {
+      "icon": "water",
+      "at": "24 → 16 Л",
+      "label": "ЮВИШ|СУЮҚЛИГИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m8",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Ikki yildan keyin esa ikki guruh orasidagi farq sezilarli bo'lmay qoldi: ikkala usul ham samarali.",
+   "kind": "icons",
+   "title": "2 ЙИЛДАН КЕЙИН",
+   "p": {
+    "items": [
+     {
+      "icon": "calendar",
+      "at": "≈ 2 ЙИЛ",
+      "label": "ФАРҚ|СЕЗИЛАРСИЗ"
+     },
+     {
+      "icon": "ok",
+      "label": "ИККАЛАСИ ҲАМ|САМАРАЛИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m9",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Italiyadagi bir necha klinikada Milep qilingan bemorlarning to'qson yetti foizi natijadan mamnun bo'lgan.",
+   "kind": "ring",
+   "title": "ИТАЛИЯ · 65 БЕМОР · МАМНУН",
+   "p": {
+    "value": 96.8,
+    "label": "97%",
+    "labels": [
+     "НАТИЖАДАН МАМНУН",
+     "МАМНУН ЭМАС ≈ 3%"
+    ]
+   },
+   "lottie": "medkit_check.json"
+  },
+  {
+   "id": "m10",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Braziliyada esa Milepdan keyin siydik oqimining tezligi ikki barobardan ko'proq oshgan.",
+   "kind": "bars",
+   "title": "СИЙДИК ОҚИМИ: 9 → 21 МЛ/С",
+   "p": {
+    "bars": [
+     {
+      "label": "ОЛДИН",
+      "v": 9
+     },
+     {
+      "label": "КЕЙИН",
+      "v": 21,
+      "hi": true
+     }
+    ],
+    "max": 25,
+    "unit": "мл/с"
+   }
+  },
+  {
+   "id": "m11",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Bir oydan keyin u yerdagi bemorlarning to'qson to'qqiz foizi siydikni bemalol ushlab turgan.",
+   "kind": "ring",
+   "title": "1 ОЙДАН КЕЙИН · 99% ТУТА ОЛАДИ",
+   "p": {
+    "value": 99,
+    "label": "99%",
+    "labels": [
+     "СИЙДИКНИ ТУТА ОЛАДИ",
+     "ҲАЛИ ҚИЙИН ≈ 1%"
+    ]
+   }
+  },
+  {
+   "id": "m11s",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Shveytsariyada sakson to'rt bemorda Milepdan uch oy o'tib birorta ham siydik yo'li torayishi uchramagan.",
+   "kind": "report",
+   "title": "ШВЕЙЦАРИЯ: 84 БЕМОР",
+   "p": {
+    "kicker": "ШВЕЙЦАРИЯ · 2025",
+    "head": "84 БЕМОР · ИНГИЧКА АСБОБ",
+    "hi": 0,
+    "rows": [
+     {
+      "label": "3 ОЙДА ЙЎЛ ТОРАЙИШИ",
+      "value": "0",
+      "tone": "good"
+     },
+     {
+      "label": "12 ҲАФТАДА ТУТА ОЛАДИ",
+      "value": "95,6–100%",
+      "tone": "good"
+     }
+    ]
+   },
+   "src": "Rein va hamk., World J Urol 2025"
+  },
+  {
+   "id": "m11i",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Hindistonda esa ikki yuz yetmish to'rt bemor solishtirilganda, siydikni tuta olmaslik ikkala usulda deyarli bir xil chiqdi.",
+   "kind": "report",
+   "title": "ҲИНДИСТОН: 137 + 137",
+   "p": {
+    "kicker": "ҲИНДИСТОН · 2026",
+    "head": "ТУТА ОЛМАСЛИК: ХОЛЕП ≈ МИЛЕП",
+    "hi": 0,
+    "rows": [
+     {
+      "label": "НАЙЧА ОЛИНГАЧ",
+      "value": "10,2% ≈ 9,5%",
+      "tone": "muted"
+     },
+     {
+      "label": "6 ОЙДАН КЕЙИН",
+      "value": "1,5% ≈ 0%",
+      "tone": "muted"
+     },
+     {
+      "label": "БЕЗНИ АЖРАТИШ",
+      "value": "38 → 34 ДАҚ",
+      "tone": "good"
+     }
+    ]
+   },
+   "src": "Mathew va hamk., World J Urol 2026"
+  },
+  {
+   "id": "m13",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Demak, Milep istiqbolli usul, lekin uning uzoq yillik natijalari hali o'rganilmoqda.",
+   "kind": "icons",
+   "title": "ИСТИҚБОЛЛИ УСУЛ",
+   "p": {
+    "items": [
+     {
+      "icon": "laser",
+      "label": "ИСТИҚБОЛЛИ|УСУЛ"
+     },
+     {
+      "icon": "lab",
+      "label": "УЗОҚ НАТИЖАЛАР|ЎРГАНИЛМОҚДА"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m12",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Eng muhimi: Milep Navoiyning o'zida, Yangi Zamon urologiya markazida bajariladi.",
+   "kind": "travel",
+   "title": "МИЛЕП — НАВОИЙДА",
+   "p": {
+    "mode": "home",
+    "to": [
+     {
+      "label": "ТОШКЕНТ",
+      "km": "≈ 445 КМ",
+      "x": 1090,
+      "y": 230
+     },
+     {
+      "label": "ФАРҒОНА",
+      "km": "≈ 625 КМ",
+      "x": 1400,
+      "y": 400
+     }
+    ]
+   }
+  },
+  {
+   "id": "m14",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Davolanish o'z shahringizda, yaqinlaringiz yoningizda bo'ladi: vaqt ham, pul ham tejaladi.",
+   "kind": "icons",
+   "title": "ЎЗ ШАҲРИНГИЗДА",
+   "p": {
+    "tone": "green",
+    "items": [
+     {
+      "icon": "home",
+      "label": "ЎЗ|ШАҲРИНГИЗДА"
+     },
+     {
+      "icon": "family",
+      "label": "ЯҚИНЛАРИНГИЗ|ЁНИНГИЗДА"
+     },
+     {
+      "icon": "money",
+      "label": "ВАҚТ ВА ПУЛ|ТЕЖАЛАДИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c3",
+   "chapter": "II",
+   "era": "modern",
+   "narration": "Milep haqida so'ramoqchi bo'lsangiz, qo'ng'iroq qiling: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch.",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "МИЛЕП · НАВОИЙ"
+   }
+  },
+  {
+   "id": "k0",
+   "chapter": "III",
+   "era": "archive",
+   "narration": "Uchinchi qism — operatsiya kimga kerak?",
+   "kind": "chapter",
+   "p": {
+    "num": "III",
+    "name": "КИМГА КЕРАК?",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "k2",
+   "chapter": "III",
+   "era": "archive",
+   "narration": "Dorilar yordam bermasa, siydik tutilib qolsa, pufakda tosh paydo bo'lsa yoki infeksiya qaytalansa, urolog operatsiyani tavsiya qiladi.",
+   "kind": "icons",
+   "title": "ҚАЧОН ОПЕРАЦИЯ КЕРАК?",
+   "p": {
+    "items": [
+     {
+      "icon": "pill",
+      "label": "ДОРИ|ЁРДАМ БЕРМАСА"
+     },
+     {
+      "icon": "ban",
+      "label": "СИЙДИК|ТУТИЛИБ ҚОЛСА"
+     },
+     {
+      "icon": "stone",
+      "label": "ПУФАКДА|ТОШ"
+     },
+     {
+      "icon": "germ",
+      "label": "ИНФЕКЦИЯ|ҚАЙТАЛАНСА"
+     }
+    ]
+   }
+  },
+  {
+   "id": "k3",
+   "chapter": "III",
+   "era": "archive",
+   "narration": "Qaysi usul mos ekanini esa bez hajmi, siydik yo'lining holati va umumiy sog'lig'ingizga qarab urolog tanlaydi.",
+   "kind": "icons",
+   "title": "ҚАЙСИ БИРИ СИЗГА МОС?",
+   "p": {
+    "items": [
+     {
+      "icon": "scan",
+      "label": "БЕЗ ҲАЖМИ"
+     },
+     {
+      "icon": "flow",
+      "label": "СИЙДИК ЙЎЛИ"
+     },
+     {
+      "icon": "heart",
+      "label": "УМУМИЙ|СОҒЛИҚ"
+     }
+    ],
+    "banner": "УРОЛОГ ТАНЛАЙДИ"
+   },
+   "check": true
+  },
+  {
+   "id": "d0",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "To'rtinchi qism — tayyorgarlik va operatsiya kuni.",
+   "kind": "chapter",
+   "p": {
+    "num": "IV",
+    "name": "ОПЕРАЦИЯ КУНИ",
+    "full": "ТАЙЁРГАРЛИК ВА ОПЕРАЦИЯ",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "d1",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Operatsiyadan oldin siydik va qon tahlillari olinadi.",
+   "kind": "icons",
+   "title": "ТАҲЛИЛЛАР",
+   "p": {
+    "items": [
+     {
+      "icon": "urine",
+      "label": "СИЙДИК|ТАҲЛИЛИ"
+     },
+     {
+      "icon": "blood",
+      "label": "ҚОН|ТАҲЛИЛИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d2",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "UZI tekshiruvida bez hajmi, maxsus asbob bilan esa siydik oqimining tezligi o'lchanadi.",
+   "kind": "icons",
+   "title": "ЎЛЧОВЛАР",
+   "p": {
+    "items": [
+     {
+      "icon": "scan",
+      "label": "УЗИ:|БЕЗ ҲАЖМИ"
+     },
+     {
+      "icon": "flow",
+      "label": "СИЙДИК ОҚИМИ|ТЕЗЛИГИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d3",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Qon suyultiruvchi dori ichsangiz, albatta shifokorga ayting.",
+   "kind": "icons",
+   "title": "МУҲИМ",
+   "p": {
+    "items": [
+     {
+      "icon": "pill",
+      "label": "ҚОН СУЮЛТИРУВЧИ|ДОРИ"
+     }
+    ],
+    "banner": "ШИФОКОРГА АЙТИНГ"
+   }
+  },
+  {
+   "id": "d4",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Operatsiya narkoz yoki belga beriladigan og'riqsizlantirish ostida o'tadi: bemor og'riq sezmaydi.",
+   "kind": "surgeryBed",
+   "title": "ОҒРИҚСИЗЛАНТИРИШ ОСТИДА"
+  },
+  {
+   "id": "d5",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Olingan to'qima laboratoriyada tekshiriladi, natija ikki-uch haftada tayyor bo'ladi.",
+   "kind": "icons",
+   "title": "ЛАБОРАТОРИЯДА ТЕКШИРИЛАДИ",
+   "p": {
+    "items": [
+     {
+      "icon": "lab",
+      "label": "ТЎҚИМА|ТЕКШИРИЛАДИ"
+     },
+     {
+      "icon": "calendar",
+      "label": "НАТИЖА|2–3 ҲАФТАДА"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d6",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Operatsiyaning o'zi bez hajmiga qarab qirq besh daqiqadan uch soatgacha davom etadi.",
+   "kind": "icons",
+   "title": "ОПЕРАЦИЯ ВАҚТИ",
+   "p": {
+    "items": [
+     {
+      "icon": "clock",
+      "at": "45 ДАҚ – 3 СОАТ",
+      "label": "БЕЗ ҲАЖМИГА|ҚАРАБ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "v0",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Beshinchi qism — operatsiyadan keyin.",
+   "kind": "chapter",
+   "p": {
+    "num": "V",
+    "name": "ТИКЛАНИШ",
+    "full": "ОПЕРАЦИЯДАН КЕЙИН",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "v1",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Siydik naychasi odatda bir-ikki kunda olinadi, ko'pchilik bir-ikki haftada ishga qaytadi.",
+   "kind": "journey",
+   "title": "ТИКЛАНИШ ЙЎЛИ",
+   "p": {
+    "items": [
+     {
+      "at": "1–2 КУН",
+      "label": "НАЙЧА|ОЛИНАДИ",
+      "icon": "catheter"
+     },
+     {
+      "at": "1–2 ҲАФТА",
+      "label": "ИШГА|ҚАЙТИШ",
+      "icon": "work"
+     },
+     {
+      "at": "6 ҲАФТА",
+      "label": "ВЕЛОСИПЕД|МИНМАНГ",
+      "icon": "walk"
+     },
+     {
+      "at": "3 ОЙ",
+      "label": "НАЗОРАТ|ТЕКШИРУВИ",
+      "icon": "scan"
+     }
+    ],
+    "upto": 2
+   }
+  },
+  {
+   "id": "v2",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Birinchi haftada ko'proq suv iching, kamida ikki hafta og'ir yuk ko'tarmang.",
+   "kind": "icons",
+   "title": "ЭЪТИБОР БЕРИНГ",
+   "p": {
+    "items": [
+     {
+      "icon": "water",
+      "at": "1-ҲАФТА",
+      "label": "КЎПРОҚ|СУВ ИЧИНГ"
+     },
+     {
+      "icon": "noLift",
+      "at": "2 ҲАФТА",
+      "label": "ОҒИР ЮК|КЎТАРМАНГ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "v3",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Olti hafta velosiped yoki mototsikl minmang, nazorat tekshiruvi esa taxminan uch oydan keyin bo'ladi.",
+   "kind": "journey",
+   "title": "ТИКЛАНИШ ЙЎЛИ",
+   "p": {
+    "items": [
+     {
+      "at": "1–2 КУН",
+      "label": "НАЙЧА|ОЛИНАДИ",
+      "icon": "catheter"
+     },
+     {
+      "at": "1–2 ҲАФТА",
+      "label": "ИШГА|ҚАЙТИШ",
+      "icon": "work"
+     },
+     {
+      "at": "6 ҲАФТА",
+      "label": "ВЕЛОСИПЕД|МИНМАНГ",
+      "icon": "walk"
+     },
+     {
+      "at": "3 ОЙ",
+      "label": "НАЗОРАТ|ТЕКШИРУВИ",
+      "icon": "scan"
+     }
+    ],
+    "upto": 4,
+    "from": 2
+   }
+  },
+  {
+   "id": "v4",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Dastlabki haftalarda siyganda achishish, siydikda ozroq qon va tez-tez hojatga chiqish normal holat.",
+   "kind": "icons",
+   "title": "ДАСТЛАБКИ ҲАФТАЛАРДА",
+   "p": {
+    "tone": "green",
+    "items": [
+     {
+      "icon": "fire",
+      "label": "АЧИШИШ"
+     },
+     {
+      "icon": "drop",
+      "label": "ОЗРОҚ ҚОН"
+     },
+     {
+      "icon": "wc",
+      "label": "ТЕЗ-ТЕЗ|ҲОЖАТ"
+     }
+    ],
+    "banner": "БУ — НОРМАЛ ҲОЛАТ"
+   }
+  },
+  {
+   "id": "v5",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Siydikni ushlab turish vaqtincha qiyinlashishi mumkin, maxsus mashqlar bunga yordam beradi.",
+   "kind": "icons",
+   "title": "ВАҚТИНЧА ҲОЛАТ",
+   "p": {
+    "items": [
+     {
+      "icon": "clock",
+      "label": "ОДАТДА 6 ҲАФТА|ИЧИДА ЎТАДИ"
+     },
+     {
+      "icon": "exercise",
+      "label": "МАХСУС|МАШҚЛАР"
+     }
+    ]
+   }
+  },
+  {
+   "id": "v8",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Siydik yo'li torayishi kam uchraydi: taxminan yuz bemordan to'rttasida.",
+   "kind": "icons",
+   "title": "КАМ УЧРАЙДИГАН АСОРАТ",
+   "p": {
+    "tone": "green",
+    "items": [
+     {
+      "icon": "ok",
+      "at": "≈ 4%",
+      "label": "СИЙДИК ЙЎЛИ|ТОРАЙИШИ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "v9",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Harorat o'ttiz sakkiz darajadan oshsa, siydikda quyuq qon bo'laklari bo'lsa, siya olmay qolsangiz yoki og'riq qolmasa, zudlik bilan shifokorga murojaat qiling.",
+   "kind": "icons",
+   "title": "БУ БЕЛГИЛАРДА",
+   "p": {
+    "tone": "red",
+    "items": [
+     {
+      "icon": "thermo",
+      "label": "ҲАРОРАТ|38° ДАН ЮҚОРИ"
+     },
+     {
+      "icon": "drop",
+      "label": "ҚУЮҚ ҚОН|БЎЛАКЛАРИ"
+     },
+     {
+      "icon": "ban",
+      "label": "СИЯ|ОЛМАСЛИК"
+     },
+     {
+      "icon": "bolt",
+      "label": "ОҒРИҚ|ҚОЛМАСА"
+     }
+    ],
+    "banner": "ЗУДЛИК БИЛАН ШИФОКОРГА"
+   }
+  },
+  {
+   "id": "f0",
+   "chapter": "VI",
+   "era": "modern",
+   "narration": "Oltinchi qism — bemorlar eng ko'p beradigan savollar.",
+   "kind": "chapter",
+   "p": {
+    "num": "VI",
+    "name": "САВОЛЛАР",
+    "full": "БЕМОРЛАР ЭНГ КЎП СЎРАЙДИ",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "f1",
+   "chapter": "VI",
+   "era": "modern",
+   "narration": "Jinsiy quvvat saqlanadimi? Ko'pchilikda saqlanadi: uning susayishi yuz bemordan besh nafardan kam holatda uchraydi.",
+   "kind": "askDoctor",
+   "title": "ЖИНСИЙ ҚУВВАТ",
+   "p": {
+    "q": "ЖИНСИЙ ҚУВВАТ|САҚЛАНАДИМИ?",
+    "a": "КЎПЧИЛИКДА САҚЛАНАДИ:|ЗАИФЛАШИШ 5% ДАН КАМ",
+    "tone": "green"
+   }
+  },
+  {
+   "id": "f2",
+   "chapter": "VI",
+   "era": "modern",
+   "narration": "Farzand ko'rishga ta'sir qiladimi? Ko'pchilikda urug' suyuqligi tashqariga chiqmay qoladi, shuning uchun farzand rejalashtirsangiz, buni urolog bilan oldindan gaplashing.",
+   "kind": "askDoctor",
+   "title": "ФАРЗАНД КЎРИШ",
+   "p": {
+    "q": "ФАРЗАНД КЎРИШГА|ТАЪСИР ҚИЛАДИМИ?",
+    "a": "УРУҒ ТАШҚАРИГА ЧИҚМАЙДИ —|ОЛДИНДАН УРОЛОГГА АЙТИНГ"
+   }
+  },
+  {
+   "id": "f3",
+   "chapter": "VI",
+   "era": "modern",
+   "narration": "Bu yuz bemordan taxminan yetmish beshtasida bo'ladi va sog'liq uchun zararsiz.",
+   "kind": "peopleGrid",
+   "title": "100 БЕМОРДАН ≈ 75 ТАСИДА · ЗАРАРСИЗ",
+   "p": {
+    "total": 100,
+    "mark": 75,
+    "color": "gold"
+   }
+  },
+  {
+   "id": "f4",
+   "chapter": "VI",
+   "era": "modern",
+   "narration": "Bez qayta o'sadimi? Juda kam: Kanada tadqiqotida qayta o'sgan to'qima sababli operatsiya yuz bemordan taxminan bittasiga kerak bo'lgan.",
+   "kind": "askDoctor",
+   "title": "ҚАЙТА ЎСАДИМИ?",
+   "p": {
+    "q": "БЕЗ ҚАЙТА|ЎСАДИМИ?",
+    "a": "ЖУДА КАМ:|100 БЕМОРДАН ≈ 1 ТАСИДА",
+    "tone": "green"
+   }
+  },
+  {
+   "id": "f5",
+   "chapter": "VI",
+   "era": "modern",
+   "narration": "Toshkentga yoki vodiyga borishim shartmi? Yo'q: Xolep ham, Milep ham Navoiyning o'zida, Yangi Zamon markazida bajariladi.",
+   "kind": "askDoctor",
+   "title": "ТОШКЕНТГА БОРИШ ШАРТМИ?",
+   "p": {
+    "q": "ТОШКЕНТГА|БОРИШИМ ШАРТМИ?",
+    "a": "ЙЎҚ: ХОЛЕП ВА МИЛЕП|НАВОИЙДА БАЖАРИЛАДИ",
+    "tone": "green"
+   }
+  },
+  {
+   "id": "e0",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Endi o'sha otaxonni davolangandan keyin tasavvur qiling: kechasi tinchroq uxlaydi, ertalab tetik uyg'onadi.",
+   "kind": "patient",
+   "title": "ТУНДА ТИНЧРОҚ УЙҚУ",
+   "p": {
+    "mood": "calm",
+    "time": "06:00"
+   }
+  },
+  {
+   "id": "e1",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Juma namozini xotirjam o'qiydi, to'y-ma'rakalarda ham bemalol o'tiradi.",
+   "kind": "icons",
+   "title": "ҲАЁТ ЎЗ ИЗИГА ҚАЙТАДИ",
+   "p": {
+    "items": [
+     {
+      "icon": "mosque",
+      "label": "ЖУМА НАМОЗИ|ХОТИРЖАМ"
+     },
+     {
+      "icon": "family",
+      "label": "ТЎЙ-МАЪРАКАДА|БЕМАЛОЛ"
+     },
+     {
+      "icon": "walk",
+      "label": "УЗОҚ ЙЎЛ|ҚЎРҚИНЧЛИ ЭМАС"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e2",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Xulosa: ikkala usulda ham tana kesilmaydi; Milepda asbob ingichkaroq, Xolepning esa uzoq yillik natijalari isbotlangan.",
+   "kind": "table",
+   "title": "ХОЛЕП ВА МИЛЕП",
+   "p": {
+    "cols": [
+     "ХОЛЕП",
+     "МИЛЕП"
+    ],
+    "hi": 2,
+    "rows": [
+     {
+      "name": "ТЕРИ КЕСИЛАДИМИ",
+      "cells": [
+       [
+        "йўқ",
+        "good"
+       ],
+       [
+        "йўқ",
+        "good"
+       ]
+      ]
+     },
+     {
+      "name": "АСБОБ",
+      "cells": [
+       [
+        "≈ 9 мм",
+        "mid"
+       ],
+       [
+        "≈ 7 мм",
+        "good"
+       ]
+      ]
+     },
+     {
+      "name": "1 ОЙДА ТУТА ОЛМАСЛИК",
+      "cells": [
+       [
+        "кўпроқ",
+        "mid"
+       ],
+       [
+        "камроқ (1 синов)",
+        "good"
+       ]
+      ]
+     },
+     {
+      "name": "УЗОҚ НАТИЖА",
+      "cells": [
+       [
+        "10+ йил исботланган",
+        "good"
+       ],
+       [
+        "ўрганилмоқда",
+        "muted"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "c4",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Tekshiruv, tahlil, operatsiya va parvarish — hammasi bitta markazda: yotib davolanish uchun barcha sharoit bor.",
+   "kind": "clinicCare",
+   "title": "ҲАММАСИ БИТТА МАРКАЗДА",
+   "p": {
+    "banner": null,
+    "items": [
+     {
+      "icon": "scan",
+      "label": "ТЕКШИРУВ"
+     },
+     {
+      "icon": "lab",
+      "label": "ТАҲЛИЛ"
+     },
+     {
+      "icon": "laser",
+      "label": "ОПЕРАЦИЯ"
+     },
+     {
+      "icon": "bed",
+      "label": "ПАРВАРИШ"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e4",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Shu belgilar sizda ham bo'lsa, ko'p kutmang: urolog tekshirib, aynan sizga mos usulni tanlab beradi.",
+   "kind": "askDoctor",
+   "title": "КЕЧИКТИРМАНГ",
+   "p": {
+    "q": "МЕНГА ҚАЙСИ|УСУЛ МОС?",
+    "a": "ТЕКШИРУВДАН СЎНГ|УРОЛОГ АЙТАДИ"
+   }
+  }
+ ],
+ "reel": {
+  "shots": [
+   "h1",
+   "h4",
+   "h6",
+   "x2",
+   "h7",
+   "m9",
+   "h8",
+   "c1",
+   "c2"
+  ],
+  "endPill": "ХОЛЕП ВА МИЛЕП — НАВОИЙНИНГ ЎЗИДА",
+  "override": {
+   "c1": {
+    "zoom": 0.8
+   },
+   "h8": {
+    "zoom": 0.68,
+    "dx": 55
+   },
+   "h1": {
+    "dy": -100
+   },
+   "h4": {
+    "dy": -100
+   }
+  }
+ }
+}

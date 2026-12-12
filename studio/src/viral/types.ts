@@ -1,0 +1,87 @@
+/**
+ * One viral video spec (JSON-friendly). The same spec renders three ways: reel 9:16, film 16:9 and the covers.
+ * On-screen text: wrap a word in *stars* to highlight it in the template's way (box, marker, glow…).
+ * `say` is the narration for the voice (not shown); `dur` is seconds (filled from the voice takes later;
+ * without it the length is estimated from the text).
+ */
+export type Art = {
+  /** any DocFilm catalogue kind (studio/src/docfilm/CATALOG.md), drawn on its 1600 x 700 stage */
+  kind: string;
+  p?: Record<string, any>;
+  /** zoom inside the panel (default 1) and nudge in stage px */
+  zoom?: number; x?: number; y?: number;
+};
+
+export type Side = { label: string; text?: string; items?: string[]; art?: Art; tone?: "good" | "bad" };
+
+export type Beat = {
+  type:
+    | "hook" // big kinetic question
+    | "point" // numbered item (top list / mistake / sign)
+    | "stat" // a number counts up (+ person grid)
+    | "myth" // claim gets stamped АФСОНА
+    | "fact" // ҲАҚИҚАТ answer
+    | "split" // before / after, two sides
+    | "versus" // two columns + scored rows
+    | "chat" // messenger bubbles
+    | "time" // clock time + what happens
+    | "quiz" // yes / no question card
+    | "result" // quiz score + verdict
+    | "art" // a DocFilm object with a headline
+    | "cta"; // clinic call card
+  dur?: number;
+  say?: string;
+  text?: string;
+  sub?: string;
+  n?: number;
+  icon?: string;
+  art?: Art;
+  /** stat */
+  value?: number; prefix?: string; suffix?: string; grid?: { total: number; mark: number };
+  /** split / versus */
+  left?: Side; right?: Side;
+  rows?: { label: string; l: string; r: string; win?: "l" | "r" }[];
+  /** chat */
+  messages?: { who: "q" | "a"; text: string }[];
+  /** time */
+  time?: string; night?: boolean;
+  /** quiz / result */
+  of?: number; yes?: boolean; score?: number;
+  /** cta */
+  phone?: string; name?: string; address?: string;
+  /** research source for the description; never shown */
+  src?: string;
+};
+
+export type CoverSpec = {
+  /** huge lines; the line at `accent` (default last) gets the template's accent */
+  lines: string[];
+  accent?: number;
+  /** small kicker above / badge on the art */
+  kicker?: string;
+  badge?: string;
+  art?: Art;
+  /** big signature mark: "?" "3" "50%" "VS" … (template decides how it looks) */
+  mark?: string;
+};
+
+export type ViralSpec = {
+  template: string;
+  title: string;
+  /** pill at the top (e.g. channel name); omit for none */
+  brand?: string;
+  fps?: number;
+  beats: Beat[];
+  cover: CoverSpec;
+  /** voice and music files in studio/public (optional) */
+  audio?: string | null;
+  music?: string | null;
+  musicVolume?: number;
+  /** sound effects on animation events (default on; quieter under a voice) and their level */
+  sfx?: boolean;
+  sfxVolume?: number;
+  /** visual effects: shake, rings, bursts, confetti, flashes (default on) */
+  fx?: boolean;
+  /** JSON in studio/public with the spec (used by the CLI) */
+  propsFile?: string;
+};

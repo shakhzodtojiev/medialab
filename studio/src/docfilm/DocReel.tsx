@@ -1,0 +1,180 @@
+/**
+ * DocReel: the Instagram reel (1080 x 1920) cut from a DocFilm. Same objects, backdrop, voice and
+ * score as the film; props from src/films/docfilm.py `reel` (studio/public/jobs/<name>/reel_props.json).
+ * Vertical layout inside Instagram's safe area (top ~200 px and bottom ~420 px are covered by the app's UI):
+ *   y 210-270 clinic pill (no logo coin: Instagram shows the profile picture) | y 300-550 headline
+ *   (≤ 2 lines) | y 620-1390 the object, zoom 1.1 | y 1345-1505 captions.
+ * Captions: Cyrillic, 2-3 words, the spoken word lights up gold (reels are mostly watched without sound).
+ * A clinicCall line becomes the vertical clinic card (logo, name, phone, address from medkit/brand.ts).
+ */
+import { Audio } from "@remotion/media";
+import React from "react";
+import { AbsoluteFill, CalculateMetadataFunction, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { CLINIC } from "../medkit/brand";
+import { OBJECTS, ShotFrame, makeEraAt } from "./DocFilm";
+import { DocProps, EraBackdrop, GoldDefs, Shot, ShotClock, clamp, glowFilter, useShot } from "./kit";
+import { F, headFont } from "./theme";
+
+type Word = { w: string; s: number; e: number };
+type Chunk = { start: number; end: number; words: Word[] };
+type ReelShot = Shot & { captions?: Chunk[]; zoom?: number; dx?: number; dy?: number };
+type Props = Omit<DocProps, "shots"> & { shots?: ReelShot[]; endPill?: string };
+
+export const reelCalculateMetadata: CalculateMetadataFunction<Props> = async ({ props }) => {
+  let data: Props = props;
+  if (props.propsFile && !props.shots) {
+    const res = await fetch(staticFile(props.propsFile));
+    data = { ...props, ...(await res.json()) };
+  }
+  const fps = data.fps ?? 25;
+  return { props: data, fps, width: 1080, height: 1920, durationInFrames: Math.max(1, Math.ceil((data.durationSec ?? 10) * fps)) };
+};
+
+const W = 1080;
+const STAGE_TOP = 620;
+const NO_HEADLINE = new Set(["chapter", "titleTimeline", "laserWrite", "calendar"]);
+
+const GOLD_TEXT: React.CSSProperties = {
+  color: "transparent",
+  backgroundImage: "linear-gradient(180deg, #ffe27a 0%, #ffc94a 45%, #f0a318 100%)",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+};
+
+/** Headline for the vertical frame: up to two lines, words rise one after another. */
+const ReelHeadline: React.FC<{ text: string }> = ({ text }) => {
+  const { frame, fps, m, P } = useShot();
+  const words = text.split(" ");
+  const size = text.length > 30 ? 64 : text.length > 18 ? 74 : 84;
+  const gold = m < 0.5 ? "#ffc94a" : "#b97c00";
+  return (
+    <div style={{ position: "absolute", top: 300, left: 60, right: 60, height: 250, display: "flex", alignItems: "center", justifyContent: "center", filter: glowFilter(m) }}>
+      <div style={{ textAlign: "center", fontFamily: headFont(m), fontWeight: m < 0.5 ? 700 : 900, fontSize: size, lineHeight: 1.1 }}>
+        {words.map((w, i) => {
+          const s = spring({ frame: frame - 2 - i * 2, fps, config: { damping: 16, stiffness: 170 } });
+          return (
+            <span key={i} style={{ display: "inline-block", margin: "0 12px", opacity: clamp(s), translate: `0 ${(1 - clamp(s)) * 24}px`, color: i === words.length - 1 ? gold : P.ink }}>
+              {w}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** Captions: the chunk being spoken, its current word in gold; dark plate keeps them readable on ivory and black. */
+const Captions: React.FC<{ chunks: Chunk[]; shotStart: number }> = ({ chunks, shotStart }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = shotStart + frame / fps;
+  const i = chunks.findIndex((c, j) => t >= c.start - 0.04 && t < (chunks[j + 1]?.start ?? c.end + 0.35) - 0.04);
+  if (i < 0) return null;
+  const c = chunks[i];
+  const pop = spring({ frame: Math.round((t - c.start) * fps) + 1, fps, config: { damping: 14, stiffness: 220 } });
+  return (
+    <div style={{ position: "absolute", top: 1345, left: 60, right: 60, height: 160, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div
+        style={{
+          padding: "14px 30px", borderRadius: 22, background: "rgba(10,8,5,0.72)", border: "2px solid rgba(255,201,74,0.55)",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.45)", scale: String(0.92 + 0.08 * clamp(pop)), opacity: clamp(pop * 1.4),
+          fontFamily: F.head, fontWeight: 900, fontSize: 66, lineHeight: 1.12, textAlign: "center", color: "#ffffff",
+        }}
+      >
+        {c.words.map((w, k) => (
+          <span key={k} style={{ display: "inline-block", margin: "0 10px", ...(t >= w.s && t < (c.words[k + 1]?.s ?? c.end + 0.35) ? GOLD_TEXT : {}) }}>
+            {w.w}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/** Clinic pill, centred at the top of the safe area. */
+const ClinicPill: React.FC = () => (
+  <div style={{ position: "absolute", top: 210, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+    <div style={{ padding: "10px 24px", borderRadius: 999, border: "2px solid #ffc94a", background: "rgba(10,8,5,0.45)", boxShadow: "0 0 18px rgba(255,190,60,0.35)", fontFamily: F.head, fontWeight: 900, fontSize: 30, letterSpacing: 2, color: "#ffc94a" }}>
+    ЯНГИ ЗАМОН · НАВОИЙ
+    </div>
+  </div>
+);
+
+/** Vertical clinic card for the closing clinic* line. */
+const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕП — НАВОИЙНИНГ ЎЗИДА" }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const pop = (d: number) => clamp(spring({ frame: frame - d, fps, config: { damping: 14, stiffness: 150 } }));
+  const float = Math.sin(frame / fps * 1.3) * 6;
+  return (
+    <AbsoluteFill style={{ alignItems: "center", paddingTop: 300, background: "radial-gradient(ellipse 80% 60% at 50% 40%, #2a1e0c 0%, #0b0805 60%, #050302 100%)" }}>
+      <div style={{ width: 330, height: 330, borderRadius: "50%", overflow: "hidden", border: "8px solid #ffc94a", boxShadow: "0 0 60px rgba(255,190,60,0.55)", background: "#fff", scale: String(0.6 + 0.4 * pop(0)), opacity: pop(0), translate: `0 ${float}px` }}>
+        <Img src={staticFile("brand/logo_kirill.png")} style={{ width: "100%", height: "100%" }} />
+      </div>
+      <div style={{ marginTop: 46, fontFamily: F.head, fontWeight: 900, fontSize: 92, lineHeight: 1, color: "#ffffff", opacity: pop(6), translate: `0 ${(1 - pop(6)) * 30}px` }}>ЯНГИ ЗАМОН</div>
+      <div style={{ marginTop: 14, fontFamily: F.head, fontWeight: 800, fontSize: 40, letterSpacing: 3, ...GOLD_TEXT, opacity: pop(9) }}>УРОЛОГИЯ ТИББИЁТ МАРКАЗИ</div>
+      <div style={{ marginTop: 44, padding: "12px 30px", borderRadius: 999, border: "3px solid #ffc94a", fontFamily: F.head, fontWeight: 900, fontSize: 36, color: "#ffc94a", opacity: pop(14), textAlign: "center", maxWidth: 940 }}>
+        {pill}
+      </div>
+      <div style={{ marginTop: 40, display: "flex", alignItems: "center", gap: 20, padding: "22px 44px", borderRadius: 24, background: "linear-gradient(100deg, #f0ad1f, #ffd35c 50%, #e09a12)", boxShadow: "0 0 44px rgba(255,190,60,0.6)", fontFamily: F.head, fontWeight: 900, fontSize: 76, color: "#15110a", scale: String(0.85 + 0.15 * pop(18)), opacity: pop(18) }}>
+        <svg width={44} height={70} viewBox="0 0 40 62">
+          <rect x={3} y={3} width={34} height={56} rx={7} fill="none" stroke="#15110a" strokeWidth={5} />
+          <circle cx={20} cy={50} r={3.5} fill="#15110a" />
+        </svg>
+        {CLINIC.phone}
+      </div>
+      <div style={{ marginTop: 34, fontFamily: F.head, fontWeight: 700, fontSize: 34, lineHeight: 1.35, color: "#f3ead8", textAlign: "center", opacity: pop(24) }}>
+        {CLINIC.address.map((l) => (
+          <div key={l}>{l}</div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], timeline = [], audio, endPill }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const trans = Math.round(0.3 * fps);
+  const eraAt = React.useMemo(() => makeEraAt(shots, fps, trans), [shots, fps, trans]);
+  const m = eraAt(frame);
+  const endAt = shots.find((s) => s.kind === "clinicCall")?.start ?? 1e9;
+  return (
+    <AbsoluteFill style={{ background: "#060403" }}>
+      <GoldDefs />
+      <EraBackdrop m={m} />
+      {shots.map((s, i) => {
+        const from = Math.round(s.start * fps);
+        const durFrames = Math.max(1, Math.round(s.end * fps) - from);
+        const last = i === shots.length - 1;
+        const clinic = s.kind === "clinicCall";
+        const Obj = OBJECTS[s.kind];
+        if (!Obj && !clinic) throw new Error(`DocReel: no object '${s.kind}' (shot ${s.id})`);
+        const zoom = s.zoom ?? (s.kind === "travel" ? 0.78 : 1.1);
+        return (
+          <Sequence key={s.id} name={`${s.id}. ${s.kind}`} from={from} durationInFrames={durFrames + (last ? 0 : trans)}>
+            <ShotClock.Provider value={{ durFrames, from, eraAt, timeline }}>
+              <ShotFrame durFrames={durFrames} trans={trans} first={i === 0} last={last} seed={String(s.id)}>
+                {clinic ? (
+                  <ReelEnd pill={endPill} />
+                ) : (
+                  <>
+                    {s.title && !NO_HEADLINE.has(s.kind) ? <ReelHeadline text={s.title} /> : null}
+                    <div style={{ position: "absolute", left: W / 2 - (800 + (s.dx ?? 0)) * zoom, top: (NO_HEADLINE.has(s.kind) ? STAGE_TOP - 200 : STAGE_TOP) + (s.dy ?? 0), width: 1600, height: 700, scale: String(zoom), transformOrigin: "0 0", filter: glowFilter(m) }}>
+                      <Obj p={s.p ?? {}} />
+                    </div>
+                  </>
+                )}
+              </ShotFrame>
+              {s.captions?.length ? <Captions chunks={s.captions} shotStart={s.start} /> : null}
+            </ShotClock.Provider>
+          </Sequence>
+        );
+      })}
+      <Sequence from={0} durationInFrames={Math.max(1, Math.round(endAt * fps))}>
+        <ClinicPill />
+      </Sequence>
+      {audio ? <Audio src={staticFile(audio)} /> : null}
+    </AbsoluteFill>
+  );
+};

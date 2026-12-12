@@ -1,0 +1,210 @@
+/**
+ * Sound + visual effects, placed on the exact animation events of every beat (timing.ts).
+ * Sounds: studio/public/sfx/viral/<template>/<role>.wav (made by `uv run python -m src.audio.viral_sfx`),
+ * each template has its own sound character for the same roles. Visual effects (shake, shockwave ring,
+ * particle burst, confetti, flash, red alarm flash, glitch slices, light streak, zoom pulse) are chosen per
+ * template and role, so a stamp shakes the paper, a VS hit flashes, a correct answer throws confetti.
+ */
+import { Audio } from "@remotion/media";
+import React from "react";
+import { AbsoluteFill, Sequence, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { parseWords } from "./parts";
+import type { Style } from "./styles";
+import { T, layout, words } from "./timing";
+import type { ViralSpec } from "./types";
+
+export type Role =
+  | "intro" | "cut" | "hi" | "num" | "count" | "land" | "stamp" | "good" | "bad" | "msg" | "typing" | "tick"
+  | "split" | "vs" | "row" | "result" | "phone" | "sparkle" | "night";
+export type Fx = "shake" | "ring" | "burst" | "confetti" | "flash" | "redflash" | "glitch" | "streak" | "pulse";
+export type Cue = { f: number; role: Role; vol: number; fx: Fx[] };
+
+const VOL: Record<Role, number> = {
+  intro: 0.9, cut: 0.45, hi: 0.45, num: 0.9, count: 0.22, land: 0.9, stamp: 1, good: 0.7, bad: 0.6, msg: 0.6,
+  typing: 0.22, tick: 0.3, split: 0.7, vs: 1, row: 0.6, result: 0.9, phone: 0.5, sparkle: 0.35, night: 0.5,
+};
+
+/** default visual effect per role, then per-template overrides */
+const FX: Partial<Record<Role, Fx[]>> = {
+  intro: ["flash", "shake"], num: ["shake", "ring"], land: ["shake", "ring"], stamp: ["shake", "ring"], good: ["burst"],
+  vs: ["flash", "shake", "ring"], row: ["pulse"], result: ["confetti"], hi: ["pulse"], bad: ["redflash"], split: ["streak"],
+};
+const FX_TPL: Record<string, Partial<Record<Role, Fx[]>>> = {
+  savol: { hi: ["pulse"], intro: ["flash", "shake", "ring"] },
+  top3: { intro: ["streak", "ring"], num: ["shake", "ring", "streak"], hi: ["pulse"] },
+  afsona: { hi: [], intro: ["shake"] },
+  raqam: { intro: ["glitch", "shake"], cut: ["glitch"], hi: ["glitch"], land: ["glitch", "shake", "flash"], good: [] },
+  oldinKeyin: { intro: ["streak"], good: ["burst"] },
+  chat: { hi: [], msg: ["pulse"], intro: [] },
+  kun: { intro: ["streak"], hi: [] },
+  xato: { intro: ["redflash", "shake"], num: ["shake", "redflash", "ring"], hi: ["pulse"], cut: ["shake"] },
+  versus: { intro: ["flash", "shake", "ring"], cut: ["flash"], hi: ["pulse"] },
+  test: { good: ["confetti"], intro: ["confetti"] },
+};
+
+export function cuesFor(spec: ViralSpec, st: Style, fps: number): Cue[] {
+  const out: Cue[] = [];
+  const fxOf = (r: Role) => FX_TPL[st.id]?.[r] ?? FX[r] ?? [];
+  const add = (f: number, role: Role, vol = 1) => out.push({ f: Math.max(0, Math.round(f)), role, vol: VOL[role] * vol, fx: fxOf(role) });
+  const beats = layout(spec, fps);
+  let wasNight = false;
+  beats.forEach(({ b, from, dur }, i) => {
+    const at = (k: number) => from + k * dur;
+    if (i === 0) add(0, "intro");
+    else add(from - 3, "cut");
+    // highlighted words land (max 3 per beat, 5 frames apart)
+    const text = b.type === "chat" ? "" : b.text ?? "";
+    if (text) {
+      const w = words(b, dur, st.anim === "type");
+      let last = -99, n = 0;
+      parseWords(text).forEach((wd, j) => {
+        const f = from + w.at + j * w.per + 3;
+        if (wd.hi && f - last >= 5 && n < 3) { add(f, "hi"); last = f; n++; }
+      });
+    }
+    switch (b.type) {
+      case "hook": if (b.art) add(at(0.1), "sparkle"); break;
+      case "point":
+        if (b.n != null) { add(from + 1, "num"); if (st.id === "xato") add(at(0.05), "bad", 0.7); }
+        else if (b.icon) add(from + 6, "sparkle");
+        break;
+      case "stat":
+        for (let f = at(T.statCount[0]); f < at(T.statCount[1]); f += 3) add(f, "count");
+        add(at(T.statCount[1]), "land");
+        break;
+      case "myth": add(at(T.mythStamp) + 3, "stamp"); break;
+      case "fact": add(from + T.factTick, "good"); break;
+      case "split": add(at(T.splitDivider[0]), "split"); add(at(T.splitArrow), "good"); break;
+      case "versus": add(from + T.vsBadge, "vs"); (b.rows ?? []).forEach((_, j, a) => add(at(T.rowAt(j, a.length)), "row")); break;
+      case "chat": (b.messages ?? []).forEach((m, j, a) => {
+        const k = T.msgAt(j, a.length);
+        if (m.who === "a") for (let f = at(k - T.typing); f < at(k) - 2; f += 4) add(f, "typing");
+        add(at(k), "msg");
+      }); break;
+      case "time":
+        (b.time ?? "").split("").forEach((c, j) => { if (c !== ":") add(from + j * 3 + 4, "tick"); });
+        if (b.night && !wasNight) add(from, "night");
+        break;
+      case "quiz": for (let f = at(T.quizTimer[0]); f < at(T.quizTimer[1]); f += fps) add(f, "tick"); break;
+      case "result": add(at(T.resultNeedle[0]), "sparkle"); add(at(T.resultPill), "result"); break;
+      case "art": add(at(0.05), "sparkle"); break;
+      case "cta": add(at(T.ctaPhone), "phone"); break;
+    }
+    wasNight = !!b.night;
+  });
+  return out.sort((a, b) => a.f - b.f);
+}
+
+/* ------------------------------------------------------------------ sound */
+
+export const SfxTrack: React.FC<{ cues: Cue[]; tpl: string; volume: number }> = ({ cues, tpl, volume }) => (
+  <>
+    {cues.map((c, i) => (
+      <Sequence key={i} from={c.f} layout="none" name={`sfx ${c.role}`}>
+        <Audio src={staticFile(`sfx/viral/${tpl}/${c.role}.wav`)} volume={Math.min(1, c.vol * volume)} />
+      </Sequence>
+    ))}
+  </>
+);
+
+/* ------------------------------------------------------------------ camera: shake + zoom pulse */
+
+export const Camera: React.FC<{ cues: Cue[]; children: React.ReactNode }> = ({ cues, children }) => {
+  const f = useCurrentFrame();
+  let x = 0, y = 0, r = 0, s = 1;
+  for (const c of cues) {
+    const d = f - c.f;
+    if (d < 0 || d > 16) continue;
+    if (c.fx.includes("shake")) {
+      const a = 26 * Math.exp(-d / 3.5) * Math.min(1, c.vol + 0.2);
+      x += a * Math.sin(d * 2.9 + c.f);
+      y += a * 0.7 * Math.cos(d * 3.7 + c.f);
+      r += a * 0.03 * Math.sin(d * 2.1);
+    }
+    if (c.fx.includes("pulse")) s += 0.022 * Math.exp(-d / 3);
+  }
+  return <AbsoluteFill style={{ transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})` }}>{children}</AbsoluteFill>;
+};
+
+/* ------------------------------------------------------------------ overlays */
+
+const Ring: React.FC<{ d: number; color: string }> = ({ d, color }) => {
+  const { width, height } = useVideoConfig();
+  const R = Math.max(width, height) * 0.75 * (1 - Math.exp(-d / 6));
+  return <div style={{ position: "absolute", left: width / 2 - R, top: height / 2 - R, width: R * 2, height: R * 2, borderRadius: "50%", border: `${Math.max(2, 26 - d * 1.4)}px solid ${color}`, opacity: Math.max(0, 0.8 - d / 18), boxShadow: `0 0 40px ${color}` }} />;
+};
+
+const Burst: React.FC<{ d: number; seed: string; colors: string[] }> = ({ d, seed, colors }) => {
+  const { width, height } = useVideoConfig();
+  return (
+    <>
+      {Array.from({ length: 22 }, (_, i) => {
+        const a = (i / 22) * Math.PI * 2 + random(`${seed}a${i}`) * 0.4;
+        const v = 24 + random(`${seed}v${i}`) * 26;
+        const px = width / 2 + Math.cos(a) * v * d * (1 - d / 60);
+        const py = height / 2 + Math.sin(a) * v * d * (1 - d / 60) + 0.6 * d * d;
+        const sz = 10 + random(`${seed}s${i}`) * 16;
+        return <div key={i} style={{ position: "absolute", left: px - sz / 2, top: py - sz / 2, width: sz, height: sz, borderRadius: i % 3 ? "50%" : 3, background: colors[i % colors.length], opacity: Math.max(0, 1 - d / 24), boxShadow: `0 0 12px ${colors[i % colors.length]}` }} />;
+      })}
+    </>
+  );
+};
+
+const Confetti: React.FC<{ d: number; seed: string; colors: string[] }> = ({ d, seed, colors }) => {
+  const { width, height } = useVideoConfig();
+  return (
+    <>
+      {Array.from({ length: 90 }, (_, i) => {
+        const x0 = random(`${seed}x${i}`) * width;
+        const vy = 14 + random(`${seed}y${i}`) * 18;
+        const sway = Math.sin(d / 5 + i) * 40;
+        const py = -40 + vy * d + (random(`${seed}o${i}`) - 0.5) * 200;
+        return <div key={i} style={{ position: "absolute", left: x0 + sway, top: py, width: 30, height: 16, borderRadius: 3, background: colors[i % colors.length], transform: `rotate(${d * (8 + i % 7) + i * 30}deg) scaleX(${Math.cos(d / 3 + i)})`, opacity: d > 50 ? Math.max(0, 1 - (d - 50) / 10) : 1 }} />;
+      })}
+    </>
+  );
+};
+
+const Glitch: React.FC<{ d: number; seed: string }> = ({ d, seed }) => {
+  const { width, height } = useVideoConfig();
+  if (d > 7) return null;
+  return (
+    <>
+      {Array.from({ length: 6 }, (_, i) => {
+        const y = random(`${seed}${d}y${i}`) * height, h = 8 + random(`${seed}${d}h${i}`) * 60;
+        return <div key={i} style={{ position: "absolute", left: (random(`${seed}${d}x${i}`) - 0.5) * 80, top: y, width, height: h, background: i % 2 ? "rgba(0,240,255,0.35)" : "rgba(255,0,76,0.35)", mixBlendMode: "screen" }} />;
+      })}
+    </>
+  );
+};
+
+const Streak: React.FC<{ d: number; color: string }> = ({ d, color }) => {
+  const { width, height } = useVideoConfig();
+  const p = d / 14;
+  if (p > 1) return null;
+  return <div style={{ position: "absolute", left: -width * 0.6 + p * width * 2.2, top: -height * 0.2, width: width * 0.25, height: height * 1.4, transform: "rotate(18deg)", background: `linear-gradient(90deg, transparent, ${color}66, #ffffff99, ${color}66, transparent)`, filter: "blur(6px)", mixBlendMode: "screen" }} />;
+};
+
+export const FxOverlay: React.FC<{ cues: Cue[]; st: Style }> = ({ cues, st }) => {
+  const f = useCurrentFrame();
+  const colors = [st.accent, st.accent2, "#ffffff", st.good];
+  const live = cues.filter((c) => f >= c.f && f - c.f < 70 && c.fx.length);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+      {live.map((c, i) => {
+        const d = f - c.f, k = `${c.f}${c.role}${i}`;
+        return (
+          <React.Fragment key={k}>
+            {c.fx.includes("ring") && d < 20 ? <Ring d={d} color={st.accent} /> : null}
+            {c.fx.includes("burst") && d < 26 ? <Burst d={d} seed={k} colors={colors} /> : null}
+            {c.fx.includes("confetti") ? <Confetti d={d} seed={k} colors={["#fde047", "#22d3ee", "#f472b6", "#ffffff", "#22c55e"]} /> : null}
+            {c.fx.includes("glitch") ? <Glitch d={d} seed={k} /> : null}
+            {c.fx.includes("streak") ? <Streak d={d} color={st.accent} /> : null}
+            {c.fx.includes("flash") && d < 7 ? <AbsoluteFill style={{ background: "#ffffff", opacity: 0.35 * (1 - d / 7) }} /> : null}
+            {c.fx.includes("redflash") && d < 12 ? <AbsoluteFill style={{ boxShadow: `inset 0 0 ${220 - d * 8}px ${st.id === "xato" ? "#ff1f1f" : st.bad}`, background: "rgba(255,30,30,0.10)", opacity: 1 - d / 12 }} /> : null}
+          </React.Fragment>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Medialab command line: ./medialab <command> [options]   (help: ./medialab -h)
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -x "$DIR/.venv/bin/python" ]; then
+    PYTHON="$DIR/.venv/bin/python"
+else
+    PYTHON="python3"
+fi
+export PYTHONPATH="$DIR${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PYTHON" -m src.cli "$@"

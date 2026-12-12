@@ -1,0 +1,66 @@
+# Virtual environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Mac files
+.DS_Store
+
+# Temporary outputs
+*.tmp
+demucs_temp/
+
+# Model weights & large data
+pretrained_models/
+CosyVoice/
+navoiy-tts/
+*.pt
+*.onnx
+*.safetensors
+data/output/*.mp4
+data/output/*.jpg
+data/output/thumbnails/
+data/input/*.MP4
+data/input/*.mp4
+data/input/*.webp
+data/input/*.jpg
+data/input/*.jpeg
+data/audio/
+data/subtitle_cards/
+data/jobs/*
+!data/jobs/*/
+data/jobs/*/*
+!data/jobs/*/storyboard.json
+data/test_*.wav
+data/cache/
+
+# Remotion Studio build/deps
+studio/node_modules/
+studio/out/
+studio/public/jobs/*/audio.*
+studio/public/jobs/*/footage.*
+# Public repo: never commit narration/voice audio or media of any job (audio_clinic.m4a etc.),
+# nor brand photos taken from the channel (the logo is not used by the templates).
+studio/public/jobs/*/*.m4a
+studio/public/jobs/*/*.wav
+studio/public/jobs/*/*.mp3
+studio/public/jobs/*/*.aac
+studio/public/jobs/*/*.mp4
+studio/public/jobs/*/*.mov
+studio/public/brand/
+studio/.remotion/
+.remotion/
+medialab.egg-info/
+
+# Secrets (API keys)
+.env
+.env.*
+
+# Archived renders (large media)
+data/archive/
+
+# Viral template sound packs: generated, rebuild with `uv run python -m src.animation.viral_sfx`
+studio/public/sfx/viral/
+studio/public/jobs/_stage/

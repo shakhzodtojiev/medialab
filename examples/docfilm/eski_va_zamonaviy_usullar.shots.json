@@ -1,0 +1,1216 @@
+{
+ "name": "eski_va_zamonaviy",
+ "title": "Простата аденомаси — эски ва замонавий даволаш усуллари",
+ "ytTitle": "Kechayu kunduz hojatga borasizmi? Prostata adenomasi: eski va zamonaviy davolash usullari",
+ "description": "Kechasi ham, kunduzi ham tez-tez hojatga borasizmi? Tahoratingiz tez buziladimi? Bu belgilar ko'pincha prostata bezi kattalashganidan (prostata adenomasi) dalolat beradi.\n\nBu videoda kasallik inson hayotini qanday o'zgartirishini, davolanmasa nima bo'lishini va bir asr ichida davolash usullari qanday o'zgarganini ko'rasiz: ochiq operatsiya, TUR, Xolep (HoLEP) va Milep (MiLEP). Har bir raqam ilmiy tadqiqotlardan olingan, manbalar pastda.",
+ "tags": [
+  "prostata adenomasi",
+  "prostata",
+  "prostata bezi",
+  "prostata kattalashishi",
+  "tez-tez siyish",
+  "kechasi hojatga turish",
+  "HoLEP",
+  "Xolep",
+  "MiLEP",
+  "Milep",
+  "lazer operatsiya",
+  "TUR",
+  "ochiq operatsiya",
+  "urolog",
+  "urologiya",
+  "Navoiy",
+  "Yangi Zamon",
+  "простата аденомаси",
+  "простата",
+  "аденома простаты",
+  "HoLEP Uzbekistan"
+ ],
+ "fps": 25,
+ "cover": {
+  "lines": [
+   "КЕЧАЮ КУНДУЗ",
+   "ҲОЖАТГА",
+   "БОРАСИЗМИ?"
+  ],
+  "answer": "ОПЕРАЦИЯДАН — ЛАЗЕРГАЧА",
+  "tag": "ЭСКИ ВА ЗАМОНАВИЙ УСУЛЛАР",
+  "art": {
+   "kind": "patient",
+   "p": {
+    "time": "03:00"
+   },
+   "k": 0.3,
+   "scale": 1.2,
+   "x": -10,
+   "y": -15,
+   "popOut": {
+    "scale": 1.5,
+    "x": 0,
+    "y": -70
+   }
+  }
+ },
+ "listen": [
+  "k15",
+  "24",
+  "40"
+ ],
+ "chapters": [
+  {
+   "id": "hook",
+   "label": "",
+   "yt": "Sizda ham shundaymi?"
+  },
+  {
+   "id": "prolog",
+   "label": "",
+   "yt": "Kirish"
+  },
+  {
+   "id": "K",
+   "label": "КАСАЛЛИК",
+   "yt": "Kasallik hayotni qanday o'zgartiradi"
+  },
+  {
+   "id": "I",
+   "label": "I · ОЧИҚ ОПЕРАЦИЯ",
+   "yt": "I · Ochiq operatsiya"
+  },
+  {
+   "id": "II",
+   "label": "II · ТУР",
+   "yt": "II · TUR"
+  },
+  {
+   "id": "III",
+   "label": "III · ХОЛЕП",
+   "yt": "III · Xolep (HoLEP)"
+  },
+  {
+   "id": "IV",
+   "label": "IV · МИЛЕП",
+   "yt": "IV · Milep (MiLEP)"
+  },
+  {
+   "id": "epilog",
+   "label": "",
+   "yt": "Xulosa"
+  }
+ ],
+ "timeline": [
+  {
+   "year": "1900",
+   "label": "ОЧИҚ ОПЕРАЦИЯ"
+  },
+  {
+   "year": "1926",
+   "label": "ТУР"
+  },
+  {
+   "year": "1998",
+   "label": "ХОЛЕП"
+  },
+  {
+   "year": "2020-йиллар",
+   "label": "МИЛЕП"
+  }
+ ],
+ "shots": [
+  {
+   "id": "h1",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Kechasi ikki-uch marta, kunduzi esa har bir-ikki soatda hojatga borasizmi?",
+   "kind": "dayNight",
+   "title": "КЕЧАЮ КУНДУЗ ҲОЖАТГА БОРАСИЗМИ?",
+   "check": true
+  },
+  {
+   "id": "h2",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Tahoratingiz tez buziladimi, namozda ham xotirjam bo'lolmaysizmi?",
+   "kind": "tahorat",
+   "title": "ТАҲОРАТИНГИЗ ТЕЗ БУЗИЛАДИМИ?",
+   "check": true
+  },
+  {
+   "id": "h3",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Juma namozida safdan chiqib ketishga majbur bo'lasizmi?",
+   "kind": "mosque",
+   "title": "ЖУМАДА САФДАН ЧИҚИБ КЕТАСИЗМИ?",
+   "check": true
+  },
+  {
+   "id": "h4",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Unda siz yolg'iz emassiz: ellik-oltmish yoshli erkaklarning yarmida prostata bezi kattalashgan bo'ladi.",
+   "kind": "halfMen",
+   "title": "51–60 ЁШ: ҲАР ИККИ ЭРКАКДАН БИРИ",
+   "p": {
+    "n": 10
+   },
+   "src": "Berry ва ҳамк., J Urol 1984"
+  },
+  {
+   "id": "h5",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Bu kasallik o'z-o'zidan o'tmaydi: davolash qancha kechiksa, shuncha qiyinlashadi.",
+   "kind": "delay",
+   "title": "КЕЧИКСА — ҚИЙИНЛАШАДИ",
+   "check": true
+  },
+  {
+   "id": 1,
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Bir asr oldin prostata operatsiyasi og'ir va xavfli jarrohlik edi.",
+   "kind": "calendar",
+   "p": {
+    "year": "1900"
+   }
+  },
+  {
+   "id": 2,
+   "chapter": "prolog",
+   "era": "burn",
+   "narration": "Bugun esa kattalashgan bez tanani kesmasdan, lazer bilan olib tashlanadi.",
+   "kind": "calendar",
+   "p": {
+    "year": "1900",
+    "to": "2026",
+    "laser": true
+   }
+  },
+  {
+   "id": "k0",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Bu videoda avval kasallikning o'zini, keyin eski va zamonaviy davolash usullarini ko'rib chiqamiz.",
+   "kind": "chapter",
+   "p": {
+    "name": "КАСАЛЛИК",
+    "full": "ҲАЁТНИ ҚАНДАЙ ЎЗГАРТИРАДИ",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "k2",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Yosh o'tgan sari bez kattalashib, siydik yo'lini siqib qo'yadi.",
+   "kind": "squeeze",
+   "title": "БЕЗ СИЙДИК ЙЎЛИНИ СИҚАДИ"
+  },
+  {
+   "id": "k4",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Oqibatda kunduzi har bir-ikki soatda hojatxonaga borishga to'g'ri keladi.",
+   "kind": "dayFreq",
+   "title": "ҲАР 1–2 СОАТДА",
+   "p": {
+    "trips": [
+     7.5,
+     9,
+     10.5,
+     12,
+     13.5,
+     15,
+     16.5,
+     18,
+     19.5
+    ]
+   },
+   "src": "EAU, эркаклар LUTS қўлланмаси"
+  },
+  {
+   "id": "k5",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Siydik birdan qistaydi, ushlab turish qiyin, ba'zan kishi hojatxonaga yetib ulgurmaydi.",
+   "kind": "urgency",
+   "title": "БИРДАН ҚИСТАЙДИ",
+   "src": "EAU, эркаклар LUTS қўлланмаси"
+  },
+  {
+   "id": "k6",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Kechasi esa ikki-uch marta uyg'onishga to'g'ri keladi: uyqu bo'linadi, ertalab kishi charchab turadi.",
+   "kind": "nightWake",
+   "title": "ТУНДА 2–3 МАРТА",
+   "p": {
+    "wakes": [
+     0.5,
+     2.6,
+     4.4
+    ]
+   },
+   "lottie": "medkit_moon_night.json",
+   "lottiePos": "left",
+   "check": true
+  },
+  {
+   "id": "k7",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Siydik oqimi sustlashadi, oxirida esa tomchilab qoladi.",
+   "kind": "dribble",
+   "title": "ОҚИМ СУСТ, ОХИРИДА ТОМЧИЛАЙДИ"
+  },
+  {
+   "id": "k9",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Musulmon kishi uchun bu ayniqsa og'ir: tomchilagan siydik tahoratni buzadi, qayta-qayta tahorat olishga to'g'ri keladi.",
+   "kind": "reWudu",
+   "title": "ҚАЙТА-ҚАЙТА ТАҲОРАТ",
+   "check": true
+  },
+  {
+   "id": "k11",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "To'y, ma'raka yoki mehmondorchilikda uzoq o'tirolmay, tez-tez o'rnidan turadi.",
+   "kind": "gathering",
+   "title": "ТЎЙ ВА МАЪРАКАДА"
+  },
+  {
+   "id": "k12",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Qayerga bormasin, avval hojatxona qayerda ekanini o'ylaydi.",
+   "kind": "whereWc",
+   "title": "АВВАЛ — ҲОЖАТХОНА ҚАЕРДА?"
+  },
+  {
+   "id": "k13",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Shu sababli uzoq yo'lga chiqishdan, avtobusda yurishdan qochadi.",
+   "kind": "road",
+   "title": "УЗОҚ ЙЎЛДАН ҚОЧАДИ"
+  },
+  {
+   "id": "k14",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Bu belgilardan birortasi sizga tanishmi? Bu uyaladigan narsa emas, bu davolanadigan kasallik.",
+   "kind": "checklist",
+   "title": "ЎЗИНГИЗНИ ТАНИДИНГИЗМИ?",
+   "p": {
+    "items": [
+     "ТУНДА ТУРИШ",
+     "ТЕЗ-ТЕЗ ҲОЖАТ",
+     "БИРДАН ҚИСТАШ",
+     "СУСТ ОҚИМ",
+     "ТОМЧИЛАШ",
+     "ТАҲОРАТ БУЗИЛИШИ"
+    ]
+   }
+  },
+  {
+   "id": "k15",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Davolanmasa, bez o'sishda davom etadi: o'n yilda qariyb o'n yetti foizga kattalashadi.",
+   "kind": "growth",
+   "title": "ДАВОЛАНМАСА — БЕЗ ЎСАДИ",
+   "p": {
+    "years": 10,
+    "rate": 1.6
+   },
+   "src": "Rhodes ва ҳамк., J Urol 1999 · 631 эркак"
+  },
+  {
+   "id": "k16",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Eng xavflisi — siydik butunlay tutilib qolishi; bunda shoshilinch ravishda siydik naychasi qo'yiladi.",
+   "kind": "retention",
+   "title": "СИЙДИК ТУТИЛИБ ҚОЛИШИ",
+   "lottie": "medkit_alert.json"
+  },
+  {
+   "id": "k17",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Yetmish yoshda, belgilar kuchli bo'lsa, bu xavf yengil belgilarga qaraganda qariyb to'rt barobar yuqori.",
+   "kind": "bars",
+   "title": "ХАВФ ≈ 4 БАРОБАР",
+   "p": {
+    "bars": [
+     {
+      "label": "ЕНГИЛ БЕЛГИЛАР",
+      "v": 9.3
+     },
+     {
+      "label": "КУЧЛИ БЕЛГИЛАР",
+      "v": 34.7,
+      "hi": true
+     }
+    ],
+    "max": 40,
+    "unit": "",
+    "note": "70–79 ёш · ҳар 1000 кишига, ҳар йили",
+    "hiColor": "red"
+   },
+   "src": "Jacobsen ва ҳамк., J Urol 1997 · 2 115 эркак"
+  },
+  {
+   "id": "k18",
+   "chapter": "K",
+   "era": "modern",
+   "narration": "Yillar o'tib siydik pufagi zaiflashadi, tosh va infeksiya paydo bo'ladi, buyraklar ham zarar ko'radi.",
+   "kind": "stairs",
+   "title": "ЙИЛЛАР ЎТИБ",
+   "p": {
+    "steps": [
+     "ПУФАК ЗАИФЛАШАДИ",
+     "ТОШ",
+     "ИНФЕКЦИЯ",
+     "БУЙРАК"
+    ]
+   },
+   "src": "MTOPS, N Engl J Med 2003; EAU"
+  },
+  {
+   "id": "c1",
+   "chapter": "K",
+   "era": "modern",
+   "kind": "clinicTeam",
+   "title": "ЯНГИ ЗАМОН УРОЛОГИЯ МАРКАЗИ",
+   "p": {
+    "items": [
+     "ТАЖРИБАЛИ УРОЛОГЛАР",
+     "ТЎҒРИ ТАШХИС ВА ДАВО"
+    ]
+   },
+   "narration": "Buning oldini olsa bo'ladi: Navoiydagi Yangi Zamon urologiya markazining tajribali urologlari sizni tekshirib, to'g'ri davoni tanlab beradi."
+  },
+  {
+   "id": "c2",
+   "chapter": "K",
+   "era": "modern",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "НАВОИЙ · КОНСУЛЬТАЦИЯГА ЁЗИЛИНГ"
+   },
+   "narration": "Qo'ng'iroq qiling, telefon raqami: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch."
+  },
+  {
+   "id": 3,
+   "chapter": "prolog",
+   "era": "modern",
+   "narration": "Xayriyatki, davolash usullari ham bir asrda ancha o'zgardi. Ularni birma-bir ko'ramiz.",
+   "kind": "titleTimeline",
+   "p": {
+    "title": "ЭСКИ УСУЛЛАР ВА ЗАМОНАВИЙ УСУЛЛАР"
+   }
+  },
+  {
+   "id": 4,
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Birinchi usul — ochiq operatsiya.",
+   "kind": "chapter",
+   "p": {
+    "num": "I",
+    "name": "ОЧИҚ ОПЕРАЦИЯ",
+    "year": "1900",
+    "active": 0
+   }
+  },
+  {
+   "id": 5,
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Bu usulni bir asrdan ko'proq oldin londonlik jarroh Piter Freyer keng yoydi.",
+   "sub": "Бу усулни бир асрдан кўпроқ олдин лондонлик жарроҳ Питер Фрейер кенг ёйди.",
+   "kind": "clipping",
+   "p": {
+    "kicker": "ЛОНДОН · 1900",
+    "headline": "П. ФРЕЙЕР",
+    "lines": [
+     "Простата безини",
+     "очиқ усулда олиб ташлаш",
+     "кенг тарқалди"
+    ]
+   },
+   "src": "BAUS тарих музейи · Open prostatectomy"
+  },
+  {
+   "id": 6,
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Operatsiyada qorinning pastki qismi kesilib, bez qo'l bilan chiqarib olinadi.",
+   "title": "ҚОРИН КЕСИЛАДИ",
+   "kind": "incision"
+  },
+  {
+   "id": 7,
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Lazer uskunasi bo'lmagan joylarda katta bezlar uchun bu usul hozir ham qo'llanadi.",
+   "title": "КАТТА БЕЗ: > 80 МЛ",
+   "kind": "gauge",
+   "p": {
+    "max": 120,
+    "value": 105,
+    "threshold": 80,
+    "unit": "мл"
+   },
+   "src": "EAU тавсиялари (иккиламчи манба)",
+   "check": true
+  },
+  {
+   "id": 8,
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Ammo bunda qon ko'p ketadi.",
+   "title": "КЎП ҚОН ЙЎҚОТИЛАДИ",
+   "kind": "bloodDrop"
+  },
+  {
+   "id": 9,
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Germaniyadagi bir sinovda ochiq operatsiyadan keyin har yuz bemordan o'n uchtasiga qon quyish kerak bo'lgan.",
+   "sub": "Германиядаги бир синовда очиқ операциядан кейин ҳар 100 бемордан 13 тасига қон қуйиш керак бўлган.",
+   "title": "100 БЕМОРДАН 13 ТАСИГА ҚОН ҚУЙИЛГАН",
+   "kind": "peopleGrid",
+   "p": {
+    "total": 100,
+    "mark": 13,
+    "color": "red"
+   },
+   "src": "Kuntz & Lehrich, J Urol 2002 · 120 бемор",
+   "lottie": "doc_drop.json",
+   "lottiePos": "left"
+  },
+  {
+   "id": 10,
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Qorindagi chok bitguncha shifoxonada bir hafta va undan ko'p yotiladi.",
+   "title": "≈ 5–11 КУН ШИФОХОНАДА",
+   "kind": "bedCounter",
+   "p": {
+    "to": 7,
+    "plus": true
+   },
+   "src": "турли клиник сериялар",
+   "check": true,
+   "lottie": "medkit_moon_night.json"
+  },
+  {
+   "id": 11,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Ikkinchi usul — siydik yo'li orqali bajariladigan operatsiya, qisqacha TUR.",
+   "kind": "chapter",
+   "p": {
+    "num": "II",
+    "name": "ТУР",
+    "full": "ТРАНСУРЕТРАЛ РЕЗЕКЦИЯ",
+    "year": "1926",
+    "active": 1
+   }
+  },
+  {
+   "id": 12,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Bir ming to'qqiz yuz yigirma oltinchi yilda Maksimilian Stern siydik yo'li orqali ishlaydigan asbobni yaratdi.",
+   "sub": "1926 йилда Максимилиан Стерн сийдик йўли орқали ишлайдиган асбобни яратди.",
+   "title": "1926 · М. ШТЕРН · РЕЗЕКТОСКОП",
+   "kind": "blueprint",
+   "src": "BAUS тарих музейи · TURP"
+  },
+  {
+   "id": 13,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Besh yildan keyin Jozef Makkarti uni takomillashtirdi va usul butun dunyoga tarqaldi.",
+   "sub": "5 йилдан кейин Жозеф Маккарти уни такомиллаштирди ва усул бутун дунёга тарқалди.",
+   "title": "1931 · Ж. МАККАРТИ",
+   "kind": "globe",
+   "p": {
+    "mode": "spread",
+    "lon": -75,
+    "lat": 40
+   },
+   "src": "BAUS тарих музейи · TURP"
+  },
+  {
+   "id": 14,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Bu usulda teri kesilmaydi: asbob siydik yo'li orqali kiritiladi.",
+   "title": "ТЕРИ КЕСИЛМАЙДИ",
+   "kind": "pathway",
+   "p": {
+    "tool": "loop"
+   }
+  },
+  {
+   "id": 15,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Uchidagi elektr halqa bezni mayda bo'laklarga bo'lib qirqadi.",
+   "title": "ЭЛЕКТР ҲАЛҚА",
+   "kind": "loopCut"
+  },
+  {
+   "id": 16,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Bez to'liq emas, qisman olinadi, qobiq yonida to'qima qoladi.",
+   "title": "ҚИСМАН ОЛИНАДИ",
+   "kind": "section",
+   "p": {
+    "mode": "turp"
+   }
+  },
+  {
+   "id": 17,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Bugun ham ko'plab klinikalarda asosan shu usul qo'llanadi.",
+   "title": "КЎПЛАБ КЛИНИКАЛАРДА — ТУР",
+   "kind": "clinics",
+   "p": {
+    "n": 7,
+    "tagged": 5
+   },
+   "check": true
+  },
+  {
+   "id": 18,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Germaniyada qirq to'rtta shifoxonada o'n ming olti yuzdan ortiq bemor kuzatildi.",
+   "sub": "Германияда 44 та шифохонада 10 600 дан ортиқ бемор кузатилди.",
+   "title": "БАВАРИЯ, ГЕРМАНИЯ",
+   "kind": "counter",
+   "p": {
+    "to": 10654,
+    "unit": "БЕМОР",
+    "dots": 44,
+    "dotsLabel": "ШИФОХОНА"
+   },
+   "src": "Reich ва ҳамк., J Urol 2008"
+  },
+  {
+   "id": 19,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Har yuz bemordan uchtasiga qon quyish kerak bo'lgan.",
+   "sub": "Ҳар 100 бемордан 3 тасига қон қуйиш керак бўлган.",
+   "title": "ҚОН ҚУЙИШ · 2,9%",
+   "kind": "peopleGrid",
+   "p": {
+    "total": 100,
+    "mark": 3,
+    "color": "red"
+   },
+   "src": "Reich ва ҳамк., J Urol 2008 · 10 654 бемор",
+   "lottie": "doc_drop.json",
+   "lottiePos": "left"
+  },
+  {
+   "id": 20,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Yana bir foizdan ortig'ida TUR-sindrom kuzatilgan: yuvish suyuqligi qonga so'rilib, organizmga zarar qiladi.",
+   "sub": "Яна 1 фоиздан ортиғида ТУР-синдром кузатилган: ювиш суюқлиги қонга сўрилиб, организмга зарар қилади.",
+   "title": "ТУР-СИНДРОМ · 1,4%",
+   "kind": "fluid",
+   "src": "Reich ва ҳамк., J Urol 2008 · 10 654 бемор",
+   "lottie": "medkit_alert.json",
+   "lottiePos": "left"
+  },
+  {
+   "id": "20a",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Keyinroq bipolyar TUR paydo bo'ldi: unda yuvish uchun tuzli eritma ishlatiladi.",
+   "title": "БИПОЛЯР ТУР",
+   "kind": "fluids",
+   "p": {
+    "left": {
+     "label": "МОНОПОЛЯР",
+     "liquid": "ГЛИЦИН / СУВ"
+    },
+    "right": {
+     "label": "БИПОЛЯР",
+     "liquid": "ФИЗИОЛОГИК ЭРИТМА"
+    }
+   },
+   "src": "Cochrane, 2019 · 59 синов, 8 924 бемор"
+  },
+  {
+   "id": "20b",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Ellik to'qqizta sinov tahlilida bunday asorat har ming bemordan yigirmatasiga kamaygan.",
+   "title": "ТУР-СИНДРОМ: ҲАР 1000 БЕМОРДАН 20 ТА КАМ",
+   "kind": "dots1000",
+   "p": {
+    "red": 24,
+    "fade": 20
+   },
+   "src": "Cochrane, 2019 · RR 0,17"
+  },
+  {
+   "id": 21,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Avstriyada yigirma ming bemor sakkiz yil davomida kuzatildi.",
+   "sub": "Австрияда 20 000 бемор 8 йил давомида кузатилди.",
+   "title": "АВСТРИЯ",
+   "kind": "counter",
+   "p": {
+    "to": 20671,
+    "unit": "БЕМОР",
+    "years": 8
+   },
+   "src": "Madersbacher ва ҳамк., Eur Urol 2005"
+  },
+  {
+   "id": 22,
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Shu vaqt ichida har yetti bemordan biriga yana muolaja kerak bo'lgan.",
+   "sub": "Шу вақт ичида ҳар 7 бемордан бирига яна муолажа керак бўлган.",
+   "title": "8 ЙИЛДА 14,7% — ҚАЙТА МУОЛАЖА",
+   "kind": "bars",
+   "p": {
+    "bars": [
+     {
+      "label": "1 ЙИЛ",
+      "v": 2.9
+     },
+     {
+      "label": "5 ЙИЛ",
+      "v": 5.8
+     },
+     {
+      "label": "8 ЙИЛ",
+      "v": 7.4
+     },
+     {
+      "label": "ЖАМИ, 8 ЙИЛ",
+      "v": 14.7,
+      "hi": true
+     }
+    ],
+    "max": 16,
+    "unit": "%",
+    "note": "қайта ТУР / ҳар қандай қайта муолажа",
+    "oneIn": 7
+   },
+   "src": "Madersbacher ва ҳамк., Eur Urol 2005 · 20 671 бемор"
+  },
+  {
+   "id": "22a",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Unda nega ko'p klinikalar hamon TUR qiladi?",
+   "kind": "question",
+   "p": {
+    "text": "НЕГА ҲАМОН ТУР?"
+   }
+  },
+  {
+   "id": "22b",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Lazer usuli maxsus uskuna va tajriba talab qiladi: shifokor uni to'liq egallashi uchun yigirma beshdan ellikkacha operatsiya kerak bo'ladi.",
+   "title": "ЛАЗЕРНИ ЎРГАНИШ: 25–50 ОПЕРАЦИЯ",
+   "kind": "learning",
+   "p": {
+    "from": 25,
+    "to": 50
+   },
+   "src": "Kampantais ва ҳамк., Urology 2018 · 24 тадқиқот, 5 173 бемор"
+  },
+  {
+   "id": "c3",
+   "chapter": "II",
+   "era": "archive",
+   "kind": "clinicTeam",
+   "title": "ЯНГИ ЗАМОН МАРКАЗИДА",
+   "p": {
+    "items": [
+     "ЛАЗЕР УСКУНАСИ БОР",
+     "ТАЖРИБАЛИ ШИФОКОРЛАР"
+    ]
+   },
+   "narration": "Yangi Zamon markazida esa lazer uskunasi ham, tajribali shifokorlar ham bor."
+  },
+  {
+   "id": 23,
+   "chapter": "III",
+   "era": "burn",
+   "narration": "Uchinchi usul — Xolep, ya'ni lazer bilan bezni ajratib olib tashlash.",
+   "sub": "Учинчи усул — гольмий лазер билан безни ажратиб олиш, яъни ХОЛЕП.",
+   "kind": "chapter",
+   "p": {
+    "num": "III",
+    "name": "ХОЛЕП",
+    "full": "ГОЛЬМИЙ ЛАЗЕР БИЛАН ЭНУКЛЕАЦИЯ",
+    "year": "1998",
+    "active": 2
+   }
+  },
+  {
+   "id": 24,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Bir ming to'qqiz yuz to'qson sakkizinchi yilda yangi zelandiyalik shifokorlar bu usul natijalarini e'lon qildi.",
+   "sub": "1998 йилда янги зеландиялик шифокорлар бу усул натижаларини эълон қилди.",
+   "title": "1998 · ЯНГИ ЗЕЛАНДИЯ",
+   "kind": "globe",
+   "p": {
+    "mode": "pin",
+    "lon": 176,
+    "lat": -38,
+    "label": "М. ФРАУНДОРФЕР, П. ГИЛЛИНГ"
+   },
+   "src": "Fraundorfer & Gilling, Eur Urol 1998"
+  },
+  {
+   "id": 25,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Bu usulda ham teri kesilmaydi, asbob siydik yo'li orqali kiritiladi.",
+   "title": "ТЕРИ КЕСИЛМАЙДИ",
+   "kind": "pathway",
+   "p": {
+    "tool": "laser"
+   }
+  },
+  {
+   "id": 26,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Lazer bezni qobig'i bo'ylab, xuddi apelsinni po'chog'idan ajratgandek, butunligicha ajratib oladi.",
+   "title": "ТЎЛИҚ АЖРАТИЛАДИ",
+   "kind": "orange"
+  },
+  {
+   "id": 27,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Ajratilgan to'qima siydik pufagida maydalanib, so'rib olinadi.",
+   "title": "МАЙДАЛАНИБ, СЎРИБ ОЛИНАДИ",
+   "kind": "morcellation"
+  },
+  {
+   "id": 28,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Kanadada bir ming ikki yuzdan ortiq bemor o'n to'rt yilgacha kuzatildi.",
+   "sub": "Канадада 1 200 дан ортиқ бемор 14 йилгача кузатилди.",
+   "title": "МОНРЕАЛЬ, КАНАДА",
+   "kind": "counter",
+   "p": {
+    "to": 1216,
+    "unit": "БЕМОР",
+    "years": 14
+   },
+   "src": "Elkoushy ва ҳамк., J Endourol 2015"
+  },
+  {
+   "id": 29,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "O'n yildan keyin ham ularning to'qson besh foiziga qayta operatsiya kerak bo'lmagan.",
+   "sub": "10 йилдан кейин ҳам уларнинг 95 фоизига қайта операция керак бўлмаган.",
+   "title": "10 ЙИЛДАН КЕЙИН · ҚАЙТА ОПЕРАЦИЯСИЗ",
+   "kind": "ring",
+   "p": {
+    "value": 95.1,
+    "label": "95%"
+   },
+   "src": "Elkoushy ва ҳамк., J Endourol 2015 · 1 216 бемор",
+   "lottie": "medkit_check.json"
+  },
+  {
+   "id": 30,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Siydik naychasi ham, shifoxonada yotish ham o'rtacha bir yarim kundan oshmagan.",
+   "sub": "Сийдик найчаси ҳам, шифохонада ётиш ҳам ўртача 1,5 кундан ошмаган.",
+   "title": "НАЙЧА 1,4 КУН · ЁТИШ 1,3 КУН",
+   "kind": "bedCounter",
+   "p": {
+    "to": 1.3,
+    "catheter": 1.4
+   },
+   "src": "Elkoushy ва ҳамк., J Endourol 2015 · 1 216 бемор",
+   "lottie": "medkit_moon_night.json"
+  },
+  {
+   "id": 31,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Sakkiz ilmiy sinovda Xolep va TUR solishtirildi.",
+   "sub": "8 илмий синовда ХОЛЕП ва ТУР солиштирилди.",
+   "title": "8 ТАДҚИҚОТ · 855 БЕМОР",
+   "kind": "scale",
+   "p": {
+    "tilt": 0
+   },
+   "src": "Li ва ҳамк., PLoS One 2014 · мета-таҳлил"
+  },
+  {
+   "id": 32,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Lazer usulida qon quyish olti barobar kam kerak bo'lgan.",
+   "sub": "Лазер усулида қон қуйиш 6 баробар кам керак бўлган.",
+   "title": "ҚОН ҚУЙИШ 6 БАРОБАР КАМ",
+   "kind": "scale",
+   "p": {
+    "tilt": 1,
+    "drops": [
+     6,
+     1
+    ]
+   },
+   "src": "Li ва ҳамк., PLoS One 2014 · RR 0,17"
+  },
+  {
+   "id": 33,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Naycha yigirma soat, shifoxonada yotish esa bir sutka qisqaroq bo'lgan.",
+   "sub": "Найча 20 соат, шифохонада ётиш эса 1 сутка қисқароқ бўлган.",
+   "title": "ТУРга НИСБАТАН ҚИСҚАРОҚ",
+   "kind": "clocks",
+   "p": {
+    "items": [
+     {
+      "label": "НАЙЧА",
+      "h": 20
+     },
+     {
+      "label": "ЁТИШ",
+      "h": 25
+     }
+    ]
+   },
+   "src": "Li ва ҳамк., PLoS One 2014 · 855 бемор"
+  },
+  {
+   "id": "33a",
+   "chapter": "III",
+   "era": "modern",
+   "narration": "To'g'ri, operatsiyaning o'zi TURga nisbatan o'rtacha o'n to'rt daqiqa uzoqroq davom etadi.",
+   "title": "ОПЕРАЦИЯ ВАҚТИ",
+   "kind": "stopwatch",
+   "p": {
+    "plus": 14
+   },
+   "src": "Li ва ҳамк., PLoS One 2014 · 855 бемор"
+  },
+  {
+   "id": 34,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Yuz grammdan katta bezlarda ham bu usul ochiq operatsiya bilan bir xil natija bergan.",
+   "sub": "100 граммдан катта безларда ҳам бу усул очиқ операция билан бир хил натижа берган.",
+   "title": "> 100 Г · 5 ЙИЛДАН КЕЙИН ҲАМ БИР ХИЛ",
+   "kind": "flow",
+   "p": {
+    "value": 24.4
+   },
+   "src": "Kuntz ва ҳамк., Eur Urol 2008 · 120 бемор"
+  },
+  {
+   "id": 35,
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Bundan tashqari, lazer guruhida birorta bemorga qon quyish kerak bo'lmagan.",
+   "title": "ҚОН ҚУЙИШ",
+   "kind": "twoGrids",
+   "p": {
+    "left": {
+     "label": "ОЧИҚ ОПЕРАЦИЯ",
+     "total": 60,
+     "mark": 8
+    },
+    "right": {
+     "label": "ХОЛЕП",
+     "total": 60,
+     "mark": 0
+    }
+   },
+   "src": "Kuntz & Lehrich, J Urol 2002 · 120 бемор",
+   "lottie": "medkit_check.json"
+  },
+  {
+   "id": "c4",
+   "chapter": "III",
+   "era": "modern",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "ХОЛЕП ВА МИЛЕП · НАВОИЙ"
+   },
+   "narration": "Bu usulni Navoiyda, Yangi Zamon markazida qildirish mumkin. Telefon raqami: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch."
+  },
+  {
+   "id": 36,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "To'rtinchi usul — Milep, ya'ni ingichka asbob bilan bajariladigan Xolep.",
+   "sub": "Тўртинчи босқич — МИЛЕП, яъни ингичка асбоб билан бажариладиган ХОЛЕП.",
+   "kind": "chapter",
+   "p": {
+    "num": "IV",
+    "name": "МИЛЕП",
+    "full": "ИНГИЧКА АСБОБ БИЛАН ХОЛЕП",
+    "year": "2020-йиллар",
+    "active": 3
+   }
+  },
+  {
+   "id": 37,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Odatdagi asbob qariyb to'qqiz millimetr, yangi asbob esa yetti millimetrdan sal ortiq.",
+   "sub": "Одатдаги асбоб қарийб 9 миллиметр, янги асбоб эса 7 миллиметрдан сал ортиқ.",
+   "title": "АСБОБ ДИАМЕТРИ",
+   "kind": "sizes",
+   "p": {
+    "items": [
+     {
+      "fr": 26,
+      "mm": "8,7"
+     },
+     {
+      "fr": 22,
+      "mm": "7,3"
+     }
+    ]
+   },
+   "src": "Rein ва ҳамк., World J Urol 2025 · Fr ÷ 3 = мм"
+  },
+  {
+   "id": 38,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Lazer va usul o'sha-o'sha, faqat siydik yo'li kamroq cho'ziladi.",
+   "title": "СИЙДИК ЙЎЛИ КАМРОҚ ЧЎЗИЛАДИ",
+   "kind": "urethra"
+  },
+  {
+   "id": 39,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Isroilda to'qson bemor qur'a bilan ikki guruhga bo'lindi.",
+   "sub": "Исроилда 90 бемор қуръа билан икки гуруҳга бўлинди.",
+   "title": "ТЕЛ-АВИВ · 90 БЕМОР · 45 + 45",
+   "kind": "splitGrid",
+   "p": {
+    "total": 90
+   },
+   "src": "Mendelson ва ҳамк., Eur Urol Open Sci 2026"
+  },
+  {
+   "id": 40,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Bir oydan keyin siydikni ushlab turish qiyinligi oddiy Xolepdan keyin har ikki bemordan birida, Milepdan keyin esa har to'rt-besh bemordan birida bo'lgan.",
+   "sub": "1 ойдан кейин сийдикни ушлаб туриш қийинлиги оддий ХОЛЕПдан кейин ҳар 2 бемордан бирида, МИЛЕПдан кейин эса ҳар 4–5 бемордан бирида бўлган.",
+   "title": "1 ОЙДАН КЕЙИН: СИЙДИК ТУТА ОЛМАСЛИК",
+   "kind": "bars",
+   "p": {
+    "bars": [
+     {
+      "label": "ХОЛЕП",
+      "v": 51.1
+     },
+     {
+      "label": "МИЛЕП",
+      "v": 22.2,
+      "hi": true
+     }
+    ],
+    "max": 60,
+    "unit": "%"
+   },
+   "src": "Mendelson ва ҳамк., Eur Urol Open Sci 2026 · 90 бемор"
+  },
+  {
+   "id": 41,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Siydik yo'lini kengaytirish ehtiyoji ham uch barobar kam bo'lgan.",
+   "sub": "Сийдик йўлини кенгайтириш эҳтиёжи ҳам 3 баробар кам бўлган.",
+   "title": "СИЙДИК ЙЎЛИНИ КЕНГАЙТИРИШ",
+   "kind": "shrink",
+   "p": {
+    "from": 51,
+    "to": 15
+   },
+   "src": "Mendelson ва ҳамк., Eur Urol Open Sci 2026"
+  },
+  {
+   "id": "41a",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Yuvish suyuqligi ham kam ketgan: yigirma to'rt litr o'rniga o'n olti litr.",
+   "title": "ЮВИШ СУЮҚЛИГИ",
+   "kind": "tanks",
+   "p": {
+    "items": [
+     {
+      "label": "ХОЛЕП",
+      "v": 24
+     },
+     {
+      "label": "МИЛЕП",
+      "v": 16
+     }
+    ]
+   },
+   "src": "Mendelson ва ҳамк., Eur Urol Open Sci 2026"
+  },
+  {
+   "id": 42,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Ikki yildan keyin esa ikkala guruh natijalari deyarli tenglashgan.",
+   "sub": "2 йилдан кейин эса иккала гуруҳ натижалари деярли тенглашган.",
+   "title": "2 ЙИЛДАН КЕЙИН: ФАРҚ СЕЗИЛАРЛИ ЭМАС",
+   "kind": "converge",
+   "p": {
+    "a": [
+     51.1,
+     24.4,
+     6.7
+    ],
+    "b": [
+     22.2,
+     8.9,
+     2.2
+    ],
+    "x": [
+     "1 ОЙ",
+     "2 ОЙ",
+     "≈ 2 ЙИЛ"
+    ]
+   },
+   "src": "Mendelson ва ҳамк., Eur Urol Open Sci 2026"
+  },
+  {
+   "id": 43,
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Milep yangi usul, uning uzoq muddatli natijalari hali o'rganilmoqda.",
+   "sub": "МИЛЕП янги усул, унинг узоқ муддатли натижалари ҳали ўрганилмоқда.",
+   "title": "ТАДҚИҚОТЛАР ДАВОМ ЭТМОҚДА",
+   "kind": "book",
+   "lottie": "doc_question.json"
+  },
+  {
+   "id": 44,
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Shunday qilib, yuz yil ichida prostata jarrohligi qorinni kesishdan ingichka lazer asbobigacha yo'l bosdi.",
+   "sub": "100 йил ичида простата жарроҳлиги қоринни кесишдан ингичка лазер асбобигача йўл босди.",
+   "kind": "titleTimeline",
+   "p": {
+    "title": "100 ЙИЛЛИК ЙЎЛ",
+    "sweep": true
+   }
+  },
+  {
+   "id": 45,
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Qon kamroq, shifoxonada yotish qisqaroq, natija esa uzoq yillar saqlanadi.",
+   "title": "ЭСКИ ВА ЗАМОНАВИЙ УСУЛЛАР",
+   "kind": "table"
+  },
+  {
+   "id": 46,
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Navoiydagi Yangi Zamon urologiya markazida Xolep va Milep usullari bajariladi.",
+   "sub": "Навоийдаги Янги Замон урология марказида ХОЛЕП ва МИЛЕП усуллари бажарилади.",
+   "kind": "laserWrite",
+   "p": {
+    "words": [
+     "ХОЛЕП",
+     "МИЛЕП"
+    ],
+    "kicker": "ЯНГИ ЗАМОН УРОЛОГИЯ ТИББИЁТ МАРКАЗИ"
+   },
+   "check": true
+  },
+  {
+   "id": "c5",
+   "chapter": "epilog",
+   "era": "modern",
+   "kind": "clinicCare",
+   "title": "БОШҚА ЖОЙГА БОРИШ ШАРТ ЭМАС",
+   "p": {
+    "banner": "ҲАММАСИ БИР ЖОЙДА"
+   },
+   "narration": "Markazda yotib davolanish uchun barcha sharoit bor: tekshiruvdan operatsiyagacha hammasi bir joyda, boshqa joyga borish shart emas."
+  },
+  {
+   "id": 47,
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Belgilarni sezsangiz, kechiktirmang: sizga qaysi usul mos ekanini urolog tekshiruvdan so'ng aytadi.",
+   "title": "ҚАРОРНИ УРОЛОГ БИЛАН ҚАБУЛ ҚИЛИНГ",
+   "kind": "doctor",
+   "lottie": "heartbeat.json"
+  }
+ ],
+ "reel": {
+  "shots": [
+   "h1",
+   "h2",
+   "h3",
+   "h4",
+   "h5",
+   "1",
+   "2",
+   "46",
+   "c2"
+  ],
+  "endPill": "КЕСМАСДАН, ЛАЗЕР БИЛАН — НАВОИЙДА",
+  "override": {
+   "46": {
+    "zoom": 0.6
+   },
+   "h1": {
+    "zoom": 0.82
+   },
+   "h3": {
+    "zoom": 0.85
+   },
+   "h4": {
+    "zoom": 0.68
+   },
+   "h5": {
+    "zoom": 0.84
+   },
+   "h2": {
+    "zoom": 0.92
+   }
+  }
+ }
+}
