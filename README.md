@@ -56,8 +56,7 @@ medialab/
 ## Quick start
 
 ```bash
-uv venv --python 3.11 .venv              # Python 3.11 environment
-uv pip install -r requirements.txt -e ".[dev]"   # all dependencies (not `uv sync`: the lock lists only dev tools)
+uv sync                                   # Python 3.11 .venv with every dependency from uv.lock (+ pytest, ruff)
 (cd studio && npm install)                # Remotion
 ./medialab status                         # hardware, models, voices, jobs
 uv run python -m src.audio.viral_sfx      # build the viral sound packs (studio/public/sfx/viral/)

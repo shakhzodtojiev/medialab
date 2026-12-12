@@ -19,7 +19,9 @@ def test_latin_to_cyrillic_uzbek_rules():
 
 def test_articulation_rate_ignores_pauses():
     sr = 16000
-    tone = lambda s: 0.3 * np.sin(2 * np.pi * 220 * np.arange(int(s * sr)) / sr)
+    def tone(s):
+        return 0.3 * np.sin(2 * np.pi * 220 * np.arange(int(s * sr)) / sr)
+
     text = "bir ikki uch to'rt besh olti"  # 8 syllables
     assert count_syllables(text) == 8
     fast = np.concatenate([tone(2.0)])
@@ -35,7 +37,9 @@ def test_cut_sacrificial_tail_keeps_sentence_and_drops_tail():
     from src.voice.tts.navoiy_engine import cut_sacrificial_tail
 
     sr = 24000
-    t = lambda s: 0.4 * torch.sin(2 * torch.pi * 180 * torch.arange(int(s * sr)) / sr)
+    def t(s):
+        return 0.4 * torch.sin(2 * torch.pi * 180 * torch.arange(int(s * sr)) / sr)
+
     audio = torch.cat([t(1.0), torch.zeros(int(0.25 * sr)), t(0.3)])[None]
     out, cut = cut_sacrificial_tail(audio, sample_rate=sr)
     assert cut

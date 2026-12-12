@@ -54,7 +54,7 @@ def render_commands(st: Dict) -> List[str]:
     """Example render commands for one style (run from studio/; --scale 2 = 4K)."""
     comps = st["compositions"]
     if st["system"] == "viral":
-        props = f"--props=public/viral/<name>.json"
+        props = "--props=public/viral/<name>.json"
         return [
             f"npx remotion render src/index.ts {comps['reel']} out/reel.mp4 {props} --scale 2",
             f"npx remotion render src/index.ts {comps['film']} out/film.mp4 {props} --scale 2",

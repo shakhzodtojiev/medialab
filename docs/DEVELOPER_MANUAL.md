@@ -49,8 +49,8 @@ Every file and directory in Medialab has a strictly enforced purpose:
 ```text
 medialab/
 ├── medialab                     # Root CLI Bash Wrapper Executable (chmod +x)
-├── pyproject.toml               # Python package metadata & pytest configuration
-├── requirements.txt             # Primary Python dependencies
+├── pyproject.toml               # Python dependencies (pinned), pytest and ruff configuration
+├── uv.lock                      # Exact versions for Apple Silicon and Linux: `uv sync` installs them
 ├── README.md                    # Project overview & quick start guide
 │
 ├── src/                         # Core Application Source Code

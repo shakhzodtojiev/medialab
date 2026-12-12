@@ -82,13 +82,12 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 git clone https://github.com/USER/medialab.git
 cd medialab
 
-# Create virtual environment with uv
-uv venv --python 3.11 .venv
+# One command: creates .venv (Python 3.11) and installs every dependency pinned in uv.lock,
+# plus the dev tools (pytest, ruff). Run it again after a `git pull` to stay in step.
+uv sync
 source .venv/bin/activate
 
-# Install all dependencies (+ pytest/ruff). Do not run `uv sync`: uv.lock lists only the dev tools,
-# so it would remove torch, whisper, demucs and the rest from .venv.
-uv pip install -r requirements.txt -e ".[dev]"
+# Add or upgrade a package: `uv add <name>==<version>` (updates pyproject.toml and uv.lock).
 ```
 
 ### 4.3 Download Model Weights (Only if using Navoiy-TTS)
