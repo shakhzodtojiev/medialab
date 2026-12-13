@@ -97,7 +97,8 @@ medialab/
 │   │   ├── voices.json          # Voice metadata registry
 │   │   ├── donolik_sari/        # Donolik Sari reference audio + match.json (voice match)
 │   │   ├── najot_nur/           # Najot Nur reference audio + match.json
-│   │   └── nurli_media/         # Nurli Media reference audio + match.json
+│   │   ├── nurli_media/         # Nurli Media reference audio + match.json
+│   │   └── afzal_rafiqov/       # Afzal Rafiqov reference audio + match.json
 │   └── jobs/                    # Workspace folders per video project
 │       └── why_algorithms/      # Project workspace
 │           ├── manifest.json    # 23 timed speech segments & translations
@@ -338,13 +339,14 @@ Open `manifest.json` and insert natural Uzbek sentences into `"text"` fields:
 
 ## 7. Voice Profiles & Zero-Shot Cloning System
 
-Medialab ships with 3 studio-grade voice profiles:
+Medialab ships with 4 voice profiles:
 
 | Voice ID | Display Name | Timbre & Ideal Genre | Reference Sample |
 | :--- | :--- | :--- | :---: |
-| **`donolik_sari`** *(Default)* | Donolik Sari | Deep, calm, philosophical monologue narrator. Ideal for documentary and science. | 7.6s WAV |
-| **`najot_nur`** | Najot Nur | Crisp, modern conversational vocal timbre. Ideal for tech, business, and education. | 6.9s WAV |
-| **`nurli_media`** | Nurli Media | Wise, reflective, narrative monologue voice. | 6.9s WAV |
+| **`donolik_sari`** *(Default)* | Donolik Sari | Deep, calm, philosophical monologue narrator. Ideal for documentary and science. | 18.6s WAV |
+| **`najot_nur`** | Najot Nur | Crisp, modern conversational vocal timbre. Ideal for tech, business, and education. | 12.5s WAV |
+| **`nurli_media`** | Nurli Media | Wise, reflective, narrative monologue voice. | 12.9s WAV |
+| **`afzal_rafiqov`** | Afzal Rafiqov | Calm, solemn, measured reader. | 6.6s WAV |
 
 ### Adding a New Voice:
 ```bash

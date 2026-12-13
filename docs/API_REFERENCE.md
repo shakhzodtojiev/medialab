@@ -235,6 +235,7 @@ Contains the multi-speaker profile registry and reference audio management syste
 1. **`donolik_sari` (Default):** Deep, calm, philosophical monologue narrator (*Donolik Sari* channel).
 2. **`najot_nur`:** Clear, resonant modern conversational vocal timbre (*Najot Nur* channel).
 3. **`nurli_media`:** Wise, measured philosophical narrator voice (*Nurli Media* channel).
+4. **`afzal_rafiqov`:** Calm, solemn, measured reader (Afzal Rafiqov).
 
 ### `SpeakerProfile`
 Dataclass representing a registered speaker profile:
@@ -272,7 +273,7 @@ Executes the full pipeline according to specified arguments or manifest:
   * `input_video` (`Path | None`): Path to input video file (defaults to `DEFAULT_INPUT_VIDEO`).
   * `manifest_path` (`Path | None`): Path to `JobManifest` JSON (loads all segments, layout, and video settings).
   * `mode` (`str`): Execution mode (`"all"`, `"separate"`, `"subtitles"`, `"dubbed"`).
-  * `speaker` (`str`): Cloned speaker voice name or ID (`"donolik_sari"`, `"najot_nur"`, `"nurli_media"`).
+  * `speaker` (`str`): Cloned speaker voice name or ID (`"donolik_sari"`, `"najot_nur"`, `"nurli_media"`, `"afzal_rafiqov"`).
   * `emotion` (`str`): Navoiy emotion preset (`"calm"`, `"warm"`, etc.).
   * `speed` (`float`): Global tempo multiplier (default `1.0`).
   * `ref_wav` (`Path | None`): Custom reference prompt WAV (overrides `speaker`).

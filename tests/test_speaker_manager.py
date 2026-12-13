@@ -21,18 +21,19 @@ class TestSpeakerManager(unittest.TestCase):
         self.assertEqual(slugify_speaker_id("  Alisher  Navoiy-123! "), "alisher_navoiy_123")
         self.assertEqual(slugify_speaker_id("john_doe"), "john_doe")
 
-    def test_default_speaker_and_three_voices_exist(self):
+    def test_default_speaker_and_four_voices_exist(self):
         speakers = SpeakerManager.list_speakers()
-        self.assertEqual(len(speakers), 3)
+        self.assertEqual(len(speakers), 4)
 
         speaker_ids = [s.id for s in speakers]
         self.assertIn("donolik_sari", speaker_ids)
         self.assertIn("najot_nur", speaker_ids)
         self.assertIn("nurli_media", speaker_ids)
+        self.assertIn("afzal_rafiqov", speaker_ids)
         self.assertEqual(DEFAULT_SPEAKER, "donolik_sari")
 
-        # Verify all 3 voices have valid existing reference audio
-        for sid in ["donolik_sari", "najot_nur", "nurli_media"]:
+        # Verify all 4 voices have valid existing reference audio
+        for sid in ["donolik_sari", "najot_nur", "nurli_media", "afzal_rafiqov"]:
             sp = SpeakerManager.get_speaker(sid)
             self.assertTrue(sp.exists(), f"Reference wav missing for {sid} at {sp.resolved_audio_path}")
             self.assertEqual(sp.sample_rate, 24000)

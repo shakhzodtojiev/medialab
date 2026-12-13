@@ -115,14 +115,14 @@ class SpeakerManager:
             except Exception as e:
                 print(f"[SpeakerManager] Warning reading registry: {e}. Reinitializing.")
 
-        # Bootstrap initial 3 voices: Donolik Sari, Najot Nur, Nurli Media
+        # Bootstrap the 4 built-in voices: Donolik Sari, Najot Nur, Nurli Media, Afzal Rafiqov
         speakers = cls._bootstrap_default_speaker()
         cls._save_registry(speakers, default_id=DEFAULT_SPEAKER)
         return speakers
 
     @classmethod
     def _bootstrap_default_speaker(cls) -> Dict[str, SpeakerProfile]:
-        """Sets up the initial 3 voice profiles: Donolik Sari, Najot Nur, and Nurli Media."""
+        """Sets up the 4 built-in voice profiles: Donolik Sari, Najot Nur, Nurli Media and Afzal Rafiqov."""
         now_iso = datetime.datetime.now().isoformat()
 
         preset_definitions = [
@@ -132,16 +132,16 @@ class SpeakerManager:
                 "rel_path": "data/voices/donolik_sari/reference.wav",
                 "description": "Narrator of the Donolik Sari channel (Luqmoni Hakim teachings) - calm, wise, philosophical monologue voice",
                 "default_emotion": "clone",  # zero-shot: full voice + speaking-style clone
-                "default_duration": 7.60,
+                "default_duration": 18.6,
                 "candidate_sources": [],
             },
             {
                 "id": "najot_nur",
                 "name": "Najot Nur",
                 "rel_path": "data/voices/najot_nur/reference.wav",
-                "description": "Najot Nur - clean vocal taken from an official YouTube Shorts audio sample (SzdHjvN65Uk)",
+                "description": "Najot Nur - clean vocal from YouTube video ZXiFPQw2-rM",
                 "default_emotion": "clone",
-                "default_duration": 4.40,
+                "default_duration": 12.49,
                 "candidate_sources": [
                     STEMS_DIR / "ref_speaker_24k.wav",
                     STEMS_DIR / "ref_speaker.wav",
@@ -152,9 +152,18 @@ class SpeakerManager:
                 "id": "nurli_media",
                 "name": "Nurli Media",
                 "rel_path": "data/voices/nurli_media/reference.wav",
-                "description": "Nurli Media - quiet, philosophical speaker voice taken from a Paulo Coelho quotes video",
+                "description": "Nurli Media - 12.9 s of clean speech (no music) from YouTube video Zu7xMI6A8hs",
                 "default_emotion": "clone",
-                "default_duration": 7.08,
+                "default_duration": 12.9,
+                "candidate_sources": [],
+            },
+            {
+                "id": "afzal_rafiqov",
+                "name": "Afzal Rafiqov",
+                "rel_path": "data/voices/afzal_rafiqov/reference.wav",
+                "description": "Afzal Rafiqov - calm, solemn reader; 6.6 s from the music-free intro of YouTube video TIw_vvm2PqQ",
+                "default_emotion": "clone",
+                "default_duration": 6.6,
                 "candidate_sources": [],
             },
         ]

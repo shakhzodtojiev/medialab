@@ -155,7 +155,7 @@ remover.inpaint_video('data/input/video.MP4', 'data/input/video_clean.mp4', forc
 
 ---
 
-### Recipe 3: Zero-Shot Voice Cloning with the 3 Built-in Voices
+### Recipe 3: Zero-Shot Voice Cloning with the 4 Built-in Voices
 Clones speaker vocal timbre and applies emotional inflection using the Navoiy-TTS CosyVoice2 runtime:
 ```bash
 # 1. Donolik Sari (Default) - Calm, contemplative monologue
@@ -166,6 +166,9 @@ python src/dubbing/pipeline.py --speaker najot_nur --emotion clone
 
 # 3. Nurli Media - Philosophical narrator voice
 python src/dubbing/pipeline.py --speaker nurli_media --emotion clone
+
+# 4. Afzal Rafiqov - Calm, solemn reader
+python src/dubbing/pipeline.py --speaker afzal_rafiqov --emotion clone
 
 # Adjusting tempo:
 python src/dubbing/pipeline.py --speaker donolik_sari --speed 1.05
@@ -179,7 +182,7 @@ python src/dubbing/pipeline.py --speaker donolik_sari --speed 1.05
 The project includes a dedicated Voice Profile Manager ([`src/voice/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/speaker_manager.py)) enabling custom zero-shot voices:
 
 ```bash
-# 1. View all registered speakers (Donolik Sari, Najot Nur, Nurli Media)
+# 1. View all registered speakers (Donolik Sari, Najot Nur, Nurli Media, Afzal Rafiqov)
 python src/voice/speaker_manager.py list
 # Or via the pipeline:
 python src/dubbing/pipeline.py --list-speakers

@@ -173,37 +173,47 @@ In production, localizing content requires having access to distinct character a
 data/voices/
 ├── voices.json               # Master registry of all registered speakers
 ├── donolik_sari/             # Default narrator voice (Donolik Sari)
-│   ├── reference.wav         # 8.2s 24kHz mono normalized reference speech prompt
+│   ├── reference.wav         # 18.6s 24kHz mono normalized reference speech prompt
 │   └── match.json            # Voice match profile (see below)
 ├── najot_nur/                # Conversational voice (Najot Nur)
-│   ├── reference.wav         # 4.4s 24kHz mono normalized reference speech prompt
+│   ├── reference.wav         # 12.5s 24kHz mono normalized reference speech prompt
 │   └── match.json
-└── nurli_media/              # Philosophical voice (Nurli Media)
-    ├── reference.wav         # 7.08s 24kHz mono normalized reference speech prompt
+├── nurli_media/              # Philosophical voice (Nurli Media)
+│   ├── reference.wav         # 12.9s 24kHz mono normalized reference speech prompt
+│   └── match.json
+└── afzal_rafiqov/            # Solemn reader (Afzal Rafiqov)
+    ├── reference.wav         # 6.6s 24kHz mono normalized reference speech prompt
     └── match.json
 ```
 
 ### Registered Speaker Profiles
 * **Donolik Sari (`donolik_sari`):**
   * **Role:** Primary default narrator voice.
-  * **Source:** Luqmoni Hakim nasihatlari (*Donolik Sari* YouTube channel).
+  * **Source:** *Donolik Sari* YouTube channel, video `Mq6UN4GQIXA`.
   * **Characteristics:** Deep, authoritative, calm, contemplative monologue.
   * **Default Emotion:** `clone`
-  * **Audio Specs:** 8.2s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+  * **Audio Specs:** 18.6s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
 
 * **Najot Nur (`najot_nur`):**
   * **Role:** Modern conversational voice.
-  * **Source:** Official YouTube Shorts audio sample (*Najot Nur* channel).
+  * **Source:** *Najot Nur* YouTube channel, video `ZXiFPQw2-rM`.
   * **Characteristics:** Clear, resonant, articulate speech.
   * **Default Emotion:** `clone`
-  * **Audio Specs:** 4.4s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+  * **Audio Specs:** 12.5s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
 
 * **Nurli Media (`nurli_media`):**
   * **Role:** Narrative wisdom voice.
-  * **Source:** Paolo Koelo hikmatlari (*Nurli Media* channel).
+  * **Source:** *Nurli Media* YouTube channel, video `Zu7xMI6A8hs` (no music).
   * **Characteristics:** Measured, reflective, philosophical cadence.
   * **Default Emotion:** `clone`
-  * **Audio Specs:** 7.08s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+  * **Audio Specs:** 12.9s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+
+* **Afzal Rafiqov (`afzal_rafiqov`):**
+  * **Role:** Calm, solemn reading voice.
+  * **Source:** YouTube video `TIw_vvm2PqQ` (Fotiha surasi translation), its music-free first 6.6 s. Longer cuts (with the music removed by `htdemucs`) sounded closer but the clone then swallowed words (CER 0.11-0.30 vs 0.01).
+  * **Characteristics:** Slow, measured, solemn.
+  * **Default Emotion:** `clone`
+  * **Audio Specs:** 6.6s mono PCM WAV, 24000 Hz.
 
 ### Voice match: making a local clone sound like the real speaker
 Measured on `donolik_sari` (2026-12-13): the raw Navoiy clone keeps the reference's pitch (~90 Hz) and
@@ -237,14 +247,20 @@ QC also counts any short sound with >= 0.15 s of silence on both sides (`fragmen
 `orphan_fragments` in `.qc.json`, penalty 25 like a gap): it splits one long gap into two short ones, so the
 gap check alone missed it.
 
-All three voices have a profile (built 2026-12-13 from three raw `clone` takes each). A reference must end
-on a finished word: the original `najot_nur` clip stopped inside "bo'ldi", and the clone then added "bo'ldi"
-after every sentence (CER 0.15-0.20, long gaps). It was trimmed to its first full sentence (4.4 s, CER 0.03,
-similarity 0.77 -> 0.84); `nurli_media` got a short fade-out and 0.15 s of silence at its end.
+All four voices have a profile, built from three raw `clone` takes each.
 
-What it cannot fix: the speaking style the Navoiy LLM learned from its own training speakers, and anything
-missing from an 8 s reference. A longer, clean reference recording (15-30 s, with exact transcript) is the
-next biggest improvement.
+**Reference recordings (2026-12-13).** The first references were 4-8 s clips. They were replaced by 12-19 s of
+clean speech from one video per channel (owner's choice), picked like this: `yt-dlp` audio -> `htdemucs`
+vocals -> utterances split at pauses -> spans of 12-22 s that start and end in a pause, ranked by
+vocals-to-music level and CAM++ similarity -> Uzbek ASR transcript, corrected by hand into `prompt_text`.
+Judged by speaker similarity to a different clip of the same video (not the reference itself), the clones
+went from 0.55-0.61 to 0.78-0.81 (donolik_sari, najot_nur); nurli_media, from a music-free video, 0.73-0.76 -> 0.83-0.84.
+Prefer a source without background music: separation leaves residue, and a long, edited, solemn clip
+(afzal_rafiqov) made the clone swallow words, so a short clean clip won there.
+A reference must end on a finished word: a clip that stopped inside "bo'ldi" made the clone add "bo'ldi"
+after every sentence. `prompt_text` must match the clip word for word.
+
+What it cannot fix: the speaking style the Navoiy LLM learned from its own training speakers.
 
 ### How Speaker Selection Works in the Pipeline
 When the pipeline runs with `--speaker <name>`:

@@ -710,7 +710,7 @@ class NavoiyTTSEngine:
                     # The model sometimes stops mid-word: the chunk ends while still sounding and
                     # the word is heard cut off. Render that chunk again (the seed stays fixed, so
                     # this is reproducible); keep the last try if every one is cut off.
-                    if not ends_abruptly(chunk_audio, sample_rate=self.model.sample_rate):
+                    if not ends_abruptly(chunk_audio, sample_rate=self.model.sample_rate) or attempt == CUT_OFF_RETRIES:
                         break
                     print(f"[NavoiyTTS] Chunk cut off mid-word, rendering again ({attempt + 1}/{CUT_OFF_RETRIES}): "
                           f"'{chunk_text[:40]}'")

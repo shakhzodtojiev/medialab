@@ -292,10 +292,11 @@ medialab/
 │   └── voices/                            # 3 registered studio cloned voice profiles
 │       ├── voices.json                    # Central catalog of all registered speakers
 │       ├── donolik_sari/                  # Default narrator voice
-│       │   ├── reference.wav              # Real speaker recording (8.2s, 24kHz)
+│       │   ├── reference.wav              # Real speaker recording (18.6s, 24kHz)
 │       │   └── match.json                 # Voice match: matching EQ (src/voice/voice_match.py)
 │       ├── najot_nur/                     # Najot Nur voice (reference.wav + match.json)
-│       └── nurli_media/                   # Nurli Media voice (reference.wav + match.json)
+│       ├── nurli_media/                   # Nurli Media voice (reference.wav + match.json)
+│       └── afzal_rafiqov/                 # Afzal Rafiqov voice (reference.wav + match.json)
 ├── examples/
 │   ├── docfilm/                       # Two finished films (shots.json, research) as worked examples
 │   └── dubbing/job_manifest.template.json   # Universal dubbing manifest schema

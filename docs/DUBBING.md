@@ -71,7 +71,7 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 | :--- | :--- | :--- |
 | `name` | `string` | Unique project/job identifier. |
 | `input_video` | `string` | Relative or absolute path to the raw source video. |
-| `speaker` | `string` | Selected voice profile ID (`donolik_sari`, `najot_nur`, `nurli_media`, etc.). |
+| `speaker` | `string` | Selected voice profile ID (`donolik_sari`, `najot_nur`, `nurli_media`, `afzal_rafiqov`, etc.). |
 | `tts_engine` | `string` (optional) | TTS engine for this job: `navoiy` (local), `elevenlabs`, `voicelab`. Omit to use the active engine (`medialab models`). |
 | `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `farruh`, `abror`, `amir`). |
 | `default_emotion` | `string` | Default emotion preset (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`). |
@@ -88,5 +88,6 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 * **`donolik_sari` (Default):** Deep, calm, philosophical monologue narrator.
 * **`najot_nur`:** Clear, resonant, modern conversational narrator.
 * **`nurli_media`:** Wise, measured, reflective narration.
+* **`afzal_rafiqov`:** Calm, solemn, measured reading.
 * **Custom Voices:** Register new voices with `python -m src.cli voices add --name "X" --audio sample.wav`.
 * **Cloud catalogue voices** (when `tts_engine` is `elevenlabs` / `voicelab`): `./medialab models voices <engine>`; listen first with `./medialab models test --engine <engine> --voice <alias>`.

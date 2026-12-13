@@ -34,12 +34,12 @@ def test_tts_engine_import():
     assert TTSEngine is NavoiyTTSEngine
     print("TTS engine verified!")
 
-def test_three_voice_profiles_registered():
+def test_four_voice_profiles_registered():
     from src.voice.speaker_manager import SpeakerManager
     speakers = SpeakerManager.list_speakers()
-    assert len(speakers) == 3, f"Expected 3 voice profiles, found {len(speakers)}"
+    assert len(speakers) == 4, f"Expected 4 voice profiles, found {len(speakers)}"
     ids = {s.id for s in speakers}
-    assert ids == {"donolik_sari", "najot_nur", "nurli_media"}
+    assert ids == {"donolik_sari", "najot_nur", "nurli_media", "afzal_rafiqov"}
     for sp in speakers:
         assert sp.exists(), f"Voice audio missing for {sp.id}: {sp.resolved_audio_path}"
 
