@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT_DIR))
 from src.core.config import (
     DATA_DIR,
     DEFAULT_SPEAKER,
+    STEMS_DIR,
     VOICES_DIR,
 )
 from src.core.media_utils import run_checked
@@ -114,14 +115,14 @@ class SpeakerManager:
             except Exception as e:
                 print(f"[SpeakerManager] Warning reading registry: {e}. Reinitializing.")
 
-        # Bootstrap the built-in voice: Donolik Sari
+        # Bootstrap initial 3 voices: Donolik Sari, Najot Nur, Nurli Media
         speakers = cls._bootstrap_default_speaker()
         cls._save_registry(speakers, default_id=DEFAULT_SPEAKER)
         return speakers
 
     @classmethod
     def _bootstrap_default_speaker(cls) -> Dict[str, SpeakerProfile]:
-        """Sets up the built-in voice profile: Donolik Sari."""
+        """Sets up the initial 3 voice profiles: Donolik Sari, Najot Nur, and Nurli Media."""
         now_iso = datetime.datetime.now().isoformat()
 
         preset_definitions = [
@@ -132,6 +133,28 @@ class SpeakerManager:
                 "description": "Narrator of the Donolik Sari channel (Luqmoni Hakim teachings) - calm, wise, philosophical monologue voice",
                 "default_emotion": "clone",  # zero-shot: full voice + speaking-style clone
                 "default_duration": 7.60,
+                "candidate_sources": [],
+            },
+            {
+                "id": "najot_nur",
+                "name": "Najot Nur",
+                "rel_path": "data/voices/najot_nur/reference.wav",
+                "description": "Najot Nur - clean vocal taken from an official YouTube Shorts audio sample (SzdHjvN65Uk)",
+                "default_emotion": "clone",
+                "default_duration": 4.40,
+                "candidate_sources": [
+                    STEMS_DIR / "ref_speaker_24k.wav",
+                    STEMS_DIR / "ref_speaker.wav",
+                    DATA_DIR / "audio" / "stems" / "vocals.wav",
+                ],
+            },
+            {
+                "id": "nurli_media",
+                "name": "Nurli Media",
+                "rel_path": "data/voices/nurli_media/reference.wav",
+                "description": "Nurli Media - quiet, philosophical speaker voice taken from a Paulo Coelho quotes video",
+                "default_emotion": "clone",
+                "default_duration": 7.08,
                 "candidate_sources": [],
             },
         ]

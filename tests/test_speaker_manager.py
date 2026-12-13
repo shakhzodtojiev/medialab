@@ -17,17 +17,22 @@ class TestSpeakerManager(unittest.TestCase):
         SpeakerManager._ensure_initialized()
 
     def test_slugify(self):
-        self.assertEqual(slugify_speaker_id("Donolik Sari"), "donolik_sari")
+        self.assertEqual(slugify_speaker_id("Najot Nur"), "najot_nur")
         self.assertEqual(slugify_speaker_id("  Alisher  Navoiy-123! "), "alisher_navoiy_123")
         self.assertEqual(slugify_speaker_id("john_doe"), "john_doe")
 
-    def test_default_speaker_is_the_only_voice(self):
+    def test_default_speaker_and_three_voices_exist(self):
         speakers = SpeakerManager.list_speakers()
-        self.assertEqual([s.id for s in speakers], ["donolik_sari"])
+        self.assertEqual(len(speakers), 3)
+
+        speaker_ids = [s.id for s in speakers]
+        self.assertIn("donolik_sari", speaker_ids)
+        self.assertIn("najot_nur", speaker_ids)
+        self.assertIn("nurli_media", speaker_ids)
         self.assertEqual(DEFAULT_SPEAKER, "donolik_sari")
 
-        # The voice has valid existing reference audio
-        for sid in ["donolik_sari"]:
+        # Verify all 3 voices have valid existing reference audio
+        for sid in ["donolik_sari", "najot_nur", "nurli_media"]:
             sp = SpeakerManager.get_speaker(sid)
             self.assertTrue(sp.exists(), f"Reference wav missing for {sid} at {sp.resolved_audio_path}")
             self.assertEqual(sp.sample_rate, 24000)
@@ -35,10 +40,10 @@ class TestSpeakerManager(unittest.TestCase):
 
     def test_speaker_name_resolution(self):
         # Case insensitive and slug matching
-        p1 = SpeakerManager.get_speaker("donolik_sari")
-        p2 = SpeakerManager.get_speaker("Donolik Sari")
-        p3 = SpeakerManager.get_speaker("DONOLIK_SARI")
-        p4 = SpeakerManager.get_speaker("donolik-sari")
+        p1 = SpeakerManager.get_speaker("najot_nur")
+        p2 = SpeakerManager.get_speaker("Najot Nur")
+        p3 = SpeakerManager.get_speaker("NAJOT_NUR")
+        p4 = SpeakerManager.get_speaker("najot-nur")
 
         self.assertEqual(p1.id, p2.id)
         self.assertEqual(p2.id, p3.id)
@@ -49,12 +54,16 @@ class TestSpeakerManager(unittest.TestCase):
         ds2 = SpeakerManager.get_speaker("Donolik Sari")
         self.assertEqual(ds1.id, ds2.id)
 
+        # Resolution for Nurli Media
+        nm1 = SpeakerManager.get_speaker("nurli_media")
+        nm2 = SpeakerManager.get_speaker("Nurli Media")
+        self.assertEqual(nm1.id, nm2.id)
 
     def test_unknown_speaker_raises_key_error(self):
         with self.assertRaises(KeyError) as ctx:
             SpeakerManager.get_speaker("unknown_speaker_xyz_999")
         self.assertIn("not found", str(ctx.exception))
-        self.assertIn("Donolik Sari", str(ctx.exception))
+        self.assertIn("Najot Nur", str(ctx.exception))
 
     def test_register_and_remove_speaker(self):
         with tempfile.TemporaryDirectory() as tmpdir:

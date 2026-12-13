@@ -172,17 +172,38 @@ In production, localizing content requires having access to distinct character a
 ```text
 data/voices/
 ├── voices.json               # Master registry of all registered speakers
-└── donolik_sari/             # Default narrator voice (Donolik Sari)
-    └── reference.wav         # 8.2s 24kHz mono normalized reference speech prompt
+├── donolik_sari/             # Default narrator voice (Donolik Sari)
+│   ├── reference.wav         # 8.2s 24kHz mono normalized reference speech prompt
+│   └── match.json            # Voice match profile (see below)
+├── najot_nur/                # Conversational voice (Najot Nur)
+│   ├── reference.wav         # 4.4s 24kHz mono normalized reference speech prompt
+│   └── match.json
+└── nurli_media/              # Philosophical voice (Nurli Media)
+    ├── reference.wav         # 7.08s 24kHz mono normalized reference speech prompt
+    └── match.json
 ```
 
-### Registered Speaker Profile
+### Registered Speaker Profiles
 * **Donolik Sari (`donolik_sari`):**
   * **Role:** Primary default narrator voice.
   * **Source:** Luqmoni Hakim nasihatlari (*Donolik Sari* YouTube channel).
   * **Characteristics:** Deep, authoritative, calm, contemplative monologue.
   * **Default Emotion:** `clone`
   * **Audio Specs:** 8.2s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+
+* **Najot Nur (`najot_nur`):**
+  * **Role:** Modern conversational voice.
+  * **Source:** Official YouTube Shorts audio sample (*Najot Nur* channel).
+  * **Characteristics:** Clear, resonant, articulate speech.
+  * **Default Emotion:** `clone`
+  * **Audio Specs:** 4.4s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+
+* **Nurli Media (`nurli_media`):**
+  * **Role:** Narrative wisdom voice.
+  * **Source:** Paolo Koelo hikmatlari (*Nurli Media* channel).
+  * **Characteristics:** Measured, reflective, philosophical cadence.
+  * **Default Emotion:** `clone`
+  * **Audio Specs:** 7.08s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
 
 ### Voice match: making a local clone sound like the real speaker
 Measured on `donolik_sari` (2026-12-13): the raw Navoiy clone keeps the reference's pitch (~90 Hz) and
@@ -215,6 +236,11 @@ that is cut off again. Two things were heard as breaks (owner, 2026-12-13) and a
 QC also counts any short sound with >= 0.15 s of silence on both sides (`fragments=` in the log,
 `orphan_fragments` in `.qc.json`, penalty 25 like a gap): it splits one long gap into two short ones, so the
 gap check alone missed it.
+
+All three voices have a profile (built 2026-12-13 from three raw `clone` takes each). A reference must end
+on a finished word: the original `najot_nur` clip stopped inside "bo'ldi", and the clone then added "bo'ldi"
+after every sentence (CER 0.15-0.20, long gaps). It was trimmed to its first full sentence (4.4 s, CER 0.03,
+similarity 0.77 -> 0.84); `nurli_media` got a short fade-out and 0.15 s of silence at its end.
 
 What it cannot fix: the speaking style the Navoiy LLM learned from its own training speakers, and anything
 missing from an 8 s reference. A longer, clean reference recording (15-30 s, with exact transcript) is the

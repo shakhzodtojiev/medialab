@@ -1,6 +1,32 @@
 {
   "default_speaker": "donolik_sari",
   "speakers": {
+    "najot_nur": {
+      "id": "najot_nur",
+      "name": "Najot Nur",
+      "audio_path": "data/voices/najot_nur/reference.wav",
+      "description": "Najot Nur - clean vocal taken from an official YouTube Shorts audio sample (SzdHjvN65Uk); trimmed to the first full sentence (the original clip ended mid-word and the clone repeated it)",
+      "prompt_text": "Chiroyli va ta'sirli gapirish uchun uchta tavsiya beraman.",
+      "default_emotion": "clone",
+      "engine": "navoiy",
+      "duration": 4.4,
+      "sample_rate": 24000,
+      "created_at": "2026-10-28T05:10:34.310498",
+      "voices": {}
+    },
+    "nurli_media": {
+      "id": "nurli_media",
+      "name": "Nurli Media",
+      "audio_path": "data/voices/nurli_media/reference.wav",
+      "description": "Nurli Media - quiet, philosophical speaker voice taken from a Paulo Coelho quotes video",
+      "prompt_text": "Hamma boshqalar qanday yashashi kerakligini biladi, ammo hech kim o'zi qanday yashashi kerakligini bilmaydi.",
+      "default_emotion": "clone",
+      "engine": "navoiy",
+      "duration": 7.08,
+      "sample_rate": 24000,
+      "created_at": "2026-10-30T17:20:35.623055",
+      "voices": {}
+    },
     "donolik_sari": {
       "id": "donolik_sari",
       "name": "Donolik Sari",

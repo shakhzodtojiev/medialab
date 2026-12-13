@@ -134,7 +134,7 @@ Executes the full pipeline using Aisha Group's Navoiy-TTS engine with cloned tim
 python src/dubbing/pipeline.py
 
 # Or explicitly by name:
-python src/dubbing/pipeline.py --speaker donolik_sari --emotion calm
+python src/dubbing/pipeline.py --speaker donolik_sari --emotion clone
 ```
 * **Output:** `data/output/video.mp4`
 
@@ -155,11 +155,17 @@ remover.inpaint_video('data/input/video.MP4', 'data/input/video_clean.mp4', forc
 
 ---
 
-### Recipe 3: Zero-Shot Voice Cloning with the Built-in Voice
+### Recipe 3: Zero-Shot Voice Cloning with the 3 Built-in Voices
 Clones speaker vocal timbre and applies emotional inflection using the Navoiy-TTS CosyVoice2 runtime:
 ```bash
-# Donolik Sari (Default) - Calm, contemplative monologue
+# 1. Donolik Sari (Default) - Calm, contemplative monologue
 python src/dubbing/pipeline.py --speaker donolik_sari --emotion clone
+
+# 2. Najot Nur - Clear, articulate modern conversational voice
+python src/dubbing/pipeline.py --speaker najot_nur --emotion clone
+
+# 3. Nurli Media - Philosophical narrator voice
+python src/dubbing/pipeline.py --speaker nurli_media --emotion clone
 
 # Adjusting tempo:
 python src/dubbing/pipeline.py --speaker donolik_sari --speed 1.05
@@ -173,13 +179,15 @@ python src/dubbing/pipeline.py --speaker donolik_sari --speed 1.05
 The project includes a dedicated Voice Profile Manager ([`src/voice/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/speaker_manager.py)) enabling custom zero-shot voices:
 
 ```bash
-# 1. View all registered speakers
+# 1. View all registered speakers (Donolik Sari, Najot Nur, Nurli Media)
 python src/voice/speaker_manager.py list
 # Or via the pipeline:
 python src/dubbing/pipeline.py --list-speakers
 
 # 2. Dub with any built-in speaker
 python src/dubbing/pipeline.py --speaker "Donolik Sari"
+python src/dubbing/pipeline.py --speaker "Najot Nur"
+python src/dubbing/pipeline.py --speaker "Nurli Media"
 
 # 3. Add a new speaker profile from an audio WAV/MP3 file
 python src/voice/speaker_manager.py add \
