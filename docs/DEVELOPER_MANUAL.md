@@ -95,9 +95,7 @@ medialab/
 │   ├── lexicon/                 # Uzbek TTS hard-word lexicon
 │   ├── voices/                  # Registered cloned voice profiles
 │   │   ├── voices.json          # Voice metadata registry
-│   │   ├── donolik_sari/        # Donolik Sari reference audio
-│   │   ├── najot_nur/           # Najot Nur reference audio
-│   │   └── nurli_media/         # Nurli Media reference audio
+│   │   └── donolik_sari/        # Donolik Sari reference audio
 │   └── jobs/                    # Workspace folders per video project
 │       └── why_algorithms/      # Project workspace
 │           ├── manifest.json    # 23 timed speech segments & translations
@@ -338,13 +336,11 @@ Open `manifest.json` and insert natural Uzbek sentences into `"text"` fields:
 
 ## 7. Voice Profiles & Zero-Shot Cloning System
 
-Medialab ships with 3 studio-grade voice profiles:
+Medialab ships with one cloned voice profile:
 
 | Voice ID | Display Name | Timbre & Ideal Genre | Reference Sample |
 | :--- | :--- | :--- | :---: |
-| **`donolik_sari`** *(Default)* | Donolik Sari | Deep, calm, philosophical monologue narrator. Ideal for documentary and science. | 7.6s WAV |
-| **`najot_nur`** | Najot Nur | Crisp, modern conversational vocal timbre. Ideal for tech, business, and education. | 6.9s WAV |
-| **`nurli_media`** | Nurli Media | Wise, reflective, narrative monologue voice. | 6.9s WAV |
+| **`donolik_sari`** *(Default)* | Donolik Sari | Deep, calm, philosophical monologue narrator. Ideal for documentary and science. | 8.2s WAV |
 
 ### Adding a New Voice:
 ```bash

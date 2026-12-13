@@ -25,7 +25,7 @@ class TestJobManifest(unittest.TestCase):
             original = JobManifest(
                 name="custom_video",
                 input_video="data/input/why_algorithms.mp4",
-                speaker="najot_nur",
+                speaker="donolik_sari",
                 default_emotion="calm",
                 clean_watermark=True,
                 speech_segments=[
@@ -40,7 +40,7 @@ class TestJobManifest(unittest.TestCase):
 
             loaded = JobManifest.load(file_path)
             self.assertEqual(loaded.name, "custom_video")
-            self.assertEqual(loaded.speaker, "najot_nur")
+            self.assertEqual(loaded.speaker, "donolik_sari")
             self.assertEqual(len(loaded.speech_segments), 1)
             self.assertEqual(loaded.speech_segments[0].source_text, "Test sentence.")
             self.assertEqual(loaded.subtitle_cards[0].lines, ["Sinov", "qatori."])

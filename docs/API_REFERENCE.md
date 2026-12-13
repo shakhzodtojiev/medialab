@@ -231,10 +231,8 @@ Combines video visuals, localized audio, and time-enabled subtitle card overlays
 
 Contains the multi-speaker profile registry and reference audio management system in [`src/voice/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/speaker_manager.py).
 
-### Built-in Voice Profiles
+### Built-in Voice Profile
 1. **`donolik_sari` (Default):** Deep, calm, philosophical monologue narrator (*Donolik Sari* channel).
-2. **`najot_nur`:** Clear, resonant modern conversational vocal timbre (*Najot Nur* channel).
-3. **`nurli_media`:** Wise, measured philosophical narrator voice (*Nurli Media* channel).
 
 ### `SpeakerProfile`
 Dataclass representing a registered speaker profile:
@@ -272,7 +270,7 @@ Executes the full pipeline according to specified arguments or manifest:
   * `input_video` (`Path | None`): Path to input video file (defaults to `DEFAULT_INPUT_VIDEO`).
   * `manifest_path` (`Path | None`): Path to `JobManifest` JSON (loads all segments, layout, and video settings).
   * `mode` (`str`): Execution mode (`"all"`, `"separate"`, `"subtitles"`, `"dubbed"`).
-  * `speaker` (`str`): Cloned speaker voice name or ID (`"donolik_sari"`, `"najot_nur"`, `"nurli_media"`).
+  * `speaker` (`str`): Cloned speaker voice name or ID (e.g. `"donolik_sari"`).
   * `emotion` (`str`): Navoiy emotion preset (`"calm"`, `"warm"`, etc.).
   * `speed` (`float`): Global tempo multiplier (default `1.0`).
   * `ref_wav` (`Path | None`): Custom reference prompt WAV (overrides `speaker`).

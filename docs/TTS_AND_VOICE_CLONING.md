@@ -64,7 +64,7 @@ The local engine `navoiy` is **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` in `sr
 
 * **Architecture:** Qwen 0.5B LLM + Conditional Flow Matching (`flow.pt`) + HiFT Vocoder (`hift.pt`).
 * **Uzbek Language Quality:** Trained on 600 hours of studio-recorded Uzbek speech by Aisha Group.
-* **Speaker Voice Cloning:** Zero-shot timbre transfer from reference audio clips (e.g. Najot Nur).
+* **Speaker Voice Cloning:** Zero-shot timbre transfer from reference audio clips (e.g. Donolik Sari).
 * **Emotion Modulation:** 10 expressive presets (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`, etc.).
 * **Text Normalization:** `uztts.normalize` + [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/uzbek_normalizer.py).
 * **Offline Operation:** 100% local, self-contained offline execution (cloud engines are optional alternatives).
@@ -172,35 +172,17 @@ In production, localizing content requires having access to distinct character a
 ```text
 data/voices/
 ├── voices.json               # Master registry of all registered speakers
-├── donolik_sari/             # Default narrator voice (Donolik Sari)
-│   └── reference.wav         # 7.60s 24kHz mono normalized reference speech prompt
-├── najot_nur/                # Conversational voice (Najot Nur)
-│   └── reference.wav         # 6.90s 24kHz mono normalized reference speech prompt
-└── nurli_media/              # Philosophical voice (Nurli Media)
-    └── reference.wav         # 6.93s 24kHz mono normalized reference speech prompt
+└── donolik_sari/             # Default narrator voice (Donolik Sari)
+    └── reference.wav         # 8.2s 24kHz mono normalized reference speech prompt
 ```
 
-### Registered Speaker Profiles
+### Registered Speaker Profile
 * **Donolik Sari (`donolik_sari`):**
   * **Role:** Primary default narrator voice.
   * **Source:** Luqmoni Hakim nasihatlari (*Donolik Sari* YouTube channel).
   * **Characteristics:** Deep, authoritative, calm, contemplative monologue.
-  * **Default Emotion:** `calm`
-  * **Audio Specs:** 7.60s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
-
-* **Najot Nur (`najot_nur`):**
-  * **Role:** Modern conversational voice.
-  * **Source:** Official YouTube Shorts audio sample (*Najot Nur* channel).
-  * **Characteristics:** Clear, resonant, articulate speech.
-  * **Default Emotion:** `calm`
-  * **Audio Specs:** 6.90s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
-
-* **Nurli Media (`nurli_media`):**
-  * **Role:** Narrative wisdom voice.
-  * **Source:** Paolo Koelo hikmatlari (*Nurli Media* channel).
-  * **Characteristics:** Measured, reflective, philosophical cadence.
-  * **Default Emotion:** `calm`
-  * **Audio Specs:** 6.93s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
+  * **Default Emotion:** `clone`
+  * **Audio Specs:** 8.2s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
 
 ### How Speaker Selection Works in the Pipeline
 When the pipeline runs with `--speaker <name>`:

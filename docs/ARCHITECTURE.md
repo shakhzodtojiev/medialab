@@ -289,11 +289,9 @@ medialab/
 │   │   ├── navoiy/                        # 12 synthesized speech segment WAV files
 │   │   └── mixed/                         # Assembled master tracks (uzbek_vocals.wav, uzbek_final_audio.wav)
 │   ├── subtitle_cards/                    # 17 rendered subtitle plates + blank_card.png base plate
-│   └── voices/                            # 3 registered studio cloned voice profiles
+│   └── voices/                            # the registered cloned voice profile
 │       ├── voices.json                    # Central catalog of all registered speakers
-│       ├── donolik_sari/reference.wav     # Default narrator voice (7.60s, 24kHz)
-│       ├── najot_nur/reference.wav        # Najot Nur voice (6.90s, 24kHz)
-│       └── nurli_media/reference.wav      # Nurli Media voice (6.93s, 24kHz)
+│       └── donolik_sari/reference.wav     # Default narrator voice (8.2s, 24kHz)
 ├── examples/
 │   ├── docfilm/                       # Two finished films (shots.json, research) as worked examples
 │   └── dubbing/job_manifest.template.json   # Universal dubbing manifest schema

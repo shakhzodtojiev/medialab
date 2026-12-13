@@ -28,7 +28,6 @@ sys.path.insert(0, str(ROOT_DIR))
 from src.core.config import (
     DATA_DIR,
     DEFAULT_SPEAKER,
-    STEMS_DIR,
     VOICES_DIR,
 )
 from src.core.media_utils import run_checked
@@ -115,14 +114,14 @@ class SpeakerManager:
             except Exception as e:
                 print(f"[SpeakerManager] Warning reading registry: {e}. Reinitializing.")
 
-        # Bootstrap initial 3 voices: Donolik Sari, Najot Nur, Nurli Media
+        # Bootstrap the built-in voice: Donolik Sari
         speakers = cls._bootstrap_default_speaker()
         cls._save_registry(speakers, default_id=DEFAULT_SPEAKER)
         return speakers
 
     @classmethod
     def _bootstrap_default_speaker(cls) -> Dict[str, SpeakerProfile]:
-        """Sets up the initial 3 voice profiles: Donolik Sari, Najot Nur, and Nurli Media."""
+        """Sets up the built-in voice profile: Donolik Sari."""
         now_iso = datetime.datetime.now().isoformat()
 
         preset_definitions = [
@@ -133,28 +132,6 @@ class SpeakerManager:
                 "description": "Narrator of the Donolik Sari channel (Luqmoni Hakim teachings) - calm, wise, philosophical monologue voice",
                 "default_emotion": "clone",  # zero-shot: full voice + speaking-style clone
                 "default_duration": 7.60,
-                "candidate_sources": [],
-            },
-            {
-                "id": "najot_nur",
-                "name": "Najot Nur",
-                "rel_path": "data/voices/najot_nur/reference.wav",
-                "description": "Najot Nur - clean vocal taken from an official YouTube Shorts audio sample (SzdHjvN65Uk)",
-                "default_emotion": "calm",
-                "default_duration": 6.90,
-                "candidate_sources": [
-                    STEMS_DIR / "ref_speaker_24k.wav",
-                    STEMS_DIR / "ref_speaker.wav",
-                    DATA_DIR / "audio" / "stems" / "vocals.wav",
-                ],
-            },
-            {
-                "id": "nurli_media",
-                "name": "Nurli Media",
-                "rel_path": "data/voices/nurli_media/reference.wav",
-                "description": "Nurli Media - quiet, philosophical speaker voice taken from a Paulo Coelho quotes video",
-                "default_emotion": "calm",
-                "default_duration": 6.93,
                 "candidate_sources": [],
             },
         ]
@@ -251,7 +228,7 @@ class SpeakerManager:
     def get_speaker(cls, name_or_id: Optional[str] = None) -> SpeakerProfile:
         """
         Resolves a speaker profile by ID or name (case-insensitive, flexible slug matching).
-        If name_or_id is None or empty, returns the default speaker (Najot Nur).
+        If name_or_id is None or empty, returns the default speaker (Donolik Sari).
         """
         speakers = cls._ensure_initialized()
         if not name_or_id or name_or_id.strip() == "":
@@ -554,7 +531,7 @@ def main():
 
     # add
     add_parser = subparsers.add_parser("add", help="Register a new speaker voice")
-    add_parser.add_argument("--name", required=True, help="Speaker's full name (e.g. 'Najot Nur')")
+    add_parser.add_argument("--name", required=True, help="Speaker's full name (e.g. 'Donolik Sari')")
     add_parser.add_argument("--audio", required=True, type=Path, help="Voice sample (WAV or MP3)")
     add_parser.add_argument("--id", default=None, help="Ixtiyoriy qisqa ID (agar berilmasa, ismdan olinadi)")
     add_parser.add_argument("--emotion", default="calm", help="Default emotion (calm, happy, warm, etc.)")
