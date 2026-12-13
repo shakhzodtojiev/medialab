@@ -107,7 +107,7 @@ echo 'VOICELAB_API_KEY=...' >> .env
 
 ./medialab models                              # engines and model slots
 ./medialab models test --engine elevenlabs --text "Salom!"
-./medialab models use elevenlabs --voice rustamjon   # make it the default
+./medialab models use elevenlabs --voice farruh      # make it the default
 ```
 See [MODEL_SELECTION.md](MODEL_SELECTION.md).
 

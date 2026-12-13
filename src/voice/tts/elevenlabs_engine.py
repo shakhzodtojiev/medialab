@@ -17,7 +17,7 @@ from typing import Optional
 
 from src.voice.tts.base import CloudTTSEngine, CreditBudgetExceeded, _sentence_breaks, _unlicensed_gaps  # noqa: F401
 
-DEFAULT_VOICE = "Mr8H1TFJYJ6b9qiOCDfH"  # library voice "Rustamjon" (native Uzbek male)
+DEFAULT_VOICE = "9TwIsobDB8LwfbmaVTlt"  # library voice "Farruh" (Uzbek male, the films' voice)
 DEFAULT_MODEL = "eleven_v4"
 SEEDS = CloudTTSEngine.SEEDS
 

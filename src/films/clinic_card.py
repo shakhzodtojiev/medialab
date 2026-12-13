@@ -3,7 +3,7 @@ Clinic contact end card: voice, timing and audio.
 
 The picture is Remotion only (`studio/src/medkit/ClinicCard.tsx`). Python's part:
 
-* `voice()`      : every text on the card, read by the films' own ElevenLabs voice (Rustamjon) with the
+* `voice()`      : every text on the card, read by the films' own ElevenLabs voice (Farruh) with the
                    Uzbek-ASR best-of-N QC. Voiced once, reused by every film (takes are never regenerated).
 * `export()`     : `studio/public/jobs/clinic_card/timing.json` (when each line is spoken -> when each row
                    appears and is highlighted, and the card length = lead + voice + a quiet HOLD for reading).
@@ -26,9 +26,9 @@ import soundfile as sf
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 JOB_DIR = ROOT_DIR / "data" / "jobs" / "clinic_card"
-TAKES_DIR = JOB_DIR / "audio" / "elevenlabs_rustamjon"
+TAKES_DIR = JOB_DIR / "audio" / "elevenlabs_farruh"
 PUBLIC_DIR = ROOT_DIR / "studio" / "public" / "jobs" / "clinic_card"
-VOICE_ID = "Mr8H1TFJYJ6b9qiOCDfH"  # ElevenLabs "Rustamjon", the voice of the films
+VOICE_ID = "9TwIsobDB8LwfbmaVTlt"  # ElevenLabs "Farruh", the voice of the films
 
 # Latin narration of every text on the card (the clinic's own words). Numbers and the site
 # are written as spoken so the TTS cannot misread them; the screen shows the digits.

@@ -43,7 +43,7 @@ def test_unknown_engine_is_rejected():
 
 
 def test_voice_aliases_raw_ids_env_and_settings(monkeypatch):
-    assert registry.resolve_voice("elevenlabs") == "Mr8H1TFJYJ6b9qiOCDfH"  # default alias rustamjon
+    assert registry.resolve_voice("elevenlabs") == "9TwIsobDB8LwfbmaVTlt"  # default alias farruh
     assert registry.resolve_voice("elevenlabs", "Farruh") == "9TwIsobDB8LwfbmaVTlt"
     assert registry.resolve_voice("elevenlabs", "rawVoiceId123") == "rawVoiceId123"
     monkeypatch.setenv("MEDIALAB_TTS_VOICE", "abror")
@@ -93,7 +93,7 @@ def test_settings_persist_only_user_layer(isolated_settings):
     registry.set_active_engine("elevenlabs", voice="farruh", model="eleven_v4")
     stored = json.loads((isolated_settings / "models.json").read_text())
     assert stored == {"tts": {"engine": "elevenlabs"}, "engines": {"elevenlabs": {"voice": "farruh", "model": "eleven_v4"}}}
-    assert get_setting("engines.elevenlabs.voices.rustamjon") == "Mr8H1TFJYJ6b9qiOCDfH"  # defaults still merged
+    assert get_setting("engines.elevenlabs.voices.abror") == "nXdUXfIGcAbTyJ2kC04t"  # defaults still merged
     assert load_settings()["engines"]["voicelab"]["model"] == "lison-v2"
 
 

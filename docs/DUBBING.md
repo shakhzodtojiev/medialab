@@ -73,7 +73,7 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 | `input_video` | `string` | Relative or absolute path to the raw source video. |
 | `speaker` | `string` | Selected voice profile ID (`donolik_sari`, `najot_nur`, `nurli_media`, etc.). |
 | `tts_engine` | `string` (optional) | TTS engine for this job: `navoiy` (local), `elevenlabs`, `voicelab`. Omit to use the active engine (`medialab models`). |
-| `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `rustamjon`, `farruh`, `amir`). |
+| `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `farruh`, `abror`, `amir`). |
 | `default_emotion` | `string` | Default emotion preset (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`). |
 | `clean_watermark` | `boolean` | Whether to run Big-LaMa neural inpainting on the visual video track. |
 | `watermark_bbox` | `[x0, y0, x1, y1]` | Optional bounding box if watermark removal is enabled. |

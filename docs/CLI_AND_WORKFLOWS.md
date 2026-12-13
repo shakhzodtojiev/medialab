@@ -524,7 +524,7 @@ Edit any raw video, A-Roll/B-Roll footage, or audio track directly via Apple Sil
 ./medialab models
 
 # 2. Make a TTS engine the default (persisted in data/config/models.json)
-./medialab models use elevenlabs --voice rustamjon
+./medialab models use elevenlabs --voice farruh
 ./medialab models use voicelab --voice amir --model lison-v2
 ./medialab models use navoiy                          # local, offline, free
 
@@ -622,7 +622,7 @@ art draws its outline before the colours fill in. Check a full 1080p `--draft` (
 `VideoBuilder.detect_video_flicker` and `remotion_medkit.freeze_spans` before the 4K master.
 
 The narration source today is the published master itself (the owner kept only that file; its audio is the
-original Rustamjon take, MD5 `65cff19b…`). A new render that would replace an owner-named file is written beside
+original ElevenLabs take, MD5 `65cff19b…`). A new render that would replace an owner-named file is written beside
 it as `… (new).mp4` until the owner chooses.
 
 Speed reference (M-series, 8 cores): 220 s film = 5 508 frames; 1080p `--draft` ≈ 3 min; 4K `--concurrency 6-7`

@@ -74,8 +74,8 @@ The local engine `navoiy` is **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` in `sr
 
 | Engine | Model | Voices | Credits | Auth |
 |---|---|---|---|---|
-| `elevenlabs` | `eleven_v4` (no `seed`; uses neighbour-sentence context) | rustamjon (default), farruh, abror, farrukh, mirzaev, davronbek, george | 1 / char | `elevenlabs auth login` (Keychain) |
-| `voicelab` | `lison-v2` (1.5 / char) or `lison` (1 / char) | amir (default), jasur, farruh, rustamjon | see model | `VOICELAB_API_KEY` in `.env` |
+| `elevenlabs` | `eleven_v4` (no `seed`; uses neighbour-sentence context) | farruh (default), abror, farrukh, mirzaev, davronbek, george | 1 / char | `elevenlabs auth login` (Keychain) |
+| `voicelab` | `lison-v2` (1.5 / char) or `lison` (1 / char) | amir (default), jasur, farruh | see model | `VOICELAB_API_KEY` in `.env` |
 
 Both share `CloudTTSEngine` (`src/voice/tts/base.py`): best-of-3 takes scored by the Uzbek ASR, natural breath allowed at each inner sentence end, one even tempo, a credit budget with a reserve. Add a voice: `./medialab models add-voice <engine> <alias> <voice_id>`. A speaker profile may map engines to voices (`"voices": {"elevenlabs": "<id>"}` in `voices.json`).
 

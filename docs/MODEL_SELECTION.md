@@ -23,7 +23,7 @@ missing words, gaps, unnatural pauses, slot overflow, one even tempo, and a `.qc
 
 ```bash
 ./medialab models                      # list engines, show the active one
-./medialab models use elevenlabs --voice rustamjon      # make it the default (data/config/models.json)
+./medialab models use elevenlabs --voice farruh         # make it the default (data/config/models.json)
 ./medialab models use voicelab --voice amir --model lison-v2
 ./medialab models use navoiy           # back to the local model
 ./medialab models voices elevenlabs    # voice aliases of an engine

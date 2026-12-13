@@ -39,10 +39,9 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
         "elevenlabs": {
             "model": "eleven_v4",
             "language": "uz",
-            "voice": "rustamjon",
+            "voice": "farruh",
             "max_takes": 3,
             "voices": {
-                "rustamjon": "Mr8H1TFJYJ6b9qiOCDfH",
                 "farruh": "9TwIsobDB8LwfbmaVTlt",
                 "abror": "nXdUXfIGcAbTyJ2kC04t",
                 "farrukh": "bDJQcOh7Vzvk2j8eRgfy",
@@ -60,7 +59,6 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
                 "amir": "voice_8bae02c6-d078-4757-9d62-0fce6da23cf7",
                 "jasur": "voice_ba303813-3023-48aa-a454-4b5705669d35",
                 "farruh": "voice_nAjmViMRQm1qQxVuYSdHeuKk",
-                "rustamjon": "voice_YnYt43kzEqI3JybidWOf4LNN",
             },
         },
     },

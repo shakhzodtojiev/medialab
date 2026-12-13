@@ -242,7 +242,7 @@ uv run python -m src.films.docfilm check <job>
 
 # 20. Choose models (any time): TTS engine/voice and other model slots
 ./medialab models
-./medialab models use elevenlabs --voice rustamjon
+./medialab models use elevenlabs --voice farruh
 ./medialab run data/jobs/why_algorithms/manifest.json --tts-engine voicelab --use-model separator=htdemucs_ft
 
 # 21. Remotion MedKit: rebuild an explainer in Remotion with its original voice
@@ -278,7 +278,7 @@ tts_text = ml.linguistics.apply_orthoepy(norm_text)
 
 # 5. Synthesize native Uzbek speech (selected engine; or pick one explicitly)
 speech_wav = ml.audio.synthesize(tts_text, speaker="donolik_sari", emotion="calm")
-speech_wav = ml.audio.synthesize(tts_text, engine="elevenlabs", voice="rustamjon")
+speech_wav = ml.audio.synthesize(tts_text, engine="elevenlabs", voice="farruh")
 ml.models.set_active_engine("voicelab", voice="amir")       # persist a new default
 print([e.name for e in ml.models.list_engines()])            # navoiy, elevenlabs, voicelab
 

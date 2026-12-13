@@ -23,7 +23,7 @@ This document provides a comprehensive technical investigation, architectural an
 2. **For Offline CPU / macOS Without GPU:** **Silero TTS (`v4_uz` / `v5_turkic`)** is the fastest and most stable local offline model (< 20 ms latency, ~60 MB model weight).
 3. **Upstream Piper TTS Status:** Upstream Piper (`rhasspy/piper-voices`) currently does **not** have an official pre-trained Uzbek checkpoint (`uz_UZ`); using Piper for Uzbek requires manual conversion of third-party VITS checkpoints into ONNX format.
 4. **Current MediaLab Production Pipeline:** The pipeline is model-agnostic (`src/voice/tts/registry.py`). The default engine is **Navoiy-TTS / CosyVoice2 (`src/voice/tts/navoiy_engine.py`)**, local and offline with zero-copy memory mapping (`mmap=True`) and 3 studio-grade voice profiles (`donolik_sari` [Default], `najot_nur`, `nurli_media`). Cloud alternatives selectable at any time: **ElevenLabs `eleven_v4`** and **VoiceLab `lison-v2`**.
-5. **Measured in production (2026-12):** Navoiy on CPU takes ~30-40 s per sentence (Apple MPS is 2-8x slower); ElevenLabs takes 4-7 s with the same Uzbek-ASR CER on the test set. Native-Uzbek catalogue voices (ElevenLabs Rustamjon, VoiceLab Amir) sound far more natural than premade English voices (George).
+5. **Measured in production (2026-12):** Navoiy on CPU takes ~30-40 s per sentence (Apple MPS is 2-8x slower); ElevenLabs takes 4-7 s with the same Uzbek-ASR CER on the test set. Native-Uzbek catalogue voices (ElevenLabs Farruh, VoiceLab Amir) sound far more natural than premade English voices (George).
 
 ---
 

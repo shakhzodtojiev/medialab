@@ -206,7 +206,7 @@ def resolve_identity(name: Optional[str] = None, voice: Optional[str] = None, *,
 
 
 def engine_label(engine_obj: Any) -> str:
-    """Stable identity of an engine instance + voice, e.g. 'navoiy', 'navoiy:my_ckpt' or 'elevenlabs:rustamjon'."""
+    """Stable identity of an engine instance + voice, e.g. 'navoiy', 'navoiy:my_ckpt' or 'elevenlabs:farruh'."""
     name = getattr(engine_obj, "name", None) or "navoiy"
     vid = getattr(engine_obj, "voice_id", None)
     if vid:
