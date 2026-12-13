@@ -295,6 +295,10 @@ def main():
     p_art.add_argument("--max-words", type=int, default=450, help="Narration word budget (~450 = 3 min)")
     p_art.add_argument("--max-chapters", type=int, default=6, help="Numbered chapters, one per article section (max 8)")
     p_art.add_argument("--force", action="store_true", help="Replace an existing shots.json")
+    p_art.add_argument("--engine", default=None, help="Voice method of this film: elevenlabs | voicelab | navoiy (default ElevenLabs Farruh)")
+    p_art.add_argument("--voice", default=None, help="Cloud voice alias (farruh, rustamjon, amir…) or raw id")
+    p_art.add_argument("--model", default=None, help="Engine model (cloud model id or a Navoiy .pt checkpoint)")
+    p_art.add_argument("--speaker", default=None, help="navoiy: speaker profile to clone (./medialab voices list)")
 
     # Command: remotion (MedKit: Python storyboard -> Remotion templates -> 4K, original audio kept)
     p_rm = subparsers.add_parser("remotion", help="Render a storyboard with the Remotion MedKit templates (reuses existing narration)")

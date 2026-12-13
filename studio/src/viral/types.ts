@@ -77,6 +77,10 @@ export type ViralSpec = {
   fps?: number;
   beats: Beat[];
   cover: CoverSpec;
+  /** the video's own voice, used by `python -m src.films.viral_voice` (which then fills `dur` and `audio`):
+   *  {engine: "elevenlabs" | "voicelab", voice: "farruh" …} or {engine: "navoiy", speaker: "<profile>"};
+   *  default ElevenLabs Farruh. Python reads it; the templates ignore it. */
+  tts?: { engine: string; voice?: string; speaker?: string; model?: string };
   /** voice and music files in studio/public (optional) */
   audio?: string | null;
   music?: string | null;

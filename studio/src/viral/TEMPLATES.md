@@ -36,6 +36,9 @@ Every beat type works in every template (the look follows the template), and eve
 1. Copy a sample from `samples.ts` into `studio/public/viral/<name>.json`, set `style` to the look you want and change
    `title`, `beats`, `cover`.
    `*word*` = highlighted word. `dur` (seconds) per beat comes from the voice later; without it it is estimated.
+   Pick the video's voice in `tts` (`{"engine": "voicelab", "voice": "amir"}`, `{"engine": "navoiy", "speaker": "…"}`;
+   default ElevenLabs Farruh), then `uv run python -m src.films.viral_voice <name> [--dry]` voices every `say`, fills
+   each beat's `dur` from its take and writes the voice track to `audio` (flags `--engine/--voice/--speaker` pin it).
    Optional `audio` / `music` = files in `studio/public`.
 2. Preview: `npx remotion studio` (folder Viral-NN-<name>), or `node scripts/viral-preview.mjs <out-dir> <name>`.
 3. Render (from `studio/`):

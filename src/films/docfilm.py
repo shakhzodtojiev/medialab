@@ -7,6 +7,7 @@ Python never draws: it checks, times, voices, mixes and QA-gates; Remotion rende
     uv run python -m src.films.docfilm check  <job>            # kinds exist, no digits / hard words in speech
     uv run python -m src.films.docfilm timing <job>            # estimated timing -> props.json (silent preview)
     uv run python -m src.films.docfilm stills <job> [--k 0.5,0.9] [--only k1,k2]   # contact sheet(s)
+    uv run python -m src.films.docfilm tts    <job> [--engine E --voice V | --speaker S]   # show / pin the voice
     uv run python -m src.films.docfilm voice  <job> [--redo id,id]   # 1 take per line (credit saving)
     uv run python -m src.films.docfilm mix    <job>            # vocals + clinic card -> audio.m4a, real timing
     uv run python -m src.films.docfilm render <job> [--final --title "<publish title>"]
@@ -14,7 +15,10 @@ Python never draws: it checks, times, voices, mixes and QA-gates; Remotion rende
     uv run python -m src.films.docfilm cover  <job>            # the ONE cover -> data/output/<title>.jpg (+ embed)
 
 `<job>` is the folder name under data/jobs/. shots.json keys: name, title, fps, chapters, timeline, shots
-and optionally `public` (studio/public/jobs/<public>/, default = name) and `voice` (ElevenLabs voice id).
+and optionally `public` (studio/public/jobs/<public>/, default = name) and `tts`, the film's own voice:
+{"engine": "elevenlabs", "voice": "farruh"} (default), {"engine": "voicelab", "voice": "amir"} or
+{"engine": "navoiy", "speaker": "<profile>"} (see src/voice/tts/choice.py; older films: `voice` = ElevenLabs id).
+--engine / --voice / --model / --speaker override it for one command; `tts` with them saves it in shots.json.
 Each shot: id, chapter, era ("archive" | "modern"), narration (Latin, numbers in words), kind, title
 (Cyrillic headline), p (object params), optional lottie / lottiePos / src / check.
 Credit saving: every line is voiced once; unchanged lines are reused free; only lines the
@@ -46,19 +50,25 @@ BREATH = 0.55        # pause after each sentence
 CHAPTER_HOLD = 1.0   # chapter cards breathe a little longer
 MIN_SHOT = 2.6
 FARRUH = "9TwIsobDB8LwfbmaVTlt"  # ElevenLabs "Farruh - Confident", the documentaries' voice
+DEFAULT_TTS = {"engine": "elevenlabs", "voice": FARRUH}
 RENDER_FLAGS = ["--concurrency=7", "--timeout=90000", "--gl=angle", "--disable-shared-memory-capture"]
 
 
 class Job:
-    def __init__(self, name: str):
+    def __init__(self, name: str, **tts: str | None):
+        """`tts` = one-command overrides of the film's voice: engine, voice, model, speaker."""
+        from src.voice.tts.choice import VoiceChoice
+
         self.dir = ROOT / "data" / "jobs" / name
-        self.data = json.loads((self.dir / "shots.json").read_text(encoding="utf-8"))
+        self.spec = self.dir / "shots.json"
+        self.data = json.loads(self.spec.read_text(encoding="utf-8"))
         self.public_name = self.data.get("public", self.data["name"])
         self.public = STUDIO / "public" / "jobs" / self.public_name
         self.props = self.public / "props.json"
         self.props_rel = f"jobs/{self.public_name}/props.json"
-        self.voice_id = self.data.get("voice", FARRUH)
-        self.audio = self.dir / "audio" / ("elevenlabs_farruh" if self.voice_id == FARRUH else f"elevenlabs_{self.voice_id[:8]}")
+        self.tts = VoiceChoice.from_spec(self.data, DEFAULT_TTS, **tts)
+        self.voice_id = self.tts.voice_id
+        self.audio = self.dir / "audio" / self.tts.folder
         # clinic end card in the film's own voice, shared by every film in that voice (no re-voicing)
         self.card = ROOT / "data" / "jobs" / "clinic_card" / "audio" / self.audio.name
         self.takes = self.dir / "takes.json"
@@ -172,27 +182,28 @@ def _items(job: Job) -> list[tuple[str, str, Path]]:
 
 def _flag(report: Path) -> str:
     d = json.loads(report.read_text(encoding="utf-8"))
-    tk = min(d["takes"], key=lambda x: x["penalty"])
+    if not d.get("takes"):
+        return ""
+    tk = min(d["takes"], key=lambda x: x.get("penalty", 0))  # local engines' reports may lack some fields
     bad = []
-    if tk["missing_words"]:
+    if tk.get("missing_words"):
         bad.append("missing " + ",".join(tk["missing_words"]))
-    if tk["cer"] > 0.12:
+    if (tk.get("cer") or 0) > 0.12:
         bad.append(f"cer {tk['cer']:.2f}")
-    if tk["unnatural_pauses"] or tk["internal_gaps"]:
+    if tk.get("unnatural_pauses") or tk.get("internal_gaps"):
         bad.append("pause")
-    return "; ".join(bad) + (f"  | heard: {tk['uz_transcript']}" if bad else "")
+    return "; ".join(bad) + (f"  | heard: {tk.get('uz_transcript', '')}" if bad else "")
 
 
 def _reuse_takes(job: Job, missing: list) -> list[str]:
     """Copy an existing take (wav + qc.json) of the very same sentence in the same voice from any job (this one too,
     under another shot id):
-    films share lines (clinic phone, method facts), and a reused take costs no credits."""
-    from src.voice.tts.base import take_matches
-
+    films share lines (clinic phone, method facts), and a reused take costs no credits.
+    Only the same engine + voice folder is searched, so another speaker's clone is never reused."""
     if not missing:
         return []
     index: dict[str, Path] = {}
-    for qc in (ROOT / "data" / "jobs").glob("*/audio/*/*.qc.json"):
+    for qc in (ROOT / "data" / "jobs").glob(f"*/audio/{job.audio.name}/*.qc.json"):
         if qc.name.endswith(".old.json"):
             continue
         try:
@@ -204,7 +215,7 @@ def _reuse_takes(job: Job, missing: list) -> list[str]:
     done = []
     for k, txt, out in missing:
         qc = index.get(txt.strip())
-        if qc and qc != out.with_suffix(".qc.json") and take_matches(qc, txt, "elevenlabs", job.voice_id):
+        if qc and qc != out.with_suffix(".qc.json") and job.tts.take_ok(qc.with_name(qc.name.replace(".qc.json", ".wav")), txt):
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(qc.with_name(qc.name.replace(".qc.json", ".wav")), out)
             shutil.copy(qc, out.with_suffix(".qc.json"))
@@ -215,21 +226,22 @@ def _reuse_takes(job: Job, missing: list) -> list[str]:
 def voice(job: Job, redo: set[str]) -> None:
     import soundfile as sf
 
-    from src.voice.tts.base import take_matches
-    from src.voice.tts.elevenlabs_engine import ElevenLabsTTSEngine
-    from src.voice.tts.registry import create_tts_engine
-
     os.environ.setdefault("MEDIALAB_TARGET_SYL_RATE", str(SYL_RATE))  # even tempo by atempo, no credits
-    left = ElevenLabsTTSEngine.credits_left()
-    eng = create_tts_engine("elevenlabs", voice=job.voice_id, max_takes=1, char_budget=(left - 300) if left else None)
+    ch = job.tts
+    left = ch.credits_left()
+    eng = ch.make_engine(max_takes=1, char_budget=(left - 300) if left else None)
+    ref = ch.reference()
+    if ch.kind == "local" and not (ref[0] and Path(ref[0]).exists()):
+        raise SystemExit(f"[voice] speaker '{ch.speaker}' has no reference audio: ./medialab voices list")
     items = _items(job)
-    ok = lambda out, txt: out.exists() and take_matches(out.with_suffix(".qc.json"), txt, "elevenlabs", job.voice_id)  # noqa: E731
+    ok = ch.take_ok
     reused = _reuse_takes(job, [(k, txt, out) for k, txt, out in items if k not in redo and not ok(out, txt)])
     if reused:
         print(f"[voice] reused {len(reused)} QC'd takes of the same text from other jobs (0 credits): {', '.join(reused)}")
     todo = [i for i, (k, txt, out) in enumerate(items) if k in redo or not ok(out, txt)]
-    need = sum(len(items[i][1]) for i in todo)
-    print(f"[voice] {len(todo)}/{len(items)} lines to voice, {need} credits; account has {left}")
+    need = sum(ch.cost(eng, items[i][1]) for i in todo)
+    print(f"[voice] {ch.label()} -> audio/{job.audio.name}: {len(todo)}/{len(items)} lines to voice, "
+          + (f"{need} credits; account has {left}" if ch.kind == "cloud" else "local, no credits"))
     if left is not None and need > left - 300:
         raise SystemExit("[voice] not enough credits: nothing voiced")
     for i in todo:
@@ -242,9 +254,9 @@ def voice(job: Job, redo: set[str]) -> None:
             shutil.copy(out.with_suffix(".qc.json"), old[1])
         group = [j for j in range(len(items)) if items[j][0].startswith("card_") == k.startswith("card_")]
         pos = group.index(i)
-        eng.synthesize_with_qc(txt, None, out, overwrite=True,
-                               previous_text=items[group[pos - 1]][1] if pos > 0 else None,
-                               next_text=items[group[pos + 1]][1] if pos + 1 < len(group) else None)
+        ch.synthesize(eng, txt, out, ref=ref,
+                      previous_text=items[group[pos - 1]][1] if pos > 0 else None,
+                      next_text=items[group[pos + 1]][1] if pos + 1 < len(group) else None)
         if old:
             new_pen = json.loads(out.with_suffix(".qc.json").read_text())["chosen_penalty"]
             old_pen = json.loads(old[1].read_text())["chosen_penalty"]
@@ -258,7 +270,8 @@ def voice(job: Job, redo: set[str]) -> None:
     takes = {k: round(float(sf.info(str(out)).duration), 3) for k, _, out in items if not k.startswith("card_")}
     job.takes.write_text(json.dumps(takes, indent=1), encoding="utf-8")
     flagged = {k: f for k, _, out in items if (f := _flag(out.with_suffix(".qc.json")))}
-    print(f"[voice] credits used this run: {eng.chars_used}; left ≈ {ElevenLabsTTSEngine.credits_left()}")
+    if ch.kind == "cloud":
+        print(f"[voice] credits used this run: {getattr(eng, 'chars_used', 0)}; left ≈ {ch.credits_left()}")
     print(f"[voice] flagged by Uzbek ASR ({len(flagged)}); names/abbreviations are usually ASR limits, "
           "re-voice only real slips:\n" + "\n".join(f"  {k}: {f}" for k, f in flagged.items()))
 
@@ -630,9 +643,32 @@ def prepend_cover(src: Path, png: Path, dst: Path, sec: float = 1.0) -> Path:
     return dst
 
 
+def add_tts_flags(ap: argparse.ArgumentParser) -> None:
+    g = ap.add_argument_group("voice of this video (overrides shots.json `tts` for this command; `tts` saves it)")
+    g.add_argument("--engine", default=None, help="TTS method: elevenlabs | voicelab | navoiy")
+    g.add_argument("--voice", default=None, help="cloud voice: alias from data/config/models.json (farruh, amir…) or a raw id")
+    g.add_argument("--model", default=None, help="engine model (cloud model id, or a Navoiy .pt checkpoint)")
+    g.add_argument("--speaker", default=None, help="navoiy: speaker profile to clone (./medialab voices list)")
+
+
+def tts(job: Job, save: bool) -> None:
+    """Show the film's voice; with flags, pin it in shots.json (only the `tts` key changes)."""
+    from src.voice.tts.registry import engine_settings, list_engines
+
+    if save:
+        job.data["tts"] = job.tts.block()
+        job.data.pop("voice", None)  # the older ElevenLabs-only key is replaced by `tts`
+        job.spec.write_text(json.dumps(job.data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"[tts] saved in {job.spec.relative_to(ROOT)}: {json.dumps(job.data['tts'], ensure_ascii=False)}")
+    print(f"[tts] {job.data['name']}: {job.tts.label()}  takes -> {job.audio.relative_to(ROOT)}")
+    for sp in list_engines():
+        voices = ", ".join(sorted((engine_settings(sp.name).get("voices") or {}))) or "speaker profiles: ./medialab voices list"
+        print(f"  {sp.name:<11} {sp.kind:<6} {voices}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "timing", "stills", "voice", "mix", "render", "cover", "description", "reel"])
+    ap.add_argument("cmd", choices=["check", "tts", "timing", "stills", "voice", "mix", "render", "cover", "description", "reel"])
     ap.add_argument("job", help="folder name under data/jobs/")
     ap.add_argument("--redo", default="", help="voice: comma-separated line ids to re-voice (better take kept)")
     ap.add_argument("--k", default="0.5,0.9", help="stills: shot progress points")
@@ -640,9 +676,13 @@ def main() -> None:
     ap.add_argument("--final", action="store_true", help="render: 4K master to data/output after QA")
     ap.add_argument("--stills", action="store_true", help="reel: props + audio + one still per line, no render")
     ap.add_argument("--title", default=None, help="render --final: publish title (file name)")
+    add_tts_flags(ap)
     a = ap.parse_args()
-    job = Job(a.job)
-    if a.cmd == "check":
+    over = {k: getattr(a, k) for k in ("engine", "voice", "model", "speaker")}
+    job = Job(a.job, **over)
+    if a.cmd == "tts":
+        tts(job, save=any(over.values()))
+    elif a.cmd == "check":
         sys.exit(0 if check(job) else 1)
     elif a.cmd == "timing":
         timing(job)  # estimate; after voicing `mix` re-times from the real takes
