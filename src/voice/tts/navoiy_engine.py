@@ -271,29 +271,55 @@ def cut_sacrificial_tail(audio: torch.Tensor, sample_rate: int = 24000, keep_aft
         return wav, False
     rms = x[: n * hop].reshape(n, hop).pow(2).mean(dim=1).sqrt()
     active = rms > max(0.006, 0.05 * float(rms.max()))
-    idx = torch.nonzero(active).flatten()
-    if idx.numel() == 0:
-        return wav, False
-    last = int(idx[-1])
-    # walk back over the tail's voiced run, then find the pause before it (>= 60 ms)
-    k = last
-    while k > 0 and active[k]:
-        k -= 1
-    tail_start = k + 1
-    gap_end = k
-    while k > 0 and not active[k]:
-        k -= 1
-    gap = gap_end - k
-    tail_len = last - tail_start + 1
+    # sounding runs [start, end) in 10 ms frames; dips under 60 ms stay inside a run
+    # ("Ha" is often a breath "h", a 10 ms dip, then a loud "a": one sound, not two)
+    runs: List[List[int]] = []
+    for i in torch.nonzero(active).flatten().tolist():
+        if runs and i - runs[-1][1] < 6:
+            runs[-1][1] = i + 1
+        else:
+            runs.append([i, i + 1])
+    keep = int(keep_after_sec * 100)
     # tail "Ha." is short (<~0.6 s); the pause before it must be a real sentence pause
-    if gap < 6 or tail_len > 60 or k <= 0:
+    if len(runs) < 2 or runs[-1][1] - runs[-1][0] > 60:
         return wav, False
-    cut = min(gap_end, k + 1 + int(keep_after_sec * 100)) * hop
+    runs.pop()
+    cut_frame = min(runs[-1][1] + keep, n)
+    # A tail can also come out as two sounds (breath + "Ha"); the first would stay as a lone
+    # blip after the real last word, heard as a break. Drop such short leftovers too.
+    for _ in range(2):
+        if len(runs) < 2:
+            break
+        frag, before = runs[-1], runs[-2]
+        if frag[1] - frag[0] > 25 or frag[0] - before[1] < 18 or before[1] < 50:
+            break
+        runs.pop()
+        cut_frame = min(before[1] + keep, frag[0])
+    cut = cut_frame * hop
     out = wav[:, :cut].clone()
     fade = min(int(sample_rate * 0.03), out.shape[-1] // 4)
     if fade > 1:
         out[:, -fade:] *= torch.linspace(1.0, 0.0, fade, dtype=out.dtype)
     return out, True
+
+
+CUT_OFF_RETRIES = 2  # extra renders of a chunk the model ended mid-word
+
+
+def ends_abruptly(audio: torch.Tensor, sample_rate: int = 24000, tail_ms: float = 20.0, ratio: float = 0.08) -> bool:
+    """True when a chunk still sounds in its last `tail_ms` (the model stopped mid-word).
+
+    A natural ending decays to under ~2-5 % of the chunk's peak level; a cut-off one ends at
+    15-40 % of it, which is heard as a break even after the short polish fade.
+    """
+    x = (audio if audio.ndim == 2 else audio.unsqueeze(0)).mean(dim=0).float()
+    hop = int(sample_rate * 0.01)
+    n = x.shape[-1] // hop
+    if n < 20:
+        return False
+    rms = x[: n * hop].reshape(n, hop).pow(2).mean(dim=1).sqrt()
+    tail = x[-max(1, int(sample_rate * tail_ms / 1000.0)):].pow(2).mean().sqrt()
+    return float(tail) > ratio * float(rms.max())
 
 
 def stitch_speech_chunks(
@@ -650,33 +676,45 @@ class NavoiyTTSEngine:
         with torch.inference_mode():
             print(f"[NavoiyTTS] Synthesizing ({label}, chunks={len(text_chunks)}): '{norm_text}'")
             for chunk_text in text_chunks:
-                sub_chunks: List[torch.Tensor] = []
-                if use_zero_shot:
-                    iterator = self.model.inference_zero_shot(
-                        # Sacrificial tail only after a sentence end: on a comma chunk it would
-                        # turn the rising mid-sentence cadence into a falling final one.
-                        tts_text=chunk_text.rstrip() + (ZERO_SHOT_TAIL if chunk_text.rstrip().endswith((".", "!", "?", "…")) else ""),
-                        prompt_text=norm_prompt,
-                        prompt_wav=resolved_wav,
-                        stream=False,
-                        speed=render_speed,
-                        text_frontend=False,
-                    )
-                else:
-                    iterator = self.model.inference_instruct2(
-                        tts_text=chunk_text,
-                        instruct_text=instruction,
-                        prompt_wav=resolved_wav,
-                        stream=False,
-                        speed=render_speed,
-                        text_frontend=False,
-                    )
-                for result in iterator:
-                    sub_chunks.append(result["tts_speech"].detach().cpu())
-                if sub_chunks:
+                ends_sentence = chunk_text.rstrip().endswith((".", "!", "?", "…"))
+                chunk_audio: Optional[torch.Tensor] = None
+                for attempt in range(1 + CUT_OFF_RETRIES):
+                    sub_chunks: List[torch.Tensor] = []
+                    if use_zero_shot:
+                        iterator = self.model.inference_zero_shot(
+                            # Sacrificial tail only after a sentence end: on a comma chunk it would
+                            # turn the rising mid-sentence cadence into a falling final one.
+                            tts_text=chunk_text.rstrip() + (ZERO_SHOT_TAIL if ends_sentence else ""),
+                            prompt_text=norm_prompt,
+                            prompt_wav=resolved_wav,
+                            stream=False,
+                            speed=render_speed,
+                            text_frontend=False,
+                        )
+                    else:
+                        iterator = self.model.inference_instruct2(
+                            tts_text=chunk_text,
+                            instruct_text=instruction,
+                            prompt_wav=resolved_wav,
+                            stream=False,
+                            speed=render_speed,
+                            text_frontend=False,
+                        )
+                    for result in iterator:
+                        sub_chunks.append(result["tts_speech"].detach().cpu())
+                    if not sub_chunks:
+                        break
                     chunk_audio = torch.cat(sub_chunks, dim=1)
-                    if use_zero_shot and chunk_text.rstrip().endswith((".", "!", "?", "…")):
+                    if use_zero_shot and ends_sentence:
                         chunk_audio, _ = cut_sacrificial_tail(chunk_audio, sample_rate=self.model.sample_rate)
+                    # The model sometimes stops mid-word: the chunk ends while still sounding and
+                    # the word is heard cut off. Render that chunk again (the seed stays fixed, so
+                    # this is reproducible); keep the last try if every one is cut off.
+                    if not ends_abruptly(chunk_audio, sample_rate=self.model.sample_rate):
+                        break
+                    print(f"[NavoiyTTS] Chunk cut off mid-word, rendering again ({attempt + 1}/{CUT_OFF_RETRIES}): "
+                          f"'{chunk_text[:40]}'")
+                if chunk_audio is not None:
                     sentence_audios.append(chunk_audio)
 
         if not sentence_audios:
@@ -751,6 +789,7 @@ class NavoiyTTSEngine:
             pauses = t.get("unnatural_pauses") or []
             return (
                 not t.get("internal_gaps")
+                and not t.get("orphan_fragments")
                 and not t.get("missing_words")
                 and t.get("foreign_leak") is None
                 and (t.get("overflow_sec") or 0.0) <= 0.10
@@ -836,6 +875,7 @@ class NavoiyTTSEngine:
             trimmed = AudioMixer.trim_silence(raw_data, sr)
             speech_dur = len(trimmed) / float(sr)
             gaps = AudioMixer.find_internal_gaps(trimmed, sr, min_gap_sec=min_gap_sec)
+            orphans = AudioMixer.find_orphan_fragments(trimmed, sr)
             odd_pauses = find_unnatural_pauses(trimmed, sr, text)
             overflow = max(0.0, speech_dur - float(slot_sec)) if slot_sec else 0.0
 
@@ -873,6 +913,7 @@ class NavoiyTTSEngine:
                 (cer or 0.0) * 100.0
                 + 4.0 * len(missing)
                 + 25.0 * len(gaps)
+                + 25.0 * len(orphans)
                 + 8.0 * sum(p.dur_sec / 0.3 for p in odd_pauses)
                 + (0.0 if foreign_ok else 40.0)
                 + 30.0 * overflow
@@ -887,6 +928,7 @@ class NavoiyTTSEngine:
                 "uz_transcript": uz_transcript,
                 "whisper_transcript": transcript,
                 "internal_gaps": [list(map(float, g)) for g in gaps] if gaps else [],
+                "orphan_fragments": [list(map(float, o)) for o in orphans],
                 "unnatural_pauses": [[p.at_sec, p.dur_sec] for p in odd_pauses],
                 "foreign_leak": None if foreign_ok else foreign_msg,
                 "speech_dur": round(speech_dur, 3),
@@ -898,6 +940,7 @@ class NavoiyTTSEngine:
                 take["similarity"] = round(embedder.similarity(trimmed, speaker_wav, sr=sr), 4)
             take["clean"] = (
                 not gaps
+                and not orphans
                 and not odd_pauses
                 and foreign_ok
                 and overflow <= 0.10
@@ -933,6 +976,7 @@ class NavoiyTTSEngine:
                 print(
                     f"[NavoiyTTS] QC take {attempt_idx} ({out_file.name}, seed={take_seed}): "
                     f"penalty={penalty:.1f} cer={cer} missing={missing} gaps={len(gaps)} "
+                    f"fragments={len(take['orphan_fragments'])} "
                     f"odd_pauses={len(odd_pauses)} overflow={overflow:.2f}s foreign_ok={foreign_ok}"
                     + (f" sim={take['similarity']}" if "similarity" in take else "")
                     + (" -> CLEAN" if clean else "")

@@ -205,6 +205,17 @@ log, `similarity` in `.qc.json`). `MEDIALAB_VOICE_MATCH=0` turns the profile off
 uv run python -m src.voice.voice_match build donolik_sari take1.wav take2.wav take3.wav
 ```
 
+Breaks between sentences. Navoiy voices every sentence on its own, with a throw-away ` ... Ha.` tail
+that is cut off again. Two things were heard as breaks (owner, 2026-12-13) and are now handled:
+* a tail left as a lone short sound after the last word (breath + "a"): the cut joins sounds less than
+  60 ms apart and also drops a short leftover (<= 0.25 s after >= 0.18 s of silence);
+* a sentence the model stopped mid-word (it still sounds in its last 20 ms): that sentence is rendered
+  again, up to 2 times (`CUT_OFF_RETRIES`; same seed, so reproducible).
+
+QC also counts any short sound with >= 0.15 s of silence on both sides (`fragments=` in the log,
+`orphan_fragments` in `.qc.json`, penalty 25 like a gap): it splits one long gap into two short ones, so the
+gap check alone missed it.
+
 What it cannot fix: the speaking style the Navoiy LLM learned from its own training speakers, and anything
 missing from an 8 s reference. A longer, clean reference recording (15-30 s, with exact transcript) is the
 next biggest improvement.

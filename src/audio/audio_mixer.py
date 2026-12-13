@@ -130,6 +130,39 @@ class AudioMixer:
         return gaps
 
     @staticmethod
+    def find_orphan_fragments(
+        audio_data: np.ndarray,
+        sr: int,
+        thresh: float = 0.008,
+        max_frag_sec: float = 0.25,
+        min_gap_sec: float = 0.15,
+    ) -> list:
+        """Return short isolated sounds [(start, dur)] with silence on both sides inside speech.
+
+        A leftover breath or a cut-off syllable between two sentences splits one long gap into
+        two short ones, so `find_internal_gaps` misses it, yet it is heard as a stutter/break.
+        Sounds less than 60 ms apart count as one; a word-initial vowel before a double
+        consonant ("I-kki") is followed by a ~0.11-0.14 s closure, hence the 0.15 s gap minimum.
+        """
+        blocks, _ = AudioMixer._rms_active_blocks(audio_data, sr, thresh=thresh)
+        merged: list = []
+        for start, end, _ in blocks:
+            if merged and start - merged[-1][1] < 0.06:
+                merged[-1][1] = end
+            else:
+                merged.append([start, end])
+        found = []
+        for i in range(1, len(merged) - 1):
+            start, end = merged[i]
+            if (
+                end - start <= max_frag_sec
+                and start - merged[i - 1][1] >= min_gap_sec
+                and merged[i + 1][0] - end >= min_gap_sec
+            ):
+                found.append((round(start, 3), round(end - start, 3)))
+        return found
+
+    @staticmethod
     def trim_silence(audio_data: np.ndarray, sr: int, thresh: float = 0.010, min_burst_sec: float = 0.12, gap_sec: float = 0.20) -> np.ndarray:
         """Trims leading and trailing silence using O(N) vectorized RMS and rejects onset clicks/breaths."""
         blocks, dur_sec = AudioMixer._rms_active_blocks(audio_data, sr, thresh=thresh)
