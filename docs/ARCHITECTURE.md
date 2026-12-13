@@ -291,7 +291,9 @@ medialab/
 │   ├── subtitle_cards/                    # 17 rendered subtitle plates + blank_card.png base plate
 │   └── voices/                            # the registered cloned voice profile
 │       ├── voices.json                    # Central catalog of all registered speakers
-│       └── donolik_sari/reference.wav     # Default narrator voice (8.2s, 24kHz)
+│       └── donolik_sari/                  # Default narrator voice
+│           ├── reference.wav              # Real speaker recording (8.2s, 24kHz)
+│           └── match.json                 # Voice match: pace + matching EQ (src/voice/voice_match.py)
 ├── examples/
 │   ├── docfilm/                       # Two finished films (shots.json, research) as worked examples
 │   └── dubbing/job_manifest.template.json   # Universal dubbing manifest schema

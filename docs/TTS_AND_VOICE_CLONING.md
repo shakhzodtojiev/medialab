@@ -184,6 +184,32 @@ data/voices/
   * **Default Emotion:** `clone`
   * **Audio Specs:** 8.2s mono PCM WAV resampled to 24000 Hz, peak-normalized to -1.0 dB.
 
+### Voice match: making a local clone sound like the real speaker
+Measured on `donolik_sari` (2026-12-13): the raw Navoiy clone keeps the reference's pitch (~90 Hz) and
+formants, but speaks ~35% faster (5.4-6.3 vs 4.4 syllables/s) and lacks the reference's chest resonance
+(~200 Hz) and presence (3 kHz+). Listeners hear that as a thin, young voice. `src/voice/voice_match.py`
+fixes what is measurable, per voice, from `data/voices/<id>/match.json` (beside `reference.wav`):
+
+| Field | Effect |
+| :--- | :--- |
+| `render_speed` | Model `speed` that gives the real speaker's pace (CosyVoice stretches the mel before the vocoder, so pitch and timbre stay). `donolik_sari`: 0.81. |
+| `syl_rate` | The real speaker's articulation rate: the QC tempo target for this voice (overrides `MEDIALAB_TARGET_SYL_RATE`). |
+| `eq` | Matching EQ (1/6-octave bands): moves clone takes onto the reference's long-term spectrum. Level-neutral, +-12 dB, at most +6 dB above 5 kHz. |
+
+In QC every line then gets at least two fresh takes, each scored for CAM++ speaker similarity to the
+reference; among equally intelligible takes (penalty within 1.0) the most similar one is kept (`sim=` in the
+log, `similarity` in `.qc.json`). Rebuild the profile from raw takes (rendered with `MEDIALAB_VOICE_MATCH=0`)
+after changing the reference recording:
+
+```bash
+MEDIALAB_VOICE_MATCH=0 ...   # render 3 raw takes of one text at a known --take-speed
+uv run python -m src.voice.voice_match build donolik_sari --take-speed 0.78 --text "<text>" take1.wav take2.wav take3.wav
+```
+
+What it cannot fix: the speaking style the Navoiy LLM learned from its own training speakers, and anything
+missing from an 8 s reference. A longer, clean reference recording (15-30 s, with exact transcript) is the
+next biggest improvement.
+
 ### How Speaker Selection Works in the Pipeline
 When the pipeline runs with `--speaker <name>`:
 ```python

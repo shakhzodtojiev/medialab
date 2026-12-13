@@ -519,6 +519,8 @@ class NavoiyTTSEngine:
     # Second wave, only used when no take in QC_SEEDS is fully clean (hard loanwords such as
     # "rezektoskop"/"kateter" where the outcome depends on sampling, not on spelling).
     QC_ESCALATION_SEEDS = [2718, 1618, 4242, 8080, 1234, 9001, 31337]
+    # Penalty margin within which speaker similarity decides between takes (voice match)
+    SIMILARITY_BAND = 1.0
 
     def __init__(
         self,
@@ -613,6 +615,13 @@ class NavoiyTTSEngine:
         eff_seed = seed if seed is not None else self.seed
         self._set_seed(eff_seed)
 
+        # A voice with a match profile (data/voices/<id>/match.json) is rendered at the real
+        # speaker's pace and gets the reference's tone balance (src/voice/voice_match.py)
+        from src.voice import voice_match
+
+        match = voice_match.load(speaker_wav)
+        render_speed = speed * float(match.get("render_speed", 1.0)) if match else speed
+
         norm_text = prepare_prosody_text(text)
         text_chunks = split_prosody_chunks(norm_text)
         resolved_wav = str(Path(speaker_wav).resolve())
@@ -650,7 +659,7 @@ class NavoiyTTSEngine:
                         prompt_text=norm_prompt,
                         prompt_wav=resolved_wav,
                         stream=False,
-                        speed=speed,
+                        speed=render_speed,
                         text_frontend=False,
                     )
                 else:
@@ -659,7 +668,7 @@ class NavoiyTTSEngine:
                         instruct_text=instruction,
                         prompt_wav=resolved_wav,
                         stream=False,
-                        speed=speed,
+                        speed=render_speed,
                         text_frontend=False,
                     )
                 for result in iterator:
@@ -680,8 +689,11 @@ class NavoiyTTSEngine:
             chunk_texts=text_chunks,
         )
         torchaudio.save(str(out_file), audio, self.model.sample_rate)
+        if match:
+            voice_match.apply_to_file(out_file, match)
         duration = audio.shape[-1] / self.model.sample_rate
-        print(f"[NavoiyTTS] Output: {out_file.name} ({duration:.2f}s)")
+        print(f"[NavoiyTTS] Output: {out_file.name} ({duration:.2f}s"
+              + (f", voice match: speed x{match.get('render_speed', 1.0)}, EQ" if match else "") + ")")
         return out_file
 
     def synthesize_with_qc(
@@ -773,6 +785,18 @@ class NavoiyTTSEngine:
                 and (DEFAULT_LOCAL_MODEL / "model.safetensors").exists()
             )
         asr = UzbekASR() if use_uzbek_asr else None
+
+        from src.voice import voice_match
+
+        match = voice_match.load(speaker_wav)
+        embedder = voice_match.SpeakerEmbedder if match and voice_match.SpeakerEmbedder.available() else None
+        # With a match profile every line gets at least two fresh takes, and among equally
+        # intelligible takes (penalty within SIMILARITY_BAND of the best) the one that sounds
+        # most like the real speaker (CAM++ similarity to the reference) is kept.
+        min_new_takes = 2 if embedder else 1
+        if match and float(match.get("render_speed", 1.0)) < 1.0:
+            # pauses are rendered longer too (and capped by voice_match.limit_pauses): judge gaps on that scale
+            min_gap_sec = min_gap_sec / float(match["render_speed"])
 
         cap_text = caption_text if caption_text is not None else text
         norm_text = prepare_prosody_text(text)
@@ -870,6 +894,8 @@ class NavoiyTTSEngine:
                 "words": words,
             }
             take["syl_rate"] = round(articulation_rate(trimmed, sr, text), 3)
+            if embedder is not None:
+                take["similarity"] = round(embedder.similarity(trimmed, speaker_wav, sr=sr), 4)
             take["clean"] = (
                 not gaps
                 and not odd_pauses
@@ -908,11 +934,16 @@ class NavoiyTTSEngine:
                     f"[NavoiyTTS] QC take {attempt_idx} ({out_file.name}, seed={take_seed}): "
                     f"penalty={penalty:.1f} cer={cer} missing={missing} gaps={len(gaps)} "
                     f"odd_pauses={len(odd_pauses)} overflow={overflow:.2f}s foreign_ok={foreign_ok}"
+                    + (f" sim={take['similarity']}" if "similarity" in take else "")
                     + (" -> CLEAN" if clean else "")
                 )
                 if clean:
                     clean_found = True
-                    break
+                    if sum(1 for t in takes if t["seed"] is not None) >= min_new_takes or take_seed is None:
+                        break
+                    continue
+                if clean_found and sum(1 for t in takes if t["seed"] is not None) >= min_new_takes:
+                    break  # a clean take exists and the voice-match comparison has its second take
                 # Speed: a take that is only a hair from clean (no lost words, a one-phoneme slip,
                 # at most one short extra breath) is accepted once the first wave has been tried,
                 # instead of burning the whole escalation wave on it.
@@ -944,7 +975,17 @@ class NavoiyTTSEngine:
                     break
 
             best = min(takes, key=lambda t: t["penalty"])
+            if embedder is not None:
+                close = [t for t in takes if t["penalty"] <= best["penalty"] + self.SIMILARITY_BAND and "similarity" in t]
+                if close:
+                    closest = max(close, key=lambda t: t["similarity"])
+                    if closest is not best:
+                        print(f"[NavoiyTTS] Voice match: seed {closest['seed']} (sim {closest['similarity']}) over "
+                              f"seed {best['seed']} (sim {best.get('similarity')}), penalty {closest['penalty']} vs {best['penalty']}")
+                    best = closest
 
+            if target_rate is None and match and match.get("syl_rate"):
+                target_rate = float(match["syl_rate"])  # the real speaker's own pace
             if target_rate is None and os.environ.get("MEDIALAB_TARGET_SYL_RATE"):
                 target_rate = float(os.environ["MEDIALAB_TARGET_SYL_RATE"])
             rate = best.get("syl_rate") or 0.0

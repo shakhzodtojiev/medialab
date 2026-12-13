@@ -95,7 +95,7 @@ medialab/
 │   ├── lexicon/                 # Uzbek TTS hard-word lexicon
 │   ├── voices/                  # Registered cloned voice profiles
 │   │   ├── voices.json          # Voice metadata registry
-│   │   └── donolik_sari/        # Donolik Sari reference audio
+│   │   └── donolik_sari/        # Donolik Sari reference audio + match.json (voice match)
 │   └── jobs/                    # Workspace folders per video project
 │       └── why_algorithms/      # Project workspace
 │           ├── manifest.json    # 23 timed speech segments & translations
