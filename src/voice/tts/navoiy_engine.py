@@ -620,7 +620,7 @@ class NavoiyTTSEngine:
         from src.voice import voice_match
 
         match = voice_match.load(speaker_wav)
-        render_speed = speed * float(match.get("render_speed", 1.0)) if match else speed
+        render_speed = speed * float(match.get("render_speed", 1.0)) if match and match.get("match_pace") else speed
 
         norm_text = prepare_prosody_text(text)
         text_chunks = split_prosody_chunks(norm_text)
@@ -693,7 +693,7 @@ class NavoiyTTSEngine:
             voice_match.apply_to_file(out_file, match)
         duration = audio.shape[-1] / self.model.sample_rate
         print(f"[NavoiyTTS] Output: {out_file.name} ({duration:.2f}s"
-              + (f", voice match: speed x{match.get('render_speed', 1.0)}, EQ" if match else "") + ")")
+              + (", voice match" + (f": speed x{match.get('render_speed', 1.0)}" if match.get("match_pace") else "") if match else "") + ")")
         return out_file
 
     def synthesize_with_qc(
@@ -794,7 +794,7 @@ class NavoiyTTSEngine:
         # intelligible takes (penalty within SIMILARITY_BAND of the best) the one that sounds
         # most like the real speaker (CAM++ similarity to the reference) is kept.
         min_new_takes = 2 if embedder else 1
-        if match and float(match.get("render_speed", 1.0)) < 1.0:
+        if match and match.get("match_pace") and float(match.get("render_speed", 1.0)) < 1.0:
             # pauses are rendered longer too (and capped by voice_match.limit_pauses): judge gaps on that scale
             min_gap_sec = min_gap_sec / float(match["render_speed"])
 
@@ -984,7 +984,7 @@ class NavoiyTTSEngine:
                               f"seed {best['seed']} (sim {best.get('similarity')}), penalty {closest['penalty']} vs {best['penalty']}")
                     best = closest
 
-            if target_rate is None and match and match.get("syl_rate"):
+            if target_rate is None and match and match.get("match_pace") and match.get("syl_rate"):
                 target_rate = float(match["syl_rate"])  # the real speaker's own pace
             if target_rate is None and os.environ.get("MEDIALAB_TARGET_SYL_RATE"):
                 target_rate = float(os.environ["MEDIALAB_TARGET_SYL_RATE"])

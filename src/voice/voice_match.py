@@ -1,25 +1,27 @@
 """
-Make a local (Navoiy) clone sound like its real speaker: pace, tone balance and speaker match.
+Make a local (Navoiy) clone sound like its real speaker: tone balance, speaker match, optional pace.
 
-Measured on donolik_sari (2026-12-13): the clone has the reference's pitch and formants, but it
-speaks ~35% faster (6.0 vs 4.4 syllables/s) and lacks the reference's chest resonance and
-presence, which listeners hear as a thin, young voice. Per voice, `data/voices/<id>/match.json`
-(built once with `build()` from the real recording and a few clone takes) stores:
+Measured on donolik_sari (2026-12-13): the clone has the reference's pitch and formants, but lacks
+the reference's chest resonance and presence (and speaks ~35% faster, 5.9 vs 4.4 syllables/s),
+which listeners hear as a thin, young voice. In the owner's A/B test the matching EQ alone at the
+model's own pace sounded best; slowing the clone to the real pace sounded worse, so pace matching
+is opt-in. Per voice, `data/voices/<id>/match.json` (built once with `build()` from the real
+recording and a few raw clone takes) stores:
 
-* `syl_rate`: the real speaker's articulation rate -> QC target pace for every take;
-* `render_speed`: the model `speed` that makes the clone speak at `syl_rate` (CosyVoice stretches the
-  mel before the vocoder, so pitch and timbre stay; measured 0.78 -> 4.3 syl/s vs 5.5 at 1.0);
 * `eq`: a smoothed gain curve (dB per band) that gives clone takes the reference's long-term
-  spectrum (matching EQ), applied to the chosen take;
-* `max_pause_sec` (optional, default 0.55): longer silences inside a take are shortened to it, since
-  the slower render stretches pauses as well;
+  spectrum (matching EQ), applied to every take;
+* `syl_rate`: the real speaker's articulation rate (for reference);
+* `match_pace` (default false) with `render_speed`: when true, the model renders at `render_speed`
+  (CosyVoice stretches the mel before the vocoder, so pitch and timbre stay; 0.78 -> 4.3 syl/s vs
+  5.5 at 1.0) and `syl_rate` becomes the QC tempo target;
+* `max_pause_sec` (optional, default 0.55): longer silences inside a take are shortened to it;
 * `similarity_floor`: the CAM++ speaker similarity of the build takes, for reporting.
 
 `SpeakerEmbedder.similarity()` (the CAM++ model CosyVoice itself conditions on) ranks takes so
 the one that sounds most like the speaker wins among equally intelligible takes.
 
-    uv run python -m src.voice.voice_match build donolik_sari --text "<what the takes say>" \
-        --take-speed 0.78 <raw take.wav> [<raw take.wav> ...]
+    uv run python -m src.voice.voice_match build donolik_sari <raw take.wav> [<raw take.wav> ...]
+    # pace matching too:  --match-pace --text "<what the takes say>" --take-speed 1.0
 
 Build from raw takes (rendered without a profile), never from already matched ones.
 """
@@ -40,9 +42,7 @@ N_FFT = 4096
 # 1/6-octave band centres, 50 Hz .. 11 kHz
 BANDS = np.round(50.0 * 2.0 ** (np.arange(0, 47) / 6.0), 1)
 MAX_GAIN_DB = 12.0
-# Above 5 kHz a bigger lift mostly brings up vocoder hiss, not the speaker's clarity
-MAX_AIR_GAIN_DB = 6.0
-# The slower render stretches silences too: pauses inside a line are capped at this length
+# Pauses inside a line are capped at this length (a slower render stretches silences too)
 MAX_PAUSE_SEC = 0.55
 
 
@@ -108,7 +108,6 @@ def eq_curve(reference_db: np.ndarray, take_dbs: Sequence[np.ndarray]) -> np.nda
     g = g - np.median(g[mid])  # level-neutral: loudness is the mixer's job
     g[BANDS < 60] = 0.0
     g = np.clip(g, -MAX_GAIN_DB, MAX_GAIN_DB)
-    g[BANDS > 5000] = np.minimum(g[BANDS > 5000], MAX_AIR_GAIN_DB)
     return g
 
 
@@ -217,9 +216,9 @@ class SpeakerEmbedder:
 
 
 def build(speaker_wav: str | Path, prompt_text: str, takes: Sequence[str | Path],
-          text: Optional[str] = None, take_speed: float = 1.0) -> Dict[str, Any]:
-    """Measure the real speaker against a few raw clone takes (all saying `text`, rendered at
-    `take_speed`) and write `match.json`."""
+          text: Optional[str] = None, take_speed: float = 1.0, match_pace: bool = False) -> Dict[str, Any]:
+    """Measure the real speaker against a few raw clone takes and write `match.json`. With
+    `match_pace`, the takes must all say `text` and be rendered at model speed `take_speed`."""
     from src.voice.uzbek_asr import articulation_rate
 
     ref = _read(speaker_wav)
@@ -229,12 +228,15 @@ def build(speaker_wav: str | Path, prompt_text: str, takes: Sequence[str | Path]
     syl_rate = articulation_rate(ref, SR, prompt_text)
     profile: Dict[str, Any] = {
         "syl_rate": round(syl_rate, 3),
+        "match_pace": bool(match_pace),
         "render_speed": 1.0,
         "bands_hz": BANDS.tolist(),
         "eq": [round(float(v), 2) for v in eq_curve(band_spectrum(ref), [band_spectrum(t) for t in take_audio])],
         "built_from": [Path(t).name for t in takes],
     }
-    if text:
+    if match_pace:
+        if not text:
+            raise ValueError("match_pace needs the takes' text")
         rates = [articulation_rate(a, SR, text) for a in take_audio]
         profile["render_speed"] = round(float(take_speed) * syl_rate / float(np.mean(rates)), 3)
     if SpeakerEmbedder.available():
@@ -255,11 +257,13 @@ def _cli(argv: List[str]) -> int:
     b = sub.add_parser("build", help="Measure a voice against raw clone takes -> data/voices/<id>/match.json")
     b.add_argument("speaker")
     b.add_argument("takes", nargs="+", help="Raw clone takes (rendered without a profile)")
-    b.add_argument("--text", required=True, help="What every take says (for the pace calibration)")
+    b.add_argument("--match-pace", action="store_true", help="Also render at the real speaker's pace (off by default)")
+    b.add_argument("--text", help="What every take says (needed with --match-pace)")
     b.add_argument("--take-speed", type=float, default=1.0, help="Model speed the takes were rendered at")
     args = ap.parse_args(argv)
     sp = SpeakerManager.get_speaker(args.speaker)
-    prof = build(sp.resolved_audio_path, sp.prompt_text, args.takes, text=args.text, take_speed=args.take_speed)
+    prof = build(sp.resolved_audio_path, sp.prompt_text, args.takes, text=args.text, take_speed=args.take_speed,
+                 match_pace=args.match_pace)
     print(f"[voice_match] {profile_path(sp.resolved_audio_path)}: syl_rate={prof['syl_rate']} "
           f"render_speed={prof['render_speed']} similarity_floor={prof.get('similarity_floor')}")
     return 0
