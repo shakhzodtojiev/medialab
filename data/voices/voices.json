@@ -6,7 +6,7 @@
       "name": "Najot Nur",
       "audio_path": "data/voices/najot_nur/reference.wav",
       "description": "Najot Nur - clean vocal taken from an official YouTube Shorts audio sample (SzdHjvN65Uk)",
-      "prompt_text": "Chiroyli va ta'sirli gapirish uchun ko'p kitob o'qishni tavsiya qilaman, chunki siz uchun ayniqsa manfaatli.",
+      "prompt_text": "Chiroyli va ta'sirli gapirish uchun uchta tavsiya beraman, uchinchisi siz uchun ayniqsa manfaatli bo'ldi.",
       "default_emotion": "calm",
       "engine": "navoiy",
       "duration": 6.9,
