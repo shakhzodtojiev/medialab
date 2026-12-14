@@ -463,7 +463,7 @@ A spec (`ViralSpec`, `studio/src/viral/types.ts`) holds the template, beats, opt
 ### Recipe 16: DocFilm Documentary
 
 A film is only `data/jobs/<job>/shots.json` (plus SCRIPT.md / RESEARCH.md for people); worked examples in
-`examples/docfilm/`, object catalogue in `studio/src/docfilm/CATALOG.md`, full workflow in the `docfilm` skill.
+`projects/` (the project registry), object catalogue in `studio/src/docfilm/CATALOG.md`, full workflow in the `docfilm` skill.
 
 ```bash
 uv run python -m src.films.docfilm check  <job>                  # kinds exist, no digits / hard words in speech

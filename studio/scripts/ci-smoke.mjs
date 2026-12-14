@@ -12,7 +12,7 @@ const { styles } = JSON.parse(fs.readFileSync("styles.json", "utf8"));
 
 // The golden style (DocFilm) has no built-in sample: use the cover of a worked example film.
 const example = JSON.parse(
-  fs.readFileSync(path.resolve("../examples/docfilm/holep_laser_treatment.shots.json"), "utf8"),
+  fs.readFileSync(path.resolve("../projects/Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП/shots.json"), "utf8"),
 );
 const goldenProps = { name: example.name, title: example.title, cover: example.cover, fps: example.fps };
 

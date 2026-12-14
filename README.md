@@ -44,8 +44,8 @@ medialab/
 │   ├── src/shared/FxKit.tsx # Shared effects: Lottie, light leak, draw-path, noise, annotations
 │   ├── public/              # brand, lottie, sfx/viral (generated), jobs/<name> (props), jobs/_stage (render-time)
 │   └── scripts/             # render-stills.mjs (batch stills), viral-preview.mjs, docfilm-stills.cjs
+├── projects/                # Registry of every video project (table + one folder per film, Cyrillic titles)
 ├── examples/
-│   ├── docfilm/             # Two finished films as worked examples (shots.json, research)
 │   └── dubbing/             # Job manifest template
 ├── docs/                    # Guides (see docs/INDEX.md)
 ├── tests/                   # pytest suite (+ `npx tsc --noEmit` in studio/)
@@ -80,7 +80,7 @@ art, cta), an optional voice track and the cover. See `studio/src/viral/samples.
 
 ### DocFilm
 
-A film is only `data/jobs/<job>/shots.json`. See `.claude/skills/docfilm/SKILL.md` and `examples/docfilm/`. `./medialab article <url | file>` drafts one
+A film is only `data/jobs/<job>/shots.json`. See `.claude/skills/docfilm/SKILL.md` and the finished films in [projects/](projects/README.md). `./medialab article <url | file>` drafts one
 from a clinic article.
 
 ```bash

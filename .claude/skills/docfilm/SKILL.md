@@ -6,8 +6,8 @@ description: Make a new documentary / explainer film in the premium gold DocFilm
 # DocFilm: new film = one shots.json
 
 Spend tokens on the story, not on code:
-**do not read the TSX**. Read only `studio/src/docfilm/CATALOG.md` (kinds + params) and an existing job's
-`examples/docfilm/*.shots.json` (the two finished films, incl. `cover` and `reel` blocks) as the worked examples. Write code only if no kind fits a sentence
+**do not read the TSX**. Read only `studio/src/docfilm/CATALOG.md` (kinds + params) and a finished film's
+`projects/<title>/shots.json` (see the table in `projects/README.md`; incl. `cover` and `reel` blocks) as the worked examples. Write code only if no kind fits a sentence
 (then follow "Adding a new kind" in the catalogue).
 
 ## Steps
@@ -27,6 +27,10 @@ Spend tokens on the story, not on code:
    **All in Cyrillic:** `title` (= folder/file names) and `ytTitle` in Cyrillic, HoLEP/MiLEP as
    ХОЛЕП/МИЛЕП; `description` turns the description, chapters and tags into Cyrillic (`to_cyr`); only
    the sources (authors, journals, PMIDs, URLs) stay Latin.
+7. **Register the project** (required, last step): add the film to `projects/` — a folder named exactly the
+   Cyrillic `title`, holding `PROJECT.md` (all in Cyrillic: type, topic, dates, voice, status, YouTube title,
+   description and tags via `to_cyr`, chapters, cover, reel, sources, lessons), `shots.json` and `RESEARCH.md`,
+   plus its row in the table of `projects/README.md`. Copy the layout of an existing project.
 Renders take 10–20 min: run them in the background.
 
 ## Clinic logo
