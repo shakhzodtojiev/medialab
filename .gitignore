@@ -61,4 +61,5 @@ data/archive/
 
 # Viral template sound packs: generated, rebuild with `uv run python -m src.animation.viral_sfx`
 studio/public/sfx/viral/
+studio/public/music/
 studio/public/jobs/_stage/

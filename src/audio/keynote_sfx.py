@@ -5,6 +5,10 @@ trimmed, faded and levelled to a -3 dBFS peak. Remotion places every role on its
 
     uv run python -m src.audio.keynote_sfx              # pack -> studio/public/sfx/viral/keynote/<role>.wav
     uv run python -m src.audio.keynote_sfx --audition   # every candidate -> data/output/sfx_audition/index.html
+    uv run python -m src.audio.keynote_sfx --music 175   # a background track -> studio/public/music/mixkit_175.mp3
+
+Background music comes from Mixkit too (Stock Music Free License: YouTube, social media and ads, no attribution);
+MUSIC lists the candidates for the Shorts. A spec uses one with "music": "music/mixkit_<id>.mp3".
 
 The owner picks by ear: the first id in CANDIDATES[role] is the one used; reorder to change it.
 Downloads are cached in data/cache/mixkit/.
@@ -25,6 +29,22 @@ CACHE = ROOT / "data" / "cache" / "mixkit"
 OUT = ROOT / "studio" / "public" / "sfx" / "viral" / "keynote"
 AUDITION = ROOT / "data" / "output" / "sfx_audition"
 URL = "https://assets.mixkit.co/active_storage/sfx/{id}/{id}.wav"
+MUSIC_URL = "https://assets.mixkit.co/music/{id}/{id}.mp3"
+MUSIC_DIR = ROOT / "studio" / "public" / "music"
+
+# background music candidates: id -> (title, mood in Uzbek)
+MUSIC: dict[int, tuple[str, str]] = {
+    175: ("Digital Clouds", "тинч, замонавий, енгил бит"),
+    480: ("Curiosity", "қизиқиш уйғотади (афсоналар, викторина)"),
+    440: ("Infinity", "технологик, ишончли (усуллар солиштирилади)"),
+    160: ("Minimal Emotion", "жиддий, минимал (хатолар)"),
+    173: ("Better Times are Coming", "умидли, илҳомли (МИЛЕП)"),
+    443: ("Serene View", "жуда тинч, илиқ (бемор сўрайди)"),
+    33: ("Motivating Mornings", "енгил корпоратив, позитив"),
+    31: ("Dreaming Big", "кўтаринки, илҳомли"),
+    127: ("Valley Sunset", "эмбиент, юмшоқ фон"),
+    726: ("Uplifting Bass", "замонавий бас, ритмли"),
+}
 
 # role -> (Uzbek label for the audition page, max seconds, Mixkit candidate ids; the first is used)
 CANDIDATES: dict[str, tuple[str, float, list[int]]] = {
@@ -83,6 +103,18 @@ def prepare(i: int, max_sec: float, out: Path) -> Path:
     return out
 
 
+def fetch_music(i: int) -> Path:
+    """the full track (256 kbps MP3) into studio/public/music/, as the template plays it (looped under the video)"""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    src = CACHE / f"music_{i}.mp3"
+    if not src.exists() or src.stat().st_size < 10000:
+        subprocess.run(["curl", "-sfL", "-m", "120", "-A", "Mozilla/5.0", "-o", str(src), MUSIC_URL.format(id=i)], check=True)
+    MUSIC_DIR.mkdir(parents=True, exist_ok=True)
+    out = MUSIC_DIR / f"mixkit_{i}.mp3"
+    shutil.copyfile(src, out)
+    return out
+
+
 def build_pack() -> None:
     chosen = {r: prepare(ids[0], sec, CACHE / "pack" / f"{r}.wav") for r, (_, sec, ids) in CANDIDATES.items()}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -109,13 +141,21 @@ def build_audition() -> None:
             cells.append(f'<div class="c{" on" if n == 0 else ""}"><b>{chr(65 + n)}</b> <small>{tag} · #{i}</small>'
                          f'<audio controls preload="none" src="{mp3.name}"></audio></div>')
         rows.append(f'<section><h2>{html.escape(label)}</h2><div class="row">{"".join(cells)}</div></section>')
+    music = []
+    for n, (i, (title, mood)) in enumerate(MUSIC.items()):
+        mp3 = AUDITION / f"music_{i}.mp3"
+        # the first 40 s, as a Short would use it, with a short fade
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(fetch_music(i)), "-t", "40", "-af", "afade=t=out:st=37:d=3", "-b:a", "192k", str(mp3)], check=True)
+        music.append(f'<div class="c"><b>M{n + 1}</b> <small>{html.escape(title)} · #{i}</small><small>{html.escape(mood)}</small>'
+                     f'<audio controls preload="none" src="{mp3.name}"></audio></div>')
+    rows.append('<section><h2>Фон мусиқаси (биринчи 40 сония)</h2><div class="row">' + "".join(music) + "</div></section>")
     page = f"""<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><title>Товушлар — танлов</title>
 <style>body{{font-family:-apple-system,Inter,sans-serif;background:#000;color:#f5f5f7;max-width:980px;margin:40px auto;padding:0 20px}}
 h1{{font-weight:700;letter-spacing:-.02em}}h2{{font-size:18px;font-weight:600;margin:28px 0 10px;color:#ebebf5cc}}
 .row{{display:flex;gap:12px;flex-wrap:wrap}}.c{{background:#1c1c1e;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:280px}}
 .c.on{{box-shadow:0 0 0 2px #0a84ff}}small{{color:#8e8e93}}audio{{width:260px}}</style></head><body>
-<h1>Шортслар учун товушлар</h1><p>Ҳар бир эффект учун 2–4 вариант. Кўк рамкадагиси ҳозир видеоларда. Ёққанини ҳарф билан айтинг
-(масалан: «қоғоз — B, маркер — C»). Манба: Mixkit (бепул тижорий лицензия).</p>
+<h1>Шортслар учун товушлар ва мусиқа</h1><p>Ҳар бир эффект учун 2–4 вариант. Кўк рамкадагиси ҳозир видеоларда. Ёққанини ҳарф билан айтинг
+(масалан: «қоғоз — B, маркер — C»). Пастда фон мусиқаси: ҳар бир видеога мосини M рақами билан айтинг. Манба: Mixkit (бепул тижорий лицензия).</p>
 {"".join(rows)}</body></html>"""
     (AUDITION / "index.html").write_text(page, encoding="utf-8")
     print(f"[keynote_sfx] audition -> {AUDITION / 'index.html'}")
@@ -124,7 +164,10 @@ h1{{font-weight:700;letter-spacing:-.02em}}h2{{font-size:18px;font-weight:600;ma
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--audition", action="store_true", help="also build the audition page with every candidate")
+    ap.add_argument("--music", type=int, nargs="*", help="Mixkit music ids to put into studio/public/music/")
     a = ap.parse_args()
+    for i in a.music or []:
+        print(f"[keynote_sfx] music -> {fetch_music(i)}")
     build_pack()
     if a.audition:
         build_audition()
