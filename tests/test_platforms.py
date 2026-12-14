@@ -51,7 +51,7 @@ class TestYouTubeAndInstagramPlatforms(unittest.TestCase):
         for comp_id in ("DocFilm", "DocReel", "DocCover", "MedExplainer", "ClinicCard", "ViralVideo", "ViralCover"):
             self.assertIn(comp_id, root_tsx)
         styles = (ROOT_DIR / "studio" / "src" / "viral" / "styles.ts").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r" cw: \d", styles)), 10)
+        self.assertEqual(len(re.findall(r" cw: \d", styles)), 7)
 
 
     def test_cli_formats_command(self):

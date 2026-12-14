@@ -30,7 +30,7 @@ def cmd_formats(args):
         print("-" * 82)
     print("Namuna buyruqlar:")
     print("  • DocFilm (16:9, 4K):       uv run python -m src.films.docfilm render --final <job>")
-    print("  • Viral reel (9:16, 4K):    cd studio && npx remotion render src/index.ts sunburst-reel out.mp4 --scale 2")
+    print("  • Viral reel (9:16, 4K):    cd studio && npx remotion render src/index.ts neon-reel out.mp4 --scale 2")
     print("  • Barcha uslublar:          ./medialab styles\n")
     print("  • Dublyaj:                  ./medialab init video.mp4 && ./medialab run data/jobs/<job>/manifest.json\n")
 

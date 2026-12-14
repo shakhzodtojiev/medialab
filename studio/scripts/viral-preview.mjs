@@ -1,5 +1,5 @@
-// Preview stills of the 10 viral templates (covers + 8 reel + 6 film frames each, half size).
-// Usage (from studio/): node scripts/viral-preview.mjs <out-dir> [sunburst,neon,...]
+// Preview stills of the 7 viral templates (covers + 8 reel + 6 film frames each, half size).
+// Usage (from studio/): node scripts/viral-preview.mjs <out-dir> [neon,paper,...]
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition, openBrowser } from "@remotion/renderer";
 import path from "node:path";
@@ -7,7 +7,7 @@ const out = process.argv[2]; const only = process.argv[3];
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 const browser = await openBrowser("chrome");
 // unique style names in catalogue order
-const ids = ["sunburst","neon","paper","glitch","bokeh","messenger","dusk","hazard","arena","confetti"];
+const ids = ["neon","paper","messenger","dusk","hazard","arena","confetti"];
 for (const id of ids) {
   if (only && !only.split(",").includes(id)) continue;
   for (const kind of ["cover", "reelcover"]) {

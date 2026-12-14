@@ -1,12 +1,10 @@
 /**
- * Ten viral template looks. Each one has its own font, palette, backdrop, word animation, highlight and cut,
- * so no two templates look alike. All fonts carry the cyrillic-ext subset (Uzbek ў қ ғ ҳ).
+ * Seven viral templates (story formats). Their default look is the clean keynote look (keynoteOf), each in its own key
+ * colours (KEY); the older dark-neon looks below stay reachable with spec `look: "classic"`.
+ * In the neon look each one has its own font, palette, backdrop, word animation, highlight and cut. All fonts carry the cyrillic-ext subset (Uzbek ў қ ғ ҳ).
  */
-import { loadFont as montserrat } from "@remotion/google-fonts/Montserrat";
 import { loadFont as tektur } from "@remotion/google-fonts/Tektur";
 import { loadFont as onest } from "@remotion/google-fonts/Onest";
-import { loadFont as robotoCondensed } from "@remotion/google-fonts/RobotoCondensed";
-import { loadFont as montAlt } from "@remotion/google-fonts/MontserratAlternates";
 import { loadFont as inter } from "@remotion/google-fonts/Inter";
 import { loadFont as golos } from "@remotion/google-fonts/GolosText";
 import { loadFont as oswald } from "@remotion/google-fonts/Oswald";
@@ -19,11 +17,8 @@ type Loader = () => { fontFamily: string };
 /** Every font here was checked for Қ Ғ Ҳ Ў glyphs (Unbounded, Rubik, Manrope, Jura, Comfortaa lack some).
  *  Fonts load on first use only, so a template does not wait for the other nine fonts. */
 const FONTS: Record<string, Loader> = {
-  sunburst: () => montserrat("normal", { weights: ["700", "900"], subsets: [...SUB] }),
   neon: () => tektur("normal", { weights: ["500", "800"], subsets: [...SUB] }),
   paper: () => onest("normal", { weights: ["500", "800"], subsets: [...SUB] }),
-  glitch: () => robotoCondensed("normal", { weights: ["500", "900"], subsets: [...SUB] }),
-  bokeh: () => montAlt("normal", { weights: ["500", "800"], subsets: [...SUB] }),
   messenger: () => inter("normal", { weights: ["500", "700", "800"], subsets: [...SUB] }),
   dusk: () => golos("normal", { weights: ["500", "800"], subsets: [...SUB] }),
   hazard: () => oswald("normal", { weights: ["500", "700"], subsets: [...SUB] }),
@@ -32,12 +27,12 @@ const FONTS: Record<string, Loader> = {
   keynote: () => inter("normal", { weights: ["500", "600", "700", "800"], subsets: [...SUB] }),
 };
 const loaded: Record<string, string> = {};
-export const fontOf = (id: string): string => (loaded[id] ??= (FONTS[id] ?? FONTS.sunburst)().fontFamily);
+export const fontOf = (id: string): string => (loaded[id] ??= (FONTS[id] ?? FONTS.keynote)().fontFamily);
 
-export type Backdrop = "rays" | "synth" | "paper" | "scan" | "split" | "chat" | "sky" | "hazard" | "versus" | "pop" | "keynote";
-export type TextAnim = "pop" | "slide" | "stamp" | "glitch" | "rise" | "type" | "wave" | "slam" | "whip";
-export type Highlight = "box" | "gradient" | "marker" | "color" | "glow" | "bubble" | "underline" | "tape" | "outline" | "keynote";
-export type Cut = "punch" | "whip" | "fade" | "glitch" | "wipe" | "slideUp" | "dissolve" | "slam" | "flash" | "bounce";
+export type Backdrop = "synth" | "paper" | "chat" | "sky" | "hazard" | "versus" | "pop" | "keynote";
+export type TextAnim = "pop" | "slide" | "stamp" | "rise" | "type" | "wave" | "slam" | "whip";
+export type Highlight = "box" | "gradient" | "marker" | "bubble" | "underline" | "tape" | "outline" | "keynote";
+export type Cut = "whip" | "fade" | "slideUp" | "dissolve" | "slam" | "flash" | "bounce";
 
 export type Style = {
   /** the style's unique name: a spec picks its look with `style: "<id>"`, Studio ids are `<id>-reel` …;
@@ -70,21 +65,12 @@ const S = (s: Omit<Style, "muted" | "good" | "bad"> & Partial<Pick<Style, "muted
 });
 
 export const STYLES: Record<string, Style> = {
-  sunburst: S({ id: "sunburst", legacyId: "savol", edge: "#6b5600", name: "Катта савол", weight: 900, cw: 0.8, upper: true, bg: "#05050a", bg2: "#1c1606", ink: "#ffffff",
-    accent: "#ffe600", accent2: "#ff9f1c", accentInk: "#0b0b0d", panel: "rgba(20,18,30,0.82)", panelInk: "#ffffff", dark: true,
-    backdrop: "rays", anim: "pop", hi: "box", cut: "punch" }),
   neon: S({ id: "neon", legacyId: "top3", edge: "#5b1a8f", name: "Топ-3", weight: 800, cw: 0.78, upper: true, bg: "#03021a", bg2: "#1d0640", ink: "#ffffff",
     accent: "#00e5ff", accent2: "#ff2bd6", accentInk: "#070b2e", panel: "rgba(10,14,48,0.82)", panelInk: "#ffffff", dark: true,
     backdrop: "synth", anim: "slide", hi: "gradient", cut: "whip" }),
   paper: S({ id: "paper", legacyId: "afsona", edge: "#5a1020", name: "Афсона ва ҳақиқат", weight: 800, cw: 0.6, upper: false, bg: "#05050a", bg2: "#16101c", ink: "#ffffff",
     muted: "rgba(255,255,255,0.66)", accent: "#ff3b5c", accent2: "#19f59b", accentInk: "#ffffff", good: "#19f59b", bad: "#ff3b5c",
     panel: "rgba(18,16,30,0.85)", panelInk: "#ffffff", dark: true, backdrop: "paper", anim: "stamp", hi: "marker", cut: "slam" }),
-  glitch: S({ id: "glitch", legacyId: "raqam", edge: "#5a0000", name: "Рақам-шок", weight: 900, cw: 0.6, upper: true, bg: "#000000", bg2: "#1a0000", ink: "#ffffff",
-    accent: "#ff2d2d", accent2: "#ffffff", accentInk: "#000000", panel: "#0d0d0d", panelInk: "#ffffff", dark: true,
-    backdrop: "scan", anim: "glitch", hi: "color", cut: "glitch" }),
-  bokeh: S({ id: "bokeh", legacyId: "oldinKeyin", edge: "#8a5a00", name: "Олдин / кейин", weight: 800, cw: 0.68, upper: false, bg: "#26303b", bg2: "#ffb703", ink: "#ffffff",
-    accent: "#ffb703", accent2: "#8ecae6", accentInk: "#1d1d1d", panel: "rgba(255,255,255,0.12)", panelInk: "#ffffff", dark: true,
-    backdrop: "split", anim: "rise", hi: "glow", cut: "wipe" }),
   messenger: S({ id: "messenger", legacyId: "chat", edge: "#0b3a73", name: "Бемор сўрайди", weight: 700, cw: 0.6, upper: false, bg: "#050912", bg2: "#0c1628", ink: "#eaf2ff",
     muted: "rgba(234,242,255,0.62)", accent: "#2f9bff", accent2: "#2ee6a6", accentInk: "#ffffff", good: "#2ee6a6", bad: "#ff4d6d",
     panel: "rgba(14,22,40,0.85)", panelInk: "#eaf2ff", dark: true, backdrop: "chat", anim: "type", hi: "bubble", cut: "slideUp" }),
@@ -104,13 +90,19 @@ export const STYLES: Record<string, Style> = {
 
 export const TEMPLATE_IDS = Object.keys(STYLES);
 
+/** each template's key colour pair in the keynote look (Apple system colours); a spec's accent / accent2 override it */
+export const KEY: Record<string, [string, string]> = {
+  neon: ["#30d158", "#64d2ff"], paper: ["#bf5af2", "#ff6fd8"], messenger: ["#0a84ff", "#64d2ff"], dusk: ["#ff9f0a", "#ffd60a"],
+  hazard: ["#ff453a", "#ff9f0a"], arena: ["#5e5ce6", "#64d2ff"], confetti: ["#64d2ff", "#0a84ff"],
+};
+
 /** average glyph width of Inter 700 (the keynote look's font), in em */
 const INTER_BOLD_CW = 0.58;
 
-/** Apple Keynote / widget look laid over a template (spec `look: "keynote"`): a black stage with one soft glow of the
+/** Apple Keynote / widget look laid over a template (the default; spec `look: "classic"` turns it off): a black stage with one soft glow of the
  *  key colour, Inter with tight tracking, flat bold type with a gradient key word, frosted rounded widget cards,
  *  fades only. Only the look changes: the template's beats (myth/fact, VS, chat, quiz …) stay. */
-export function keynoteOf(st: Style, accent = "#0a84ff", accent2 = "#64d2ff"): Style {
+export function keynoteOf(st: Style, accent = KEY[st.id]?.[0] ?? "#0a84ff", accent2 = KEY[st.id]?.[1] ?? "#64d2ff"): Style {
   return { ...st, id: "keynote", legacyId: undefined, name: "Keynote", clean: true, weight: 700, cw: INTER_BOLD_CW, italic: false, upper: false,
     bg: "#000000", bg2: "#0c0c0f", ink: "#f5f5f7", muted: "rgba(235,235,245,0.6)", accent, accent2, accentInk: "#ffffff",
     good: "#30d158", bad: "#ff453a", panel: "#1c1c1e", panelInk: "#f5f5f7", edge: "transparent", dark: true,

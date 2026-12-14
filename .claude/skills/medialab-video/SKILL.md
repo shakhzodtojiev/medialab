@@ -17,7 +17,7 @@ TTS + Uzbek-ASR QC, storyboard timing, stems/mix/master, props export, ffmpeg mu
 |---|---|---|
 | **Documentary film for the clinic (default for new films)** | `docfilm` skill: shots.json → `python -m src.films.docfilm …` | **`DocFilm`**, cover `DocCover`, Instagram reel `DocReel` |
 | Rebuild an already-voiced explainer (resolved storyboard + its audio) | none: the narration is reused bit-exact | **MedKit** `MedExplainer` (`./medialab remotion export/render`, §2b) |
-| Viral Shorts/Reels and covers | voice/mix if needed | **10 viral templates** `studio/src/viral/` (`TEMPLATES.md`), chosen by unique style name (`studio/styles.json`, `./medialab styles`): `sunburst-reel` … `confetti-reelcover`, spec `"style": "<name>"`; sounds `uv run python -m src.audio.viral_sfx` |
+| Viral Shorts/Reels and covers | voice/mix if needed | **7 viral templates** (keynote look + modern motion by default) `studio/src/viral/` (`TEMPLATES.md`), chosen by unique style name (`studio/styles.json`, `./medialab styles`): `neon-reel` … `confetti-reelcover`, spec `"style": "<name>"`; sounds `uv run python -m src.audio.viral_sfx` |
 | Any cover / thumbnail | none | `./medialab remotion thumbnail` (`MedThumbnail`) |
 
 Both share the same voices and takes: TTS always goes through `create_tts_engine()` (see `docs/MODEL_SELECTION.md`).
@@ -26,7 +26,7 @@ Never instantiate an engine class; respect the active model (`./medialab models`
 ## 2. Working in Remotion (studio/)
 - Load the Remotion plugin skills (`remotion-best-practices` router, `remotion-markup` for effects/lottie/transitions/light-leaks/fonts).
 - Every animation must be driven by `useCurrentFrame()` / `interpolate()` / `spring()`. No CSS animations, GSAP or time-based libraries: they break frame-accurate rendering.
-- Reusable effects live in `studio/src/shared/FxKit.tsx`: `LottieAsset`, `LightLeakOverlay`, `DrawPath`, `NoiseDrift`, `HandUnderline`, `HandHighlight`, `HandCircle`. Smoke test: `node scripts/viral-preview.mjs out/preview` (stills of all 10 viral templates).
+- Reusable effects live in `studio/src/shared/FxKit.tsx`: `LottieAsset`, `LightLeakOverlay`, `DrawPath`, `NoiseDrift`, `HandUnderline`, `HandHighlight`, `HandCircle`. Smoke test: `node scripts/viral-preview.mjs out/preview` (stills of all 7 viral templates).
 - Installed packages (all pinned to the same Remotion version): effects, lottie, google-fonts, paths, shapes, motion-blur, layout-utils, rough-notation, gif, media, captions, noise, transitions, media-utils. Upgrade only with `npx remotion upgrade`.
 - Fonts: Uzbek Cyrillic needs `ў қ ғ ҳ`: load Google fonts with `subsets: ["cyrillic", "cyrillic-ext", "latin"]` and check those letters in a rendered frame.
 - Lottie objects: put `.json` files in `studio/public/lottie/` and use `<LottieAsset file="x.json" />`. Check the license of every downloaded animation (LottieFiles free animations use the Lottie Simple License). New Lottie animations can be generated with the LottieFiles `creator-mcp` server (user signs in via `/mcp`).

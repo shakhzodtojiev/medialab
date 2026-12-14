@@ -37,7 +37,7 @@ medialab/
 │   └── qa/                  # visual QA (flicker, freezes)
 ├── studio/                  # Remotion 4 (React): every picture of the project
 │   ├── src/Root.tsx         # All compositions: <style>-reel/-film/-cover/-reelcover, DocFilm, MedKit, Dubbing
-│   ├── src/viral/           # 10 viral templates: styles, beats, FX, sound cues, samples
+│   ├── src/viral/           # 7 viral templates: styles, beats, FX, sound cues, samples
 │   ├── src/docfilm/         # DocFilm kit and its 60+ animated object catalogue
 │   ├── src/medkit/          # MedKit explainer templates, SVG pictograms (art/icons.tsx), clinic card, thumbnail
 │   ├── src/dubbing/         # DubCover (dubbed-video covers) and SubtitleCard (transparent subtitle plates)
@@ -67,11 +67,11 @@ uv run python -m src.audio.viral_sfx      # build the viral sound packs (studio/
 
 ```bash
 cd studio
-node scripts/viral-preview.mjs out/preview sunburst,neon                    # fast stills of chosen templates
+node scripts/viral-preview.mjs out/preview neon,paper                       # fast stills of chosen templates
 node scripts/ci-smoke.mjs out/smoke                                         # one cover + reel frame of every style (what CI renders)
-npx remotion render src/index.ts sunburst-reel out/reel.mp4 --scale 2      # 4K reel (2160x3840)
-npx remotion still  src/index.ts sunburst-cover out/cover.jpg --scale 2    # 4K cover
-npx remotion render src/index.ts sunburst-reel out/my.mp4 --props my_spec.json   # your own content
+npx remotion render src/index.ts neon-reel out/reel.mp4 --scale 2          # 4K reel (2160x3840)
+npx remotion still  src/index.ts neon-cover out/cover.jpg --scale 2        # 4K cover
+npx remotion render src/index.ts neon-reel out/my.mp4 --props my_spec.json   # your own content
 ```
 
 A spec lists the template, beats (hook, point, stat, myth, fact, split, versus, chat, time, quiz, result,

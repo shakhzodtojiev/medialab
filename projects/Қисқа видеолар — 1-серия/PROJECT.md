@@ -28,7 +28,7 @@
 Овозсиз кўриш учун (`studio/` дан):
 
 ```
-npx remotion render src/index.ts sunburst-reel out.mp4 --props=public/viral/<номи>.json
+npx remotion render src/index.ts neon-reel out.mp4 --props=public/viral/<номи>.json
 node scripts/viral-stills.mjs <папка> public/viral/<номи>.json     # ҳар бир қисмдан расм
 ```
 

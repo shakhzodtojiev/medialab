@@ -97,15 +97,6 @@ export const Backdrop: React.FC<{ st: Style; night?: number }> = ({ st, night = 
         </AbsoluteFill>
       );
     }
-    case "rays":
-      return (
-        <AbsoluteFill style={{ background: dark(st.bg, st.bg2) }}>
-          <Aurora colors={[st.accent, st.accent2]} o={0.18} />
-          <div style={{ position: "absolute", left: width / 2 - D, top: height * 0.42 - D, width: D * 2, height: D * 2, transform: `rotate(${f * 0.2}deg)`,
-            background: `repeating-conic-gradient(from 0deg, ${st.accent}12 0deg 5deg, transparent 5deg 20deg)` }} />
-          <Vignette />
-        </AbsoluteFill>
-      );
     case "synth": {
       const sun = Math.min(width, height) * 0.55;
       return (
@@ -135,27 +126,6 @@ export const Backdrop: React.FC<{ st: Style; night?: number }> = ({ st, night = 
         </AbsoluteFill>
       );
     }
-    case "scan": {
-      const flick = 0.85 + 0.15 * random(`fl${Math.floor(f / 2)}`);
-      return (
-        <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 45%, ${st.bg2} 0%, ${st.bg} 65%)` }}>
-          <div style={{ ...base, background: `radial-gradient(circle at 50% 45%, rgba(255,45,45,${0.18 + 0.08 * Math.sin(f / 9)}) 0%, transparent 55%)` }} />
-          <div style={{ ...base, opacity: flick, backgroundImage: "repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0 2px, transparent 2px 6px)", backgroundPosition: `0 ${f % 6}px` }} />
-          <div style={{ position: "absolute", left: 0, right: 0, height: 140, top: ((f * 9) % (height + 300)) - 150, background: "linear-gradient(180deg, transparent, rgba(255,60,60,0.09), transparent)" }} />
-        </AbsoluteFill>
-      );
-    }
-    case "split":
-      return (
-        <AbsoluteFill style={{ background: `linear-gradient(120deg, ${st.bg} 0%, #3b4654 48%, #a66a00 100%)` }}>
-          {Array.from({ length: 14 }, (_, i) => {
-            const x = random(`bx${i}`) * width, y0 = random(`by${i}`) * height, r = 30 + random(`br${i}`) * 110;
-            const y = (y0 - f * (0.4 + random(`bs${i}`) * 0.8)) % (height + 300);
-            return <div key={i} style={{ position: "absolute", left: x - r, top: (y < -200 ? y + height + 300 : y) - r, width: r * 2, height: r * 2, borderRadius: "50%",
-              background: i % 2 ? "rgba(255,183,3,0.22)" : "rgba(142,202,230,0.16)", filter: "blur(18px)" }} />;
-          })}
-        </AbsoluteFill>
-      );
     case "chat":
       // dark-mode messenger: deep navy, faint glowing dot pattern, blue and green light pools
       return (
@@ -315,11 +285,6 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
           case "pop": tr = `translateY(${(1 - s) * size * 0.5}px) scale(${0.35 + 0.65 * s})`; break;
           case "slide": tr = `translateY(${(1 - EASE(lin)) * size * 0.8}px)`; op = EASE(lin); break;
           case "stamp": tr = `scale(${interpolate(lin, [0, 1], [1.8, 1])}) rotate(${interpolate(lin, [0, 1], [-8, 0])}deg)`; op = lin; break;
-          case "glitch": {
-            const g = t < 10 ? (random(`g${i}${Math.floor(t / 2)}`) - 0.5) * size * 0.25 : 0;
-            tr = `translateX(${g}px)`; op = t > 0 ? 1 : 0;
-            shadow = t < 12 && t > 0 ? `${size * 0.06}px 0 #ff004c, ${-size * 0.06}px 0 #00f0ff` : undefined; break;
-          }
           case "rise": tr = `translateY(${(1 - EASE(lin)) * size * 0.45}px)`; op = EASE(lin); break;
           case "type": op = t > 0 ? 1 : 0; tr = `translateY(${t > 0 && t < 3 ? 4 : 0}px)`; break;
           case "wave": tr = `translateY(${(1 - EASE(lin)) * size * 0.6 + Math.sin(frame / 10 + i * 0.7) * size * 0.03}px)`; op = EASE(lin); break;
@@ -372,10 +337,6 @@ export const Hi: React.FC<{ k: number; m?: number; size: number; first?: boolean
       return <span style={{ textShadow: "none", backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${size * 0.06}px rgba(4,6,24,0.95)) drop-shadow(0 ${size * 0.04}px 0 rgba(0,0,0,0.85)) drop-shadow(0 0 ${18 * k}px ${st.accent})` }}>{children}</span>;
     case "marker":
       return <span style={{ backgroundImage: `linear-gradient(transparent 55%, ${st.accent}66 55%, ${st.accent}66 92%, transparent 92%)`, backgroundRepeat: "no-repeat", backgroundSize: `${k * 100}% 100%`, padding: pad }}>{children}</span>;
-    case "color":
-      return <span style={{ color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${30 * k}px ${st.accent}` }}>{children}</span>;
-    case "glow":
-      return <span style={{ color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${10 + 30 * k}px ${st.accent}aa` }}>{children}</span>;
     case "bubble":
       return <span style={{ color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${24 * k}px ${st.accent}` }}>{children}</span>;
     case "underline":

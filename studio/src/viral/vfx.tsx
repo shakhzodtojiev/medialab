@@ -8,7 +8,7 @@
  *  - light     a light leak in the key colour over the hook and the clinic call
  *  - punch     soft accents on events: zoom pulse, light bloom, a small nudge
  *  - stickers  a die-cut emoji sticker per beat (`sticker` on the beat)
- * Every motion is frame-driven; nothing here runs unless the spec has `look: "keynote"` and `vfx`.
+ * Every motion is frame-driven; it runs by default over the keynote look; `vfx: false` or `look: "classic"` turns it off.
  */
 import { lightLeak } from "@remotion/effects/light-leak";
 import React from "react";
@@ -20,9 +20,9 @@ export type Vx = Record<VfxName, boolean>;
 export const VX_NONE: Vx = { words: false, marker: false, paper: false, moves: false, parallax: false, light: false, punch: false, stickers: false };
 
 /** `vfx: "all"` or `{ name: true, … }`; only with the keynote look */
-export const vxOf = (spec: { look?: string; vfx?: "all" | Partial<Record<VfxName, boolean>> }): Vx => {
-  if (spec.look !== "keynote" || !spec.vfx) return VX_NONE;
-  if (spec.vfx === "all") return Object.fromEntries(VFX_NAMES.map((n) => [n, true])) as Vx;
+export const vxOf = (spec: { look?: string; vfx?: false | "all" | Partial<Record<VfxName, boolean>> }): Vx => {
+  if (spec.look === "classic" || spec.vfx === false) return VX_NONE;
+  if (spec.vfx === undefined || spec.vfx === "all") return Object.fromEntries(VFX_NAMES.map((n) => [n, true])) as Vx;
   return { ...VX_NONE, ...spec.vfx };
 };
 

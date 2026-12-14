@@ -43,11 +43,15 @@ class StyleCatalogTest(unittest.TestCase):
 
     def test_lookup_accepts_case_and_old_ids_and_suggests(self):
         self.assertEqual(get_style("Neon")["name"], "neon")
-        self.assertEqual(get_style("oldinKeyin")["name"], "bokeh")
-        self.assertEqual(get_style("savol")["name"], "sunburst")
+        self.assertEqual(get_style("top3")["name"], "neon")
+        self.assertEqual(get_style("afsona")["name"], "paper")
         with self.assertRaises(StyleError) as ctx:
             get_style("nion")
         self.assertIn("Did you mean 'neon'", str(ctx.exception))
+
+    def test_seven_viral_templates(self):
+        self.assertEqual(sorted(s["name"] for s in self.viral),
+                         ["arena", "confetti", "dusk", "hazard", "messenger", "neon", "paper"])
 
     def test_duplicate_name_is_rejected(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))

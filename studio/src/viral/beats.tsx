@@ -3,7 +3,7 @@
  * Signature looks per template (giant numerals in neon, hazard banner in hazard, …) are switched on `st.id`.
  */
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, random } from "remotion";
+import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { CLINIC } from "../medkit/brand";
 import { ArtPanel, EASE, Hi, Icon, Kinetic, PeopleGrid, VCtx, clamp, extrude, fit, plain, pop, shineBg, span, useV } from "./parts";
 import { HandRing, Sticker } from "./vfx";
@@ -119,15 +119,14 @@ const Point: React.FC<{ b: Beat }> = ({ b }) => {
 const Stat: React.FC<{ b: Beat }> = ({ b }) => {
   const v = useBox();
   const val = Math.round((b.value ?? 0) * span(v.k, T.statCount[0], T.statCount[1], (x) => 1 - Math.pow(1 - x, 3)));
-  const glitch = v.st.anim === "glitch" && v.k < 0.5 ? (random(`sg${Math.floor(v.frame / 2)}`) - 0.5) * 16 : 0;
   const numSize = v.V ? 250 : 280;
   const text = b.text ?? "";
   const size = fit(text, v.V ? v.w : 900, v.V ? 68 : 70, 3, v.st);
   return (
     <Box row={!!b.grid} gap={v.V ? 40 : 90}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20, flex: !v.V && b.grid ? 1 : undefined }}>
-        <div style={v.st.clean ? { position: "relative", fontSize: numSize * 1.1, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", backgroundImage: `linear-gradient(180deg, ${v.st.accent2}, ${v.st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${30 + 10 * Math.sin(v.frame / 24)}px ${v.st.accent}88)` } : { fontSize: numSize, fontWeight: 900, lineHeight: 0.95, color: v.st.accent, fontVariantNumeric: "tabular-nums", transform: `translateX(${glitch}px) scale(${0.9 + 0.1 * pop(v.frame, 0, v.fps)})`,
-          textShadow: glitch ? `8px 0 #00f0ff, -8px 0 #ff004c` : `${extrude(v.st.edge, numSize, 10)}, 0 0 60px ${v.st.accent}66` }}>
+        <div style={v.st.clean ? { position: "relative", fontSize: numSize * 1.1, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", backgroundImage: `linear-gradient(180deg, ${v.st.accent2}, ${v.st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${30 + 10 * Math.sin(v.frame / 24)}px ${v.st.accent}88)` } : { fontSize: numSize, fontWeight: 900, lineHeight: 0.95, color: v.st.accent, fontVariantNumeric: "tabular-nums", transform: `scale(${0.9 + 0.1 * pop(v.frame, 0, v.fps)})`,
+          textShadow: `${extrude(v.st.edge, numSize, 10)}, 0 0 60px ${v.st.accent}66` }}>
           {b.prefix ?? ""}{val}<span style={{ fontSize: numSize * 0.55 }}>{b.suffix ?? ""}</span>
           {v.st.clean && v.vx.marker ? <HandRing k={span(v.k, T.statCount[1], T.statCount[1] + 0.14)} color={v.st.accent2} /> : null}
         </div>

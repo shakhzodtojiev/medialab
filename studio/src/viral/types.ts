@@ -69,8 +69,8 @@ export type CoverSpec = {
 };
 
 export type ViralSpec = {
-  /** unique style name that picks the look: sunburst, neon, paper, glitch, bokeh, messenger, dusk, hazard,
-   *  arena, confetti (catalogue: studio/styles.json, `./medialab styles`) */
+  /** unique style name that picks the template: neon, paper, messenger, dusk, hazard, arena, confetti
+   *  (catalogue: studio/styles.json, `./medialab styles`) */
   style?: string;
   /** older specs: the style id they were written with (also the pre-2026-12-13 ids); used only when `style` is missing */
   template?: string;
@@ -87,17 +87,18 @@ export type ViralSpec = {
   /** sound effects on animation events (default on; quieter under a voice) and their level */
   sfx?: boolean;
   sfxVolume?: number;
-  /** visual effects: shake, rings, bursts, confetti, flashes (default on); `false` also calms the cuts (no shake,
-   *  glitch jitter or white flash). The clinic's videos use `false`: the owner finds jolting effects unpleasant. */
+  /** visual effects: shake, rings, bursts, confetti, flashes (default on); `false` also calms the cuts (no shake
+   *  or white flash). The clinic's videos use `false`: the owner finds jolting effects unpleasant. */
   fx?: boolean;
-  /** "keynote": the clean Apple look (black stage, Inter, frosted widget cards, fades) over the chosen template;
-   *  the template keeps its story format. `accent` / `accent2` = the key colour and its gradient partner. */
-  look?: "keynote";
+  /** "keynote" (default): the clean Apple look (black stage, Inter, widget cards) over the chosen template, which
+   *  keeps its story format; "classic": the template's own older look. `accent` / `accent2` = the key colour and
+   *  its gradient partner (default: the template's pair, styles.ts KEY). */
+  look?: "keynote" | "classic";
   accent?: string;
   accent2?: string;
-  /** modern motion over the keynote look (vfx.tsx): "all" or a pick of words, marker, paper, moves, parallax,
-   *  light, punch, stickers */
-  vfx?: "all" | Partial<Record<"words" | "marker" | "paper" | "moves" | "parallax" | "light" | "punch" | "stickers", boolean>>;
+  /** modern motion over the keynote look (vfx.tsx): all on by default; `false` for none, or a pick of words,
+   *  marker, paper, moves, parallax, light, punch, stickers */
+  vfx?: false | "all" | Partial<Record<"words" | "marker" | "paper" | "moves" | "parallax" | "light" | "punch" | "stickers", boolean>>;
   /** JSON in studio/public with the spec (used by the CLI) */
   propsFile?: string;
 };

@@ -4,7 +4,7 @@
  */
 import { Audio } from "@remotion/media";
 import React from "react";
-import { AbsoluteFill, CalculateMetadataFunction, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, CalculateMetadataFunction, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { GoldDefs } from "../docfilm/kit";
 import { BeatView } from "./beats";
 import { ArtPanel, Backdrop, BrandPill, Hi, Sparkles, VCtx, clamp, extrude, fit, pop } from "./parts";
@@ -27,8 +27,8 @@ export const viralCalculateMetadata: CalculateMetadataFunction<ViralSpec> = asyn
 };
 
 /** enter cut of a beat (the template's own), short fade out at its end. `calm` (spec `fx: false`) keeps the cut but
- *  drops what jolts the eye: no shake, no glitch jitter or colour shift, no white flash. */
-const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolean; seed: string; calm: boolean; kind?: CutKind; children: React.ReactNode }> = ({ st, dur, first, last, seed, calm, kind, children }) => {
+ *  drops what jolts the eye: no shake, no colour shift, no white flash. */
+const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolean; calm: boolean; kind?: CutKind; children: React.ReactNode }> = ({ st, dur, first, last, calm, kind, children }) => {
   const f = useCurrentFrame();
   const { fps, width } = useVideoConfig();
   const t = first ? 99 : f;
@@ -39,16 +39,8 @@ const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolea
   let style: React.CSSProperties = {};
   let flash = 0;
   switch (st.cut) {
-    case "punch": {
-      const s = pop(t, 0, fps, 14);
-      const sh = !calm && t < 8 ? (random(`${seed}${t}`) - 0.5) * 24 : 0;
-      style = { transform: `scale(${1.25 - 0.25 * s}) translate(${sh}px, ${-sh}px)` };
-      break;
-    }
     case "whip": style = { transform: `translateX(${(1 - e) * width * 0.7}px)`, filter: e < 1 ? `blur(${(1 - e) * 24}px)` : undefined }; break;
     case "fade": style = { opacity: e }; break;
-    case "glitch": style = calm ? { opacity: e } : t < 7 ? { transform: `translateX(${(random(`${seed}g${t}`) - 0.5) * 80}px)`, filter: `hue-rotate(${t * 40}deg) contrast(1.6)` } : {}; break;
-    case "wipe": style = { clipPath: `inset(0 ${(1 - e) * 100}% 0 0)` }; break;
     case "slideUp": style = { transform: `translateY(${(1 - e) * 160}px)`, opacity: e }; break;
     case "dissolve": style = { opacity: clamp(t / 14), filter: t < 14 ? `blur(${(1 - t / 14) * 14}px)` : undefined }; break;
     case "slam": style = { transform: `scale(${interpolate(clamp(t / 6), [0, 1], [1.5, 1])}) rotate(${interpolate(clamp(t / 6), [0, 1], [-4, 0])}deg)`, opacity: clamp(t / 3) }; break;
@@ -64,10 +56,10 @@ const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolea
   );
 };
 
-/** the template, or the clean Apple look over it (spec `look: "keynote"`) */
+/** the clean Apple look over the template (default), or the template's own older look (spec `look: "classic"`) */
 const lookOf = (spec: ViralSpec): { base: Style; st: Style } => {
   const base = styleOf(spec.style ?? spec.template);
-  return { base, st: spec.look === "keynote" ? keynoteOf(base, spec.accent, spec.accent2) : base };
+  return { base, st: spec.look !== "classic" ? keynoteOf(base, spec.accent, spec.accent2) : base };
 };
 
 export const ViralVideo: React.FC<ViralSpec> = (spec) => {
@@ -98,7 +90,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
           {beats.map(({ b, from, dur }, i) => (
             <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
               <VCtx.Provider value={{ st, font, V, dur, still: false, night, vx }}>
-                <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} seed={`${i}`} calm={calm} kind={moving ? cutOf(i, vx) : undefined}>
+                <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} calm={calm} kind={moving ? cutOf(i, vx) : undefined}>
                   <BeatView b={b} />
                 </BeatFrame>
               </VCtx.Provider>
@@ -139,10 +131,6 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
       return <div style={{ ...big, color: "transparent", WebkitTextStroke: `${size * 0.03}px ${st.accent}`, backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", filter: `drop-shadow(0 0 40px ${st.accent2})` }}>{m}</div>;
     case "paper":
       return <div style={{ border: `${size * 0.05}px solid ${st.bad}`, color: st.bad, padding: `0 ${size * 0.15}px`, borderRadius: size * 0.1, fontSize: size * 0.42, fontWeight: 800, transform: "rotate(-12deg)", background: st.dark ? "rgba(8,6,14,0.85)" : "rgba(255,255,255,0.85)", letterSpacing: 4, boxShadow: st.dark ? `0 0 40px ${st.bad}` : undefined, textShadow: st.dark ? `0 0 20px ${st.bad}` : undefined }}>{m}</div>;
-    case "glitch":
-      return <div style={{ ...big, fontSize: size * 0.8, color: st.accent, textShadow: `10px 0 #00f0ff, -10px 0 #ff004c, 0 0 60px ${st.accent}` }}>{m}</div>;
-    case "bokeh":
-      return <div style={{ width: size * 0.7, height: size * 0.7, borderRadius: "50%", background: "#ffffff", color: "#1d1d1d", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.45, fontWeight: 900, boxShadow: "0 0 50px rgba(255,255,255,0.7)" }}>{m}</div>;
     case "messenger":
       return (
         <div style={{ padding: `${size * 0.08}px ${size * 0.2}px`, borderRadius: size * 0.2, borderBottomLeftRadius: size * 0.04, background: st.accent, color: "#fff", fontSize: size * 0.4, fontWeight: 800, letterSpacing: size * 0.05, boxShadow: "0 20px 40px -10px rgba(0,0,0,0.35)" }}>{m}</div>
@@ -168,7 +156,6 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
           ))}
         </div>
       );
-    case "sunburst":
     default:
       return <div style={{ ...big, color: st.accent, WebkitTextStroke: `${size * 0.02}px #000`, transform: "rotate(12deg)", filter: `drop-shadow(0 0 40px ${st.accent}aa)` }}>{m}</div>;
   }

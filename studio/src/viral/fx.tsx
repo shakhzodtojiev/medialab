@@ -2,7 +2,7 @@
  * Sound + visual effects, placed on the exact animation events of every beat (timing.ts).
  * Sounds: studio/public/sfx/viral/<template>/<role>.wav (made by `uv run python -m src.audio.viral_sfx`),
  * each template has its own sound character for the same roles. Visual effects (shake, shockwave ring,
- * particle burst, confetti, flash, red alarm flash, glitch slices, light streak, zoom pulse) are chosen per
+ * particle burst, confetti, flash, red alarm flash, light streak, zoom pulse) are chosen per
  * template and role, so a stamp shakes the paper, a VS hit flashes, a correct answer throws confetti.
  */
 import { Audio } from "@remotion/media";
@@ -19,7 +19,7 @@ export type Role =
   | "split" | "vs" | "row" | "result" | "phone" | "sparkle" | "night"
   // keynote vfx: one sound per cut kind, the marker stroke and the sticker
   | "paper" | "zoom" | "whip" | "mask" | "marker" | "sticker";
-export type Fx = "shake" | "ring" | "burst" | "confetti" | "flash" | "redflash" | "glitch" | "streak" | "pulse" | "bloom" | "nudge";
+export type Fx = "shake" | "ring" | "burst" | "confetti" | "flash" | "redflash" | "streak" | "pulse" | "bloom" | "nudge";
 export type Cue = { f: number; role: Role; vol: number; fx: Fx[] };
 
 const VOL: Record<Role, number> = {
@@ -34,11 +34,8 @@ const FX: Partial<Record<Role, Fx[]>> = {
   vs: ["flash", "shake", "ring"], row: ["pulse"], result: ["confetti"], hi: ["pulse"], bad: ["redflash"], split: ["streak"],
 };
 const FX_TPL: Record<string, Partial<Record<Role, Fx[]>>> = {
-  sunburst: { hi: ["pulse"], intro: ["flash", "shake", "ring"] },
   neon: { intro: ["streak", "ring"], num: ["shake", "ring", "streak"], hi: ["pulse"] },
   paper: { hi: [], intro: ["shake"] },
-  glitch: { intro: ["glitch", "shake"], cut: ["glitch"], hi: ["glitch"], land: ["glitch", "shake", "flash"], good: [] },
-  bokeh: { intro: ["streak"], good: ["burst"] },
   messenger: { hi: [], msg: ["pulse"], intro: [] },
   dusk: { intro: ["streak"], hi: [] },
   hazard: { intro: ["redflash", "shake"], num: ["shake", "redflash", "ring"], hi: ["pulse"], cut: ["shake"] },
@@ -192,19 +189,6 @@ const Confetti: React.FC<{ d: number; seed: string; colors: string[] }> = ({ d, 
   );
 };
 
-const Glitch: React.FC<{ d: number; seed: string }> = ({ d, seed }) => {
-  const { width, height } = useVideoConfig();
-  if (d > 7) return null;
-  return (
-    <>
-      {Array.from({ length: 6 }, (_, i) => {
-        const y = random(`${seed}${d}y${i}`) * height, h = 8 + random(`${seed}${d}h${i}`) * 60;
-        return <div key={i} style={{ position: "absolute", left: (random(`${seed}${d}x${i}`) - 0.5) * 80, top: y, width, height: h, background: i % 2 ? "rgba(0,240,255,0.35)" : "rgba(255,0,76,0.35)", mixBlendMode: "screen" }} />;
-      })}
-    </>
-  );
-};
-
 const Streak: React.FC<{ d: number; color: string }> = ({ d, color }) => {
   const { width, height } = useVideoConfig();
   const p = d / 14;
@@ -226,7 +210,6 @@ export const FxOverlay: React.FC<{ cues: Cue[]; st: Style }> = ({ cues, st }) =>
             {c.fx.includes("bloom") && d < 14 ? <Bloom d={d} color={st.accent} /> : null}
             {c.fx.includes("burst") && d < 26 ? <Burst d={d} seed={k} colors={colors} /> : null}
             {c.fx.includes("confetti") ? <Confetti d={d} seed={k} colors={["#fde047", "#22d3ee", "#f472b6", "#ffffff", "#22c55e"]} /> : null}
-            {c.fx.includes("glitch") ? <Glitch d={d} seed={k} /> : null}
             {c.fx.includes("streak") ? <Streak d={d} color={st.accent} /> : null}
             {c.fx.includes("flash") && d < 7 ? <AbsoluteFill style={{ background: "#ffffff", opacity: 0.35 * (1 - d / 7) }} /> : null}
             {c.fx.includes("redflash") && d < 12 ? <AbsoluteFill style={{ boxShadow: `inset 0 0 ${220 - d * 8}px ${st.id === "hazard" ? "#ff1f1f" : st.bad}`, background: "rgba(255,30,30,0.10)", opacity: 1 - d / 12 }} /> : null}

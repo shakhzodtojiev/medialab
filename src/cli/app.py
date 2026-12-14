@@ -28,7 +28,7 @@ def main():
     # Command: formats
     subparsers.add_parser("formats", help="Show supported YouTube & Instagram video/thumbnail presets")
 
-    # Command: styles (every video style by its unique name: golden, sunburst, neon, ...)
+    # Command: styles (every video style by its unique name: golden, neon, paper, ...)
     p_styles = subparsers.add_parser("styles", help="List every video style by its unique name, or show one and how to render it")
     p_styles.add_argument("name", nargs="?", help="Style name, e.g. golden, neon, paper (omit to list all)")
 

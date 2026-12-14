@@ -447,11 +447,11 @@ and visual FX locked to the animation.
 ```bash
 uv run python -m src.audio.viral_sfx                       # build sound packs -> studio/public/sfx/viral/
 cd studio
-npx remotion studio                                        # folders Viral-01-sunburst ... Viral-10-confetti
-node scripts/viral-preview.mjs out/preview sunburst,arena   # quick half-size stills of chosen templates
-npx remotion render src/index.ts sunburst-reel out/reel.mp4 --scale 2        # 4K reel 2160x3840
-npx remotion render src/index.ts sunburst-film out/film.mp4 --scale 2        # 4K film 3840x2160
-npx remotion still  src/index.ts sunburst-cover out/cover.jpg --scale 2      # 4K cover
+npx remotion studio                                        # folders Viral-01-neon ... Viral-07-confetti
+node scripts/viral-preview.mjs out/preview neon,arena       # quick half-size stills of chosen templates
+npx remotion render src/index.ts neon-reel out/reel.mp4 --scale 2            # 4K reel 2160x3840
+npx remotion render src/index.ts neon-film out/film.mp4 --scale 2            # 4K film 3840x2160
+npx remotion still  src/index.ts neon-cover out/cover.jpg --scale 2          # 4K cover
 npx remotion render src/index.ts arena-reel out/my.mp4 --props my_spec.json   # your own beats/voice
 ```
 

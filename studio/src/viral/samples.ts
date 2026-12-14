@@ -1,5 +1,5 @@
 /**
- * One worked example per template (prostate / urology topic). Replace text, numbers and art for a new video.
+ * One worked example per template (shown in the default keynote look) (prostate / urology topic). Replace text, numbers and art for a new video.
  * Numbers carry `src`; check every claim again before publishing.
  */
 import type { ViralSpec } from "./types";
@@ -8,17 +8,6 @@ const BRAND = "ЯНГИ ЗАМОН · НАВОИЙ";
 const CTA = { type: "cta" as const, text: "Кечиктирманг — *қўнғироқ қилинг*" };
 
 export const SAMPLES: Record<string, ViralSpec> = {
-  sunburst: {
-    style: "sunburst", title: "Кечаси неча марта турасиз?", brand: BRAND,
-    cover: { lines: ["КЕЧАСИ", "НЕЧА МАРТА", "ТУРАСИЗ?"], mark: "?", art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 }, badge: "03:00" },
-    beats: [
-      { type: "hook", sub: "Бир савол", text: "Кечаси ҳожатга *неча марта* турасиз?", art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 } },
-      { type: "point", icon: "wc", text: "*Икки* ва ундан кўп марта бўлса", sub: "бу эътибор берадиган белги" },
-      { type: "art", text: "Сабаби кўпинча — *простата*", art: { kind: "squeeze" } },
-      { type: "point", icon: "ok", text: "Буни *даволаса* бўлади", sub: "Текширувдан бошланг" },
-      CTA,
-    ],
-  },
   neon: {
     style: "neon", title: "Простата катталашишининг 3 белгиси", brand: BRAND,
     cover: { lines: ["ПРОСТАТАНИНГ", "3 БЕЛГИСИ"], mark: "3", kicker: "Топ-3", art: { kind: "dribble", zoom: 1.3 } },
@@ -41,32 +30,6 @@ export const SAMPLES: Record<string, ViralSpec> = {
       { type: "fact", text: "Дори ва *замонавий операциялар* билан даволанади" },
       { type: "myth", text: "Шифокорга айтиш *уят*" },
       { type: "fact", text: "Бу *кенг тарқалган* ҳолат — уялиш шарт эмас" },
-      CTA,
-    ],
-  },
-  glitch: {
-    style: "glitch", title: "Ҳар иккинчи эркакда", brand: BRAND,
-    cover: { lines: ["ҲАР ИККИНЧИ", "ЭРКАКДА"], kicker: "51–60 ёшда", mark: "50%" },
-    beats: [
-      { type: "hook", text: "Бу *рақам* сизни ҳайрон қолдиради" },
-      { type: "stat", value: 50, suffix: "%", text: "51–60 ёшдаги эркакларнинг *ярмида* простата катталашган", grid: { total: 100, mark: 50 },
-        src: "Berry SJ et al. J Urol 1984;132(3):474-9 (autopsy prevalence of BPH)" },
-      { type: "stat", value: 80, suffix: "%", text: "80 ёшдан кейин — *80 фоиздан* кўпида", grid: { total: 100, mark: 80 },
-        src: "Berry SJ et al. J Urol 1984;132(3):474-9" },
-      { type: "point", icon: "shield", text: "Демак, бу — *оддий ҳолат*", sub: "Уялиш эмас — текшириш керак" },
-      CTA,
-    ],
-  },
-  bokeh: {
-    style: "bokeh", title: "Даволанмаса ва даволангандан кейин", brand: BRAND,
-    cover: { lines: ["ОЛДИН", "ВА КЕЙИН"], mark: "➜", art: { kind: "patient", p: { mood: "calm" }, zoom: 1.9 } },
-    beats: [
-      { type: "hook", text: "Даволаниш ҳаётни *қандай* ўзгартиради?" },
-      { type: "split",
-        left: { label: "Даволанмаса", items: ["Кечаси тез-тез уйғониш", "Намозда хавотир", "Йўлда ҳожатхона излаш"], art: { kind: "patient", p: { time: "03:00" }, zoom: 1.9 }, tone: "bad" },
-        right: { label: "Даволангандан кейин", items: ["Тинч уйқу", "Хотиржам намоз", "Эркин сафар"], art: { kind: "patient", p: { mood: "calm" }, zoom: 1.9 }, tone: "good" } },
-      { type: "art", text: "Замонавий лазер усулида *терида кесик йўқ*", art: { kind: "endoscope", p: { stage: "laser" } } },
-      { type: "point", icon: "doctor", text: "Натижа ҳар кимда *ҳар хил*", sub: "Урологингиз билан гаплашинг" },
       CTA,
     ],
   },
@@ -113,16 +76,16 @@ export const SAMPLES: Record<string, ViralSpec> = {
     ],
   },
   arena: {
-    style: "arena", title: "Очиқ операция ёки лазер", brand: BRAND,
-    cover: { lines: ["ОЧИҚ", "ЁКИ ЛАЗЕР?"], mark: "VS", art: { kind: "endoscope", p: { stage: "laser" }, zoom: 1.4 } },
+    style: "arena", title: "Электр ҳалқа ёки лазер", brand: BRAND,
+    cover: { lines: ["ЭЛЕКТР ҲАЛҚА", "ЁКИ ЛАЗЕР?"], mark: "VS", art: { kind: "endoscope", p: { stage: "laser" }, zoom: 1.4 } },
     beats: [
-      { type: "hook", text: "Очиқ операция ёки *лазер*?" },
-      { type: "versus", text: "Солиштирамиз", left: { label: "Очиқ" }, right: { label: "Лазер" }, rows: [
-        { label: "Терида кесик", l: "Бор", r: "Йўқ", win: "r" },
-        { label: "Қон йўқотиш", l: "Кўпроқ", r: "Камроқ", win: "r" },
-        { label: "Шифохонада", l: "Узоқроқ", r: "Қисқароқ", win: "r" },
-      ], src: "Kuntz RM et al. Eur Urol 2008;53(1):160-6 (HoLEP vs open prostatectomy, RCT)" },
-      { type: "point", icon: "doctor", text: "Қайси усул мос — *шифокор* ҳал қилади" },
+      { type: "hook", text: "Электр ҳалқа ёки *лазер*?", sticker: "🔬" },
+      { type: "versus", text: "8 синов, 855 бемор", left: { label: "ТУР" }, right: { label: "ХОЛЕП" }, rows: [
+        { label: "Қон қуйиш", l: "Кўпроқ", r: "6 баробар кам", win: "r" },
+        { label: "Найча билан", l: "Узоқроқ", r: "20 соат кам", win: "r" },
+        { label: "Шифохонада", l: "Узоқроқ", r: "1 кун кам", win: "r" },
+      ], src: "Li et al., PLoS One 2014 — PMID 25003963 (HoLEP vs TURP, meta-analysis)" },
+      { type: "point", icon: "doctor", text: "Қайси усул мос — *уролог* танлайди" },
       CTA,
     ],
   },

@@ -30,9 +30,9 @@ const browser = await openBrowser("chrome");
 for (const file of files) {
   const spec = JSON.parse(fs.readFileSync(file, "utf8"));
   const name = path.basename(file, ".json");
-  const cover = await selectComposition({ serveUrl, id: "sunburst-reelcover", inputProps: spec, puppeteerInstance: browser });
+  const cover = await selectComposition({ serveUrl, id: "neon-reelcover", inputProps: spec, puppeteerInstance: browser });
   await renderStill({ composition: cover, serveUrl, inputProps: spec, output: `${out}/${name}_00_cover.png`, puppeteerInstance: browser, scale: 0.5 });
-  const reel = await selectComposition({ serveUrl, id: "sunburst-reel", inputProps: spec, puppeteerInstance: browser });
+  const reel = await selectComposition({ serveUrl, id: "neon-reel", inputProps: spec, puppeteerInstance: browser });
   const fps = reel.fps;
   let at = 0;
   for (const [i, b] of spec.beats.entries()) {

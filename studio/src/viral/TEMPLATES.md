@@ -1,4 +1,9 @@
-# Viral templates (10)
+# Viral templates (7)
+
+Every template renders in the clean **keynote look with modern motion by default** (sections below): the owner
+chose it on 2026-12-15 and kept these 7 templates (sunburst, glitch and bokeh were removed the same day). A new
+story format is added as a new template when a video needs one. `"look": "classic"` brings back a template's own
+older look, `"vfx": false` turns the motion off.
 
 Each template is one look + one story format, and each has its own **unique style name**. Choose a look by that
 name only: `"style": "neon"` in the spec, Studio ids `neon-reel` … The names of every style of the project
@@ -15,39 +20,38 @@ One spec (`ViralSpec`, see `types.ts`) renders four ways:
 | `<name>-cover` | YouTube cover | 1920×1080 → 3840×2160 |
 | `<name>-reelcover` | reel cover | 1080×1920 → 2160×3840 |
 
-| nn | style name | title | look | signature beats |
-|---|---|---|---|---|
-| 01 | **sunburst** | Катта савол | black + yellow sun rays, Montserrat, words pop, yellow box highlight, punch cut | `hook` with a giant “?”, `point`, `art` |
-| 02 | **neon** | Топ-3 | synthwave grid + neon sun, Tektur, cyan/magenta gradient, whip cut | `point` with `n` 3→2→1 = giant neon numerals |
-| 03 | **paper** | Афсона ва ҳақиқат | paper + halftone, Onest, marker highlight, stamp words, slam cut | `myth` (АФСОНА stamp) → `fact` (green tick) |
-| 04 | **glitch** | Рақам-шок | black + red scanlines, Roboto Condensed, glitch words and cut | `stat` (number counts up + 100-person grid) |
-| 05 | **bokeh** | Олдин / кейин | cold-to-warm bokeh, Montserrat Alternates, wipe cut | `split` (grey “before” half, golden “after” half) |
-| 06 | **messenger** | Бемор сўрайди | messenger, Inter, bubbles type in, typing dots | `chat` (`messages` q/a) |
-| 07 | **dusk** | Бир кун | sky that turns to night, Golos, underline, dissolve | `time` (flipping clock; `night: true` = night sky) |
-| 08 | **hazard** | 3 хато | hazard tape, Oswald, slam words, tape highlight, white flash | `point` with `n` = “ХАТО №n” + red ✕ |
-| 09 | **arena** | А ёки Б | red/blue diagonal, Exo 2 italic, VS badge, flash | `versus` (columns + rows, winner glows) |
-| 10 | **confetti** | Ўзингизни текширинг | purple→pink + confetti, Nunito, bounce cut | `quiz` (ҲА/ЙЎҚ, timer) → `result` (gauge) |
+| nn | style name | title | key colours (keynote) | signature beats | classic look |
+|---|---|---|---|---|---|
+| 01 | **neon** | Топ-3 | green #30d158 → #64d2ff | `point` with `n` 3→2→1 = giant numerals | synthwave grid + neon sun, Tektur, whip cut |
+| 02 | **paper** | Афсона ва ҳақиқат | purple #bf5af2 → #ff6fd8 | `myth` (АФСОНА stamp) → `fact` (green tick) | paper + halftone, Onest, stamp words, slam cut |
+| 03 | **messenger** | Бемор сўрайди | blue #0a84ff → #64d2ff | `chat` (`messages` q/a) | messenger, Inter, bubbles type in |
+| 04 | **dusk** | Бир кун | orange #ff9f0a → #ffd60a | `time` (flipping clock; `night: true`), `stat` | sky that turns to night, Golos, dissolve |
+| 05 | **hazard** | 3 хато | red #ff453a → #ff9f0a | `point` with `n` = “ХАТО №n” + red ✕ | hazard tape, Oswald, slam words |
+| 06 | **arena** | А ёки Б | indigo #5e5ce6 → #64d2ff | `versus` (columns + rows), `slider` | red/blue diagonal, Exo 2 italic, VS badge |
+| 07 | **confetti** | Ўзингизни текширинг | teal #64d2ff → #0a84ff | `quiz` (ҲА/ЙЎҚ, timer) → `result` (gauge) | purple→pink + confetti, Nunito, bounce cut |
+
+The key colours are the template's default pair (`KEY` in `styles.ts`); `accent` / `accent2` in a spec override them.
 
 Every beat type works in every template (the look follows the template), and every video ends with `cta`
 (phone and address from `medkit/brand.ts`). Any DocFilm object (`docfilm/CATALOG.md`) can be put in a beat as
 `art: { kind, p, zoom }`.
 
-## Keynote look (the clinic's Shorts use it)
-`"look": "keynote"` in a spec lays a clean Apple look over any template (`keynoteOf` in `styles.ts`): a black stage
+## Keynote look (default)
+Every spec gets a clean Apple look over its template (`keynoteOf` in `styles.ts`): a black stage
 with one soft, slowly breathing glow of the key colour, Inter with tight tracking, flat bold type with the key word
 in a gradient, still rounded widget cards (#1c1c1e, hairline edge), an iMessage-style chat, a gradient phone button,
 fades only; no particles, glints, neon lines, 3D extrusion or bounces. Premium touches (owner, 2026-12-15): the stage
 shimmers (three colour pools drift and fade in and out, a faint wide sheen crosses every 12 s), a fine 90 px grid (1 px white lines at 9.5 %) drifts
 down slowly and fades out towards the edges, a still film grain (7 %) gives the black some texture, headlines carry a
 soft white bloom, and the gradient key word, big numbers, numbered discs, VS winners, answer bubbles and the phone
-button glow softly and breathe. `accent` / `accent2` set the key colour pair
+button glow softly and breathe. `accent` / `accent2` override the key colour pair
 (Apple system colours: orange #ff9f0a→#ffd60a, purple #bf5af2→#ff6fd8, indigo #5e5ce6→#64d2ff, blue #0a84ff→#64d2ff,
 red #ff453a→#ff9f0a, green #30d158→#64d2ff, teal #64d2ff→#0a84ff). The template keeps its story format (myth/fact,
-VS, chat, quiz, clock, numbered points); its sounds stay its own. The owner chose this on 2026-12-15 after finding
+VS, chat, quiz, clock, numbered points). The owner chose this on 2026-12-15 after finding
 the neon and 3D looks "unpleasant and distracting": Apple widgets / Keynote, very clean and modern.
 
-## Modern motion over the keynote look (`vfx`, vfx.tsx)
-`"vfx": "all"` (or `{ "paper": true, … }`) adds the current viral effects, tuned soft (owner 2026-12-15: any effect
+## Modern motion over the keynote look (`vfx`, vfx.tsx, on by default)
+All on unless `"vfx": false` (or a pick such as `{ "paper": true, … }`): the current viral effects, tuned soft (owner 2026-12-15: any effect
 is fine if it is pleasant and modern):
 - **words**: blur-rise word-by-word reveal, the key word lands with a small pop
 - **marker**: one continuous marker bar under each run of key words, a hand-drawn ring around stat numbers (not on struck myths)
@@ -62,7 +66,8 @@ is fine if it is pleasant and modern):
 Render lessons (owner saw flicker, 2026-12-15): the paper sheet is pure SVG, because a CSS `clip-path: path()` +
 `filter` layer stayed stale in one of the parallel render tabs and flashed back every 7th frame; underlines are
 plain bars (a dashed SVG stroke with `non-scaling-stroke` drew in pieces); the backdrop grid stands still (a 1 px grid
-moving by 0.25 px a frame shimmers). Check every render frame by frame: single-frame spikes and frozen frames.
+moving by 0.25 px a frame shimmers); no `backdrop-filter` and no filter switched on in the middle of a beat (a myth
+card vanished for one frame). Check every render frame by frame: single-frame spikes and frozen frames.
 
 Sounds under `vfx`: the **keynote pack**, real recorded sounds from Mixkit (free commercial licence, no attribution),
 one per role, placed on the event they belong to: paper rip on paper cuts, a whoosh per cut kind (zoom / whip / mask),
@@ -73,15 +78,15 @@ page with every candidate to data/output/sfx_audition/); the first id per role i
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.
 
-## Dark neon (all templates the clinic uses)
-Since 2026-12-15 every template except `glitch` and `bokeh` is dark: a near-black base with drifting neon light
+## Classic look: dark neon (`look: "classic"`)
+Before the keynote default every template was dark: a near-black base with drifting neon light
 pools (`Aurora`), a vignette and the template's own signature drawn in neon (rays, synthwave grid, red/green light
 streaks, dark-mode messenger, neon dusk with a ringed sun and horizon line, glowing hazard tape, red-vs-blue arena
 split by a light line, glowing confetti). Cards (myth, quiz, chat, clock, object panels) are dark glass with a neon
 edge. The owner asked for "modern dark background and neon", not light or flat colour backgrounds.
 
-## 3D look (after DocFilm's golden style)
-Every template keeps its own look but carries the DocFilm finish: extruded 3D type in the style's `edge` colour
+## Classic look: 3D finish (after DocFilm's golden style)
+In the classic look every template carries the DocFilm finish: extruded 3D type in the style's `edge` colour
 (`extrude()` in `parts.tsx`), highlights as 3D slabs with a light glint (`shineBg()`), DocFilm objects (`art`) on a
 floating 3D card with a lit rim, gloss and a ground shadow, 3D numerals, coins and phone button, and slow glowing
 particles in the accent (`Sparkles`). `art` works in `hook`, `point`, `stat` (without `grid`), `myth`/`fact`,
@@ -95,11 +100,11 @@ particles in the accent (`Sparkles`). `art` works in `hook`, `point`, `stat` (wi
 2. Preview: `npx remotion studio` (folder Viral-NN-<name>), or `node scripts/viral-preview.mjs <out-dir> <name>`.
 3. Render (from `studio/`):
    ```
-   npx remotion render src/index.ts sunburst-reel out/reel.mp4 --props=public/viral/<name>.json --scale 2
-   npx remotion still  src/index.ts sunburst-reelcover out/reel.jpg --props=public/viral/<name>.json --scale 2
+   npx remotion render src/index.ts neon-reel out/reel.mp4 --props=public/viral/<name>.json --scale 2
+   npx remotion still  src/index.ts neon-reelcover out/reel.jpg --props=public/viral/<name>.json --scale 2
    ```
    The `style` name in the spec picks the look, so any composition id renders any style's spec in its orientation
-   (`sunburst-reel` with `"style": "neon"` is a neon reel).
+   (`neon-reel` with `"style": "paper"` is a paper reel).
 
 ## Sound and visual effects (on by default)
 Every animation event has its own sound and effect, on the same frame (`timing.ts` drives both the animation and
@@ -107,21 +112,21 @@ Every animation event has its own sound and effect, on the same frame (`timing.t
 boom, АФСОНА stamp, correct ding, error buzzer, chat ping + typing clicks, clock ticks, night pad, before/after
 sweep, VS hit, comparison rows, quiz timer ticks, result fanfare + confetti, phone ring on the clinic card.
 
+In the default keynote look every template plays the keynote pack (above) and the soft punch effects. The table is
+the classic look:
+
 | style | sound character | visual effects |
 |---|---|---|
-| sunburst | sub booms, punchy pops | flash + shake + ring on intro and numerals, zoom pulse on words |
 | neon | lasers, synth sweeps | neon light streak, rings, shake on 3-2-1 |
 | paper | page flips, marker swipes, heavy stamp | paper shakes on the stamp, burst on facts |
-| glitch | glitch blips, digital counter, deep boom | RGB glitch slices, shake + flash when the number lands |
-| bokeh | soft sweeps, warm chimes | light streak on the divider, gold burst |
 | messenger | notification pings, bubbles, key clicks | pulse on each message |
 | dusk | clock ticks, morning chime, night pad | light streak |
 | hazard | alarm, slams, buzzer | red alarm flash + shake on every mistake |
 | arena | fighting-game hits | white flash + shake + ring on VS, pulse per row |
 | confetti | game-show dings, ticks, fanfare | confetti on intro and result |
 
-Sounds are synthesised (no samples, no licences): `uv run python -m src.audio.viral_sfx` writes
-`studio/public/sfx/viral/<template>/<role>.wav`. In the spec: `sfx: false` / `fx: false` turn them off (`fx: false` also calms the cuts: no shake, glitch jitter or
+Classic sounds are synthesised (no samples, no licences): `uv run python -m src.audio.viral_sfx` writes
+`studio/public/sfx/viral/<template>/<role>.wav`. In the spec: `sfx: false` / `fx: false` turn them off (`fx: false` also calms the cuts: no shake or
 white flash; the clinic's videos use it, the owner finds jolting effects unpleasant),
 `sfxVolume` sets the level (default 1, 0.55 under a voice).
 
