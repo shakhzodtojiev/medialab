@@ -22,23 +22,27 @@
       "type": "hook",
       "sub": "ТУР ва ХОЛЕП",
       "text": "Простата аденомаси: электр ҳалқа ёки *лазер*?",
-      "say": "Prostata adenomasi: elektr halqa bilan kesish kerakmi yoki lazer?"
+      "say": "Prostata adenomasi: elektr halqa bilan kesish kerakmi yoki lazer?",
+      "sticker": "🔬"
     },
     {
-      "type": "point",
-      "text": "ТУР: без электр ҳалқа билан *бўлаклаб* кесилади",
-      "art": {
-        "kind": "loopCut"
+      "type": "slider",
+      "text": "Электр ҳалқа ёки *лазер*",
+      "left": {
+        "label": "ТУР",
+        "text": "Без электр ҳалқа билан *бўлаклаб* кесилади",
+        "art": {
+          "kind": "loopCut"
+        }
       },
-      "say": "TUR usulida bez elektr halqa bilan bo'laklab qirqiladi."
-    },
-    {
-      "type": "point",
-      "text": "ХОЛЕП: лазер безни *бутунлигича* ажратади",
-      "art": {
-        "kind": "orange"
+      "right": {
+        "label": "ХОЛЕП",
+        "text": "Лазер безни *бутунлигича* ажратади",
+        "art": {
+          "kind": "orange"
+        }
       },
-      "say": "Xolepda esa lazer bezni qobig'i bo'ylab butunligicha ajratib oladi."
+      "say": "TUR usulida bez elektr halqa bilan bo'laklab qirqiladi. Xolepda esa lazer bezni qobig'i bo'ylab butunligicha ajratib oladi."
     },
     {
       "type": "versus",
@@ -89,11 +93,13 @@
     {
       "type": "cta",
       "text": "Кечиктирманг — *қўнғироқ қилинг*",
-      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
+      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
+      "sticker": "📞"
     }
   ],
   "fx": false,
   "look": "keynote",
   "accent": "#5e5ce6",
-  "accent2": "#64d2ff"
+  "accent2": "#64d2ff",
+  "vfx": "all"
 }

@@ -3,9 +3,10 @@
  * Signature looks per template (giant numerals in neon, hazard banner in hazard, …) are switched on `st.id`.
  */
 import React from "react";
-import { AbsoluteFill, interpolate, random } from "remotion";
+import { AbsoluteFill, Easing, interpolate, random } from "remotion";
 import { CLINIC } from "../medkit/brand";
-import { ArtPanel, EASE, Hi, Icon, Kinetic, PeopleGrid, clamp, extrude, fit, plain, pop, shineBg, span, useV } from "./parts";
+import { ArtPanel, EASE, Hi, Icon, Kinetic, PeopleGrid, VCtx, clamp, extrude, fit, plain, pop, shineBg, span, useV } from "./parts";
+import { HandRing, Sticker } from "./vfx";
 import type { Beat } from "./types";
 import { T, words } from "./timing";
 
@@ -125,9 +126,10 @@ const Stat: React.FC<{ b: Beat }> = ({ b }) => {
   return (
     <Box row={!!b.grid} gap={v.V ? 40 : 90}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20, flex: !v.V && b.grid ? 1 : undefined }}>
-        <div style={v.st.clean ? { fontSize: numSize * 1.1, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", backgroundImage: `linear-gradient(180deg, ${v.st.accent2}, ${v.st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${30 + 10 * Math.sin(v.frame / 24)}px ${v.st.accent}88)` } : { fontSize: numSize, fontWeight: 900, lineHeight: 0.95, color: v.st.accent, fontVariantNumeric: "tabular-nums", transform: `translateX(${glitch}px) scale(${0.9 + 0.1 * pop(v.frame, 0, v.fps)})`,
+        <div style={v.st.clean ? { position: "relative", fontSize: numSize * 1.1, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", backgroundImage: `linear-gradient(180deg, ${v.st.accent2}, ${v.st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${30 + 10 * Math.sin(v.frame / 24)}px ${v.st.accent}88)` } : { fontSize: numSize, fontWeight: 900, lineHeight: 0.95, color: v.st.accent, fontVariantNumeric: "tabular-nums", transform: `translateX(${glitch}px) scale(${0.9 + 0.1 * pop(v.frame, 0, v.fps)})`,
           textShadow: glitch ? `8px 0 #00f0ff, -8px 0 #ff004c` : `${extrude(v.st.edge, numSize, 10)}, 0 0 60px ${v.st.accent}66` }}>
           {b.prefix ?? ""}{val}<span style={{ fontSize: numSize * 0.55 }}>{b.suffix ?? ""}</span>
+          {v.st.clean && v.vx.marker ? <HandRing k={span(v.k, T.statCount[1], T.statCount[1] + 0.14)} color={v.st.accent2} /> : null}
         </div>
         <Kinetic text={text} size={size} {...words(b, v.dur, false)} />
       </div>
@@ -163,7 +165,10 @@ const Myth: React.FC<{ b: Beat; fact?: boolean }> = ({ b, fact }) => {
           </div>
         ) : null}
         <div style={{ position: "relative", opacity: !fact && st.dark ? 1 - 0.55 * stampK : 1 }}>
-          <Kinetic text={text} size={size} {...words(b, v.dur, false)} color={st.panelInk} />
+          {/* a claim that gets struck out keeps its key word without the marker stroke */}
+          <VCtx.Provider value={{ st, font: v.font, V: v.V, dur: v.dur, still: v.still, night: v.night, vx: fact ? v.vx : { ...v.vx, marker: false } }}>
+            <Kinetic text={text} size={size} {...words(b, v.dur, false)} color={st.panelInk} />
+          </VCtx.Provider>
           {!fact && st.clean ? <div style={{ position: "absolute", left: -10, right: -10, top: "50%", height: 8, borderRadius: 4, background: st.bad, transform: `scaleX(${EASE(stampK)})`, transformOrigin: "0 50%" }} /> : null}
         </div>
         {!fact && !st.clean ? (
@@ -217,6 +222,51 @@ const Split: React.FC<{ b: Beat }> = ({ b }) => {
       <div style={{ position: "absolute", left: v.width / 2 - 70, top: v.height / 2 - 70, width: 140, height: 140, borderRadius: 70, background: "#ffffff", color: "#1d1d1d", display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: 70, fontWeight: 900, transform: `scale(${pop(v.frame, Math.round(v.dur * T.splitArrow), v.fps)}) rotate(${v.V ? 90 : 0}deg)`, boxShadow: "0 0 40px rgba(255,255,255,0.7)" }}>➜</div>
     </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ slider (before / after over two objects) */
+const INOUT = Easing.bezier(0.65, 0, 0.35, 1);
+const Slider: React.FC<{ b: Beat }> = ({ b }) => {
+  const v = useBox();
+  const st = v.st;
+  const W = v.V ? 940 : 1400, H = v.V ? 600 : 620;
+  // the divider starts on the right (left object), sweeps to the left edge (right object), then rests in the middle
+  const a = span(v.k, 0.12, 0.42, INOUT), c = span(v.k, 0.5, 0.64);
+  const x = interpolate(a, [0, 1], [0.97, 0.03]) + 0.47 * c;
+  const ctx = { st, font: v.font, V: v.V, dur: v.dur, still: v.still, night: v.night, vx: { ...v.vx, parallax: false } };
+  const label = (t: string | undefined, right: boolean, o: number) => (
+    <div style={{ position: "absolute", top: 26, [right ? "right" : "left"]: 26, padding: "10px 24px", borderRadius: 999, background: right ? `linear-gradient(135deg, ${st.accent}, ${st.accent2})` : "rgba(255,255,255,0.14)",
+      color: "#ffffff", fontSize: v.V ? 34 : 36, fontWeight: 700, letterSpacing: 1, opacity: o, backdropFilter: "blur(8px)", zIndex: 3 }}>{t}</div>
+  );
+  const sideText = (s: Beat["left"], right: boolean, o: number) => (
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start", opacity: o, transform: `translateY(${(1 - o) * 20}px)`,
+      paddingLeft: right ? 26 : 0, borderLeft: right ? `3px solid ${st.accent}66` : undefined }}>
+      <div style={{ fontSize: v.V ? 30 : 32, fontWeight: 700, letterSpacing: 2, color: right ? st.accent : st.muted, textTransform: "uppercase" }}>{s?.label}</div>
+      {s?.text ? <Kinetic text={s.text} size={v.V ? 46 : 50} at={0} per={0} align="left" upper={false} lineHeight={1.12} /> : null}
+    </div>
+  );
+  return (
+    <Box gap={v.V ? 40 : 34}>
+      {b.text ? <Kinetic text={b.text} size={fit(b.text, v.w, v.V ? 92 : 84, 2, st)} {...words(b, v.dur, false)} /> : null}
+      <div style={{ position: "relative", width: W, height: H, opacity: span(v.k, 0.02, 0.1) }}>
+        <VCtx.Provider value={ctx}>
+          {b.right?.art ? <div style={{ position: "absolute", inset: 0 }}><ArtPanel art={b.right.art} w={W} h={H} /></div> : null}
+          {b.left?.art ? <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 ${(1 - x) * 100}% 0 0)` }}><ArtPanel art={b.left.art} w={W} h={H} gray={0.25} /></div> : null}
+        </VCtx.Provider>
+        {label(b.left?.label, false, clamp((x - 0.2) / 0.15))}
+        {label(b.right?.label, true, clamp((0.8 - x) / 0.15))}
+        <div style={{ position: "absolute", left: x * W - 3, top: -12, bottom: -12, width: 6, borderRadius: 3, background: "#ffffff", boxShadow: `0 0 24px rgba(255,255,255,0.8), 0 0 60px ${st.accent}` , zIndex: 4 }} />
+        <div style={{ position: "absolute", left: x * W - 46, top: H / 2 - 46, width: 92, height: 92, borderRadius: 46, background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 5,
+          boxShadow: `0 10px 30px rgba(0,0,0,0.5), 0 0 40px ${st.accent}88` }}>
+          <svg width={56} height={56} viewBox="-50 -50 100 100"><g fill="none" stroke="#1c1c1e" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round"><path d="M -14 -22 L -34 0 L -14 22" /><path d="M 14 -22 L 34 0 L 14 22" /></g></svg>
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 40, width: W }}>
+        {sideText(b.left, false, span(v.k, 0.04, 0.14))}
+        {sideText(b.right, true, span(v.k, 0.3, 0.42))}
+      </div>
+    </Box>
   );
 };
 
@@ -456,6 +506,16 @@ const Cta: React.FC<{ b: Beat }> = ({ b }) => {
 };
 
 export const BeatView: React.FC<{ b: Beat }> = ({ b }) => {
+  const v = useV();
+  return (
+    <>
+      <BeatBody b={b} />
+      {b.sticker && v.vx.stickers ? <Sticker s={b.sticker} V={v.V} /> : null}
+    </>
+  );
+};
+
+const BeatBody: React.FC<{ b: Beat }> = ({ b }) => {
   switch (b.type) {
     case "hook": return <Hook b={b} />;
     case "point": return <Point b={b} />;
@@ -463,6 +523,7 @@ export const BeatView: React.FC<{ b: Beat }> = ({ b }) => {
     case "myth": return <Myth b={b} />;
     case "fact": return <Myth b={b} fact />;
     case "split": return <Split b={b} />;
+    case "slider": return <Slider b={b} />;
     case "versus": return <Versus b={b} />;
     case "chat": return <Chat b={b} />;
     case "time": return <Time b={b} />;

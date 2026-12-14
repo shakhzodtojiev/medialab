@@ -15,7 +15,8 @@
       "type": "hook",
       "sub": "Тест",
       "text": "*Буйрак тоши* ҳақида 4 савол",
-      "say": "Buyrak toshi haqida to'rtta savol. Javobini bilasizmi?"
+      "say": "Buyrak toshi haqida to'rtta savol. Javobini bilasizmi?",
+      "sticker": "🎯"
     },
     {
       "type": "quiz",
@@ -113,11 +114,13 @@
     {
       "type": "cta",
       "text": "Буйрак тоши бўлса — *урологга* учранг",
-      "say": "Buyrak toshi bo'lsa, kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
+      "say": "Buyrak toshi bo'lsa, kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
+      "sticker": "📞"
     }
   ],
   "fx": false,
   "look": "keynote",
   "accent": "#64d2ff",
-  "accent2": "#0a84ff"
+  "accent2": "#0a84ff",
+  "vfx": "all"
 }

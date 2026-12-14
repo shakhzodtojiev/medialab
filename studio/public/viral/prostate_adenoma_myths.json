@@ -19,7 +19,8 @@
       "type": "hook",
       "sub": "Афсона ва ҳақиқат",
       "text": "Простата аденомаси ҳақида *3 афсона*",
-      "say": "Prostata adenomasi haqida uchta afsona."
+      "say": "Prostata adenomasi haqida uchta afsona.",
+      "sticker": "🤔"
     },
     {
       "type": "myth",
@@ -76,11 +77,13 @@
     {
       "type": "cta",
       "text": "Кечиктирманг — *қўнғироқ қилинг*",
-      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
+      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
+      "sticker": "📞"
     }
   ],
   "fx": false,
   "look": "keynote",
   "accent": "#bf5af2",
-  "accent2": "#ff6fd8"
+  "accent2": "#ff6fd8",
+  "vfx": "all"
 }

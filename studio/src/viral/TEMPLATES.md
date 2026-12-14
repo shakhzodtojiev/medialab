@@ -46,6 +46,22 @@ red #ff453a→#ff9f0a, green #30d158→#64d2ff, teal #64d2ff→#0a84ff). The tem
 VS, chat, quiz, clock, numbered points); its sounds stay its own. The owner chose this on 2026-12-15 after finding
 the neon and 3D looks "unpleasant and distracting": Apple widgets / Keynote, very clean and modern.
 
+## Modern motion over the keynote look (`vfx`, vfx.tsx)
+`"vfx": "all"` (or `{ "paper": true, … }`) adds the current viral effects, tuned soft (owner 2026-12-15: any effect
+is fine if it is pleasant and modern):
+- **words**: blur-rise word-by-word reveal, the key word lands with a small pop
+- **marker**: a hand-drawn brush underline under key words, a hand-drawn ring around stat numbers (not on struck myths)
+- **paper**: a torn-paper sheet in the key colours sweeps over every other cut
+- **moves**: the other cuts take turns: zoom-through, whip, circle mask
+- **parallax**: object cards tilt slowly in depth, the object pushes in, a light moves against the tilt (2.5D)
+- **light**: a light leak tinted to the key colour over the hook and the clinic call
+- **punch**: zoom pulse + light bloom on numbers, VS and the phone, a short chromatic split on the hook, a small nudge
+  when a myth is struck (cues in fx.tsx `FX_KEY`; works with `fx: false`)
+- **stickers**: `"sticker": "🤔"` on a beat pops a die-cut emoji sticker (top right)
+
+New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
+divider shows the left object, sweeps to the right one and rests in the middle.
+
 ## Dark neon (all templates the clinic uses)
 Since 2026-12-15 every template except `glitch` and `bokeh` is dark: a near-black base with drifting neon light
 pools (`Aurora`), a vignette and the template's own signature drawn in neon (rays, synthwave grid, red/green light

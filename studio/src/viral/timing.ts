@@ -12,6 +12,7 @@ export const beatSec = (b: Beat): number => {
     case "chat": return 1.5 + (b.messages ?? []).reduce((a, m) => a + 1 + words(m.text) * 0.32, 0);
     case "versus": return 3 + (b.rows ?? []).length * 1.8;
     case "split": return 7;
+    case "slider": return Math.max(7, 1.2 + words(b.say ?? b.text) * 0.36);
     case "quiz": return 4.5;
     case "result": return 5;
     case "cta": return 6;

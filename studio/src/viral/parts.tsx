@@ -10,11 +10,12 @@ import { OBJECTS } from "../docfilm/DocFilm";
 import { ShotClock } from "../docfilm/kit";
 import type { Art } from "./types";
 import type { Style } from "./styles";
+import { BrushUnderline, VX_NONE, type Vx } from "./vfx";
 
 export const EASE = Easing.bezier(0.2, 0, 0, 1);
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 
-type Ctx = { st: Style; font: string; V: boolean; dur: number; still: boolean; night: number };
+type Ctx = { st: Style; font: string; V: boolean; dur: number; still: boolean; night: number; vx?: Vx };
 export const VCtx = createContext<Ctx>(null as any);
 export const useV = () => {
   const c = useContext(VCtx);
@@ -23,7 +24,7 @@ export const useV = () => {
   const k = clamp(frame / Math.max(1, c.dur));
   /** night-aware ink for the "dusk" sky template */
   const ink = c.st.id === "dusk" && c.night > 0.5 ? "#ffffff" : c.st.ink;
-  return { ...c, frame, fps, width, height, k, ink };
+  return { ...c, frame, fps, width, height, k, ink, vx: c.vx ?? VX_NONE };
 };
 
 /** eased 0..1 between beat progress a and b */
@@ -295,8 +296,9 @@ export const fit = (text: string, width: number, max: number, lines: number, st:
 export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: number; align?: "center" | "left"; color?: string; maxWidth?: number; upper?: boolean; lineHeight?: number }> = ({
   text, size, at = 0, per = 3, align = "center", color, maxWidth, upper, lineHeight = 1.08,
 }) => {
-  const { st, frame, fps, still, ink } = useV();
+  const { st, frame, fps, still, ink, vx } = useV();
   const words = parseWords(text);
+  const modern = st.clean && vx.words;
   const up = upper ?? st.upper;
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.26, rowGap: size * 0.08, maxWidth,
@@ -323,10 +325,21 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
           case "slam": tr = `scale(${interpolate(clamp(t / 5), [0, 1], [2.4, 1])})`; op = clamp(t / 2); break;
           case "whip": tr = `translateX(${(1 - EASE(clamp(t / 7))) * size * 3}px) skewX(${(1 - clamp(t / 7)) * -18}deg)`; op = clamp(t / 4); break;
         }
+        let blur = 0;
+        if (modern) {
+          // blur-rise: each word sharpens as it rises; the key word lands with a small pop
+          const e = EASE(lin);
+          const hs = wd.hi ? clamp(spring({ frame: t - 2, fps, config: { damping: 8, stiffness: 200, mass: 0.6 } }), 0, 1.3) : 1;
+          tr = `translateY(${(1 - e) * size * 0.35}px) scale(${(0.92 + 0.08 * e) * (wd.hi ? 0.82 + 0.18 * hs : 1)})`;
+          op = clamp(t / 5);
+          blur = (1 - e) * size * 0.07;
+        }
         const hk = still ? 1 : EASE(clamp((t - 4) / 8));
+        const mk = still ? 1 : EASE(clamp((t - 9) / 12));
         return (
-          <span key={i} style={{ display: "inline-block", position: "relative", transform: tr, opacity: op, textShadow: shadow ? `${shadow}, ${extrude(st.edge, size)}` : undefined, whiteSpace: "nowrap" }}>
-            {wd.hi ? <Hi k={hk} size={size}>{wd.w}</Hi> : wd.w}
+          <span key={i} style={{ display: "inline-block", position: "relative", transform: tr, opacity: op, textShadow: shadow ? `${shadow}, ${extrude(st.edge, size)}` : undefined, whiteSpace: "nowrap",
+            filter: blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : undefined }}>
+            {wd.hi ? <Hi k={hk} m={mk} size={size} seed={`${text}${i}`}>{wd.w}</Hi> : wd.w}
           </span>
         );
       })}
@@ -335,15 +348,18 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
 };
 
 /** the template's highlight for one word, k = reveal 0..1 */
-export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }> = ({ k, size, children }) => {
-  const { st, frame } = useV();
+export const Hi: React.FC<{ k: number; m?: number; size: number; seed?: string; children: React.ReactNode }> = ({ k, m, size, seed = "", children }) => {
+  const { st, frame, vx } = useV();
   const pad = "0 0.08em";
   const breathe = 0.8 + 0.2 * Math.sin(frame / 24);
   const slab = `0 ${(size * 0.07).toFixed(1)}px 0 ${st.edge}, 0 ${(size * 0.16).toFixed(1)}px ${(size * 0.2).toFixed(1)}px rgba(0,0,0,0.35)`;
   switch (st.hi) {
-    case "keynote":
-      return <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textShadow: "none",
+    case "keynote": {
+      const word = <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textShadow: "none",
         filter: `drop-shadow(0 0 ${(size * 0.16 * k * breathe).toFixed(1)}px ${st.accent}aa)` }}>{children}</span>;
+      if (!vx.marker) return word;
+      return <span style={{ position: "relative", display: "inline-block" }}>{word}<BrushUnderline k={m ?? k} c1={st.accent} c2={st.accent2} size={size} seed={seed} /></span>;
+    }
     case "box":
       return (
         <span style={{ position: "relative", zIndex: 0, isolation: "isolate", display: "inline-block", padding: `0 ${size * 0.12}px`, color: k > 0.4 ? st.accentInk : undefined, textShadow: k > 0.4 ? "none" : undefined }}>
@@ -380,7 +396,7 @@ export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }
 const GLOSS = "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 32%)";
 
 export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: number; dark?: boolean; frame?: boolean; gray?: number }> = ({ art, w, h, radius = 36, dark, frame = true, gray = 0 }) => {
-  const { st, dur, still } = useV();
+  const { st, dur, still, vx } = useV();
   const cur = useCurrentFrame();
   const Obj = (OBJECTS as Record<string, React.FC<{ p: Record<string, any> }>>)[art.kind];
   if (!Obj) return null;
@@ -394,6 +410,22 @@ export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: numbe
       </ShotClock.Provider>
     </div>
   );
+  if (st.clean && vx.parallax && !still) {
+    // 2.5D: the card tilts slowly in depth, the object pushes in and drifts, a soft light moves against the tilt
+    const kk = clamp(cur / Math.max(1, dur));
+    const rx = 3.5 * Math.sin(cur / 55), ry = -5 * Math.sin(cur / 70 + 1);
+    const push = 1.02 + 0.08 * EASE(kk), dx = 16 * Math.sin(cur / 80), dy = 8 * Math.cos(cur / 64);
+    return (
+      <div style={{ position: "relative", width: w, height: h, flex: "none", perspective: 1400 }}>
+        <div style={{ position: "absolute", inset: 0, transform: `rotateX(${rx}deg) rotateY(${ry}deg)`, borderRadius: Math.max(radius, 44), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,
+          background: isDark ? "linear-gradient(180deg, #232326 0%, #161618 100%)" : "linear-gradient(180deg, #ffffff, #f2f2f7)",
+          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(255,255,255,0.07), ${(-ry * 3).toFixed(1)}px ${(30 + rx * 3).toFixed(1)}px 60px -24px rgba(0,0,0,0.9), 0 0 80px -20px ${st.accent}40` }}>
+          <div style={{ position: "absolute", inset: 0, transform: `translate(${dx}px, ${dy}px) scale(${push})`, transformOrigin: "50% 50%" }}>{inner}</div>
+          <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: `radial-gradient(circle at ${50 - ry * 7}% ${30 + rx * 7}%, rgba(255,255,255,0.09) 0%, transparent 55%)` }} />
+        </div>
+      </div>
+    );
+  }
   if (st.clean)  // an Apple widget: a still, rounded, softly lit card
     return (
       <div style={{ position: "relative", width: w, height: h, flex: "none", borderRadius: Math.max(radius, 44), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,

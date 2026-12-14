@@ -12,6 +12,7 @@ import { fontOf, keynoteOf, styleOf, type Style } from "./styles";
 import type { ViralSpec } from "./types";
 import { layout } from "./timing";
 import { Camera, FxOverlay, SfxTrack, cuesFor } from "./fx";
+import { Leak, PAPER_HALF, PaperSweep, cutOf, enterStyle, vxOf, type CutKind } from "./vfx";
 export { beatSec } from "./timing";
 
 export const viralCalculateMetadata: CalculateMetadataFunction<ViralSpec> = async ({ props }) => {
@@ -27,7 +28,7 @@ export const viralCalculateMetadata: CalculateMetadataFunction<ViralSpec> = asyn
 
 /** enter cut of a beat (the template's own), short fade out at its end. `calm` (spec `fx: false`) keeps the cut but
  *  drops what jolts the eye: no shake, no glitch jitter or colour shift, no white flash. */
-const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolean; seed: string; calm: boolean; children: React.ReactNode }> = ({ st, dur, first, last, seed, calm, children }) => {
+const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolean; seed: string; calm: boolean; kind?: CutKind; children: React.ReactNode }> = ({ st, dur, first, last, seed, calm, kind, children }) => {
   const f = useCurrentFrame();
   const { fps, width } = useVideoConfig();
   const t = first ? 99 : f;
@@ -52,6 +53,7 @@ const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolea
     case "flash": style = { transform: `scale(${1.08 - 0.08 * e})` }; flash = calm ? 0 : 1 - clamp(t / 7); break;
     case "bounce": { const s = pop(t, 0, fps, 9); style = { transform: `scale(${0.6 + 0.4 * s})`, opacity: clamp(t / 4) }; break; }
   }
+  if (kind) style = enterStyle(kind, t, width);
   return (
     <AbsoluteFill style={{ opacity: out }}>
       <AbsoluteFill style={style}>{children}</AbsoluteFill>
@@ -73,10 +75,13 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
   const { fps, width, height } = useVideoConfig();
   const V = height > width;
   const beats = layout(spec, fps);
-  const cues = React.useMemo(() => cuesFor(spec, base, fps), [spec, base, fps]);
+  const vx = vxOf(spec);
+  const cues = React.useMemo(() => cuesFor(spec, base, fps, vx.punch), [spec, base, fps, vx.punch]);
   // with a voice the effects sit lower under it
   const sfxVol = spec.sfxVolume ?? (spec.audio ? 0.55 : 1);
-  const fx = spec.fx !== false;
+  const calm = spec.fx === false;
+  const fx = !calm || vx.punch;
+  const moving = vx.moves || vx.paper;
   // sky template: day/night mix follows the beats, with a 15-frame blend at each cut
   const cur = beats.findIndex((x) => frame >= x.from && frame < x.from + x.dur);
   const nightOf = (i: number) => (beats[i]?.b.night ? 1 : 0);
@@ -84,14 +89,14 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
   return (
     <AbsoluteFill style={{ fontFamily: font, overflow: "hidden" }}>
       <GoldDefs />
-      <VCtx.Provider value={{ st, font, V, dur: 1, still: false, night }}>
+      <VCtx.Provider value={{ st, font, V, dur: 1, still: false, night, vx }}>
         <Backdrop st={st} night={night} />
         <Sparkles st={st} />
         <Camera cues={fx ? cues : []}>
           {beats.map(({ b, from, dur }, i) => (
             <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
-              <VCtx.Provider value={{ st, font, V, dur, still: false, night }}>
-                <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} seed={`${i}`} calm={!fx}>
+              <VCtx.Provider value={{ st, font, V, dur, still: false, night, vx }}>
+                <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} seed={`${i}`} calm={calm} kind={moving ? cutOf(i, vx) : undefined}>
                   <BeatView b={b} />
                 </BeatFrame>
               </VCtx.Provider>
@@ -100,6 +105,17 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
         </Camera>
         {fx ? <FxOverlay cues={cues} st={st} /> : null}
         {spec.brand && !beats[cur]?.b.type.match(/split/) ? <BrandPill text={spec.brand} /> : null}
+        {moving ? beats.map(({ from }, i) => cutOf(i, vx) === "paper" ? (
+          <Sequence key={`p${i}`} from={from - PAPER_HALF} durationInFrames={PAPER_HALF * 2 + 1} name={`paper ${i + 1}`}>
+            <PaperSweep seed={`${spec.title}${i}`} c1={st.accent} c2={st.accent2} />
+          </Sequence>
+        ) : null) : null}
+        {vx.light ? (
+          <>
+            <Sequence from={0} durationInFrames={70} name="light leak"><Leak dur={70} seed={3} accent={st.accent} /></Sequence>
+            <Sequence from={beats[beats.length - 1].from} durationInFrames={70} name="light leak cta"><Leak dur={70} seed={11} accent={st.accent2} o={0.42} /></Sequence>
+          </>
+        ) : null}
       </VCtx.Provider>
       {spec.audio ? <Audio src={staticFile(spec.audio)} /> : null}
       {spec.sfx !== false ? <SfxTrack cues={cues} tpl={base.id} volume={sfxVol} /> : null}
@@ -182,7 +198,7 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
   return (
     <AbsoluteFill style={{ fontFamily: font, overflow: "hidden" }}>
       <GoldDefs />
-      <VCtx.Provider value={{ st, font, V, dur: 100, still: true, night: st.id === "dusk" ? 1 : 0 }}>
+      <VCtx.Provider value={{ st, font, V, dur: 100, still: true, night: st.id === "dusk" ? 1 : 0, vx: vxOf(spec) }}>
         <Backdrop st={st} night={st.id === "dusk" ? 0.15 : 0} />
         <Sparkles st={st} />
         <AbsoluteFill style={{ display: "flex", flexDirection: V ? "column" : "row", alignItems: "center", justifyContent: "center", gap: V ? 60 : 70, padding: V ? "250px 60px 300px" : "60px 90px" }}>

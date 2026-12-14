@@ -22,6 +22,7 @@ export type Beat = {
     | "myth" // claim gets stamped АФСОНА
     | "fact" // ҲАҚИҚАТ answer
     | "split" // before / after, two sides
+    | "slider" // before / after slider over two objects (left / right with art)
     | "versus" // two columns + scored rows
     | "chat" // messenger bubbles
     | "time" // clock time + what happens
@@ -49,6 +50,8 @@ export type Beat = {
   of?: number; yes?: boolean; score?: number;
   /** cta */
   phone?: string; name?: string; address?: string;
+  /** a die-cut emoji sticker on the beat (vfx "stickers") */
+  sticker?: string;
   /** research source for the description; never shown */
   src?: string;
 };
@@ -92,6 +95,9 @@ export type ViralSpec = {
   look?: "keynote";
   accent?: string;
   accent2?: string;
+  /** modern motion over the keynote look (vfx.tsx): "all" or a pick of words, marker, paper, moves, parallax,
+   *  light, punch, stickers */
+  vfx?: "all" | Partial<Record<"words" | "marker" | "paper" | "moves" | "parallax" | "light" | "punch" | "stickers", boolean>>;
   /** JSON in studio/public with the spec (used by the CLI) */
   propsFile?: string;
 };

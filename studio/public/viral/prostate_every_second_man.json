@@ -32,7 +32,8 @@
       },
       "text": "51–60 ёшли эркакларнинг *ярмида* без катталашган",
       "say": "Ellik bir — oltmish yoshli erkaklarning yarmida prostata bezi kattalashgan bo'ladi.",
-      "src": "Berry, Coffey, Walsh, Ewing, J Urol 1984;132:474 — PMID 6206240"
+      "src": "Berry, Coffey, Walsh, Ewing, J Urol 1984;132:474 — PMID 6206240",
+      "sticker": "😮"
     },
     {
       "type": "time",
@@ -114,11 +115,13 @@
     {
       "type": "cta",
       "text": "Кечиктирманг — *қўнғироқ қилинг*",
-      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
+      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
+      "sticker": "📞"
     }
   ],
   "fx": false,
   "look": "keynote",
   "accent": "#ff9f0a",
-  "accent2": "#ffd60a"
+  "accent2": "#ffd60a",
+  "vfx": "all"
 }
