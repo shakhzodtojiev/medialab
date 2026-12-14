@@ -1,0 +1,64 @@
+{
+  "style": "paper",
+  "title": "Простата аденомаси ҳақида 3 афсона",
+  "brand": "ПРОСТАТА АДЕНОМАСИ",
+  "cover": {
+    "lines": [
+      "ПРОСТАТА",
+      "АДЕНОМАСИ:",
+      "3 АФСОНА"
+    ],
+    "mark": "АФСОНА?",
+    "art": {
+      "kind": "doctor",
+      "zoom": 1.4
+    }
+  },
+  "beats": [
+    {
+      "type": "hook",
+      "sub": "Афсона ва ҳақиқат",
+      "text": "Простата аденомаси ҳақида *3 афсона*",
+      "say": "Prostata adenomasi haqida uchta afsona."
+    },
+    {
+      "type": "myth",
+      "text": "Аденома — бу *саратон*",
+      "say": "Afsona: adenoma — bu saraton."
+    },
+    {
+      "type": "fact",
+      "text": "Аденома — *саратон эмас*",
+      "sub": "Бу ёш билан безнинг хавфсиз катталашиши",
+      "say": "Haqiqat: adenoma saraton emas. Bu yosh o'tishi bilan bezning xavfsiz kattalashishi.",
+      "src": "NIDDK, Enlarged Prostate (BPH)"
+    },
+    {
+      "type": "myth",
+      "text": "Ўзи *ўтиб кетади*",
+      "say": "Afsona: u o'zi o'tib ketadi."
+    },
+    {
+      "type": "fact",
+      "text": "Ўтмайди: 10 йилда *17%* га катталашади",
+      "say": "Haqiqat: u o'tmaydi, o'n yilda qariyb o'n yetti foizga kattalashadi.",
+      "src": "Rhodes et al., J Urol 1999 — PMID 10081864"
+    },
+    {
+      "type": "myth",
+      "text": "Операция — фақат *қоринни кесиб*",
+      "say": "Afsona: operatsiya faqat qorinni kesib qilinadi."
+    },
+    {
+      "type": "fact",
+      "text": "Бугун — *кесмасдан*, лазер билан",
+      "sub": "ХОЛЕП ва МИЛЕП — Навоийнинг ўзида",
+      "say": "Haqiqat: bugun bez tanani kesmasdan, lazer bilan olib tashlanadi — Navoiyning o'zida."
+    },
+    {
+      "type": "cta",
+      "text": "Кечиктирманг — *қўнғироқ қилинг*",
+      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
+    }
+  ]
+}

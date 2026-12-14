@@ -1,0 +1,66 @@
+{
+  "style": "glitch",
+  "title": "Ҳар иккинчи эркакда простата аденомаси",
+  "brand": "ПРОСТАТА АДЕНОМАСИ",
+  "cover": {
+    "lines": [
+      "ҲАР ИККИНЧИ",
+      "ЭРКАКДА"
+    ],
+    "kicker": "ПРОСТАТА АДЕНОМАСИ",
+    "mark": "50%"
+  },
+  "beats": [
+    {
+      "type": "hook",
+      "text": "Ҳар иккинчи эркакда *простата аденомаси* бор",
+      "say": "Har ikkinchi erkakda prostata adenomasi bor!"
+    },
+    {
+      "type": "stat",
+      "value": 50,
+      "suffix": "%",
+      "grid": {
+        "total": 100,
+        "mark": 50
+      },
+      "text": "51–60 ёшли эркакларнинг *ярмида* без катталашган",
+      "say": "Ellik bir — oltmish yoshli erkaklarning yarmida prostata bezi kattalashgan bo'ladi.",
+      "src": "Berry, Coffey, Walsh, Ewing, J Urol 1984;132:474 — PMID 6206240"
+    },
+    {
+      "type": "point",
+      "icon": "frequency",
+      "text": "Белгиси: кечаси *тез-тез* ҳожатга туриш",
+      "sub": "Оқим суст, пуфак тўлиқ бўшамайди",
+      "say": "Belgilari: kechasi tez-tez hojatga turish va siydik oqimining sustligi.",
+      "src": "Cleveland Clinic, HoLEP (2023)"
+    },
+    {
+      "type": "art",
+      "text": "Ўзи йўқолмайди: 10 йилда *+17%*",
+      "art": {
+        "kind": "growth",
+        "p": {
+          "years": 10,
+          "rate": 1.6
+        },
+        "zoom": 1.5
+      },
+      "say": "U o'z-o'zidan yo'qolmaydi: o'n yilda qariyb o'n yetti foizga kattalashadi.",
+      "src": "Rhodes et al., J Urol 1999 — PMID 10081864"
+    },
+    {
+      "type": "point",
+      "icon": "laser",
+      "text": "Бугун *кесмасдан*, лазер билан даволанади",
+      "sub": "ХОЛЕП ва МИЛЕП — Навоийнинг ўзида",
+      "say": "Bugun u tanani kesmasdan, lazer bilan davolanadi — Navoiyning o'zida."
+    },
+    {
+      "type": "cta",
+      "text": "Кечиктирманг — *қўнғироқ қилинг*",
+      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
+    }
+  ]
+}

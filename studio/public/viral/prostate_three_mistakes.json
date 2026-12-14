@@ -1,0 +1,55 @@
+{
+  "style": "hazard",
+  "title": "Простата аденомасида 3 та катта хато",
+  "brand": "ПРОСТАТА АДЕНОМАСИ",
+  "cover": {
+    "lines": [
+      "ПРОСТАТА:",
+      "3 ТА КАТТА",
+      "ХАТО"
+    ],
+    "mark": "✕",
+    "art": {
+      "kind": "patient",
+      "p": {
+        "time": "03:00"
+      },
+      "zoom": 1.9
+    }
+  },
+  "beats": [
+    {
+      "type": "hook",
+      "text": "Простата аденомасида *3 та катта* хато",
+      "say": "Prostata adenomasida eng ko'p qilinadigan uchta katta xato."
+    },
+    {
+      "type": "point",
+      "n": 1,
+      "text": "«Ўзи *ўтиб кетади*» деб кутиш",
+      "sub": "10 йилда без 17 % га катталашади",
+      "say": "Birinchi xato: o'zi o'tib ketadi, deb kutish. Bez o'n yilda qariyb o'n yetti foizga kattalashadi.",
+      "src": "Rhodes et al., J Urol 1999 — PMID 10081864"
+    },
+    {
+      "type": "point",
+      "n": 2,
+      "text": "Қўрқиб *кечиктириш*",
+      "sub": "70 ёшда, белгилар кучли бўлса, сийдик тутилиш хавфи ≈ 4 баробар",
+      "say": "Ikkinchi xato: qo'rqib kechiktirish. Yetmish yoshda, belgilar kuchli bo'lsa, siydik tutilib qolish xavfi qariyb to'rt barobar yuqori.",
+      "src": "Jacobsen et al., J Urol 1997;158:481 — PMID 9224329"
+    },
+    {
+      "type": "point",
+      "n": 3,
+      "text": "«Лазер фақат *Тошкентда*» деб ўйлаш",
+      "sub": "ХОЛЕП ва МИЛЕП — Навоийнинг ўзида",
+      "say": "Uchinchi xato: lazer operatsiyasi faqat Toshkentda qilinadi, deb o'ylash. Xolep ham, Milep ham Navoiyning o'zida bajariladi."
+    },
+    {
+      "type": "cta",
+      "text": "Кечиктирманг — *қўнғироқ қилинг*",
+      "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
+    }
+  ]
+}

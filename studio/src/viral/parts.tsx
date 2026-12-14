@@ -236,7 +236,7 @@ export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }
         </span>
       );
     case "gradient":
-      return <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 ${size * 0.04}px 0 rgba(0,0,0,0.85)) drop-shadow(0 0 ${18 * k}px ${st.accent})` }}>{children}</span>;
+      return <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${size * 0.06}px rgba(4,6,24,0.95)) drop-shadow(0 ${size * 0.04}px 0 rgba(0,0,0,0.85)) drop-shadow(0 0 ${18 * k}px ${st.accent})` }}>{children}</span>;
     case "marker":
       return <span style={{ backgroundImage: `linear-gradient(transparent 55%, ${st.accent}66 55%, ${st.accent}66 92%, transparent 92%)`, backgroundRepeat: "no-repeat", backgroundSize: `${k * 100}% 100%`, padding: pad }}>{children}</span>;
     case "color":
