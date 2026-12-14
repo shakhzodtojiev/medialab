@@ -66,13 +66,15 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
   const { base, st } = lookOf(spec);
   const font = fontOf(st.id);
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+  const { fps, width, height, durationInFrames } = useVideoConfig();
   const V = height > width;
   const beats = layout(spec, fps);
   const vx = React.useMemo(() => vxOf(spec), [spec]);
   const cues = React.useMemo(() => cuesFor(spec, base, fps, vx), [spec, base, fps, vx]);
   // with a voice the effects sit lower under it
   const sfxVol = spec.sfxVolume ?? (spec.audio ? 0.55 : 1);
+  // music sits low under a voice, a bit higher in a silent cut; it fades in and out with the video
+  const musicVol = spec.musicVolume ?? (spec.audio ? 0.12 : 0.3);
   const calm = spec.fx === false;
   const fx = !calm || vx.punch;
   const moving = vx.moves || vx.paper;
@@ -113,7 +115,8 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
       </VCtx.Provider>
       {spec.audio ? <Audio src={staticFile(spec.audio)} /> : null}
       {spec.sfx !== false ? <SfxTrack cues={cues} tpl={sfxPack(base, vx)} volume={sfxVol} /> : null}
-      {spec.music ? <Audio src={staticFile(spec.music)} volume={spec.musicVolume ?? 0.12} loop /> : null}
+      {spec.music ? <Audio src={staticFile(spec.music)} loop
+        volume={(f) => musicVol * interpolate(f, [0, 15, durationInFrames - 45, durationInFrames - 1], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} /> : null}
     </AbsoluteFill>
   );
 };

@@ -8,19 +8,20 @@
 | **Мижоз** | Янги Замон урология тиббиёт маркази, Навоий |
 | **Бошланган** | 2026-12-14 |
 | **Овоз** | ElevenLabs, Фарруҳ (энг охирида, кредит тежаш учун) |
+| **Товушлар ва мусиқа** | Mixkit (бепул тижорий лицензия, муаллифни кўрсатиш шарт эмас): `uv run python -m src.audio.keynote_sfx --music 175 480 440 443 160 173`; қоғоз ўтиши — B (#1530) |
 | **Ҳолат** | Овозсиз тайёр — кўриб чиқиш ва овоз кутилмоқда |
 
 ## Видеолар
 
-| № | Сарлавҳа | Дизайн | Спецификация |
-|---|---|---|---|
-| 1 | Ҳар иккинчи эркакда простата аденомаси | Бир кун (`dusk`) | `studio/public/viral/prostate_every_second_man.json` |
-| 2 | Простата аденомаси ҳақида 3 афсона | Афсона ва ҳақиқат (`paper`) | `studio/public/viral/prostate_adenoma_myths.json` |
-| 3 | Простата аденомаси — электр ҳалқа ёки лазер | А ёки Б (`arena`) | `studio/public/viral/prostate_turp_vs_laser.json` |
-| 4 | Простата операциясидан кейин эркаклик кучи сақланадими | Бемор сўрайди (`messenger`) | `studio/public/viral/prostate_patient_asks.json` |
-| 5 | Простата аденомасида 3 та катта хато | 3 хато (`hazard`) | `studio/public/viral/prostate_three_mistakes.json` |
-| 6 | МИЛЕП — простата аденомасини даволашнинг 3 афзаллиги | Топ-3 (`neon`) | `studio/public/viral/milep_top3.json` |
-| 7 | Буйрак тоши ҳақида 4 савол | Ўзингизни текширинг (`confetti`) | `studio/public/viral/kidney_stone_quiz.json` |
+| № | Сарлавҳа | Дизайн | Мусиқа | Спецификация |
+|---|---|---|---|---|
+| 1 | Ҳар иккинчи эркакда простата аденомаси | Бир кун (`dusk`) | Digital Clouds (#175) | `studio/public/viral/prostate_every_second_man.json` |
+| 2 | Простата аденомаси ҳақида 3 афсона | Афсона ва ҳақиқат (`paper`) | Curiosity (#480) | `studio/public/viral/prostate_adenoma_myths.json` |
+| 3 | Простата аденомаси — электр ҳалқа ёки лазер | А ёки Б (`arena`) | Infinity (#440) | `studio/public/viral/prostate_turp_vs_laser.json` |
+| 4 | Простата операциясидан кейин эркаклик кучи сақланадими | Бемор сўрайди (`messenger`) | Serene View (#443) | `studio/public/viral/prostate_patient_asks.json` |
+| 5 | Простата аденомасида 3 та катта хато | 3 хато (`hazard`) | Minimal Emotion (#160) | `studio/public/viral/prostate_three_mistakes.json` |
+| 6 | МИЛЕП — простата аденомасини даволашнинг 3 афзаллиги | Топ-3 (`neon`) | Better Times are Coming (#173) | `studio/public/viral/milep_top3.json` |
+| 7 | Буйрак тоши ҳақида 4 савол | Ўзингизни текширинг (`confetti`) | Curiosity (#480) | `studio/public/viral/kidney_stone_quiz.json` |
 
 Ҳамма видео битта тоза Keynote услубида, ҳар бирининг ўз ранги бор (тўқ сариқ, бинафша, индиго, кўк, қизил, яшил,
 фируза). Формати (афсона/ҳақиқат, VS, чат, тест, соат, рақамли бандлар) ва DocFilm объектлари (`art`) сақланган.

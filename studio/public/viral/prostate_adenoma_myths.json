@@ -85,5 +85,6 @@
   "look": "keynote",
   "accent": "#bf5af2",
   "accent2": "#ff6fd8",
-  "vfx": "all"
+  "vfx": "all",
+  "music": "music/mixkit_480.mp3"
 }

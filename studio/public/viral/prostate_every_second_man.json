@@ -123,5 +123,6 @@
   "look": "keynote",
   "accent": "#ff9f0a",
   "accent2": "#ffd60a",
-  "vfx": "all"
+  "vfx": "all",
+  "music": "music/mixkit_175.mp3"
 }
