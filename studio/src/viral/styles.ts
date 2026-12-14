@@ -104,11 +104,14 @@ export const STYLES: Record<string, Style> = {
 
 export const TEMPLATE_IDS = Object.keys(STYLES);
 
+/** average glyph width of Inter 700 (the keynote look's font), in em */
+const INTER_BOLD_CW = 0.58;
+
 /** Apple Keynote / widget look laid over a template (spec `look: "keynote"`): a black stage with one soft glow of the
  *  key colour, Inter with tight tracking, flat bold type with a gradient key word, frosted rounded widget cards,
  *  fades only. Only the look changes: the template's beats (myth/fact, VS, chat, quiz …) stay. */
 export function keynoteOf(st: Style, accent = "#0a84ff", accent2 = "#64d2ff"): Style {
-  return { ...st, id: "keynote", legacyId: undefined, name: "Keynote", clean: true, weight: 700, cw: 0.58, italic: false, upper: false,
+  return { ...st, id: "keynote", legacyId: undefined, name: "Keynote", clean: true, weight: 700, cw: INTER_BOLD_CW, italic: false, upper: false,
     bg: "#000000", bg2: "#0c0c0f", ink: "#f5f5f7", muted: "rgba(235,235,245,0.6)", accent, accent2, accentInk: "#ffffff",
     good: "#30d158", bad: "#ff453a", panel: "#1c1c1e", panelInk: "#f5f5f7", edge: "transparent", dark: true,
     backdrop: "keynote", anim: "rise", hi: "keynote", cut: "fade" };
