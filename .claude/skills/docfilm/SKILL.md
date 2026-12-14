@@ -29,7 +29,7 @@ Spend tokens on the story, not on code:
    the sources (authors, journals, PMIDs, URLs) stay Latin.
 7. **Register the project** (required, last step): add the film to `projects/` — a folder named exactly the
    Cyrillic `title`, holding `PROJECT.md` (all in Cyrillic: type, topic, dates, voice, status, YouTube title,
-   description and tags via `to_cyr`, chapters, cover, reel, sources, lessons), `shots.json` and `RESEARCH.md`,
+   description and tags via `to_cyr`, chapters, cover, reel, sources, lessons), `shots.json`, `SCRIPT.md` and `RESEARCH.md`,
    plus its row in the table of `projects/README.md`. Copy the layout of an existing project.
 Renders take 10–20 min: run them in the background.
 

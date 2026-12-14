@@ -44,10 +44,13 @@ projects/
 ├── README.md     ← the table (Cyrillic): № | Номи | Тури | Мавзу | Сана | Овоз | Ҳолат | YouTube
 ├── Простата аденомаси — эски ва замонавий даволаш усуллари/
 │   ├── PROJECT.md
-│   └── shots.json
+│   ├── shots.json
+│   ├── SCRIPT.md
+│   └── RESEARCH.md
 └── Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП/
     ├── PROJECT.md
     ├── shots.json
+    ├── SCRIPT.md
     └── RESEARCH.md
 ```
 
