@@ -33,7 +33,9 @@ const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolea
   const { fps, width } = useVideoConfig();
   const t = first ? 99 : f;
   const e = clamp(t / 10);
-  const out = last ? 1 : interpolate(f, [dur - 5, dur], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // with the modern cuts the old beat only dims (the next one enters over it at once): a fade to black between
+  // beats left 5-8 nearly empty frames that read as a freeze
+  const out = last ? 1 : interpolate(f, [dur - 4, dur], [1, kind ? 0.35 : 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   let style: React.CSSProperties = {};
   let flash = 0;
   switch (st.cut) {

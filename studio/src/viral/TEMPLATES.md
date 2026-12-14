@@ -50,14 +50,19 @@ the neon and 3D looks "unpleasant and distracting": Apple widgets / Keynote, ver
 `"vfx": "all"` (or `{ "paper": true, … }`) adds the current viral effects, tuned soft (owner 2026-12-15: any effect
 is fine if it is pleasant and modern):
 - **words**: blur-rise word-by-word reveal, the key word lands with a small pop
-- **marker**: a hand-drawn brush underline under key words, a hand-drawn ring around stat numbers (not on struck myths)
+- **marker**: one continuous marker bar under each run of key words, a hand-drawn ring around stat numbers (not on struck myths)
 - **paper**: a torn-paper sheet in the key colours sweeps over every other cut
 - **moves**: the other cuts take turns: zoom-through, whip, circle mask
-- **parallax**: object cards tilt slowly in depth, the object pushes in, a light moves against the tilt (2.5D)
+- **parallax**: the object inside its card pushes in slowly (no 3D tilt: it made fine lines shimmer)
 - **light**: a light leak tinted to the key colour over the hook and the clinic call
-- **punch**: zoom pulse + light bloom on numbers, VS and the phone, a short chromatic split on the hook, a small nudge
-  when a myth is struck (cues in fx.tsx `FX_KEY`; works with `fx: false`)
+- **punch**: zoom pulse + light bloom on numbers, VS and the phone (cues in fx.tsx `FX_KEY`; works with `fx: false`);
+  no shake and no full-frame CSS filters
 - **stickers**: `"sticker": "🤔"` on a beat pops a die-cut emoji sticker (top right)
+
+Render lessons (owner saw flicker, 2026-12-15): the paper sheet is pure SVG, because a CSS `clip-path: path()` +
+`filter` layer stayed stale in one of the parallel render tabs and flashed back every 7th frame; underlines are
+plain bars (a dashed SVG stroke with `non-scaling-stroke` drew in pieces); the backdrop grid stands still (a 1 px grid
+moving by 0.25 px a frame shimmers). Check every render frame by frame: single-frame spikes and frozen frames.
 
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.

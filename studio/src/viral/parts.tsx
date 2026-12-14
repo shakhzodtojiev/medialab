@@ -88,9 +88,9 @@ export const Backdrop: React.FC<{ st: Style; night?: number }> = ({ st, night = 
           ))}
           <div style={{ position: "absolute", left: interpolate(sweep, [0, 1], [-width * 1.2, width * 1.2]), top: -height * 0.2, width: width * 0.9, height: height * 1.4, transform: "rotate(18deg)",
             background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.045), transparent)", opacity: interpolate(sweep, [0, 0.15, 0.85, 1], [0, 1, 1, 0]) }} />
-          {/* a fine grid that drifts very slowly and fades out towards the edges */}
+          {/* a fine still grid that fades out towards the edges (a moving 1 px grid shimmers) */}
           <div style={{ ...base, backgroundImage: "linear-gradient(rgba(255,255,255,0.095) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.095) 1px, transparent 1px)",
-            backgroundSize: "90px 90px", backgroundPosition: `${width / 2}px ${(f * 0.25) % 90}px`,
+            backgroundSize: "90px 90px", backgroundPosition: `${Math.round(width / 2)}px 0px`,
             WebkitMaskImage: "radial-gradient(ellipse 90% 75% at 50% 42%, #000 20%, transparent 100%)", maskImage: "radial-gradient(ellipse 90% 75% at 50% 42%, #000 20%, transparent 100%)" }} />
           {/* still film grain: texture on the black */}
           <div style={{ ...base, backgroundImage: `url("${GRAIN}")`, backgroundSize: "256px 256px", opacity: 0.07, mixBlendMode: "screen" }} />
@@ -306,7 +306,8 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
       letterSpacing: st.clean ? "-0.025em" : undefined,
       textShadow: st.clean ? `0 0 ${Math.round(size * 0.28)}px rgba(255,255,255,0.14)` : color ? extrude("rgba(0,0,0,0.13)", size, 4) : extrude(st.edge, size) }}>
       {words.map((wd, i) => {
-        const t = still ? 999 : frame - at - i * per;
+        // modern: words start right after the cut and come a little quicker, so a new beat is never empty
+        const t = still ? 999 : modern && at <= 10 ? frame - 1 - i * Math.min(per, 2) : frame - at - i * per;
         const s = clamp(spring({ frame: t, fps, config: { damping: 11, stiffness: 180, mass: 0.6 } }), 0, 1.25);
         const lin = clamp(t / 6);
         let tr = "", op = clamp(t / 3), shadow: string | undefined;
@@ -339,7 +340,7 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
         return (
           <span key={i} style={{ display: "inline-block", position: "relative", transform: tr, opacity: op, textShadow: shadow ? `${shadow}, ${extrude(st.edge, size)}` : undefined, whiteSpace: "nowrap",
             filter: blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : undefined }}>
-            {wd.hi ? <Hi k={hk} m={mk} size={size} seed={`${text}${i}`}>{wd.w}</Hi> : wd.w}
+            {wd.hi ? <Hi k={hk} m={mk} size={size} first={!words[i - 1]?.hi} join={words[i + 1]?.hi ? size * 0.26 : 0}>{wd.w}</Hi> : wd.w}
           </span>
         );
       })}
@@ -348,7 +349,7 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
 };
 
 /** the template's highlight for one word, k = reveal 0..1 */
-export const Hi: React.FC<{ k: number; m?: number; size: number; seed?: string; children: React.ReactNode }> = ({ k, m, size, seed = "", children }) => {
+export const Hi: React.FC<{ k: number; m?: number; size: number; first?: boolean; join?: number; children: React.ReactNode }> = ({ k, m, size, first = true, join = 0, children }) => {
   const { st, frame, vx } = useV();
   const pad = "0 0.08em";
   const breathe = 0.8 + 0.2 * Math.sin(frame / 24);
@@ -358,7 +359,7 @@ export const Hi: React.FC<{ k: number; m?: number; size: number; seed?: string; 
       const word = <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textShadow: "none",
         filter: `drop-shadow(0 0 ${(size * 0.16 * k * breathe).toFixed(1)}px ${st.accent}aa)` }}>{children}</span>;
       if (!vx.marker) return word;
-      return <span style={{ position: "relative", display: "inline-block" }}>{word}<BrushUnderline k={m ?? k} c1={st.accent} c2={st.accent2} size={size} seed={seed} /></span>;
+      return <span style={{ position: "relative", display: "inline-block" }}>{word}<BrushUnderline k={m ?? k} c1={st.accent} c2={st.accent2} size={size} first={first} join={join} /></span>;
     }
     case "box":
       return (
@@ -413,11 +414,12 @@ export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: numbe
   if (st.clean && vx.parallax && !still) {
     // 2.5D: the card tilts slowly in depth, the object pushes in and drifts, a soft light moves against the tilt
     const kk = clamp(cur / Math.max(1, dur));
+    // no 3D tilt: rotating a card re-samples its fine lines every frame and they shimmer
     const rx = 3.5 * Math.sin(cur / 55), ry = -5 * Math.sin(cur / 70 + 1);
-    const push = 1.02 + 0.08 * EASE(kk), dx = 16 * Math.sin(cur / 80), dy = 8 * Math.cos(cur / 64);
+    const push = 1 + 0.06 * EASE(kk), dx = 0, dy = 0;
     return (
       <div style={{ position: "relative", width: w, height: h, flex: "none", perspective: 1400 }}>
-        <div style={{ position: "absolute", inset: 0, transform: `rotateX(${rx}deg) rotateY(${ry}deg)`, borderRadius: Math.max(radius, 44), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,
+        <div style={{ position: "absolute", inset: 0, borderRadius: Math.max(radius, 44), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,
           background: isDark ? "linear-gradient(180deg, #232326 0%, #161618 100%)" : "linear-gradient(180deg, #ffffff, #f2f2f7)",
           boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(255,255,255,0.07), ${(-ry * 3).toFixed(1)}px ${(30 + rx * 3).toFixed(1)}px 60px -24px rgba(0,0,0,0.9), 0 0 80px -20px ${st.accent}40` }}>
           <div style={{ position: "absolute", inset: 0, transform: `translate(${dx}px, ${dy}px) scale(${push})`, transformOrigin: "50% 50%" }}>{inner}</div>

@@ -336,7 +336,8 @@ const Chat: React.FC<{ b: Beat }> = ({ b }) => {
             const typing = m.who === "a" && v.k > at - T.typing && v.k < at;
             if (v.k < at && !typing) return null;
             const q = m.who === "q";
-            const chars = Math.round(plain(m.text).length * span(v.k, at, at + 0.1, (x) => x));
+            // at least one letter: an empty bubble for one frame makes the whole chat jump
+            const chars = Math.max(1, Math.round(plain(m.text).length * span(v.k, at, at + 0.1, (x) => x)));
             return (
               <div key={i} style={{ alignSelf: q ? "flex-start" : "flex-end", maxWidth: "82%", transform: `scale(${pop(v.frame, Math.round(at * v.dur) - (typing ? 10 : 0), v.fps, 13)})`, transformOrigin: q ? "0 100%" : "100% 100%" }}>
                 <div style={{ padding: "20px 28px", borderRadius: 30, borderBottomLeftRadius: q ? 8 : 30, borderBottomRightRadius: q ? 30 : 8, background: q ? (v.st.clean ? "#2c2c2e" : v.st.dark ? "#18243a" : "#ffffff") : v.st.clean ? v.st.accent : `linear-gradient(135deg, ${v.st.accent}, #1f6fe0)`, color: q ? v.st.ink : "#ffffff",

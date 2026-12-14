@@ -12,12 +12,12 @@ import { parseWords } from "./parts";
 import type { Style } from "./styles";
 import { T, layout, words } from "./timing";
 import type { ViralSpec } from "./types";
-import { Bloom, chroma } from "./vfx";
+import { Bloom } from "./vfx";
 
 export type Role =
   | "intro" | "cut" | "hi" | "num" | "count" | "land" | "stamp" | "good" | "bad" | "msg" | "typing" | "tick"
   | "split" | "vs" | "row" | "result" | "phone" | "sparkle" | "night";
-export type Fx = "shake" | "ring" | "burst" | "confetti" | "flash" | "redflash" | "glitch" | "streak" | "pulse" | "bloom" | "chroma" | "nudge";
+export type Fx = "shake" | "ring" | "burst" | "confetti" | "flash" | "redflash" | "glitch" | "streak" | "pulse" | "bloom" | "nudge";
 export type Cue = { f: number; role: Role; vol: number; fx: Fx[] };
 
 const VOL: Record<Role, number> = {
@@ -43,10 +43,10 @@ const FX_TPL: Record<string, Partial<Record<Role, Fx[]>>> = {
   confetti: { good: ["confetti"], intro: ["confetti"] },
 };
 
-/** the keynote look's soft punch (vfx "punch"): zoom pulse, light bloom, a short chromatic split, a small nudge */
+/** the keynote look's soft punch (vfx "punch"): zoom pulse and light bloom (no shake, no full-frame filters) */
 const FX_KEY: Partial<Record<Role, Fx[]>> = {
-  intro: ["bloom", "chroma"], num: ["pulse", "bloom"], land: ["pulse", "bloom"], stamp: ["pulse", "nudge"], vs: ["pulse", "bloom"],
-  good: ["pulse"], split: ["bloom", "chroma"], result: ["confetti"], phone: ["pulse", "bloom"],
+  intro: ["bloom"], num: ["pulse", "bloom"], land: ["pulse", "bloom"], stamp: ["pulse"], vs: ["pulse", "bloom"],
+  good: ["pulse"], split: ["bloom"], result: ["confetti"], phone: ["pulse", "bloom"],
 };
 
 export function cuesFor(spec: ViralSpec, st: Style, fps: number, punch = false): Cue[] {
@@ -120,11 +120,9 @@ export const SfxTrack: React.FC<{ cues: Cue[]; tpl: string; volume: number }> = 
 export const Camera: React.FC<{ cues: Cue[]; children: React.ReactNode }> = ({ cues, children }) => {
   const f = useCurrentFrame();
   let x = 0, y = 0, r = 0, s = 1;
-  let filter: string | undefined;
   for (const c of cues) {
     const d = f - c.f;
     if (d < 0 || d > 16) continue;
-    if (c.fx.includes("chroma")) filter = chroma(d) ?? filter;
     if (c.fx.includes("nudge")) { const a = 7 * Math.exp(-d / 3); x += a * Math.sin(d * 2.6); y += a * 0.5 * Math.cos(d * 3.1); }
     if (c.fx.includes("shake")) {
       const a = 26 * Math.exp(-d / 3.5) * Math.min(1, c.vol + 0.2);
@@ -134,7 +132,7 @@ export const Camera: React.FC<{ cues: Cue[]; children: React.ReactNode }> = ({ c
     }
     if (c.fx.includes("pulse")) s += 0.022 * Math.exp(-d / 3);
   }
-  return <AbsoluteFill style={{ transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`, filter }}>{children}</AbsoluteFill>;
+  return <AbsoluteFill style={{ transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})` }}>{children}</AbsoluteFill>;
 };
 
 /* ------------------------------------------------------------------ overlays */
