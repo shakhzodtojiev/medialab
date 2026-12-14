@@ -5,7 +5,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, random } from "remotion";
 import { CLINIC } from "../medkit/brand";
-import { ArtPanel, EASE, Hi, Icon, Kinetic, PeopleGrid, clamp, fit, plain, pop, span, useV } from "./parts";
+import { ArtPanel, EASE, Hi, Icon, Kinetic, PeopleGrid, clamp, extrude, fit, plain, pop, shineBg, span, useV } from "./parts";
 import type { Beat } from "./types";
 import { T, words } from "./timing";
 
@@ -79,8 +79,8 @@ const Numeral: React.FC<{ n: number; size: number }> = ({ n, size }) => {
     );
   const d = size * 0.6;
   return (
-    <div style={{ width: d, height: d, borderRadius: "50%", background: v.st.accent, color: v.st.accentInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: d * 0.55, fontWeight: 900,
-      transform: `scale(${s})`, boxShadow: `0 0 0 ${10 + 6 * Math.sin(v.frame / 6)}px ${v.st.accent}33` }}>
+    <div style={{ width: d, height: d, borderRadius: "50%", backgroundColor: v.st.accent, ...shineBg(v.frame, 90, 0.5), color: v.st.accentInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: d * 0.55, fontWeight: 900,
+      transform: `scale(${s}) rotateY(${Math.sin(v.frame / 30) * 14}deg)`, boxShadow: `0 ${d * 0.07}px 0 ${v.st.edge}, 0 ${d * 0.16}px ${d * 0.2}px rgba(0,0,0,0.4), 0 0 0 ${10 + 6 * Math.sin(v.frame / 6)}px ${v.st.accent}33` }}>
       {n}
     </div>
   );
@@ -90,7 +90,7 @@ const Point: React.FC<{ b: Beat }> = ({ b }) => {
   const v = useBox();
   const text = b.text ?? "";
   const size = fit(text, b.art && !v.V ? 820 : v.w, v.V ? 104 : 92, v.V ? 3.5 : 2.4, v.st);
-  const numSize = v.st.id === "neon" ? (v.V ? 420 : 380) : v.V ? 230 : 200;
+  const numSize = v.st.id === "neon" ? (v.V ? (b.art ? 250 : 420) : 380) : v.V ? 230 : 200;
   return (
     <Box gap={v.V ? 46 : 60} row={!!b.art || v.st.id === "neon"}>
       <div style={{ display: "flex", flexDirection: v.V || v.st.id !== "neon" ? "column" : "row", alignItems: "center", gap: v.V ? 30 : 50, flex: !v.V ? 1 : undefined }}>
@@ -101,7 +101,7 @@ const Point: React.FC<{ b: Beat }> = ({ b }) => {
           {b.sub ? <div style={{ fontSize: size * 0.42, fontWeight: 500, color: v.st.id === "dusk" ? v.ink : v.st.muted, opacity: span(v.k, 0.3, 0.4), textAlign: v.V ? "center" : undefined, maxWidth: v.V ? 900 : 1000 }}>{b.sub}</div> : null}
         </div>
       </div>
-      {b.art ? <div style={{ opacity: span(v.k, 0.12, 0.25) }}><ArtPanel art={b.art} w={v.V ? 900 : 760} h={v.V ? 520 : 560} /></div> : null}
+      {b.art ? <div style={{ opacity: span(v.k, 0.12, 0.25) }}><ArtPanel art={b.art} w={v.V ? 900 : 760} h={v.V ? (b.n != null ? 440 : 520) : 560} /></div> : null}
     </Box>
   );
 };
@@ -118,11 +118,12 @@ const Stat: React.FC<{ b: Beat }> = ({ b }) => {
     <Box row={!!b.grid} gap={v.V ? 40 : 90}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20, flex: !v.V && b.grid ? 1 : undefined }}>
         <div style={{ fontSize: numSize, fontWeight: 900, lineHeight: 0.95, color: v.st.accent, fontVariantNumeric: "tabular-nums", transform: `translateX(${glitch}px) scale(${0.9 + 0.1 * pop(v.frame, 0, v.fps)})`,
-          textShadow: glitch ? `8px 0 #00f0ff, -8px 0 #ff004c` : `0 0 60px ${v.st.accent}88` }}>
+          textShadow: glitch ? `8px 0 #00f0ff, -8px 0 #ff004c` : `${extrude(v.st.edge, numSize, 10)}, 0 0 60px ${v.st.accent}66` }}>
           {b.prefix ?? ""}{val}<span style={{ fontSize: numSize * 0.55 }}>{b.suffix ?? ""}</span>
         </div>
         <Kinetic text={text} size={size} {...words(b, v.dur, false)} />
       </div>
+      {b.art && !b.grid ? <div style={{ opacity: span(v.k, 0.15, 0.3) }}><ArtPanel art={b.art} w={v.V ? 900 : 760} h={v.V ? 460 : 560} /></div> : null}
       {b.grid ? (
         <div style={{ opacity: span(v.k, 0.15, 0.3) }}>
           <PeopleGrid total={b.grid.total} mark={b.grid.mark} k={span(v.k, 0.2, 0.7)} size={v.V ? 560 : 620} color={v.st.accent} off={v.st.dark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.14)"} />
@@ -161,6 +162,7 @@ const Myth: React.FC<{ b: Beat; fact?: boolean }> = ({ b, fact }) => {
         ) : null}
       </div>
       {b.sub ? <div style={{ fontSize: size * 0.5, color: st.muted, fontWeight: 500, maxWidth: v.V ? 900 : 1300, textAlign: "center", opacity: span(v.k, 0.35, 0.5) }}>{b.sub}</div> : null}
+      {b.art ? <div style={{ opacity: span(v.k, 0.15, 0.3), transform: `translateY(${(1 - span(v.k, 0.15, 0.35)) * 50}px)` }}><ArtPanel art={b.art} w={v.V ? 880 : 900} h={v.V ? 440 : 420} /></div> : null}
     </Box>
   );
 };
@@ -211,7 +213,7 @@ const Versus: React.FC<{ b: Beat }> = ({ b }) => {
   const rows = b.rows ?? [];
   const colW = v.V ? 380 : 620;
   const head = (s: Beat["left"], i: number) => (
-    <div style={{ width: colW, textAlign: "center", fontSize: v.V ? 72 : 80, fontWeight: 900, fontStyle: "italic", color: "#fff", textShadow: "0 6px 0 rgba(0,0,0,0.35)",
+    <div style={{ width: colW, textAlign: "center", fontSize: v.V ? 72 : 80, fontWeight: 900, fontStyle: "italic", color: "#fff", textShadow: extrude(v.st.edge, v.V ? 72 : 80),
       transform: `translateX(${(1 - EASE(span(v.k, 0, 0.12))) * (i ? 500 : -500)}px)` }}>
       {s?.label}
     </div>
@@ -222,7 +224,7 @@ const Versus: React.FC<{ b: Beat }> = ({ b }) => {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: v.V ? 20 : 60 }}>
         {head(b.left, 0)}
         <div style={{ width: v.V ? 130 : 160, height: v.V ? 130 : 160, flex: "none", borderRadius: "50%", background: v.st.accent, color: v.st.accentInk, display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: v.V ? 64 : 80, fontWeight: 900, fontStyle: "italic", transform: `scale(${pop(v.frame, T.vsBadge, v.fps, 8) * (1 + 0.05 * Math.sin(v.frame / 4))}) rotate(-8deg)`, boxShadow: `0 0 50px ${v.st.accent}` }}>VS</div>
+          fontSize: v.V ? 64 : 80, fontWeight: 900, fontStyle: "italic", transform: `scale(${pop(v.frame, T.vsBadge, v.fps, 8) * (1 + 0.05 * Math.sin(v.frame / 4))}) rotate(-8deg)`, boxShadow: `0 10px 0 ${v.st.edge}, 0 0 50px ${v.st.accent}` }}>VS</div>
         {head(b.right, 1)}
       </div>
       {rows.map((r, i) => {
@@ -367,6 +369,7 @@ const Quiz: React.FC<{ b: Beat }> = ({ b }) => {
           <div style={{ height: "100%", width: `${(1 - span(v.k, T.quizTimer[0], T.quizTimer[1], (x) => x)) * 100}%`, background: `linear-gradient(90deg, ${st.accent2}, ${st.bg2})` }} />
         </div>
       </div>
+      {b.art ? <div style={{ opacity: span(v.k, 0.1, 0.25) }}><ArtPanel art={b.art} w={v.V ? 880 : 900} h={v.V ? 380 : 380} /></div> : null}
     </Box>
   );
 };
@@ -416,8 +419,8 @@ const Cta: React.FC<{ b: Beat }> = ({ b }) => {
     <Box gap={v.V ? 44 : 34}>
       {b.text ? <Kinetic text={b.text} size={v.V ? 88 : 84} {...words(b, v.dur, false)} /> : null}
       <div style={{ fontSize: v.V ? 46 : 44, fontWeight: 800, letterSpacing: 2, textAlign: "center", color: v.ink, maxWidth: v.V ? 900 : 1400, opacity: span(v.k, 0.08, 0.2), textTransform: "uppercase" }}>{name}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 28, padding: v.V ? "26px 44px" : "26px 56px", borderRadius: 999, background: st.accent, color: st.accentInk,
-        transform: `scale(${pop(v.frame, Math.round(v.dur * T.ctaPhone), v.fps, 10)})`, boxShadow: `0 0 0 ${12 + 8 * Math.sin(v.frame / 5)}px ${st.accent}40, 0 20px 50px -10px rgba(0,0,0,0.5)` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 28, padding: v.V ? "26px 44px" : "26px 56px", borderRadius: 999, backgroundColor: st.accent, ...shineBg(v.frame, 75, 0.55), color: st.accentInk,
+        transform: `scale(${pop(v.frame, Math.round(v.dur * T.ctaPhone), v.fps, 10)})`, boxShadow: `0 12px 0 ${st.edge}, 0 0 0 ${12 + 8 * Math.sin(v.frame / 5)}px ${st.accent}40, 0 30px 50px -10px rgba(0,0,0,0.5)` }}>
         <svg width={v.V ? 84 : 80} height={v.V ? 84 : 80} viewBox="-50 -50 100 100" style={{ transform: `rotate(${ring}deg)` }}>
           <path fill={st.accentInk} d="M -30 -38 c 8 -6 16 -4 20 4 l 8 16 c 3 6 1 12 -4 16 l -8 6 c 6 14 16 24 30 30 l 6 -8 c 4 -5 10 -7 16 -4 l 16 8 c 8 4 10 12 4 20 l -8 10 c -6 7 -16 10 -26 6 c -36 -14 -58 -36 -72 -72 c -4 -10 -1 -20 6 -26 Z" transform="scale(0.85)" />
         </svg>

@@ -30,18 +30,9 @@
       "text": "Асбоб *ингичка*",
       "sub": "7,3 мм — одатдагиси 8,7 мм",
       "art": {
-        "kind": "sizes",
+        "kind": "crossSection",
         "p": {
-          "items": [
-            {
-              "fr": 26,
-              "mm": 8.7
-            },
-            {
-              "fr": 22,
-              "mm": 7.3
-            }
-          ]
+          "mode": "tools"
         }
       },
       "say": "Uchinchi: asbob ingichka — yetti millimetrdan sal ortiq, odatdagisi esa qariyb to'qqiz millimetr.",
@@ -50,27 +41,66 @@
     {
       "type": "point",
       "n": 2,
-      "icon": "urgency",
       "text": "Сийдикни тута олмаслик *2×* кам",
       "sub": "1 ойдан кейин: 22 % ва 51 %",
       "say": "Ikkinchi: bir oydan keyin siydikni tuta olmaslik ikki barobardan ko'proq kam uchragan.",
-      "src": "Mendelson et al., Eur Urol Open Sci 2026 — PMID 42892994"
+      "src": "Mendelson et al., Eur Urol Open Sci 2026 — PMID 42892994",
+      "art": {
+        "kind": "twoGrids",
+        "p": {
+          "left": {
+            "label": "ХОЛЕП",
+            "total": 100,
+            "mark": 51
+          },
+          "right": {
+            "label": "МИЛЕП",
+            "total": 100,
+            "mark": 22
+          }
+        }
+      }
     },
     {
       "type": "point",
       "n": 1,
-      "icon": "narrowing",
       "text": "Сийдик йўлини кенгайтириш *3×* кам",
       "sub": "15 % ва 51 %",
       "say": "Birinchi: siydik yo'lini kengaytirishga ehtiyoj uch barobar kam bo'lgan.",
-      "src": "Mendelson et al., Eur Urol Open Sci 2026 — PMID 42892994"
+      "src": "Mendelson et al., Eur Urol Open Sci 2026 — PMID 42892994",
+      "art": {
+        "kind": "shrink",
+        "p": {
+          "from": 51,
+          "to": 15
+        }
+      }
     },
     {
       "type": "point",
-      "icon": "doctor",
       "text": "2 йилда натижа тенглашади: иккала усул ҳам *самарали*",
       "say": "Ikki yildan keyin esa natijalar tenglashadi: Xolep ham, Milep ham samarali.",
-      "src": "Mendelson et al., Eur Urol Open Sci 2026 — PMID 42892994"
+      "src": "Mendelson et al., Eur Urol Open Sci 2026 — PMID 42892994",
+      "art": {
+        "kind": "converge",
+        "p": {
+          "a": [
+            51.1,
+            24.4,
+            6.7
+          ],
+          "b": [
+            22.2,
+            8.9,
+            2.2
+          ],
+          "x": [
+            "1 ОЙ",
+            "2 ОЙ",
+            "≈ 2 ЙИЛ"
+          ]
+        }
+      }
     },
     {
       "type": "cta",

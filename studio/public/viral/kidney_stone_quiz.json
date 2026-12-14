@@ -64,10 +64,18 @@
     },
     {
       "type": "point",
-      "icon": "thermometer",
       "text": "Ҳа: 30 °C да мурожаат *40%* гача кўпаяди",
       "say": "Ha: havo o'ttiz daraja bo'lgan kunlarda tosh bilan murojaat qirq foizgacha ko'payadi.",
-      "src": "Tasian et al., Environ Health Perspect 2014;122:1081 — PMID 25009122"
+      "src": "Tasian et al., Environ Health Perspect 2014;122:1081 — PMID 25009122",
+      "art": {
+        "kind": "gauge",
+        "p": {
+          "max": 40,
+          "value": 30,
+          "threshold": 25,
+          "unit": "°C"
+        }
+      }
     },
     {
       "type": "quiz",
@@ -78,10 +86,29 @@
     },
     {
       "type": "point",
-      "icon": "drip",
       "text": "Ҳа: 5 йилда қайталаниш 27% дан *12%* га",
       "say": "Ha: besh yilda qaytalanish yigirma yetti foizdan o'n ikki foizga tushgan.",
-      "src": "Borghi, Meschi, Amato et al., J Urol 1996;155:839 — PMID 8583588"
+      "src": "Borghi, Meschi, Amato et al., J Urol 1996;155:839 — PMID 8583588",
+      "art": {
+        "kind": "bars",
+        "p": {
+          "bars": [
+            {
+              "label": "ОДДИЙ",
+              "v": 27,
+              "hi": true
+            },
+            {
+              "label": "КЎП СУВ ИЧГАНЛАР",
+              "v": 12
+            }
+          ],
+          "max": 30,
+          "unit": "%",
+          "note": "5 йилда тош қайталаниши",
+          "hiColor": "red"
+        }
+      }
     },
     {
       "type": "cta",

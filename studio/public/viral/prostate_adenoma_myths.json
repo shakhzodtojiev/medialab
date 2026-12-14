@@ -31,7 +31,10 @@
       "text": "Аденома — *саратон эмас*",
       "sub": "Бу ёш билан безнинг хавфсиз катталашиши",
       "say": "Haqiqat: adenoma saraton emas. Bu yosh o'tishi bilan bezning xavfsiz kattalashishi.",
-      "src": "NIDDK, Enlarged Prostate (BPH)"
+      "src": "NIDDK, Enlarged Prostate (BPH)",
+      "art": {
+        "kind": "squeeze"
+      }
     },
     {
       "type": "myth",
@@ -42,7 +45,14 @@
       "type": "fact",
       "text": "Ўтмайди: 10 йилда *17%* га катталашади",
       "say": "Haqiqat: u o'tmaydi, o'n yilda qariyb o'n yetti foizga kattalashadi.",
-      "src": "Rhodes et al., J Urol 1999 — PMID 10081864"
+      "src": "Rhodes et al., J Urol 1999 — PMID 10081864",
+      "art": {
+        "kind": "growth",
+        "p": {
+          "years": 10,
+          "rate": 1.6
+        }
+      }
     },
     {
       "type": "myth",
@@ -54,7 +64,14 @@
       "text": "Найча одатда *1–2 кунда* олинади",
       "sub": "Лазер билан, кесмасдан — Навоийнинг ўзида",
       "say": "Haqiqat: lazer operatsiyasidan keyin naycha odatda bir-ikki kunda olinadi. Bu Navoiyning o'zida bajariladi.",
-      "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)"
+      "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)",
+      "art": {
+        "kind": "bedCounter",
+        "p": {
+          "to": 2,
+          "catheter": true
+        }
+      }
     },
     {
       "type": "cta",

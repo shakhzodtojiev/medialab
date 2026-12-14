@@ -14,7 +14,13 @@
     {
       "type": "hook",
       "text": "Ҳар иккинчи эркакда *простата аденомаси* бор",
-      "say": "Har ikkinchi erkakda prostata adenomasi bor!"
+      "say": "Har ikkinchi erkakda prostata adenomasi bor!",
+      "art": {
+        "kind": "halfMen",
+        "p": {
+          "n": 10
+        }
+      }
     },
     {
       "type": "stat",
@@ -29,12 +35,26 @@
       "src": "Berry, Coffey, Walsh, Ewing, J Urol 1984;132:474 — PMID 6206240"
     },
     {
-      "type": "point",
-      "icon": "frequency",
-      "text": "Белгиси: кечаси *тез-тез* ҳожатга туриш",
-      "sub": "Оқим суст, пуфак тўлиқ бўшамайди",
-      "say": "Belgilari: kechasi tez-tez hojatga turish va siydik oqimining sustligi.",
+      "type": "time",
+      "time": "03:00",
+      "night": true,
+      "text": "Кечаси яна *ҳожатга* турасизми?",
+      "art": {
+        "kind": "patient",
+        "p": {
+          "time": "03:00"
+        }
+      },
+      "say": "Kechasi uyqudan turib, yana hojatga borasizmi?",
       "src": "Cleveland Clinic, HoLEP (2023)"
+    },
+    {
+      "type": "point",
+      "text": "Сабаби: без сийдик йўлини *сиқади*",
+      "art": {
+        "kind": "squeeze"
+      },
+      "say": "Sababi — kattalashgan prostata bezi siydik yo'lini siqib qo'yadi."
     },
     {
       "type": "art",
@@ -53,10 +73,43 @@
     },
     {
       "type": "point",
-      "icon": "laser",
       "text": "Бугун *кесмасдан*, лазер билан даволанади",
-      "sub": "ХОЛЕП ва МИЛЕП — Навоийнинг ўзида",
-      "say": "Bugun u tanani kesmasdan, lazer bilan davolanadi — Navoiyning o'zida."
+      "say": "Bugun u tanani kesmasdan, lazer bilan davolanadi.",
+      "art": {
+        "kind": "endoscope",
+        "p": {
+          "stage": "laser",
+          "chips": [
+            "ТАБИИЙ ЙЎЛ ОРҚАЛИ"
+          ]
+        }
+      }
+    },
+    {
+      "type": "point",
+      "text": "ХОЛЕП ва МИЛЕП — *Навоийнинг ўзида*",
+      "art": {
+        "kind": "travel",
+        "p": {
+          "mode": "home",
+          "to": [
+            {
+              "label": "ТОШКЕНТ",
+              "km": "≈ 445 КМ",
+              "x": 1090,
+              "y": 230
+            },
+            {
+              "label": "ФАРҒОНА",
+              "km": "≈ 625 КМ",
+              "x": 1400,
+              "y": 400
+            }
+          ]
+        },
+        "zoom": 0.95
+      },
+      "say": "Xolep ham, Milep ham Navoiyning o'zida bajariladi."
     },
     {
       "type": "cta",

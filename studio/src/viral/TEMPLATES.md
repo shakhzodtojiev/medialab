@@ -32,6 +32,13 @@ Every beat type works in every template (the look follows the template), and eve
 (phone and address from `medkit/brand.ts`). Any DocFilm object (`docfilm/CATALOG.md`) can be put in a beat as
 `art: { kind, p, zoom }`.
 
+## 3D look (after DocFilm's golden style)
+Every template keeps its own look but carries the DocFilm finish: extruded 3D type in the style's `edge` colour
+(`extrude()` in `parts.tsx`), highlights as 3D slabs with a light glint (`shineBg()`), DocFilm objects (`art`) on a
+floating 3D card with a lit rim, gloss and a ground shadow, 3D numerals, coins and phone button, and slow glowing
+particles in the accent (`Sparkles`). `art` works in `hook`, `point`, `stat` (without `grid`), `myth`/`fact`,
+`quiz`, `time`, `split` and `art` beats: give most beats a meaningful object.
+
 ## Make a new video
 1. Copy a sample from `samples.ts` into `studio/public/viral/<name>.json`, set `style` to the look you want and change
    `title`, `beats`, `cover`.

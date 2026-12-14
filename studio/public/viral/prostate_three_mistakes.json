@@ -29,7 +29,14 @@
       "text": "«Ўзи *ўтиб кетади*» деб кутиш",
       "sub": "10 йилда без 17 % га катталашади",
       "say": "Birinchi xato: o'zi o'tib ketadi, deb kutish. Bez o'n yilda qariyb o'n yetti foizga kattalashadi.",
-      "src": "Rhodes et al., J Urol 1999 — PMID 10081864"
+      "src": "Rhodes et al., J Urol 1999 — PMID 10081864",
+      "art": {
+        "kind": "growth",
+        "p": {
+          "years": 10,
+          "rate": 1.6
+        }
+      }
     },
     {
       "type": "point",
@@ -37,14 +44,55 @@
       "text": "Қўрқиб *кечиктириш*",
       "sub": "70 ёшда, белгилар кучли бўлса, сийдик тутилиш хавфи ≈ 4 баробар",
       "say": "Ikkinchi xato: qo'rqib kechiktirish. Yetmish yoshda, belgilar kuchli bo'lsa, siydik tutilib qolish xavfi qariyb to'rt barobar yuqori.",
-      "src": "Jacobsen et al., J Urol 1997;158:481 — PMID 9224329"
+      "src": "Jacobsen et al., J Urol 1997;158:481 — PMID 9224329",
+      "art": {
+        "kind": "bars",
+        "p": {
+          "bars": [
+            {
+              "label": "ЕНГИЛ БЕЛГИЛАР",
+              "v": 9.3
+            },
+            {
+              "label": "КУЧЛИ БЕЛГИЛАР",
+              "v": 34.7,
+              "hi": true
+            }
+          ],
+          "max": 40,
+          "unit": "",
+          "note": "70–79 ёш · ҳар 1000 кишига, ҳар йили",
+          "hiColor": "red"
+        }
+      }
     },
     {
       "type": "point",
       "n": 3,
       "text": "«Лазер фақат *Тошкентда*» деб ўйлаш",
       "sub": "ХОЛЕП ва МИЛЕП — Навоийнинг ўзида",
-      "say": "Uchinchi xato: lazer operatsiyasi faqat Toshkentda qilinadi, deb o'ylash. Xolep ham, Milep ham Navoiyning o'zida bajariladi."
+      "say": "Uchinchi xato: lazer operatsiyasi faqat Toshkentda qilinadi, deb o'ylash. Xolep ham, Milep ham Navoiyning o'zida bajariladi.",
+      "art": {
+        "kind": "travel",
+        "p": {
+          "mode": "home",
+          "to": [
+            {
+              "label": "ТОШКЕНТ",
+              "km": "≈ 445 КМ",
+              "x": 1090,
+              "y": 230
+            },
+            {
+              "label": "ФАРҒОНА",
+              "km": "≈ 625 КМ",
+              "x": 1400,
+              "y": 400
+            }
+          ]
+        },
+        "zoom": 0.95
+      }
     },
     {
       "type": "cta",

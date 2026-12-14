@@ -157,6 +157,42 @@ export const Backdrop: React.FC<{ st: Style; night?: number }> = ({ st, night = 
   }
 };
 
+/* ------------------------------------------------------------------ 3D look (after DocFilm's golden style) */
+
+/** Extruded 3D type in CSS: stepped layers in the style's edge colour, then a soft contact shadow. */
+export const extrude = (edge: string, size: number, layers = 7) => {
+  const step = Math.max(1, size * 0.011);
+  const l = Array.from({ length: layers }, (_, i) => `${((i + 1) * step * 0.5).toFixed(1)}px ${((i + 1) * step).toFixed(1)}px 0 ${edge}`);
+  return [...l, `0 ${(layers * step + size * 0.06).toFixed(1)}px ${(size * 0.22).toFixed(1)}px rgba(0,0,0,0.32)`].join(", ");
+};
+
+/** a light glint that sweeps across a surface every `period` frames (gold-shine of the DocFilm kit) */
+export const shineBg = (frame: number, period = 84, a = 0.55) => {
+  const t = (frame % period) / period;
+  return {
+    backgroundImage: `linear-gradient(105deg, transparent 38%, rgba(255,255,255,${a}) 50%, transparent 62%)`,
+    backgroundSize: "260% 100%", backgroundRepeat: "no-repeat", backgroundPosition: `${interpolate(t, [0, 0.45, 1], [160, -60, -60])}% 0`,
+  } as React.CSSProperties;
+};
+
+/** slow glowing particles over the backdrop, in the style's accent (the golden dust of DocFilm) */
+export const Sparkles: React.FC<{ st: Style; n?: number }> = ({ st, n = 34 }) => {
+  const f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const col = st.id === "messenger" || st.id === "dusk" ? "#ffffff" : st.accent;
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: n }, (_, i) => {
+        const r = 2 + random(`spr${i}`) * 5;
+        const x = random(`spx${i}`) * width + noise2D(`spn${i}`, f / 220, 0) * 60;
+        const y = (((random(`spy${i}`) * (height + 200) - f * (0.25 + random(`sps${i}`) * 0.6)) % (height + 200)) + height + 200) % (height + 200) - 100;
+        const tw = 0.25 + 0.75 * Math.abs(Math.sin(f / (18 + random(`spt${i}`) * 26) + i));
+        return <div key={i} style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 2, borderRadius: "50%", background: col, opacity: 0.55 * tw, boxShadow: `0 0 ${r * 4}px ${col}` }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
 /* ------------------------------------------------------------------ kinetic words */
 
 type Word = { w: string; hi: boolean };
@@ -191,7 +227,7 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.26, rowGap: size * 0.08, maxWidth,
       fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined, fontSize: size, lineHeight, color: color ?? ink, textTransform: up ? "uppercase" : undefined, textAlign: align,
-      textShadow: st.dark && !color ? "0 6px 26px rgba(0,0,0,0.5)" : undefined }}>
+      textShadow: color ? extrude("rgba(0,0,0,0.13)", size, 4) : extrude(st.edge, size) }}>
       {words.map((wd, i) => {
         const t = still ? 999 : frame - at - i * per;
         const s = clamp(spring({ frame: t, fps, config: { damping: 11, stiffness: 180, mass: 0.6 } }), 0, 1.25);
@@ -214,7 +250,7 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
         }
         const hk = still ? 1 : EASE(clamp((t - 4) / 8));
         return (
-          <span key={i} style={{ display: "inline-block", position: "relative", transform: tr, opacity: op, textShadow: shadow, whiteSpace: "nowrap" }}>
+          <span key={i} style={{ display: "inline-block", position: "relative", transform: tr, opacity: op, textShadow: shadow ? `${shadow}, ${extrude(st.edge, size)}` : undefined, whiteSpace: "nowrap" }}>
             {wd.hi ? <Hi k={hk} size={size}>{wd.w}</Hi> : wd.w}
           </span>
         );
@@ -225,24 +261,25 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
 
 /** the template's highlight for one word, k = reveal 0..1 */
 export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }> = ({ k, size, children }) => {
-  const { st } = useV();
+  const { st, frame } = useV();
   const pad = "0 0.08em";
+  const slab = `0 ${(size * 0.07).toFixed(1)}px 0 ${st.edge}, 0 ${(size * 0.16).toFixed(1)}px ${(size * 0.2).toFixed(1)}px rgba(0,0,0,0.35)`;
   switch (st.hi) {
     case "box":
       return (
-        <span style={{ position: "relative", zIndex: 0, isolation: "isolate", display: "inline-block", padding: `0 ${size * 0.12}px`, color: k > 0.4 ? st.accentInk : undefined }}>
-          <span style={{ position: "absolute", inset: `${size * 0.02}px 0`, background: st.accent, borderRadius: size * 0.1, transform: `scaleX(${k})`, transformOrigin: "0 50%", zIndex: -1 }} />
+        <span style={{ position: "relative", zIndex: 0, isolation: "isolate", display: "inline-block", padding: `0 ${size * 0.12}px`, color: k > 0.4 ? st.accentInk : undefined, textShadow: k > 0.4 ? "none" : undefined }}>
+          <span style={{ position: "absolute", inset: `${size * 0.02}px 0`, backgroundColor: st.accent, ...shineBg(frame), borderRadius: size * 0.1, transform: `scaleX(${k})`, transformOrigin: "0 50%", zIndex: -1, boxShadow: slab }} />
           {children}
         </span>
       );
     case "gradient":
-      return <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${size * 0.06}px rgba(4,6,24,0.95)) drop-shadow(0 ${size * 0.04}px 0 rgba(0,0,0,0.85)) drop-shadow(0 0 ${18 * k}px ${st.accent})` }}>{children}</span>;
+      return <span style={{ textShadow: "none", backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${size * 0.06}px rgba(4,6,24,0.95)) drop-shadow(0 ${size * 0.04}px 0 rgba(0,0,0,0.85)) drop-shadow(0 0 ${18 * k}px ${st.accent})` }}>{children}</span>;
     case "marker":
       return <span style={{ backgroundImage: `linear-gradient(transparent 55%, ${st.accent}66 55%, ${st.accent}66 92%, transparent 92%)`, backgroundRepeat: "no-repeat", backgroundSize: `${k * 100}% 100%`, padding: pad }}>{children}</span>;
     case "color":
-      return <span style={{ color: st.accent, textShadow: `0 0 ${30 * k}px ${st.accent}` }}>{children}</span>;
+      return <span style={{ color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${30 * k}px ${st.accent}` }}>{children}</span>;
     case "glow":
-      return <span style={{ color: st.accent, textShadow: `0 0 ${10 + 30 * k}px ${st.accent}aa` }}>{children}</span>;
+      return <span style={{ color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${10 + 30 * k}px ${st.accent}aa` }}>{children}</span>;
     case "bubble":
       return <span style={{ color: st.accent }}>{children}</span>;
     case "underline":
@@ -253,13 +290,15 @@ export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }
         </span>
       );
     case "tape":
-      return <span style={{ display: "inline-block", background: st.accent, color: st.accentInk, padding: `0 ${size * 0.14}px`, transform: `rotate(-2deg) scale(${0.9 + 0.1 * k})`, boxShadow: "0 8px 0 rgba(0,0,0,0.35)" }}>{children}</span>;
+      return <span style={{ display: "inline-block", backgroundColor: st.accent, ...shineBg(frame), color: st.accentInk, textShadow: "none", padding: `0 ${size * 0.14}px`, transform: `rotate(-2deg) scale(${0.9 + 0.1 * k})`, boxShadow: slab }}>{children}</span>;
     case "outline":
       return <span style={{ color: st.accent, WebkitTextStroke: `${Math.max(3, size * 0.04)}px #101010`, paintOrder: "stroke fill", textShadow: `0 ${size * 0.06}px 0 #101010` } as React.CSSProperties}>{children}</span>;
   }
 };
 
 /* ------------------------------------------------------------------ DocFilm object in a panel */
+
+const GLOSS = "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 32%)";
 
 export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: number; dark?: boolean; frame?: boolean; gray?: number }> = ({ art, w, h, radius = 36, dark, frame = true, gray = 0 }) => {
   const { st, dur, still } = useV();
@@ -276,11 +315,28 @@ export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: numbe
       </ShotClock.Provider>
     </div>
   );
+  // a floating 3D card: slow tilt and bob (none on covers), lit metal rim, gloss, a glint now and then
+  const ft = still ? 0 : cur;
+  const rx = 3 * Math.sin(ft / 47), ry = 5 * Math.sin(ft / 61), ty = 9 * Math.sin(ft / 37);
+  const rim = 7;
+  const glint: React.CSSProperties = still ? {} : shineBg(ft, 120, isDark ? 0.16 : 0.32);
   return (
-    <div style={{ position: "relative", width: w, height: h, borderRadius: radius, overflow: "hidden", flex: "none", filter: gray ? `grayscale(${gray})` : undefined,
-      background: frame ? (isDark ? "radial-gradient(circle at 50% 40%, #2a2014, #0a0705 80%)" : "radial-gradient(circle at 50% 40%, #ffffff, #fbf3df 70%, #f0dfb6)") : undefined,
-      border: frame ? `6px solid ${st.accent}` : undefined, boxShadow: frame ? `0 24px 60px -18px rgba(0,0,0,0.55), 0 0 40px ${st.accent}33` : undefined }}>
-      {still ? <Sequence from={cur - 90} layout="none">{inner}</Sequence> : inner}
+    <div style={{ position: "relative", width: w, height: h, flex: "none", perspective: 1600 }}>
+      {frame ? <div style={{ position: "absolute", left: "8%", right: "8%", bottom: -34, height: 46, borderRadius: "50%", background: "rgba(0,0,0,0.45)", filter: "blur(18px)", opacity: 0.8 - ty / 40 }} /> : null}
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${ty}px) rotateX(${rx}deg) rotateY(${ry}deg)`, transformStyle: "preserve-3d", borderRadius: radius,
+        padding: frame ? rim : 0, background: frame ? `linear-gradient(135deg, ${st.accent} 0%, #ffffff 38%, ${st.accent} 55%, ${st.accent2} 100%)` : undefined,
+        boxShadow: frame ? `0 ${h * 0.05}px 0 ${st.edge}, 0 40px 80px -24px rgba(0,0,0,0.6), 0 0 60px ${st.accent}40` : undefined }}>
+        <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: radius - (frame ? rim : 0), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,
+          background: frame ? (isDark ? "radial-gradient(circle at 50% 40%, #2a2014, #0a0705 80%)" : "radial-gradient(circle at 50% 40%, #ffffff, #fbf3df 70%, #f0dfb6)") : undefined }}>
+          <div style={{ position: "absolute", left: -rim, top: -rim, width: w, height: h }}>
+            {still ? <Sequence from={cur - 90} layout="none">{inner}</Sequence> : inner}
+          </div>
+          {frame ? <div style={{ position: "absolute", inset: 0, pointerEvents: "none", backgroundRepeat: "no-repeat",
+            backgroundImage: [glint.backgroundImage, GLOSS].filter(Boolean).join(", "),
+            backgroundSize: glint.backgroundImage ? "260% 100%, 100% 100%" : "100% 100%",
+            backgroundPosition: glint.backgroundImage ? `${glint.backgroundPosition}, 0 0` : "0 0" }} /> : null}
+        </div>
+      </div>
     </div>
   );
 };

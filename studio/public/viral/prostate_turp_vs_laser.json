@@ -25,6 +25,22 @@
       "say": "Prostata adenomasi: elektr halqa bilan kesish kerakmi yoki lazer?"
     },
     {
+      "type": "point",
+      "text": "ТУР: без электр ҳалқа билан *бўлаклаб* кесилади",
+      "art": {
+        "kind": "loopCut"
+      },
+      "say": "TUR usulida bez elektr halqa bilan bo'laklab qirqiladi."
+    },
+    {
+      "type": "point",
+      "text": "ХОЛЕП: лазер безни *бутунлигича* ажратади",
+      "art": {
+        "kind": "orange"
+      },
+      "say": "Xolepda esa lazer bezni qobig'i bo'ylab butunligicha ajratib oladi."
+    },
+    {
       "type": "versus",
       "text": "8 синов, 855 бемор",
       "left": {
@@ -64,9 +80,11 @@
     },
     {
       "type": "point",
-      "icon": "doctor",
       "text": "Қайси усул мос — *уролог* танлайди",
-      "say": "Sizga qaysi usul mosligini urolog tekshiruvdan so'ng aytadi."
+      "say": "Sizga qaysi usul mosligini urolog tekshiruvdan so'ng aytadi.",
+      "art": {
+        "kind": "doctor"
+      }
     },
     {
       "type": "cta",

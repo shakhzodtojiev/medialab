@@ -23,7 +23,10 @@
       "type": "hook",
       "sub": "Уролог жавоб беради",
       "text": "Простата операциясидан кейин *эркаклик кучи* сақланадими?",
-      "say": "Prostata operatsiyasidan keyin erkaklik kuchi saqlanadimi?"
+      "say": "Prostata operatsiyasidan keyin erkaklik kuchi saqlanadimi?",
+      "art": {
+        "kind": "doctor"
+      }
     },
     {
       "type": "chat",
@@ -65,6 +68,35 @@
         }
       ],
       "say": "Naycha odatda bir-ikki kunda olinadi, ko'pchilik esa bir-ikki haftada ishga qaytadi.",
+      "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)"
+    },
+    {
+      "type": "point",
+      "text": "Найча *1–2 кунда*, ишга *1–2 ҳафтада*",
+      "art": {
+        "kind": "journey",
+        "p": {
+          "items": [
+            {
+              "at": "1–2 КУН",
+              "label": "НАЙЧА|ОЛИНАДИ",
+              "icon": "clock"
+            },
+            {
+              "at": "1–2 ҲАФТА",
+              "label": "ИШГА|ҚАЙТАДИ",
+              "icon": "clock"
+            },
+            {
+              "at": "≈ 3 ОЙ",
+              "label": "НАЗОРАТ|КЎРИГИ",
+              "icon": "clock"
+            }
+          ],
+          "upto": 2
+        }
+      },
+      "say": "Naycha odatda bir-ikki kunda olinadi, ko'pchilik bir-ikki haftada ishga qaytadi.",
       "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)"
     },
     {

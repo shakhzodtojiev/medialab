@@ -7,7 +7,7 @@ import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { GoldDefs } from "../docfilm/kit";
 import { BeatView } from "./beats";
-import { ArtPanel, Backdrop, BrandPill, Hi, VCtx, clamp, fit, pop } from "./parts";
+import { ArtPanel, Backdrop, BrandPill, Hi, Sparkles, VCtx, clamp, extrude, fit, pop } from "./parts";
 import { fontOf, styleOf, type Style } from "./styles";
 import type { ViralSpec } from "./types";
 import { layout } from "./timing";
@@ -80,6 +80,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
       <GoldDefs />
       <VCtx.Provider value={{ st, font, V, dur: 1, still: false, night }}>
         <Backdrop st={st} night={night} />
+        <Sparkles st={st} />
         <Camera cues={fx ? cues : []}>
           {beats.map(({ b, from, dur }, i) => (
             <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
@@ -162,7 +163,7 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
         <div style={{ padding: "10px 28px", borderRadius: 999, background: st.accent, color: st.accentInk, fontSize: V ? 40 : 36, fontWeight: st.weight, letterSpacing: 2, textTransform: "uppercase" }}>{c.kicker}</div>
       ) : null}
       <div style={{ fontSize: size, fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined, lineHeight: 1.02, textTransform: "uppercase", color: ink, textAlign: V ? "center" : "left",
-        textShadow: st.dark ? "0 8px 30px rgba(0,0,0,0.6)" : undefined, whiteSpace: "nowrap" }}>
+        textShadow: extrude(st.edge, size, 9), whiteSpace: "nowrap" }}>
         {c.lines.map((l, i) => (
           <div key={i}>{i === acc ? <Hi k={1} size={size}>{l}</Hi> : l}</div>
         ))}
@@ -175,6 +176,7 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
       <GoldDefs />
       <VCtx.Provider value={{ st, font, V, dur: 100, still: true, night: st.id === "dusk" ? 1 : 0 }}>
         <Backdrop st={st} night={st.id === "dusk" ? 0.15 : 0} />
+        <Sparkles st={st} />
         <AbsoluteFill style={{ display: "flex", flexDirection: V ? "column" : "row", alignItems: "center", justifyContent: "center", gap: V ? 60 : 70, padding: V ? "250px 60px 300px" : "60px 90px" }}>
           {text}
           {c.art ? (
