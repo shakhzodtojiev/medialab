@@ -25,8 +25,9 @@ export const viralCalculateMetadata: CalculateMetadataFunction<ViralSpec> = asyn
   return { props: spec, fps, durationInFrames: Math.max(1, total) };
 };
 
-/** enter cut of a beat (the template's own), short fade out at its end */
-const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolean; seed: string; children: React.ReactNode }> = ({ st, dur, first, last, seed, children }) => {
+/** enter cut of a beat (the template's own), short fade out at its end. `calm` (spec `fx: false`) keeps the cut but
+ *  drops what jolts the eye: no shake, no glitch jitter or colour shift, no white flash. */
+const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolean; seed: string; calm: boolean; children: React.ReactNode }> = ({ st, dur, first, last, seed, calm, children }) => {
   const f = useCurrentFrame();
   const { fps, width } = useVideoConfig();
   const t = first ? 99 : f;
@@ -37,18 +38,18 @@ const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolea
   switch (st.cut) {
     case "punch": {
       const s = pop(t, 0, fps, 14);
-      const sh = t < 8 ? (random(`${seed}${t}`) - 0.5) * 24 : 0;
+      const sh = !calm && t < 8 ? (random(`${seed}${t}`) - 0.5) * 24 : 0;
       style = { transform: `scale(${1.25 - 0.25 * s}) translate(${sh}px, ${-sh}px)` };
       break;
     }
     case "whip": style = { transform: `translateX(${(1 - e) * width * 0.7}px)`, filter: e < 1 ? `blur(${(1 - e) * 24}px)` : undefined }; break;
     case "fade": style = { opacity: e }; break;
-    case "glitch": style = t < 7 ? { transform: `translateX(${(random(`${seed}g${t}`) - 0.5) * 80}px)`, filter: `hue-rotate(${t * 40}deg) contrast(1.6)` } : {}; break;
+    case "glitch": style = calm ? { opacity: e } : t < 7 ? { transform: `translateX(${(random(`${seed}g${t}`) - 0.5) * 80}px)`, filter: `hue-rotate(${t * 40}deg) contrast(1.6)` } : {}; break;
     case "wipe": style = { clipPath: `inset(0 ${(1 - e) * 100}% 0 0)` }; break;
     case "slideUp": style = { transform: `translateY(${(1 - e) * 160}px)`, opacity: e }; break;
     case "dissolve": style = { opacity: clamp(t / 14), filter: t < 14 ? `blur(${(1 - t / 14) * 14}px)` : undefined }; break;
     case "slam": style = { transform: `scale(${interpolate(clamp(t / 6), [0, 1], [1.5, 1])}) rotate(${interpolate(clamp(t / 6), [0, 1], [-4, 0])}deg)`, opacity: clamp(t / 3) }; break;
-    case "flash": style = { transform: `scale(${1.08 - 0.08 * e})` }; flash = 1 - clamp(t / 7); break;
+    case "flash": style = { transform: `scale(${1.08 - 0.08 * e})` }; flash = calm ? 0 : 1 - clamp(t / 7); break;
     case "bounce": { const s = pop(t, 0, fps, 9); style = { transform: `scale(${0.6 + 0.4 * s})`, opacity: clamp(t / 4) }; break; }
   }
   return (
@@ -83,7 +84,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
           {beats.map(({ b, from, dur }, i) => (
             <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
               <VCtx.Provider value={{ st, font, V, dur, still: false, night }}>
-                <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} seed={`${i}`}>
+                <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} seed={`${i}`} calm={!fx}>
                   <BeatView b={b} />
                 </BeatFrame>
               </VCtx.Provider>

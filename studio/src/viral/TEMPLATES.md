@@ -66,7 +66,8 @@ sweep, VS hit, comparison rows, quiz timer ticks, result fanfare + confetti, pho
 | confetti | game-show dings, ticks, fanfare | confetti on intro and result |
 
 Sounds are synthesised (no samples, no licences): `uv run python -m src.audio.viral_sfx` writes
-`studio/public/sfx/viral/<template>/<role>.wav`. In the spec: `sfx: false` / `fx: false` turn them off,
+`studio/public/sfx/viral/<template>/<role>.wav`. In the spec: `sfx: false` / `fx: false` turn them off (`fx: false` also calms the cuts: no shake, glitch jitter or
+white flash; the clinic's videos use it, the owner finds jolting effects unpleasant),
 `sfxVolume` sets the level (default 1, 0.55 under a voice).
 
 ## Fonts

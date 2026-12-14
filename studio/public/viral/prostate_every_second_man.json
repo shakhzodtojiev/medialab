@@ -1,5 +1,5 @@
 {
-  "style": "glitch",
+  "style": "dusk",
   "title": "Ҳар иккинчи эркакда простата аденомаси",
   "brand": "ПРОСТАТА АДЕНОМАСИ",
   "cover": {
@@ -45,7 +45,8 @@
           "years": 10,
           "rate": 1.6
         },
-        "zoom": 1.5
+        "zoom": 1.3,
+        "x": -70
       },
       "say": "U o'z-o'zidan yo'qolmaydi: o'n yilda qariyb o'n yetti foizga kattalashadi.",
       "src": "Rhodes et al., J Urol 1999 — PMID 10081864"
@@ -62,5 +63,6 @@
       "text": "Кечиктирманг — *қўнғироқ қилинг*",
       "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
     }
-  ]
+  ],
+  "fx": false
 }

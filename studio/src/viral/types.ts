@@ -84,7 +84,8 @@ export type ViralSpec = {
   /** sound effects on animation events (default on; quieter under a voice) and their level */
   sfx?: boolean;
   sfxVolume?: number;
-  /** visual effects: shake, rings, bursts, confetti, flashes (default on) */
+  /** visual effects: shake, rings, bursts, confetti, flashes (default on); `false` also calms the cuts (no shake,
+   *  glitch jitter or white flash). The clinic's videos use `false`: the owner finds jolting effects unpleasant. */
   fx?: boolean;
   /** JSON in studio/public with the spec (used by the CLI) */
   propsFile?: string;

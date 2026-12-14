@@ -46,19 +46,21 @@
     },
     {
       "type": "myth",
-      "text": "Операция — фақат *қоринни кесиб*",
-      "say": "Afsona: operatsiya faqat qorinni kesib qilinadi."
+      "text": "Операциядан кейин *узоқ ётилади*",
+      "say": "Afsona: operatsiyadan keyin uzoq yotiladi."
     },
     {
       "type": "fact",
-      "text": "Бугун — *кесмасдан*, лазер билан",
-      "sub": "ХОЛЕП ва МИЛЕП — Навоийнинг ўзида",
-      "say": "Haqiqat: bugun bez tanani kesmasdan, lazer bilan olib tashlanadi — Navoiyning o'zida."
+      "text": "Найча одатда *1–2 кунда* олинади",
+      "sub": "Лазер билан, кесмасдан — Навоийнинг ўзида",
+      "say": "Haqiqat: lazer operatsiyasidan keyin naycha odatda bir-ikki kunda olinadi. Bu Navoiyning o'zida bajariladi.",
+      "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)"
     },
     {
       "type": "cta",
       "text": "Кечиктирманг — *қўнғироқ қилинг*",
       "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
     }
-  ]
+  ],
+  "fx": false
 }
