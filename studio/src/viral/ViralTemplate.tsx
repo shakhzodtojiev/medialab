@@ -11,7 +11,7 @@ import { ArtPanel, Backdrop, BrandPill, Hi, Sparkles, VCtx, clamp, extrude, fit,
 import { fontOf, keynoteOf, styleOf, type Style } from "./styles";
 import type { ViralSpec } from "./types";
 import { layout } from "./timing";
-import { Camera, FxOverlay, SfxTrack, cuesFor } from "./fx";
+import { Camera, FxOverlay, SfxTrack, cuesFor, sfxPack } from "./fx";
 import { Leak, PAPER_HALF, PaperSweep, cutOf, enterStyle, vxOf, type CutKind } from "./vfx";
 export { beatSec } from "./timing";
 
@@ -77,8 +77,8 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
   const { fps, width, height } = useVideoConfig();
   const V = height > width;
   const beats = layout(spec, fps);
-  const vx = vxOf(spec);
-  const cues = React.useMemo(() => cuesFor(spec, base, fps, vx.punch), [spec, base, fps, vx.punch]);
+  const vx = React.useMemo(() => vxOf(spec), [spec]);
+  const cues = React.useMemo(() => cuesFor(spec, base, fps, vx), [spec, base, fps, vx]);
   // with a voice the effects sit lower under it
   const sfxVol = spec.sfxVolume ?? (spec.audio ? 0.55 : 1);
   const calm = spec.fx === false;
@@ -120,7 +120,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
         ) : null}
       </VCtx.Provider>
       {spec.audio ? <Audio src={staticFile(spec.audio)} /> : null}
-      {spec.sfx !== false ? <SfxTrack cues={cues} tpl={base.id} volume={sfxVol} /> : null}
+      {spec.sfx !== false ? <SfxTrack cues={cues} tpl={sfxPack(base, vx)} volume={sfxVol} /> : null}
       {spec.music ? <Audio src={staticFile(spec.music)} volume={spec.musicVolume ?? 0.12} loop /> : null}
     </AbsoluteFill>
   );

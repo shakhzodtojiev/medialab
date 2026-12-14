@@ -12,17 +12,20 @@ import { parseWords } from "./parts";
 import type { Style } from "./styles";
 import { T, layout, words } from "./timing";
 import type { ViralSpec } from "./types";
-import { Bloom } from "./vfx";
+import { Bloom, PAPER_HALF, cutOf, type Vx } from "./vfx";
 
 export type Role =
   | "intro" | "cut" | "hi" | "num" | "count" | "land" | "stamp" | "good" | "bad" | "msg" | "typing" | "tick"
-  | "split" | "vs" | "row" | "result" | "phone" | "sparkle" | "night";
+  | "split" | "vs" | "row" | "result" | "phone" | "sparkle" | "night"
+  // keynote vfx: one sound per cut kind, the marker stroke and the sticker
+  | "paper" | "zoom" | "whip" | "mask" | "marker" | "sticker";
 export type Fx = "shake" | "ring" | "burst" | "confetti" | "flash" | "redflash" | "glitch" | "streak" | "pulse" | "bloom" | "nudge";
 export type Cue = { f: number; role: Role; vol: number; fx: Fx[] };
 
 const VOL: Record<Role, number> = {
   intro: 0.9, cut: 0.45, hi: 0.45, num: 0.9, count: 0.22, land: 0.9, stamp: 1, good: 0.7, bad: 0.6, msg: 0.6,
   typing: 0.22, tick: 0.3, split: 0.7, vs: 1, row: 0.6, result: 0.9, phone: 0.5, sparkle: 0.35, night: 0.5,
+  paper: 0.75, zoom: 0.6, whip: 0.6, mask: 0.5, marker: 0.35, sticker: 0.6,
 };
 
 /** default visual effect per role, then per-template overrides */
@@ -49,24 +52,39 @@ const FX_KEY: Partial<Record<Role, Fx[]>> = {
   good: ["pulse"], split: ["bloom"], result: ["confetti"], phone: ["pulse", "bloom"],
 };
 
-export function cuesFor(spec: ViralSpec, st: Style, fps: number, punch = false): Cue[] {
+/** sound pack folder: the keynote pack (real recorded sounds, src/audio/keynote_sfx.py) under the vfx, else the template's */
+export const sfxPack = (st: Style, vx?: Vx) => (vx && Object.values(vx).some(Boolean) ? "keynote" : st.id);
+
+export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[] {
   const out: Cue[] = [];
-  const fxOf = (r: Role) => (punch ? FX_KEY[r] ?? [] : FX_TPL[st.id]?.[r] ?? FX[r] ?? []);
+  const key = !!vx && Object.values(vx).some(Boolean);
+  const fxOf = (r: Role) => (vx?.punch ? FX_KEY[r] ?? [] : FX_TPL[st.id]?.[r] ?? FX[r] ?? []);
   const add = (f: number, role: Role, vol = 1) => out.push({ f: Math.max(0, Math.round(f)), role, vol: VOL[role] * vol, fx: fxOf(role) });
   const beats = layout(spec, fps);
   let wasNight = false;
   beats.forEach(({ b, from, dur }, i) => {
     const at = (k: number) => from + k * dur;
     if (i === 0) add(0, "intro");
-    else add(from - 3, "cut");
+    else if (!key || !vx) add(from - 3, "cut");
+    else {
+      const kind = cutOf(i, vx);
+      if (kind === "paper") add(from - PAPER_HALF + 1, "paper");
+      else if (kind !== "fade") add(from - 3, kind);
+      else add(from - 3, "cut");
+    }
+    if (key && vx?.stickers && b.sticker) add(from + 10, "sticker");
+    if (key && vx?.light && i === beats.length - 1 && i > 0) add(from + 2, "sparkle", 0.8);
     // highlighted words land (max 3 per beat, 5 frames apart)
     const text = b.type === "chat" ? "" : b.text ?? "";
     if (text) {
-      const w = words(b, dur, st.anim === "type");
-      let last = -99, n = 0;
+      const w0 = words(b, dur, st.anim === "type");
+      // the modern word reveal starts right after the cut (parts.tsx Kinetic)
+      const w = key && vx?.words && w0.at <= 10 ? { at: 1, per: Math.min(w0.per, 2) } : w0;
+      let last = -99, n = 0, drawn = false;
       parseWords(text).forEach((wd, j) => {
         const f = from + w.at + j * w.per + 3;
         if (wd.hi && f - last >= 5 && n < 3) { add(f, "hi"); last = f; n++; }
+        if (wd.hi && !drawn && key && vx?.marker && b.type !== "myth") { add(f + 6, "marker"); drawn = true; }
       });
     }
     switch (b.type) {

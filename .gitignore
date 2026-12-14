@@ -26,6 +26,7 @@ data/input/*.webp
 data/input/*.jpg
 data/input/*.jpeg
 data/audio/
+data/cache/
 data/subtitle_cards/
 data/jobs/*
 !data/jobs/*/

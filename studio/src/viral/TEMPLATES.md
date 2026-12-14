@@ -64,6 +64,12 @@ Render lessons (owner saw flicker, 2026-12-15): the paper sheet is pure SVG, bec
 plain bars (a dashed SVG stroke with `non-scaling-stroke` drew in pieces); the backdrop grid stands still (a 1 px grid
 moving by 0.25 px a frame shimmers). Check every render frame by frame: single-frame spikes and frozen frames.
 
+Sounds under `vfx`: the **keynote pack**, real recorded sounds from Mixkit (free commercial licence, no attribution),
+one per role, placed on the event they belong to: paper rip on paper cuts, a whoosh per cut kind (zoom / whip / mask),
+pop on key words, marker stroke, sticker pop, tap on timers and rows, impact on numbers / VS, slider swipe, chat pops,
+phone ring, sparkle on the clinic call. Build it with `uv run python -m src.audio.keynote_sfx` (`--audition` writes a
+page with every candidate to data/output/sfx_audition/); the first id per role in `CANDIDATES` is the one used.
+
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.
 
