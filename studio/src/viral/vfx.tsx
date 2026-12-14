@@ -117,14 +117,14 @@ const hueOf = (hex: string) => {
   return (h * 60 + 360) % 360;
 };
 
-/** a light leak tinted to the key colour (the leak itself is orange, about 35°), `dur` frames long */
+/** a light leak tinted to the key colour (the leak itself is orange, about 35°; the effect turns hue the other way), `dur` frames long */
 export const Leak: React.FC<{ dur: number; seed: number; accent: string; o?: number }> = ({ dur, seed, accent, o = 0.6 }) => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
   return (
     <AbsoluteFill style={{ mixBlendMode: "screen", opacity: o, pointerEvents: "none" }}>
       <Solid width={width} height={height} color="#000000"
-        effects={[lightLeak({ seed, hueShift: hueOf(accent) - 35, progress: interpolate(f, [0, dur - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) })]} />
+        effects={[lightLeak({ seed, hueShift: (395 - hueOf(accent)) % 360, progress: interpolate(f, [0, dur - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) })]} />
     </AbsoluteFill>
   );
 };

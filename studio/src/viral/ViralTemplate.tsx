@@ -112,8 +112,8 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
         ) : null) : null}
         {vx.light ? (
           <>
-            <Sequence from={0} durationInFrames={70} name="light leak"><Leak dur={70} seed={3} accent={st.accent} /></Sequence>
-            <Sequence from={beats[beats.length - 1].from} durationInFrames={70} name="light leak cta"><Leak dur={70} seed={11} accent={st.accent2} o={0.42} /></Sequence>
+            <Sequence from={0} durationInFrames={70} name="light leak"><Leak dur={70} seed={3} accent={st.accent} o={0.38} /></Sequence>
+            <Sequence from={beats[beats.length - 1].from} durationInFrames={70} name="light leak cta"><Leak dur={70} seed={11} accent={st.accent2} o={0.3} /></Sequence>
           </>
         ) : null}
       </VCtx.Provider>
