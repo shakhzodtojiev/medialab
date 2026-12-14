@@ -21,7 +21,7 @@
       "legacy_id": "savol",
       "label": "Катта савол",
       "use": "One big question as the hook",
-      "look": "Black with yellow sun rays, Montserrat, words pop, yellow box highlight, punch cut, giant ?",
+      "look": "Near-black with neon yellow rays and light pools, Montserrat, words pop, 3D yellow box highlight, punch cut, giant ?",
       "compositions": {
         "reel": "sunburst-reel",
         "film": "sunburst-film",
@@ -35,7 +35,7 @@
       "legacy_id": "top3",
       "label": "Топ-3",
       "use": "Top-3 list counting down",
-      "look": "Synthwave grid and neon sun, Tektur, cyan/magenta gradient, whip cut, giant neon numerals 3-2-1",
+      "look": "Dark synthwave grid and neon sun, Tektur, cyan/magenta gradient, whip cut, giant neon numerals 3-2-1",
       "compositions": {
         "reel": "neon-reel",
         "film": "neon-film",
@@ -49,7 +49,7 @@
       "legacy_id": "afsona",
       "label": "Афсона ва ҳақиқат",
       "use": "Myth, then the fact",
-      "look": "Paper with halftone, Onest, marker highlight, stamped words, slam cut, АФСОНА stamp then a green tick",
+      "look": "Near-black with red and green neon light streaks and a dot matrix, Onest, neon marker, glowing АФСОНА stamp, green tick",
       "compositions": {
         "reel": "paper-reel",
         "film": "paper-film",
@@ -91,7 +91,7 @@
       "legacy_id": "chat",
       "label": "Бемор сўрайди",
       "use": "Patient asks, doctor answers",
-      "look": "Messenger chat, Inter, bubbles type in with typing dots, slide-up cut",
+      "look": "Dark-mode messenger, neon blue/green light pools, Inter, glowing bubbles type in, typing dots",
       "compositions": {
         "reel": "messenger-reel",
         "film": "messenger-film",
@@ -105,7 +105,7 @@
       "legacy_id": "kun",
       "label": "Бир кун",
       "use": "A day in someone's life, hour by hour",
-      "look": "Sky that turns to night, Golos, underline highlight, dissolve cut, flipping clock",
+      "look": "Neon dusk: dark sky, ringed glowing sun behind a neon horizon, stars and moon at night, Golos, glowing underline, dissolve",
       "compositions": {
         "reel": "dusk-reel",
         "film": "dusk-film",
@@ -119,7 +119,7 @@
       "legacy_id": "xato",
       "label": "3 хато",
       "use": "Mistakes to avoid",
-      "look": "Hazard tape, Oswald, slammed words, tape highlight, white flash, ХАТО №n with a red cross",
+      "look": "Near-black with glowing hazard tape, Oswald, slam words, 3D tape highlight",
       "compositions": {
         "reel": "hazard-reel",
         "film": "hazard-film",
@@ -133,7 +133,7 @@
       "legacy_id": "versus",
       "label": "А ёки Б",
       "use": "A versus B comparison",
-      "look": "Red/blue diagonal, Exo 2 italic, VS badge, flash cut, the winner's row glows",
+      "look": "Dark arena with a red neon side and a blue neon side split by a light line, Exo 2 italic, 3D VS badge",
       "compositions": {
         "reel": "arena-reel",
         "film": "arena-film",
@@ -147,7 +147,7 @@
       "legacy_id": "test",
       "label": "Ўзингизни текширинг",
       "use": "Self-test quiz with a score",
-      "look": "Purple to pink with confetti, Nunito, bounce cut, ҲА/ЙЎҚ cards with a timer, result gauge",
+      "look": "Dark violet with neon light pools and glowing confetti, Nunito, bounce cut, glass quiz card",
       "compositions": {
         "reel": "confetti-reel",
         "film": "confetti-film",

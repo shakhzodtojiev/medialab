@@ -105,5 +105,8 @@
       "say": "Savolingiz bormi? Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
     }
   ],
-  "fx": false
+  "fx": false,
+  "look": "keynote",
+  "accent": "#0a84ff",
+  "accent2": "#64d2ff"
 }

@@ -33,43 +33,86 @@ export const pop = (frame: number, at: number, fps: number, damping = 12) =>
 
 /* ------------------------------------------------------------------ backdrops */
 
+/** soft neon light pools that drift slowly (the dark-neon base of every template) */
+const Aurora: React.FC<{ colors: string[]; o?: number }> = ({ colors, o = 0.3 }) => {
+  const f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  return (
+    <>
+      {colors.map((c, i) => {
+        const r = Math.max(width, height) * (0.32 + 0.08 * (i % 2));
+        const x = width * [0.15, 0.85, 0.5][i % 3] + noise2D(`ax${i}`, f / 260, 0) * width * 0.18;
+        const y = height * [0.22, 0.72, 0.45][i % 3] + noise2D(`ay${i}`, 0, f / 260) * height * 0.12;
+        return <div key={i} style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `radial-gradient(circle, ${c} 0%, transparent 68%)`, opacity: o }} />;
+      })}
+    </>
+  );
+};
+
+const Vignette: React.FC = () => <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, transparent 42%, rgba(0,0,0,0.62) 100%)" }} />;
+
+/** a thin glowing light line */
+const NeonLine: React.FC<{ x1: number; y1: number; x2: number; y2: number; c: string; w?: number; o?: number }> = ({ x1, y1, x2, y2, c, w = 4, o = 1 }) => {
+  const len = Math.hypot(x2 - x1, y2 - y1), ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+  return <div style={{ position: "absolute", left: x1, top: y1 - w / 2, width: len, height: w, borderRadius: w, background: c, opacity: o, transformOrigin: "0 50%", transform: `rotate(${ang}deg)`, boxShadow: `0 0 ${w * 4}px ${c}, 0 0 ${w * 10}px ${c}88` }} />;
+};
+
 export const Backdrop: React.FC<{ st: Style; night?: number }> = ({ st, night = 0 }) => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const D = Math.hypot(width, height);
   const base: React.CSSProperties = { position: "absolute", inset: 0 };
+  const dark = (c1: string, c2: string) => `radial-gradient(circle at 50% 38%, ${c2} 0%, ${c1} 72%)`;
   switch (st.backdrop) {
+    case "keynote": {
+      // a Keynote stage: black, one large soft glow of the key colour that breathes very slowly
+      const r = Math.max(width, height) * 0.62;
+      const y = height * 0.18 + Math.sin(f / 120) * 30;
+      return (
+        <AbsoluteFill style={{ background: "#000000" }}>
+          <div style={{ position: "absolute", left: width / 2 - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `radial-gradient(circle, ${st.accent} 0%, transparent 62%)`, opacity: 0.16 }} />
+          <div style={{ position: "absolute", left: width / 2 - r, top: height * 1.02 - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `radial-gradient(circle, ${st.accent2} 0%, transparent 62%)`, opacity: 0.07 }} />
+        </AbsoluteFill>
+      );
+    }
     case "rays":
       return (
-        <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 42%, ${st.bg2}, ${st.bg} 70%)` }}>
-          <div style={{ position: "absolute", left: width / 2 - D, top: height * 0.42 - D, width: D * 2, height: D * 2, transform: `rotate(${f * 0.25}deg)`,
-            background: `repeating-conic-gradient(from 0deg, rgba(255,230,0,0.075) 0deg 7deg, transparent 7deg 20deg)` }} />
-          <div style={{ ...base, background: "radial-gradient(circle at 50% 45%, transparent 35%, rgba(0,0,0,0.75) 100%)" }} />
+        <AbsoluteFill style={{ background: dark(st.bg, st.bg2) }}>
+          <Aurora colors={[st.accent, st.accent2]} o={0.18} />
+          <div style={{ position: "absolute", left: width / 2 - D, top: height * 0.42 - D, width: D * 2, height: D * 2, transform: `rotate(${f * 0.2}deg)`,
+            background: `repeating-conic-gradient(from 0deg, ${st.accent}12 0deg 5deg, transparent 5deg 20deg)` }} />
+          <Vignette />
         </AbsoluteFill>
       );
     case "synth": {
       const sun = Math.min(width, height) * 0.55;
       return (
-        <AbsoluteFill style={{ background: `linear-gradient(180deg, ${st.bg} 0%, ${st.bg2} 58%, #12051f 58%, #05010d 100%)` }}>
-          <div style={{ position: "absolute", left: width / 2 - sun / 2, top: height * 0.58 - sun * 0.62, width: sun, height: sun, borderRadius: "50%", opacity: 0.55,
+        <AbsoluteFill style={{ background: `linear-gradient(180deg, ${st.bg} 0%, ${st.bg2} 58%, #0b0318 58%, #030108 100%)` }}>
+          <Aurora colors={[st.accent2, st.accent]} o={0.16} />
+          <div style={{ position: "absolute", left: width / 2 - sun / 2, top: height * 0.58 - sun * 0.62, width: sun, height: sun, borderRadius: "50%", opacity: 0.5,
             background: `linear-gradient(180deg, ${st.accent2}, #ff7a00 70%)`,
             WebkitMaskImage: "repeating-linear-gradient(180deg, #000 0 26px, transparent 26px 34px)", maskImage: "repeating-linear-gradient(180deg, #000 0 26px, transparent 26px 34px)",
             filter: `drop-shadow(0 0 60px ${st.accent2})` }} />
           <div style={{ position: "absolute", left: -width, right: -width, top: height * 0.58, height: height * 0.9, transformOrigin: "50% 0", transform: "perspective(500px) rotateX(62deg)",
             backgroundImage: `linear-gradient(${st.accent} 3px, transparent 3px), linear-gradient(90deg, ${st.accent} 3px, transparent 3px)`,
-            backgroundSize: "90px 90px", backgroundPosition: `0 ${(f * 3) % 90}px`, opacity: 0.5 }} />
-          <div style={{ ...base, background: "radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,0.55) 100%)" }} />
+            backgroundSize: "90px 90px", backgroundPosition: `0 ${(f * 3) % 90}px`, opacity: 0.45, filter: `drop-shadow(0 0 6px ${st.accent})` }} />
+          <Vignette />
         </AbsoluteFill>
       );
     }
-    case "paper":
+    case "paper": {
+      // myth / fact: near-black with a red and a green neon light streak and a fine dot matrix
+      const s = (f * 1.2) % (width * 0.6);
       return (
-        <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 20%, ${st.bg}, ${st.bg2})` }}>
-          <div style={{ ...base, backgroundImage: "radial-gradient(rgba(0,0,0,0.09) 2px, transparent 2.6px)", backgroundSize: "22px 22px", backgroundPosition: `${f * 0.3}px ${f * 0.2}px` }} />
-          <div style={{ position: "absolute", left: -80, top: height * 0.12, width: width * 0.35, height: 26, background: st.bad, opacity: 0.12, transform: "rotate(-8deg)" }} />
-          <div style={{ position: "absolute", right: -60, bottom: height * 0.14, width: width * 0.4, height: 26, background: st.good, opacity: 0.12, transform: "rotate(-8deg)" }} />
+        <AbsoluteFill style={{ background: dark(st.bg, st.bg2) }}>
+          <Aurora colors={[st.bad, st.good]} o={0.16} />
+          <div style={{ ...base, backgroundImage: "radial-gradient(rgba(255,255,255,0.07) 1.6px, transparent 2.2px)", backgroundSize: "26px 26px", backgroundPosition: `${f * 0.3}px ${f * 0.2}px` }} />
+          <NeonLine x1={-200 + s} y1={height * 0.16} x2={width * 0.55 + s} y2={height * 0.1} c={st.bad} w={5} o={0.75} />
+          <NeonLine x1={width * 0.45 - s} y1={height * 0.9} x2={width + 200 - s} y2={height * 0.84} c={st.good} w={5} o={0.75} />
+          <Vignette />
         </AbsoluteFill>
       );
+    }
     case "scan": {
       const flick = 0.85 + 0.15 * random(`fl${Math.floor(f / 2)}`);
       return (
@@ -92,66 +135,75 @@ export const Backdrop: React.FC<{ st: Style; night?: number }> = ({ st, night = 
         </AbsoluteFill>
       );
     case "chat":
+      // dark-mode messenger: deep navy, faint glowing dot pattern, blue and green light pools
       return (
         <AbsoluteFill style={{ background: `linear-gradient(180deg, ${st.bg}, ${st.bg2})` }}>
-          <div style={{ ...base, opacity: 0.5, backgroundImage: "radial-gradient(circle at 20px 20px, rgba(47,128,237,0.10) 9px, transparent 10px), radial-gradient(circle at 70px 60px, rgba(39,174,96,0.10) 6px, transparent 7px)", backgroundSize: "96px 96px", backgroundPosition: `0 ${-f * 0.4}px` }} />
+          <Aurora colors={[st.accent, st.accent2]} o={0.2} />
+          <div style={{ ...base, opacity: 0.6, backgroundImage: `radial-gradient(circle at 20px 20px, ${st.accent}22 7px, transparent 8px), radial-gradient(circle at 70px 60px, ${st.accent2}1c 5px, transparent 6px)`, backgroundSize: "96px 96px", backgroundPosition: `0 ${-f * 0.4}px` }} />
+          <Vignette />
         </AbsoluteFill>
       );
     case "sky": {
-      const day = `linear-gradient(180deg, #8fd3ff 0%, ${st.bg} 60%, ${st.bg2} 100%)`;
-      const sunY = interpolate(night, [0, 1], [height * 0.18, height * 0.7]);
-      const moonY = interpolate(night, [0, 1], [height * 0.75, height * 0.16]);
+      // neon dusk: a dark sky, a glowing ringed sun sinking behind a neon horizon, stars and moon at night
+      const sunY = interpolate(night, [0, 1], [height * 0.6, height * 0.86]);
+      const R = Math.min(width, height) * 0.36;
       return (
-        <AbsoluteFill style={{ background: day }}>
-          <AbsoluteFill style={{ background: "linear-gradient(180deg, #050826 0%, #1b1550 65%, #3a2470 100%)", opacity: night }} />
-          {Array.from({ length: 40 }, (_, i) => (
-            <div key={i} style={{ position: "absolute", left: random(`sx${i}`) * width, top: random(`sy${i}`) * height * 0.7, width: 4, height: 4, borderRadius: 2, background: "#fff",
-              opacity: night * (0.4 + 0.6 * Math.abs(Math.sin(f / 14 + i))) }} />
+        <AbsoluteFill style={{ background: `linear-gradient(180deg, ${st.bg} 0%, ${st.bg2} 62%, #4a1236 100%)` }}>
+          <Aurora colors={[st.accent2, st.accent]} o={0.18} />
+          {Array.from({ length: 60 }, (_, i) => (
+            <div key={i} style={{ position: "absolute", left: random(`sx${i}`) * width, top: random(`sy${i}`) * height * 0.75, width: 3, height: 3, borderRadius: 2, background: "#fff",
+              opacity: (0.25 + 0.6 * night) * (0.4 + 0.6 * Math.abs(Math.sin(f / 14 + i))) }} />
           ))}
-          <div style={{ position: "absolute", right: width * 0.1, top: sunY, width: 150, height: 150, borderRadius: "50%", background: "radial-gradient(circle, #fff6c2, #ffb000)", boxShadow: "0 0 90px #ffb000", opacity: 1 - night }} />
-          <div style={{ position: "absolute", right: width * 0.12, top: moonY, width: 120, height: 120, borderRadius: "50%", background: "#e9eeff", boxShadow: "inset -26px -8px 0 0 #c7d2ff, 0 0 70px rgba(157,180,255,0.7)", opacity: night }} />
-          {[0, 1, 2].map((i) => (
-            <div key={i} style={{ position: "absolute", top: height * (0.08 + i * 0.1), left: ((f * (0.6 + i * 0.3) + i * 500) % (width + 600)) - 300, width: 260, height: 70, borderRadius: 40, background: "#ffffff", opacity: 0.55 * (1 - night), filter: "blur(4px)" }} />
-          ))}
+          <div style={{ position: "absolute", left: width / 2 - R, top: sunY - R, width: R * 2, height: R * 2, borderRadius: "50%", opacity: 0.5 - 0.25 * night,
+            background: `linear-gradient(180deg, ${st.accent}, #ff2bd6)`, boxShadow: `0 0 120px ${st.accent}` }} />
+          <div style={{ position: "absolute", left: width / 2 - R * 1.25, top: sunY - R * 1.25, width: R * 2.5, height: R * 2.5, borderRadius: "50%", border: `3px solid ${st.accent}`, opacity: 0.35, boxShadow: `0 0 30px ${st.accent}` }} />
+          <div style={{ position: "absolute", left: 0, right: 0, top: height * 0.8, bottom: 0, background: `linear-gradient(180deg, #12061f, #05020b)` }} />
+          <NeonLine x1={0} y1={height * 0.8} x2={width} y2={height * 0.8} c={st.accent} w={4} o={0.9} />
+          <div style={{ position: "absolute", right: width * 0.12, top: height * 0.1, width: 110, height: 110, borderRadius: "50%", background: "#e9eeff", boxShadow: "inset -24px -8px 0 0 #b9c4ff, 0 0 70px rgba(157,180,255,0.8)", opacity: night }} />
+          <Vignette />
         </AbsoluteFill>
       );
     }
     case "hazard": {
       const tape = (top: number, rot: number, dir: number): React.ReactNode => (
-        <div style={{ position: "absolute", left: -200, right: -200, top, height: 64, transform: `rotate(${rot}deg)`, boxShadow: "0 10px 30px rgba(0,0,0,0.6)",
-          backgroundImage: `repeating-linear-gradient(45deg, ${st.accent} 0 40px, #111 40px 80px)`, backgroundPosition: `${dir * f * 3}px 0`, opacity: 0.9 }} />
+        <div style={{ position: "absolute", left: -200, right: -200, top, height: 56, transform: `rotate(${rot}deg)`, boxShadow: `0 0 34px ${st.accent}88, 0 10px 30px rgba(0,0,0,0.6)`,
+          backgroundImage: `repeating-linear-gradient(45deg, ${st.accent} 0 40px, #0a0a0a 40px 80px)`, backgroundPosition: `${dir * f * 3}px 0`, opacity: 0.85 }} />
       );
       return (
-        <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 40%, ${st.bg2}, ${st.bg} 75%)` }}>
-          <div style={{ ...base, backgroundImage: "linear-gradient(rgba(255,255,255,0.035) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,0.035) 2px, transparent 2px)", backgroundSize: "60px 60px" }} />
+        <AbsoluteFill style={{ background: dark(st.bg, st.bg2) }}>
+          <Aurora colors={[st.accent, st.accent2]} o={0.12} />
+          <div style={{ ...base, backgroundImage: `linear-gradient(${st.accent}0d 2px, transparent 2px), linear-gradient(90deg, ${st.accent}0d 2px, transparent 2px)`, backgroundSize: "60px 60px" }} />
           {tape(height > width ? 120 : 6, -3, 1)}
           {tape(height - (height > width ? 330 : 72), 3, -1)}
+          <Vignette />
         </AbsoluteFill>
       );
     }
     case "versus": {
-      const sway = Math.sin(f / 30) * 2;
+      // dark arena: a red neon side and a blue neon side split by a glowing diagonal
+      const V = height > width;
+      const y1 = V ? height * 0.44 : height, y2 = V ? height * 0.56 : 0;
       return (
-        <AbsoluteFill style={{ background: st.bg2 }}>
-          <div style={{ ...base, background: `linear-gradient(${height > width ? 168 : 105 + sway}deg, ${st.bg} 49.6%, #ffffff 49.6%, #ffffff 50.4%, ${st.bg2} 50.4%)` }} />
-          <div style={{ ...base, backgroundImage: "repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 14px, transparent 14px 44px)", backgroundPosition: `${f * 2}px 0` }} />
-          <div style={{ ...base, background: "radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,0.45) 100%)" }} />
+        <AbsoluteFill style={{ background: "#05060c" }}>
+          <div style={{ ...base, background: `radial-gradient(circle at 12% 18%, ${st.bg}88 0%, transparent 55%)` }} />
+          <div style={{ ...base, background: `radial-gradient(circle at 88% 82%, ${st.bg2}88 0%, transparent 55%)` }} />
+          <div style={{ ...base, backgroundImage: "repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0 14px, transparent 14px 44px)", backgroundPosition: `${f * 2}px 0` }} />
+          {V ? <NeonLine x1={-40} y1={y1} x2={width + 40} y2={y2} c="#ffffff" w={4} o={0.85} /> : <NeonLine x1={width * 0.45} y1={y1} x2={width * 0.55} y2={y2} c="#ffffff" w={4} o={0.85} />}
+          <Vignette />
         </AbsoluteFill>
       );
     }
     case "pop":
     default:
       return (
-        <AbsoluteFill style={{ background: `linear-gradient(150deg, ${st.bg} 0%, ${st.bg2} 100%)` }}>
-          {Array.from({ length: 6 }, (_, i) => {
-            const r = Math.min(width, height) * (0.25 + random(`pr${i}`) * 0.25);
-            const x = random(`px${i}`) * width + noise2D(`nx${i}`, f / 160, 0) * 120, y = random(`py${i}`) * height + noise2D(`ny${i}`, 0, f / 160) * 120;
-            return <div key={i} style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: i % 2 ? st.accent2 : st.accent, opacity: 0.18, filter: "blur(60px)" }} />;
-          })}
+        <AbsoluteFill style={{ background: dark(st.bg, "#1a0b3a") }}>
+          <Aurora colors={[st.bg2, st.accent2, "#8b5cf6"]} o={0.22} />
           {Array.from({ length: 26 }, (_, i) => {
+            const c = ["#fde047", "#22d3ee", "#ff3fd8", "#a78bfa"][i % 4];
             const x = random(`cx${i}`) * width, y = ((random(`cy${i}`) * height + f * (1 + random(`cs${i}`) * 2)) % (height + 40)) - 20;
-            return <div key={`c${i}`} style={{ position: "absolute", left: x, top: y, width: 14, height: 6, borderRadius: 3, background: ["#fde047", "#22d3ee", "#ffffff", "#f472b6"][i % 4], transform: `rotate(${f * 4 + i * 40}deg)`, opacity: 0.6 }} />;
+            return <div key={`c${i}`} style={{ position: "absolute", left: x, top: y, width: 14, height: 6, borderRadius: 3, background: c, transform: `rotate(${f * 4 + i * 40}deg)`, opacity: 0.75, boxShadow: `0 0 12px ${c}` }} />;
           })}
+          <Vignette />
         </AbsoluteFill>
       );
   }
@@ -179,6 +231,7 @@ export const shineBg = (frame: number, period = 84, a = 0.55) => {
 export const Sparkles: React.FC<{ st: Style; n?: number }> = ({ st, n = 34 }) => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
+  if (st.clean) return null;
   const col = st.id === "messenger" || st.id === "dusk" ? "#ffffff" : st.accent;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -227,7 +280,8 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.26, rowGap: size * 0.08, maxWidth,
       fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined, fontSize: size, lineHeight, color: color ?? ink, textTransform: up ? "uppercase" : undefined, textAlign: align,
-      textShadow: color ? extrude("rgba(0,0,0,0.13)", size, 4) : extrude(st.edge, size) }}>
+      letterSpacing: st.clean ? "-0.025em" : undefined,
+      textShadow: st.clean ? undefined : color ? extrude("rgba(0,0,0,0.13)", size, 4) : extrude(st.edge, size) }}>
       {words.map((wd, i) => {
         const t = still ? 999 : frame - at - i * per;
         const s = clamp(spring({ frame: t, fps, config: { damping: 11, stiffness: 180, mass: 0.6 } }), 0, 1.25);
@@ -265,6 +319,8 @@ export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }
   const pad = "0 0.08em";
   const slab = `0 ${(size * 0.07).toFixed(1)}px 0 ${st.edge}, 0 ${(size * 0.16).toFixed(1)}px ${(size * 0.2).toFixed(1)}px rgba(0,0,0,0.35)`;
   switch (st.hi) {
+    case "keynote":
+      return <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textShadow: "none" }}>{children}</span>;
     case "box":
       return (
         <span style={{ position: "relative", zIndex: 0, isolation: "isolate", display: "inline-block", padding: `0 ${size * 0.12}px`, color: k > 0.4 ? st.accentInk : undefined, textShadow: k > 0.4 ? "none" : undefined }}>
@@ -281,12 +337,12 @@ export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }
     case "glow":
       return <span style={{ color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${10 + 30 * k}px ${st.accent}aa` }}>{children}</span>;
     case "bubble":
-      return <span style={{ color: st.accent }}>{children}</span>;
+      return <span style={{ color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${24 * k}px ${st.accent}` }}>{children}</span>;
     case "underline":
       return (
-        <span style={{ position: "relative", color: st.accent }}>
+        <span style={{ position: "relative", color: st.accent, textShadow: `${extrude(st.edge, size)}, 0 0 ${24 * k}px ${st.accent}` }}>
           {children}
-          <span style={{ position: "absolute", left: 0, right: 0, bottom: -size * 0.06, height: size * 0.09, borderRadius: size * 0.05, background: st.accent, transform: `scaleX(${k})`, transformOrigin: "0 50%" }} />
+          <span style={{ position: "absolute", left: 0, right: 0, bottom: -size * 0.06, height: size * 0.09, borderRadius: size * 0.05, background: st.accent, boxShadow: `0 0 18px ${st.accent}`, transform: `scaleX(${k})`, transformOrigin: "0 50%" }} />
         </span>
       );
     case "tape":
@@ -315,6 +371,14 @@ export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: numbe
       </ShotClock.Provider>
     </div>
   );
+  if (st.clean)  // an Apple widget: a still, rounded, softly lit card
+    return (
+      <div style={{ position: "relative", width: w, height: h, flex: "none", borderRadius: Math.max(radius, 44), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,
+        background: isDark ? "linear-gradient(180deg, #232326 0%, #161618 100%)" : "linear-gradient(180deg, #ffffff, #f2f2f7)",
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.06), 0 30px 60px -24px rgba(0,0,0,0.9)" }}>
+        {still ? <Sequence from={cur - 90} layout="none">{inner}</Sequence> : inner}
+      </div>
+    );
   // a floating 3D card: slow tilt and bob (none on covers), lit metal rim, gloss, a glint now and then
   const ft = still ? 0 : cur;
   const rx = 3 * Math.sin(ft / 47), ry = 5 * Math.sin(ft / 61), ty = 9 * Math.sin(ft / 37);
@@ -324,10 +388,10 @@ export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: numbe
     <div style={{ position: "relative", width: w, height: h, flex: "none", perspective: 1600 }}>
       {frame ? <div style={{ position: "absolute", left: "8%", right: "8%", bottom: -34, height: 46, borderRadius: "50%", background: "rgba(0,0,0,0.45)", filter: "blur(18px)", opacity: 0.8 - ty / 40 }} /> : null}
       <div style={{ position: "absolute", inset: 0, transform: `translateY(${ty}px) rotateX(${rx}deg) rotateY(${ry}deg)`, transformStyle: "preserve-3d", borderRadius: radius,
-        padding: frame ? rim : 0, background: frame ? `linear-gradient(135deg, ${st.accent} 0%, #ffffff 38%, ${st.accent} 55%, ${st.accent2} 100%)` : undefined,
-        boxShadow: frame ? `0 ${h * 0.05}px 0 ${st.edge}, 0 40px 80px -24px rgba(0,0,0,0.6), 0 0 60px ${st.accent}40` : undefined }}>
+        padding: frame ? rim : 0, background: frame ? `linear-gradient(135deg, ${st.accent} 0%, ${st.accent2} 100%)` : undefined,
+        boxShadow: frame ? `0 ${h * 0.04}px 0 ${st.edge}, 0 40px 80px -24px rgba(0,0,0,0.7), 0 0 50px ${st.accent}66, 0 0 120px ${st.accent2}33` : undefined }}>
         <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: radius - (frame ? rim : 0), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,
-          background: frame ? (isDark ? "radial-gradient(circle at 50% 40%, #2a2014, #0a0705 80%)" : "radial-gradient(circle at 50% 40%, #ffffff, #fbf3df 70%, #f0dfb6)") : undefined }}>
+          background: frame ? (isDark ? "radial-gradient(circle at 50% 35%, #171b30, #06070d 80%)" : "radial-gradient(circle at 50% 40%, #ffffff, #fbf3df 70%, #f0dfb6)") : undefined }}>
           <div style={{ position: "absolute", left: -rim, top: -rim, width: w, height: h }}>
             {still ? <Sequence from={cur - 90} layout="none">{inner}</Sequence> : inner}
           </div>
@@ -371,7 +435,8 @@ export const BrandPill: React.FC<{ text: string }> = ({ text }) => {
   const { st, V, font } = useV();
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: V ? 218 : 44, display: "flex", justifyContent: "center", zIndex: 5 }}>
-      <div style={{ padding: "10px 26px", borderRadius: 999, background: "rgba(0,0,0,0.45)", border: `3px solid ${st.accent}`, color: "#ffffff", fontFamily: font, fontWeight: 800, fontSize: V ? 30 : 26, letterSpacing: 2, backdropFilter: "blur(6px)" }}>
+      <div style={st.clean ? { padding: "10px 26px", borderRadius: 999, background: "rgba(255,255,255,0.08)", color: "rgba(235,235,245,0.78)", fontFamily: font, fontWeight: 600, fontSize: V ? 28 : 24, letterSpacing: 1.5 }
+        : { padding: "10px 26px", borderRadius: 999, background: "rgba(0,0,0,0.45)", border: `3px solid ${st.accent}`, color: "#ffffff", fontFamily: font, fontWeight: 800, fontSize: V ? 30 : 26, letterSpacing: 2, backdropFilter: "blur(6px)" }}>
         {text}
       </div>
     </div>

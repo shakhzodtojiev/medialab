@@ -116,5 +116,8 @@
       "say": "Buyrak toshi bo'lsa, kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
     }
   ],
-  "fx": false
+  "fx": false,
+  "look": "keynote",
+  "accent": "#64d2ff",
+  "accent2": "#0a84ff"
 }

@@ -32,6 +32,23 @@ Every beat type works in every template (the look follows the template), and eve
 (phone and address from `medkit/brand.ts`). Any DocFilm object (`docfilm/CATALOG.md`) can be put in a beat as
 `art: { kind, p, zoom }`.
 
+## Keynote look (the clinic's Shorts use it)
+`"look": "keynote"` in a spec lays a clean Apple look over any template (`keynoteOf` in `styles.ts`): a black stage
+with one soft, slowly breathing glow of the key colour, Inter with tight tracking, flat bold type with the key word
+in a gradient, still rounded widget cards (#1c1c1e, hairline edge), an iMessage-style chat, a gradient phone button,
+fades only; no particles, glints, neon lines, 3D extrusion or bounces. `accent` / `accent2` set the key colour pair
+(Apple system colours: orange #ff9f0a→#ffd60a, purple #bf5af2→#ff6fd8, indigo #5e5ce6→#64d2ff, blue #0a84ff→#64d2ff,
+red #ff453a→#ff9f0a, green #30d158→#64d2ff, teal #64d2ff→#0a84ff). The template keeps its story format (myth/fact,
+VS, chat, quiz, clock, numbered points); its sounds stay its own. The owner chose this on 2026-12-15 after finding
+the neon and 3D looks "unpleasant and distracting": Apple widgets / Keynote, very clean and modern.
+
+## Dark neon (all templates the clinic uses)
+Since 2026-12-15 every template except `glitch` and `bokeh` is dark: a near-black base with drifting neon light
+pools (`Aurora`), a vignette and the template's own signature drawn in neon (rays, synthwave grid, red/green light
+streaks, dark-mode messenger, neon dusk with a ringed sun and horizon line, glowing hazard tape, red-vs-blue arena
+split by a light line, glowing confetti). Cards (myth, quiz, chat, clock, object panels) are dark glass with a neon
+edge. The owner asked for "modern dark background and neon", not light or flat colour backgrounds.
+
 ## 3D look (after DocFilm's golden style)
 Every template keeps its own look but carries the DocFilm finish: extruded 3D type in the style's `edge` colour
 (`extrude()` in `parts.tsx`), highlights as 3D slabs with a light glint (`shineBg()`), DocFilm objects (`art`) on a

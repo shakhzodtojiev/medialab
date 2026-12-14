@@ -8,7 +8,7 @@ import { AbsoluteFill, CalculateMetadataFunction, interpolate, random, Sequence,
 import { GoldDefs } from "../docfilm/kit";
 import { BeatView } from "./beats";
 import { ArtPanel, Backdrop, BrandPill, Hi, Sparkles, VCtx, clamp, extrude, fit, pop } from "./parts";
-import { fontOf, styleOf, type Style } from "./styles";
+import { fontOf, keynoteOf, styleOf, type Style } from "./styles";
 import type { ViralSpec } from "./types";
 import { layout } from "./timing";
 import { Camera, FxOverlay, SfxTrack, cuesFor } from "./fx";
@@ -60,14 +60,20 @@ const BeatFrame: React.FC<{ st: Style; dur: number; first: boolean; last: boolea
   );
 };
 
+/** the template, or the clean Apple look over it (spec `look: "keynote"`) */
+const lookOf = (spec: ViralSpec): { base: Style; st: Style } => {
+  const base = styleOf(spec.style ?? spec.template);
+  return { base, st: spec.look === "keynote" ? keynoteOf(base, spec.accent, spec.accent2) : base };
+};
+
 export const ViralVideo: React.FC<ViralSpec> = (spec) => {
-  const st = styleOf(spec.style ?? spec.template);
+  const { base, st } = lookOf(spec);
   const font = fontOf(st.id);
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const V = height > width;
   const beats = layout(spec, fps);
-  const cues = React.useMemo(() => cuesFor(spec, st, fps), [spec, st, fps]);
+  const cues = React.useMemo(() => cuesFor(spec, base, fps), [spec, base, fps]);
   // with a voice the effects sit lower under it
   const sfxVol = spec.sfxVolume ?? (spec.audio ? 0.55 : 1);
   const fx = spec.fx !== false;
@@ -96,7 +102,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
         {spec.brand && !beats[cur]?.b.type.match(/split/) ? <BrandPill text={spec.brand} /> : null}
       </VCtx.Provider>
       {spec.audio ? <Audio src={staticFile(spec.audio)} /> : null}
-      {spec.sfx !== false ? <SfxTrack cues={cues} tpl={st.id} volume={sfxVol} /> : null}
+      {spec.sfx !== false ? <SfxTrack cues={cues} tpl={base.id} volume={sfxVol} /> : null}
       {spec.music ? <Audio src={staticFile(spec.music)} volume={spec.musicVolume ?? 0.12} loop /> : null}
     </AbsoluteFill>
   );
@@ -109,10 +115,12 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
   const m = mark ?? "?";
   const big: React.CSSProperties = { fontSize: size, fontWeight: 900, lineHeight: 0.85 };
   switch (st.id) {
+    case "keynote":
+      return <div style={{ ...big, fontSize: size * Math.min(1, 2.6 / Math.max(1, m.length)), fontWeight: 800, letterSpacing: "-0.04em", backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{m}</div>;
     case "neon":
       return <div style={{ ...big, color: "transparent", WebkitTextStroke: `${size * 0.03}px ${st.accent}`, backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", filter: `drop-shadow(0 0 40px ${st.accent2})` }}>{m}</div>;
     case "paper":
-      return <div style={{ border: `${size * 0.05}px solid ${st.bad}`, color: st.bad, padding: `0 ${size * 0.15}px`, borderRadius: size * 0.1, fontSize: size * 0.42, fontWeight: 800, transform: "rotate(-12deg)", background: "rgba(255,255,255,0.85)", letterSpacing: 4 }}>{m}</div>;
+      return <div style={{ border: `${size * 0.05}px solid ${st.bad}`, color: st.bad, padding: `0 ${size * 0.15}px`, borderRadius: size * 0.1, fontSize: size * 0.42, fontWeight: 800, transform: "rotate(-12deg)", background: st.dark ? "rgba(8,6,14,0.85)" : "rgba(255,255,255,0.85)", letterSpacing: 4, boxShadow: st.dark ? `0 0 40px ${st.bad}` : undefined, textShadow: st.dark ? `0 0 20px ${st.bad}` : undefined }}>{m}</div>;
     case "glitch":
       return <div style={{ ...big, fontSize: size * 0.8, color: st.accent, textShadow: `10px 0 #00f0ff, -10px 0 #ff004c, 0 0 60px ${st.accent}` }}>{m}</div>;
     case "bokeh":
@@ -149,7 +157,7 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
 };
 
 export const ViralCover: React.FC<ViralSpec> = (spec) => {
-  const st = styleOf(spec.style ?? spec.template);
+  const { st } = lookOf(spec);
   const font = fontOf(st.id);
   const { width, height } = useVideoConfig();
   const V = height > width;
@@ -163,7 +171,7 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
         <div style={{ padding: "10px 28px", borderRadius: 999, background: st.accent, color: st.accentInk, fontSize: V ? 40 : 36, fontWeight: st.weight, letterSpacing: 2, textTransform: "uppercase" }}>{c.kicker}</div>
       ) : null}
       <div style={{ fontSize: size, fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined, lineHeight: 1.02, textTransform: "uppercase", color: ink, textAlign: V ? "center" : "left",
-        textShadow: extrude(st.edge, size, 9), whiteSpace: "nowrap" }}>
+        textShadow: st.clean ? undefined : extrude(st.edge, size, 9), letterSpacing: st.clean ? "-0.03em" : undefined, whiteSpace: "nowrap" }}>
         {c.lines.map((l, i) => (
           <div key={i}>{i === acc ? <Hi k={1} size={size}>{l}</Hi> : l}</div>
         ))}

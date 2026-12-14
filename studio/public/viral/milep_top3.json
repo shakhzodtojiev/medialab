@@ -108,5 +108,8 @@
       "say": "Milep Navoiyning o'zida, Yangi Zamon urologiya markazida bajariladi. Qo'ng'iroq qiling."
     }
   ],
-  "fx": false
+  "fx": false,
+  "look": "keynote",
+  "accent": "#30d158",
+  "accent2": "#64d2ff"
 }

@@ -28,7 +28,7 @@ const Pill: React.FC<{ text: string; bg: string; color: string; size?: number; r
   const { st } = useV();
   return (
     <div style={{ display: "inline-block", padding: `${size * 0.28}px ${size * 0.8}px`, borderRadius: size, background: bg, color, fontSize: size, fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined,
-      letterSpacing: 1.5, textTransform: "uppercase", transform: `rotate(${rot}deg) scale(${s})`, opacity: o, whiteSpace: "nowrap", boxShadow: "0 10px 30px -10px rgba(0,0,0,0.5)" }}>
+      letterSpacing: 1.5, textTransform: "uppercase", transform: `rotate(${st.clean ? 0 : rot}deg) scale(${s})`, opacity: o, whiteSpace: "nowrap", boxShadow: st.clean ? undefined : "0 10px 30px -10px rgba(0,0,0,0.5)" }}>
       {text}
     </div>
   );
@@ -44,7 +44,7 @@ const Hook: React.FC<{ b: Beat }> = ({ b }) => {
     <>
       {q ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: v.V ? 240 : 0, textAlign: "center", fontSize: v.V ? 1100 : 900, lineHeight: 1, fontWeight: 900, color: v.st.accent,
-          opacity: 0.1 * span(v.k, 0, 0.15), transform: `rotate(${Math.sin(v.frame / 25) * 6}deg) scale(${1 + v.k * 0.08})` }}>?</div>
+          opacity: (v.st.clean ? 0.05 : 0.1) * span(v.k, 0, 0.15), transform: v.st.clean ? `scale(${1 + v.k * 0.04})` : `rotate(${Math.sin(v.frame / 25) * 6}deg) scale(${1 + v.k * 0.08})` }}>?</div>
       ) : null}
       <Box gap={v.V ? 50 : 40} row={!!b.art}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: b.art && !v.V ? "flex-start" : "center", gap: 30, flex: b.art && !v.V ? 1 : undefined }}>
@@ -78,6 +78,13 @@ const Numeral: React.FC<{ n: number; size: number }> = ({ n, size }) => {
       </div>
     );
   const d = size * 0.6;
+  if (v.st.clean)
+    return (
+      <div style={{ width: d, height: d, borderRadius: "50%", background: `linear-gradient(135deg, ${v.st.accent}, ${v.st.accent2})`, color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center",
+        fontSize: d * 0.5, fontWeight: 700, opacity: clamp(v.frame / 8), transform: `scale(${0.9 + 0.1 * EASE(clamp(v.frame / 12))})` }}>
+        {n}
+      </div>
+    );
   return (
     <div style={{ width: d, height: d, borderRadius: "50%", backgroundColor: v.st.accent, ...shineBg(v.frame, 90, 0.5), color: v.st.accentInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: d * 0.55, fontWeight: 900,
       transform: `scale(${s}) rotateY(${Math.sin(v.frame / 30) * 14}deg)`, boxShadow: `0 ${d * 0.07}px 0 ${v.st.edge}, 0 ${d * 0.16}px ${d * 0.2}px rgba(0,0,0,0.4), 0 0 0 ${10 + 6 * Math.sin(v.frame / 6)}px ${v.st.accent}33` }}>
@@ -117,7 +124,7 @@ const Stat: React.FC<{ b: Beat }> = ({ b }) => {
   return (
     <Box row={!!b.grid} gap={v.V ? 40 : 90}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20, flex: !v.V && b.grid ? 1 : undefined }}>
-        <div style={{ fontSize: numSize, fontWeight: 900, lineHeight: 0.95, color: v.st.accent, fontVariantNumeric: "tabular-nums", transform: `translateX(${glitch}px) scale(${0.9 + 0.1 * pop(v.frame, 0, v.fps)})`,
+        <div style={v.st.clean ? { fontSize: numSize * 1.1, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", backgroundImage: `linear-gradient(180deg, ${v.st.accent2}, ${v.st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" } : { fontSize: numSize, fontWeight: 900, lineHeight: 0.95, color: v.st.accent, fontVariantNumeric: "tabular-nums", transform: `translateX(${glitch}px) scale(${0.9 + 0.1 * pop(v.frame, 0, v.fps)})`,
           textShadow: glitch ? `8px 0 #00f0ff, -8px 0 #ff004c` : `${extrude(v.st.edge, numSize, 10)}, 0 0 60px ${v.st.accent}66` }}>
           {b.prefix ?? ""}{val}<span style={{ fontSize: numSize * 0.55 }}>{b.suffix ?? ""}</span>
         </div>
@@ -146,17 +153,22 @@ const Myth: React.FC<{ b: Beat; fact?: boolean }> = ({ b, fact }) => {
     <Box gap={40}>
       <Pill text={fact ? "ҲАҚИҚАТ" : "АФСОНА?"} bg={color} color="#ffffff" size={v.V ? 46 : 42} s={pop(v.frame, 0, v.fps)} rot={fact ? 0 : -2} />
       <div style={{ position: "relative", background: st.panel, color: st.panelInk, borderRadius: 28, padding: v.V ? "60px 50px" : "60px 80px", maxWidth: v.V ? 940 : 1450,
-        transform: `translateX(${shake}px) rotate(${fact ? 0 : -1}deg)`, boxShadow: `0 30px 70px -30px rgba(0,0,0,0.45), 0 0 0 4px ${color}`,
+        transform: st.clean ? undefined : `translateX(${shake}px) rotate(${fact ? 0 : -1}deg)`, backdropFilter: "blur(8px)",
+        boxShadow: st.clean ? `inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.06), 0 30px 60px -24px rgba(0,0,0,0.9)` : `0 30px 70px -30px rgba(0,0,0,0.6), 0 0 0 4px ${color}, 0 0 50px ${color}66`,
         opacity: span(v.k, 0, 0.1), filter: !fact && stampK >= 1 ? "saturate(0.6)" : undefined }}>
         {fact ? (
           <div style={{ position: "absolute", top: -60, right: -30, transform: `scale(${pop(v.frame, T.factTick, v.fps, 9)})` }}>
             <svg width={130} height={130} viewBox="-50 -50 100 100"><circle r={46} fill={st.good} /><path d="M -22 2 L -6 18 L 24 -16" fill="none" stroke="#fff" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="70" strokeDashoffset={70 * (1 - span(v.k, 0.1, 0.25))} /></svg>
           </div>
         ) : null}
-        <Kinetic text={text} size={size} {...words(b, v.dur, false)} color={st.panelInk} />
-        {!fact ? (
+        <div style={{ position: "relative", opacity: !fact && st.dark ? 1 - 0.55 * stampK : 1 }}>
+          <Kinetic text={text} size={size} {...words(b, v.dur, false)} color={st.panelInk} />
+          {!fact && st.clean ? <div style={{ position: "absolute", left: -10, right: -10, top: "50%", height: 8, borderRadius: 4, background: st.bad, transform: `scaleX(${EASE(stampK)})`, transformOrigin: "0 50%" }} /> : null}
+        </div>
+        {!fact && !st.clean ? (
           <div style={{ position: "absolute", left: "50%", top: "50%", transform: `translate(-50%,-50%) rotate(-14deg) scale(${interpolate(stampK, [0, 1], [2.6, 1])})`, opacity: stampK,
-            border: `10px solid ${st.bad}`, color: st.bad, padding: "8px 34px", borderRadius: 18, fontSize: v.V ? 110 : 120, fontWeight: 800, letterSpacing: 6, background: "rgba(255,255,255,0.75)", mixBlendMode: "multiply" }}>
+            border: `10px solid ${st.bad}`, color: st.bad, padding: "8px 34px", borderRadius: 18, fontSize: v.V ? 110 : 120, fontWeight: 800, letterSpacing: 6,
+            ...(st.dark ? { background: "transparent", boxShadow: `0 0 40px ${st.bad}, inset 0 0 24px ${st.bad}66`, textShadow: `0 0 24px ${st.bad}, 0 0 4px #000` } : { background: "rgba(255,255,255,0.75)", mixBlendMode: "multiply" as const }) }}>
             АФСОНА
           </div>
         ) : null}
@@ -213,7 +225,7 @@ const Versus: React.FC<{ b: Beat }> = ({ b }) => {
   const rows = b.rows ?? [];
   const colW = v.V ? 380 : 620;
   const head = (s: Beat["left"], i: number) => (
-    <div style={{ width: colW, textAlign: "center", fontSize: v.V ? 72 : 80, fontWeight: 900, fontStyle: "italic", color: "#fff", textShadow: extrude(v.st.edge, v.V ? 72 : 80),
+    <div style={{ width: colW, textAlign: "center", fontSize: v.V ? 72 : 80, fontWeight: 900, fontStyle: v.st.clean ? "normal" : "italic", color: "#fff", textShadow: v.st.clean ? undefined : extrude(v.st.edge, v.V ? 72 : 80),
       transform: `translateX(${(1 - EASE(span(v.k, 0, 0.12))) * (i ? 500 : -500)}px)` }}>
       {s?.label}
     </div>
@@ -224,16 +236,18 @@ const Versus: React.FC<{ b: Beat }> = ({ b }) => {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: v.V ? 20 : 60 }}>
         {head(b.left, 0)}
         <div style={{ width: v.V ? 130 : 160, height: v.V ? 130 : 160, flex: "none", borderRadius: "50%", background: v.st.accent, color: v.st.accentInk, display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: v.V ? 64 : 80, fontWeight: 900, fontStyle: "italic", transform: `scale(${pop(v.frame, T.vsBadge, v.fps, 8) * (1 + 0.05 * Math.sin(v.frame / 4))}) rotate(-8deg)`, boxShadow: `0 10px 0 ${v.st.edge}, 0 0 50px ${v.st.accent}` }}>VS</div>
+          fontSize: v.V ? 64 : 80, fontWeight: 900, fontStyle: "italic", transform: `scale(${pop(v.frame, T.vsBadge, v.fps, 8) * (1 + 0.05 * Math.sin(v.frame / 4))}) rotate(-8deg)`, boxShadow: `0 10px 0 ${v.st.edge}, 0 0 50px ${v.st.accent}`,
+          ...(v.st.clean ? { width: v.V ? 96 : 120, height: v.V ? 96 : 120, background: "rgba(255,255,255,0.1)", color: "#f5f5f7", fontSize: v.V ? 40 : 48, fontWeight: 600, fontStyle: "normal", transform: "none", boxShadow: "none", opacity: span(v.k, 0.05, 0.12) } : {}) }}>VS</div>
         {head(b.right, 1)}
       </div>
       {rows.map((r, i) => {
         const at = T.rowAt(i, rows.length);
         const k = span(v.k, at, at + 0.08);
         const cell = (t: string, win: boolean, side: number) => (
-          <div style={{ width: colW, padding: "16px 10px", borderRadius: 18, textAlign: "center", fontSize: v.V ? 48 : 52, fontWeight: 900, fontStyle: "italic",
-            background: win ? v.st.accent : "rgba(0,0,0,0.35)", color: win ? v.st.accentInk : "#ffffff", transform: `translateX(${(1 - k) * (side ? 120 : -120)}px)`, opacity: k,
-            boxShadow: win ? `0 0 34px ${v.st.accent}aa` : undefined }}>
+          <div style={{ width: colW, padding: "16px 10px", borderRadius: v.st.clean ? 22 : 18, textAlign: "center", fontSize: v.V ? 48 : 52, fontWeight: v.st.clean ? 700 : 900, fontStyle: v.st.clean ? "normal" : "italic",
+            background: win ? (v.st.clean ? `linear-gradient(135deg, ${v.st.accent}, ${v.st.accent2})` : v.st.accent) : v.st.clean ? "#1c1c1e" : "rgba(0,0,0,0.35)", color: win ? v.st.accentInk : "#ffffff",
+            transform: `translateX(${(1 - k) * (side ? (v.st.clean ? 40 : 120) : v.st.clean ? -40 : -120)}px)`, opacity: k,
+            boxShadow: v.st.clean ? "0 0 0 1px rgba(255,255,255,0.06)" : win ? `0 0 34px ${v.st.accent}aa` : undefined }}>
             {win ? "✓ " : ""}{t}
           </div>
         );
@@ -256,8 +270,9 @@ const Chat: React.FC<{ b: Beat }> = ({ b }) => {
   const fs = v.V ? 44 : 42;
   return (
     <Box gap={0}>
-      <div style={{ width: W, background: "rgba(255,255,255,0.55)", borderRadius: 40, overflow: "hidden", boxShadow: "0 30px 80px -30px rgba(20,33,43,0.45)", opacity: span(v.k, 0, 0.08) }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "22px 30px", background: v.st.accent, color: "#fff" }}>
+      <div style={{ width: W, background: v.st.clean ? "#111113" : v.st.dark ? "rgba(10,16,30,0.78)" : "rgba(255,255,255,0.55)", borderRadius: v.st.clean ? 48 : 40, overflow: "hidden", opacity: span(v.k, 0, 0.08),
+        border: v.st.clean ? "1px solid rgba(255,255,255,0.08)" : v.st.dark ? `2px solid ${v.st.accent}66` : undefined, boxShadow: v.st.clean ? "0 30px 60px -24px rgba(0,0,0,0.9)" : v.st.dark ? `0 30px 80px -30px rgba(0,0,0,0.8), 0 0 60px ${v.st.accent}33` : "0 30px 80px -30px rgba(20,33,43,0.45)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "22px 30px", background: v.st.clean ? "rgba(255,255,255,0.05)" : v.st.accent, color: "#fff", borderBottom: v.st.clean ? "1px solid rgba(255,255,255,0.06)" : undefined }}>
           <div style={{ width: 72, height: 72, borderRadius: 36, background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name="doctor" size={56} color={v.st.accent} /></div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 38, fontWeight: 800 }}>{b.name ?? "Уролог"}</div>
@@ -273,8 +288,8 @@ const Chat: React.FC<{ b: Beat }> = ({ b }) => {
             const chars = Math.round(plain(m.text).length * span(v.k, at, at + 0.1, (x) => x));
             return (
               <div key={i} style={{ alignSelf: q ? "flex-start" : "flex-end", maxWidth: "82%", transform: `scale(${pop(v.frame, Math.round(at * v.dur) - (typing ? 10 : 0), v.fps, 13)})`, transformOrigin: q ? "0 100%" : "100% 100%" }}>
-                <div style={{ padding: "20px 28px", borderRadius: 30, borderBottomLeftRadius: q ? 8 : 30, borderBottomRightRadius: q ? 30 : 8, background: q ? "#ffffff" : v.st.accent, color: q ? v.st.ink : "#ffffff",
-                  fontSize: fs, fontWeight: 600, lineHeight: 1.25, boxShadow: "0 6px 16px rgba(0,0,0,0.08)" }}>
+                <div style={{ padding: "20px 28px", borderRadius: 30, borderBottomLeftRadius: q ? 8 : 30, borderBottomRightRadius: q ? 30 : 8, background: q ? (v.st.clean ? "#2c2c2e" : v.st.dark ? "#18243a" : "#ffffff") : v.st.clean ? v.st.accent : `linear-gradient(135deg, ${v.st.accent}, #1f6fe0)`, color: q ? v.st.ink : "#ffffff",
+                  fontSize: fs, fontWeight: v.st.clean ? 500 : 600, lineHeight: 1.25, boxShadow: v.st.clean ? undefined : q ? "0 6px 16px rgba(0,0,0,0.25)" : `0 0 30px ${v.st.accent}66` }}>
                   {typing ? (
                     <span style={{ letterSpacing: 8 }}>{[0, 1, 2].map((d) => <span key={d} style={{ opacity: 0.35 + 0.65 * Math.abs(Math.sin(v.frame / 5 + d)) }}>●</span>)}</span>
                   ) : (
@@ -317,13 +332,14 @@ const Time: React.FC<{ b: Beat }> = ({ b }) => {
   return (
     <Box row={!!b.art} gap={v.V ? 40 : 70}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: v.V || !b.art ? "center" : "flex-start", gap: 26, flex: b.art && !v.V ? 1 : undefined }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "16px 34px", borderRadius: 30, background: night ? "rgba(10,12,40,0.75)" : "rgba(255,255,255,0.85)", boxShadow: "0 20px 50px -20px rgba(0,0,0,0.4)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "16px 34px", background: v.st.clean ? "#1c1c1e" : night || v.st.dark ? "rgba(10,10,32,0.78)" : "rgba(255,255,255,0.85)", border: v.st.clean ? "1px solid rgba(255,255,255,0.08)" : v.st.dark ? `2px solid ${v.st.accent}88` : undefined,
+          borderRadius: v.st.clean ? 40 : 30, boxShadow: v.st.clean ? "0 30px 60px -24px rgba(0,0,0,0.9)" : v.st.dark ? `0 0 40px ${v.st.accent}55, 0 20px 50px -20px rgba(0,0,0,0.6)` : "0 20px 50px -20px rgba(0,0,0,0.4)" }}>
           <svg width={86} height={86} viewBox="-50 -50 100 100">
             <circle r={44} fill="none" stroke={night ? v.st.accent2 : v.st.accent} strokeWidth={8} />
-            <path d={`M 0 0 L 0 -28`} stroke={night ? "#fff" : v.st.ink} strokeWidth={8} strokeLinecap="round" transform={`rotate(${v.frame * 6})`} />
-            <path d={`M 0 0 L 20 0`} stroke={night ? "#fff" : v.st.ink} strokeWidth={8} strokeLinecap="round" transform={`rotate(${v.frame * 0.5})`} />
+            <path d={`M 0 0 L 0 -28`} stroke={night || v.st.dark ? "#fff" : v.st.ink} strokeWidth={8} strokeLinecap="round" transform={`rotate(${v.frame * 6})`} />
+            <path d={`M 0 0 L 20 0`} stroke={night || v.st.dark ? "#fff" : v.st.ink} strokeWidth={8} strokeLinecap="round" transform={`rotate(${v.frame * 0.5})`} />
           </svg>
-          <div style={{ display: "flex", fontSize: v.V ? 150 : 140, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: night ? "#ffffff" : v.st.ink, lineHeight: 1 }}>
+          <div style={{ display: "flex", fontSize: v.V ? 150 : 140, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: night || v.st.dark ? "#ffffff" : v.st.ink, lineHeight: 1, textShadow: v.st.dark && !v.st.clean ? `0 0 30px ${v.st.accent}` : undefined }}>
             {t.split("").map((c, i) => {
               const kk = clamp((v.frame - i * 3) / 8);
               return <span key={i} style={{ display: "inline-block", transform: `translateY(${(1 - EASE(kk)) * -60}px)`, opacity: kk }}>{c}</span>;
@@ -346,8 +362,9 @@ const Quiz: React.FC<{ b: Beat }> = ({ b }) => {
   const size = fit(text, v.V ? 780 : 1200, v.V ? 72 : 70, 3, st, false);
   const of = b.of ?? 5, n = b.n ?? 1;
   const btn = (label: string, c: string, ph: number) => (
-    <div style={{ flex: 1, padding: v.V ? "28px 0" : "26px 0", borderRadius: 26, background: c, color: "#ffffff", textAlign: "center", fontSize: v.V ? 64 : 60, fontWeight: 900,
-      transform: `scale(${(0.9 + 0.1 * pop(v.frame, 12 + ph * 4, v.fps)) * (1 + 0.04 * Math.max(0, Math.sin(v.frame / 7 + ph * Math.PI)))})`, boxShadow: `0 10px 0 rgba(0,0,0,0.2), 0 0 40px ${c}66` }}>
+    <div style={{ flex: 1, padding: v.V ? "28px 0" : "26px 0", borderRadius: 26, background: c, color: "#ffffff", textAlign: "center", fontSize: v.V ? 64 : 60,
+      transform: st.clean ? undefined : `scale(${(0.9 + 0.1 * pop(v.frame, 12 + ph * 4, v.fps)) * (1 + 0.04 * Math.max(0, Math.sin(v.frame / 7 + ph * Math.PI)))})`, boxShadow: st.clean ? undefined : `0 10px 0 rgba(0,0,0,0.2), 0 0 40px ${c}66`,
+      fontWeight: st.clean ? 700 : 900 }}>
       {label}
     </div>
   );
@@ -359,13 +376,14 @@ const Quiz: React.FC<{ b: Beat }> = ({ b }) => {
         ))}
       </div>
       <div style={{ position: "relative", width: v.V ? 920 : 1360, background: st.panel, color: st.panelInk, borderRadius: 44, padding: v.V ? "70px 60px 50px" : "60px 80px 50px", display: "flex", flexDirection: "column", gap: 44,
-        boxShadow: "0 40px 80px -30px rgba(0,0,0,0.5)", transform: `scale(${pop(v.frame, 0, v.fps, 11)}) rotate(${(1 - clamp(v.frame / 10)) * -4}deg)` }}>
+        boxShadow: st.clean ? "inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.06), 0 30px 60px -24px rgba(0,0,0,0.9)" : st.dark ? `0 40px 80px -30px rgba(0,0,0,0.7), 0 0 0 3px ${st.accent2}88, 0 0 60px ${st.accent2}44` : "0 40px 80px -30px rgba(0,0,0,0.5)",
+        transform: st.clean ? `translateY(${(1 - EASE(clamp(v.frame / 12))) * 40}px)` : `scale(${pop(v.frame, 0, v.fps, 11)}) rotate(${(1 - clamp(v.frame / 10)) * -4}deg)`, opacity: st.clean ? clamp(v.frame / 10) : undefined }}>
         <div style={{ position: "absolute", top: -36, left: "50%", transform: "translateX(-50%)" }}>
           <Pill text={`Савол ${n}/${of}`} bg={st.accent} color={st.accentInk} size={v.V ? 38 : 34} />
         </div>
         <Kinetic text={text} size={size} {...words(b, v.dur, false)} color={st.panelInk} upper={false} />
         <div style={{ display: "flex", gap: 30 }}>{btn("ҲА", st.good, 0)}{btn("ЙЎҚ", st.bad, 1)}</div>
-        <div style={{ height: 14, borderRadius: 7, background: "rgba(0,0,0,0.08)", overflow: "hidden" }}>
+        <div style={{ height: 14, borderRadius: 7, background: st.dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)", overflow: "hidden" }}>
           <div style={{ height: "100%", width: `${(1 - span(v.k, T.quizTimer[0], T.quizTimer[1], (x) => x)) * 100}%`, background: `linear-gradient(90deg, ${st.accent2}, ${st.bg2})` }} />
         </div>
       </div>
@@ -419,12 +437,14 @@ const Cta: React.FC<{ b: Beat }> = ({ b }) => {
     <Box gap={v.V ? 44 : 34}>
       {b.text ? <Kinetic text={b.text} size={v.V ? 88 : 84} {...words(b, v.dur, false)} /> : null}
       <div style={{ fontSize: v.V ? 46 : 44, fontWeight: 800, letterSpacing: 2, textAlign: "center", color: v.ink, maxWidth: v.V ? 900 : 1400, opacity: span(v.k, 0.08, 0.2), textTransform: "uppercase" }}>{name}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 28, padding: v.V ? "26px 44px" : "26px 56px", borderRadius: 999, backgroundColor: st.accent, ...shineBg(v.frame, 75, 0.55), color: st.accentInk,
+      <div style={st.clean ? { display: "flex", alignItems: "center", gap: 28, padding: v.V ? "26px 48px" : "26px 60px", borderRadius: 999, background: `linear-gradient(135deg, ${st.accent}, ${st.accent2})`, color: "#ffffff",
+        opacity: clamp((v.frame - v.dur * T.ctaPhone) / 10), transform: `translateY(${(1 - EASE(clamp((v.frame - v.dur * T.ctaPhone) / 14))) * 30}px)`, boxShadow: "0 30px 60px -24px rgba(0,0,0,0.9)" }
+        : { display: "flex", alignItems: "center", gap: 28, padding: v.V ? "26px 44px" : "26px 56px", borderRadius: 999, backgroundColor: st.accent, ...shineBg(v.frame, 75, 0.55), color: st.accentInk,
         transform: `scale(${pop(v.frame, Math.round(v.dur * T.ctaPhone), v.fps, 10)})`, boxShadow: `0 12px 0 ${st.edge}, 0 0 0 ${12 + 8 * Math.sin(v.frame / 5)}px ${st.accent}40, 0 30px 50px -10px rgba(0,0,0,0.5)` }}>
-        <svg width={v.V ? 84 : 80} height={v.V ? 84 : 80} viewBox="-50 -50 100 100" style={{ transform: `rotate(${ring}deg)` }}>
-          <path fill={st.accentInk} d="M -30 -38 c 8 -6 16 -4 20 4 l 8 16 c 3 6 1 12 -4 16 l -8 6 c 6 14 16 24 30 30 l 6 -8 c 4 -5 10 -7 16 -4 l 16 8 c 8 4 10 12 4 20 l -8 10 c -6 7 -16 10 -26 6 c -36 -14 -58 -36 -72 -72 c -4 -10 -1 -20 6 -26 Z" transform="scale(0.85)" />
+        <svg width={v.V ? 84 : 80} height={v.V ? 84 : 80} viewBox="-50 -50 100 100" style={{ transform: `rotate(${st.clean ? 0 : ring}deg)` }}>
+          <path fill={st.clean ? "#ffffff" : st.accentInk} d="M -30 -38 c 8 -6 16 -4 20 4 l 8 16 c 3 6 1 12 -4 16 l -8 6 c 6 14 16 24 30 30 l 6 -8 c 4 -5 10 -7 16 -4 l 16 8 c 8 4 10 12 4 20 l -8 10 c -6 7 -16 10 -26 6 c -36 -14 -58 -36 -72 -72 c -4 -10 -1 -20 6 -26 Z" transform="scale(0.85)" />
         </svg>
-        <span style={{ fontSize: v.V ? 76 : 84, fontWeight: 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{b.phone ?? CLINIC.phone}</span>
+        <span style={{ fontSize: v.V ? 76 : 84, fontWeight: st.clean ? 700 : 900, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", letterSpacing: st.clean ? "-0.02em" : undefined }}>{b.phone ?? CLINIC.phone}</span>
       </div>
       <div style={{ fontSize: v.V ? 34 : 32, fontWeight: 500, textAlign: "center", color: v.ink, opacity: 0.85 * span(v.k, 0.3, 0.45), maxWidth: 900 }}>
         {b.address ?? CLINIC.address.join(" ")}

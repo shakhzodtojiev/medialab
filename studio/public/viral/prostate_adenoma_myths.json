@@ -79,5 +79,8 @@
       "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling."
     }
   ],
-  "fx": false
+  "fx": false,
+  "look": "keynote",
+  "accent": "#bf5af2",
+  "accent2": "#ff6fd8"
 }

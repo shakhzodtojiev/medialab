@@ -87,6 +87,11 @@ export type ViralSpec = {
   /** visual effects: shake, rings, bursts, confetti, flashes (default on); `false` also calms the cuts (no shake,
    *  glitch jitter or white flash). The clinic's videos use `false`: the owner finds jolting effects unpleasant. */
   fx?: boolean;
+  /** "keynote": the clean Apple look (black stage, Inter, frosted widget cards, fades) over the chosen template;
+   *  the template keeps its story format. `accent` / `accent2` = the key colour and its gradient partner. */
+  look?: "keynote";
+  accent?: string;
+  accent2?: string;
   /** JSON in studio/public with the spec (used by the CLI) */
   propsFile?: string;
 };
