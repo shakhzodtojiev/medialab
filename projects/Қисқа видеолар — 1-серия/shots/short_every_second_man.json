@@ -1,0 +1,149 @@
+{
+ "name": "short_every_second_man",
+ "title": "Ҳар иккинчи эркакда простата аденомаси",
+ "fps": 25,
+ "chapters": [
+  {
+   "id": "s",
+   "label": ""
+  }
+ ],
+ "timeline": [],
+ "shots": [
+  {
+   "id": "h",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "Har ikkinchi erkakda prostata adenomasi bor!",
+   "kind": "halfMen",
+   "title": "ҲАР ИККИНЧИ ЭРКАКДА",
+   "p": {
+    "n": 10
+   },
+   "src": "Berry, Coffey, Walsh, Ewing, J Urol 1984;132:474 — PMID 6206240"
+  },
+  {
+   "id": "p",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "Kechasi uyqudan turib, yana hojatga borasizmi?",
+   "kind": "patient",
+   "title": "ЯНА ҲОЖАТГА ТУРДИНГИЗМИ?",
+   "p": {
+    "time": "03:00"
+   }
+  },
+  {
+   "id": "d",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "Siydik oqimi sustlashib, oxirida tomchilab qoladimi?",
+   "kind": "dribble",
+   "title": "ОҚИМ СУСТ, ОХИРИДА ТОМЧИЛАЙДИ"
+  },
+  {
+   "id": "q",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "Sababi — kattalashgan prostata bezi siydik yo'lini siqib qo'yadi.",
+   "kind": "squeeze",
+   "title": "БЕЗ СИЙДИК ЙЎЛИНИ СИҚАДИ"
+  },
+  {
+   "id": "g",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "U o'z-o'zidan yo'qolmaydi: o'n yilda qariyb o'n yetti foizga kattalashadi.",
+   "kind": "growth",
+   "title": "ДАВОЛАНМАСА — БЕЗ ЎСАДИ",
+   "p": {
+    "years": 10,
+    "rate": 1.6
+   },
+   "src": "Rhodes et al., J Urol 1999 — PMID 10081864"
+  },
+  {
+   "id": "l",
+   "chapter": "s",
+   "era": "modern",
+   "narration": "Bugun u tanani kesmasdan, lazer bilan olib tashlanadi.",
+   "kind": "endoscope",
+   "title": "КЕСМАСДАН, ЛАЗЕР БИЛАН",
+   "p": {
+    "stage": "laser",
+    "chips": [
+     "ТАБИИЙ ЙЎЛ ОРҚАЛИ"
+    ]
+   }
+  },
+  {
+   "id": "t",
+   "chapter": "s",
+   "era": "modern",
+   "narration": "Buning uchun Toshkentga borish shart emas: Xolep ham, Milep ham Navoiyning o'zida.",
+   "kind": "travel",
+   "title": "НАВОИЙНИНГ ЎЗИДА",
+   "p": {
+    "mode": "home",
+    "to": [
+     {
+      "label": "ТОШКЕНТ",
+      "km": "≈ 445 КМ",
+      "x": 1090,
+      "y": 230
+     },
+     {
+      "label": "ФАРҒОНА",
+      "km": "≈ 625 КМ",
+      "x": 1400,
+      "y": 400
+     }
+    ]
+   }
+  },
+  {
+   "id": "call",
+   "chapter": "s",
+   "narration": "Maslahat uchun qo'ng'iroq qiling: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch.",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "НАВОИЙ · КОНСУЛЬТАЦИЯГА ЁЗИЛИНГ"
+   },
+   "era": "modern"
+  }
+ ],
+ "reel": {
+  "shots": [
+   "h",
+   "p",
+   "d",
+   "q",
+   "g",
+   "l",
+   "t",
+   "call"
+  ],
+  "endPill": "ХОЛЕП ВА МИЛЕП — НАВОИЙНИНГ ЎЗИДА",
+  "override": {
+   "h": {
+    "zoom": 0.66
+   },
+   "p": {
+    "dy": -100
+   },
+   "d": {
+    "zoom": 0.72
+   },
+   "q": {
+    "zoom": 0.74
+   },
+   "g": {
+    "zoom": 0.7
+   },
+   "t": {
+    "zoom": 0.68,
+    "dx": 55
+   }
+  }
+ }
+}

@@ -500,18 +500,27 @@ def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_cha
     return [{"start": c[0]["s"], "end": c[-1]["e"], "words": c} for c in chunks]
 
 
-def reel(job: Job, final: bool, stills: bool = False) -> Path:
+def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> Path:
     """Instagram reel (1080 x 1920) from the film's own voiced lines: `reel.shots` in shots.json picks the sentences,
     the takes are reused (no new voice credits), the channel score runs under them, Cyrillic captions follow the
     voice, and a vertical clinic card closes it (the clinicCall line). Draft -> data/jobs/remotion/<name>/reel.mp4;
-    --final -> 4K (2160 x 3840) data/output/<title>/Инстаграм/<title>.mp4 (QA-gated)."""
-    import numpy as np
-    import soundfile as sf
+    --final -> 4K (2160 x 3840) data/output/<title>/Инстаграм/<title>.mp4 (QA-gated).
 
+    `silent` (also the default while the job has no takes yet): the speech length of every line is estimated from
+    its syllables at the films' tempo, there is no audio, and the draft is for reviewing the picture before any
+    voice credits are spent. A golden Short is a job whose `reel` lists all of its shots."""
     spec = job.data.get("reel")
     if not spec:
         raise SystemExit("[reel] add a `reel` block to shots.json: {\"shots\": [ids], \"hook\": \"…\"}")
-    takes = json.loads(job.takes.read_text())
+    silent = silent or not job.takes.exists()
+    if silent and final:
+        raise SystemExit("[reel] --final needs the voice: run `voice` and `mix` first")
+    if silent:
+        from src.voice.uzbek_asr import count_syllables
+
+        takes = {str(s["id"]): count_syllables(s["narration"]) / SYL_RATE for s in job.shots}
+    else:
+        takes = json.loads(job.takes.read_text())
     by_id = {str(s["id"]): s for s in job.shots}
     t, shots, segs = 0.0, [], []
     for sid in map(str, spec["shots"]):
@@ -526,6 +535,25 @@ def reel(job: Job, final: bool, stills: bool = False) -> Path:
         shots.append(shot)
         segs.append((t + LEAD, job.audio / f"{sid}.wav"))
         t += dur
+    if silent:
+        rel = None
+    else:
+        rel = _reel_audio(job, segs, t)
+    props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
+             "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", "brand/logo_cyrillic.png"),
+             "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
+    job.public.mkdir(parents=True, exist_ok=True)
+    rprops = job.public / "reel_props.json"
+    rprops.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[reel] {len(shots)} lines, {t:.1f} s{' (silent, estimated timing)' if silent else ''} -> {rprops.relative_to(ROOT)}")
+    return _reel_render(job, props, final, stills, silent)
+
+
+def _reel_audio(job: Job, segs: list, t: float) -> str:
+    """The approved takes on the reel's own timeline over the channel score -> studio/public/jobs/<name>/reel_audio.m4a."""
+    import numpy as np
+    import soundfile as sf
+
     # vocals: the approved takes on the reel's own timeline
     sr = sf.info(str(segs[0][1])).samplerate
     vox = np.zeros(int((t + 0.5) * sr), dtype=np.float32)
@@ -545,12 +573,11 @@ def reel(job: Job, final: bool, stills: bool = False) -> Path:
     AudioMixer.mix(score, vwav, mwav, bg_volume=0.24, vocal_volume=1.55, target_duration=t)
     rel = f"jobs/{job.public_name}/reel_audio.m4a"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mwav), "-c:a", "aac", "-b:a", "256k", "-ar", "48000", str(STUDIO / "public" / rel)], check=True)
-    props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
-             "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", "brand/logo_cyrillic.png"),
-             "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
-    rprops = job.public / "reel_props.json"
-    rprops.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[reel] {len(shots)} lines, {t:.1f} s -> {rprops.relative_to(ROOT)}")
+    return rel
+
+
+def _reel_render(job: Job, props: dict, final: bool, stills: bool, silent: bool) -> Path:
+    shots = props["shots"]
     if stills:  # one frame per line at 60 % of it, tiled, before any render
         d = job.work / "reel_stills"
         shutil.rmtree(d, ignore_errors=True)
@@ -565,7 +592,8 @@ def reel(job: Job, final: bool, stills: bool = False) -> Path:
                         f"scale=360:640,tile=5x{-(-len(shots) // 5)}:padding=6:color=gray", "-frames:v", "1", str(sheet)], check=True)
         print(f"[reel] stills -> {sheet.relative_to(ROOT)}")
         return sheet
-    out = job.work / ("reel.pending.mp4" if final else "reel.mp4")
+    job.work.mkdir(parents=True, exist_ok=True)
+    out = job.work / ("reel.pending.mp4" if final else ("reel.silent.mp4" if silent else "reel.mp4"))
     subprocess.run(["npx", "remotion", "render", "src/index.ts", "DocReel", str(out),
                     f"--props={json.dumps({'propsFile': f'jobs/{job.public_name}/reel_props.json'})}", *RENDER_FLAGS, "--crf=18",
                     f"--scale={2 if final else 1}"],  # final = 4K vertical (2160 x 3840)
@@ -619,6 +647,7 @@ def main() -> None:
     ap.add_argument("--only", default=None, help="stills: comma-separated shot ids")
     ap.add_argument("--final", action="store_true", help="render: 4K master to data/output after QA")
     ap.add_argument("--stills", action="store_true", help="reel: props + audio + one still per line, no render")
+    ap.add_argument("--silent", action="store_true", help="reel: estimated timing, no audio (review before voicing)")
     ap.add_argument("--title", default=None, help="render --final: publish title (file name)")
     a = ap.parse_args()
     job = Job(a.job)
@@ -635,7 +664,7 @@ def main() -> None:
     elif a.cmd == "description":
         description(job)
     elif a.cmd == "reel":
-        reel(job, a.final, a.stills)
+        reel(job, a.final, a.stills, a.silent)
     elif a.cmd == "cover":
         cover(job, a.title)
     else:

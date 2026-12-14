@@ -1,0 +1,143 @@
+{
+ "name": "short_kidney_stone_quiz",
+ "title": "Буйрак тоши ҳақида 4 савол",
+ "fps": 25,
+ "chapters": [
+  {
+   "id": "s",
+   "label": ""
+  }
+ ],
+ "timeline": [],
+ "shots": [
+  {
+   "id": "h",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "Buyrak toshingiz o'zi tushadimi? To'rtta savolga javob.",
+   "kind": "question",
+   "p": {
+    "text": "БУЙРАК ТОШИ ЎЗИ ТУШАДИМИ?"
+   }
+  },
+  {
+   "id": "a",
+   "chapter": "s",
+   "era": "modern",
+   "narration": "To'rt millimetrli toshlarning sakson bir foizi o'zi tushadi.",
+   "kind": "peopleGrid",
+   "title": "4 ММ ТОШ: 100 ДАН 81 ТАСИ",
+   "p": {
+    "total": 100,
+    "mark": 81
+   },
+   "src": "Jendeberg, Geijer, Alshamari et al., Eur Radiol 2017;27:4775 — PMID 28593428"
+  },
+  {
+   "id": "b",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "Olti millimetrli toshlarning esa faqat o'ttiz uch foizi tushadi.",
+   "kind": "peopleGrid",
+   "title": "6 ММ ТОШ: ФАҚАТ 33 ТАСИ",
+   "p": {
+    "total": 100,
+    "mark": 33,
+    "color": "red"
+   },
+   "src": "Jendeberg, Geijer, Alshamari et al., Eur Radiol 2017;27:4775 — PMID 28593428"
+  },
+  {
+   "id": "c",
+   "chapter": "s",
+   "era": "archive",
+   "narration": "Havo o'ttiz daraja bo'lgan kunlarda tosh bilan murojaat qirq foizgacha ko'payadi.",
+   "kind": "gauge",
+   "title": "ИССИҚДА: +40% ГАЧА",
+   "p": {
+    "max": 40,
+    "value": 30,
+    "threshold": 25,
+    "unit": "°C"
+   },
+   "src": "Tasian et al., Environ Health Perspect 2014;122:1081 — PMID 25009122"
+  },
+  {
+   "id": "d",
+   "chapter": "s",
+   "era": "modern",
+   "narration": "Ko'p suv ichganlarda tosh besh yilda yigirma yetti foiz o'rniga o'n ikki foizda qaytalangan.",
+   "kind": "bars",
+   "title": "КЎП СУВ — ТОШ КАМ",
+   "p": {
+    "bars": [
+     {
+      "label": "ОДДИЙ",
+      "v": 27,
+      "hi": true
+     },
+     {
+      "label": "КЎП СУВ ИЧГАНЛАР",
+      "v": 12
+     }
+    ],
+    "max": 30,
+    "unit": "%",
+    "note": "5 йилда тош қайталаниши",
+    "hiColor": "red"
+   },
+   "src": "Borghi, Meschi, Amato et al., J Urol 1996;155:839 — PMID 8583588"
+  },
+  {
+   "id": "u",
+   "chapter": "s",
+   "era": "modern",
+   "narration": "Tosh bo'lsa, kechiktirmang: urolog tekshiruvdan so'ng to'g'ri davoni tanlaydi.",
+   "kind": "doctor",
+   "title": "ТОШНИ УРОЛОГ ТЕКШИРАДИ"
+  },
+  {
+   "id": "call",
+   "chapter": "s",
+   "narration": "Maslahat uchun qo'ng'iroq qiling: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch.",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "НАВОИЙ · КОНСУЛЬТАЦИЯГА ЁЗИЛИНГ"
+   },
+   "era": "modern"
+  }
+ ],
+ "reel": {
+  "shots": [
+   "h",
+   "a",
+   "b",
+   "c",
+   "d",
+   "u",
+   "call"
+  ],
+  "endPill": "БУЙРАК ТОШИ — УРОЛОГГА УЧРАНГ",
+  "override": {
+   "h": {
+    "zoom": 0.62,
+    "dy": -40
+   },
+   "a": {
+    "zoom": 0.6
+   },
+   "b": {
+    "zoom": 0.6
+   },
+   "c": {
+    "zoom": 0.8
+   },
+   "d": {
+    "zoom": 0.74
+   },
+   "u": {
+    "zoom": 0.62
+   }
+  }
+ }
+}

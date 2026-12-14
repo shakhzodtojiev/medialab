@@ -64,3 +64,32 @@ def test_caption_chunks_cover_the_take_in_order():
     assert chunks[0]["start"] == 1.0 and abs(chunks[-1]["end"] - 4.0) < 1e-6
     starts = [w["s"] for c in chunks for w in c["words"]]
     assert starts == sorted(starts)
+
+
+def test_silent_reel_estimates_timing_without_audio(tmp_path, monkeypatch):
+    """A golden Short is reviewed silent: no takes -> estimated speech, no audio, --final refused."""
+    import json
+
+    import pytest
+
+    import src.films.docfilm as df
+
+    monkeypatch.setattr(df, "ROOT", tmp_path)
+    monkeypatch.setattr(df, "STUDIO", tmp_path / "studio")
+    monkeypatch.setattr(df, "WORK", tmp_path / "work")
+    jd = tmp_path / "data" / "jobs" / "short_x"
+    jd.mkdir(parents=True)
+    shots = [{"id": "h", "kind": "question", "narration": "Kechasi yana hojatga borasizmi?", "p": {"text": "?"}},
+             {"id": "call", "kind": "clinicCall", "narration": "Qo'ng'iroq qiling."}]
+    (jd / "shots.json").write_text(json.dumps({"name": "short_x", "fps": 25, "shots": shots,
+                                               "reel": {"shots": ["h", "call"], "endPill": "X"}}), encoding="utf-8")
+    seen = {}
+    monkeypatch.setattr(df, "_reel_render", lambda job, props, final, stills, silent: seen.update(props=props, silent=silent))
+    df.reel(df.Job("short_x"), final=False)
+    props = seen["props"]
+    assert seen["silent"] and props["audio"] is None
+    assert [s["id"] for s in props["shots"]] == ["h", "call"]
+    assert props["shots"][0]["captions"] and props["shots"][1]["captions"] == []
+    assert props["shots"][1]["start"] == props["shots"][0]["end"] and props["durationSec"] == props["shots"][1]["end"]
+    with pytest.raises(SystemExit):
+        df.reel(df.Job("short_x"), final=True)
