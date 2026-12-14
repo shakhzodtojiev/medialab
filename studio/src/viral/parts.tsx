@@ -493,7 +493,7 @@ export const BrandPill: React.FC<{ text: string }> = ({ text }) => {
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: V ? 218 : 44, display: "flex", justifyContent: "center", zIndex: 5 }}>
       <div style={st.clean ? { padding: "10px 26px", borderRadius: 999, background: "rgba(255,255,255,0.08)", color: "rgba(235,235,245,0.78)", fontFamily: font, fontWeight: 600, fontSize: V ? 28 : 24, letterSpacing: 1.5 }
-        : { padding: "10px 26px", borderRadius: 999, background: "rgba(0,0,0,0.45)", border: `3px solid ${st.accent}`, color: "#ffffff", fontFamily: font, fontWeight: 800, fontSize: V ? 30 : 26, letterSpacing: 2, backdropFilter: "blur(6px)" }}>
+        : { padding: "10px 26px", borderRadius: 999, background: "rgba(0,0,0,0.45)", border: `3px solid ${st.accent}`, color: "#ffffff", fontFamily: font, fontWeight: 800, fontSize: V ? 30 : 26, letterSpacing: 2 }}>
         {text}
       </div>
     </div>

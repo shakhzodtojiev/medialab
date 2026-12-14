@@ -156,9 +156,9 @@ const Myth: React.FC<{ b: Beat; fact?: boolean }> = ({ b, fact }) => {
     <Box gap={40}>
       <Pill text={fact ? "ҲАҚИҚАТ" : "АФСОНА?"} bg={color} color="#ffffff" size={v.V ? 46 : 42} s={pop(v.frame, 0, v.fps)} rot={fact ? 0 : -2} />
       <div style={{ position: "relative", background: st.panel, color: st.panelInk, borderRadius: 28, padding: v.V ? "60px 50px" : "60px 80px", maxWidth: v.V ? 940 : 1450,
-        transform: st.clean ? undefined : `translateX(${shake}px) rotate(${fact ? 0 : -1}deg)`, backdropFilter: "blur(8px)",
+        transform: st.clean ? undefined : `translateX(${shake}px) rotate(${fact ? 0 : -1}deg)`,
         boxShadow: st.clean ? `inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.06), 0 30px 60px -24px rgba(0,0,0,0.9)` : `0 30px 70px -30px rgba(0,0,0,0.6), 0 0 0 4px ${color}, 0 0 50px ${color}66`,
-        opacity: span(v.k, 0, 0.1), filter: !fact && stampK >= 1 ? "saturate(0.6)" : undefined }}>
+        opacity: span(v.k, 0, 0.1) }}>
         {fact ? (
           <div style={{ position: "absolute", top: -60, right: -30, transform: `scale(${pop(v.frame, T.factTick, v.fps, 9)})` }}>
             <svg width={130} height={130} viewBox="-50 -50 100 100"><circle r={46} fill={st.good} /><path d="M -22 2 L -6 18 L 24 -16" fill="none" stroke="#fff" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="70" strokeDashoffset={70 * (1 - span(v.k, 0.1, 0.25))} /></svg>
@@ -237,7 +237,7 @@ const Slider: React.FC<{ b: Beat }> = ({ b }) => {
   const ctx = { st, font: v.font, V: v.V, dur: v.dur, still: v.still, night: v.night, vx: { ...v.vx, parallax: false } };
   const label = (t: string | undefined, right: boolean, o: number) => (
     <div style={{ position: "absolute", top: 26, [right ? "right" : "left"]: 26, padding: "10px 24px", borderRadius: 999, background: right ? `linear-gradient(135deg, ${st.accent}, ${st.accent2})` : "rgba(255,255,255,0.14)",
-      color: "#ffffff", fontSize: v.V ? 34 : 36, fontWeight: 700, letterSpacing: 1, opacity: o, backdropFilter: "blur(8px)", zIndex: 3 }}>{t}</div>
+      color: "#ffffff", fontSize: v.V ? 34 : 36, fontWeight: 700, letterSpacing: 1, opacity: o, zIndex: 3 }}>{t}</div>
   );
   const sideText = (s: Beat["left"], right: boolean, o: number) => (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start", opacity: o, transform: `translateY(${(1 - o) * 20}px)`,
