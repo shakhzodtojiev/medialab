@@ -116,7 +116,7 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
   const big: React.CSSProperties = { fontSize: size, fontWeight: 900, lineHeight: 0.85 };
   switch (st.id) {
     case "keynote":
-      return <div style={{ ...big, fontSize: size * Math.min(1, 2.6 / Math.max(1, m.length)), fontWeight: 800, letterSpacing: "-0.04em", backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{m}</div>;
+      return <div style={{ ...big, fontSize: size * Math.min(1, 2.6 / Math.max(1, m.length)), fontWeight: 800, letterSpacing: "-0.04em", filter: `drop-shadow(0 0 40px ${st.accent}88)`, backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{m}</div>;
     case "neon":
       return <div style={{ ...big, color: "transparent", WebkitTextStroke: `${size * 0.03}px ${st.accent}`, backgroundImage: `linear-gradient(180deg, ${st.accent2}, ${st.accent})`, WebkitBackgroundClip: "text", backgroundClip: "text", filter: `drop-shadow(0 0 40px ${st.accent2})` }}>{m}</div>;
     case "paper":

@@ -36,7 +36,11 @@ Every beat type works in every template (the look follows the template), and eve
 `"look": "keynote"` in a spec lays a clean Apple look over any template (`keynoteOf` in `styles.ts`): a black stage
 with one soft, slowly breathing glow of the key colour, Inter with tight tracking, flat bold type with the key word
 in a gradient, still rounded widget cards (#1c1c1e, hairline edge), an iMessage-style chat, a gradient phone button,
-fades only; no particles, glints, neon lines, 3D extrusion or bounces. `accent` / `accent2` set the key colour pair
+fades only; no particles, glints, neon lines, 3D extrusion or bounces. Premium touches (owner, 2026-12-15): the stage
+shimmers (three colour pools drift and fade in and out, a faint wide sheen crosses every 12 s), a fine 90 px grid (1 px white lines at 9.5 %) drifts
+down slowly and fades out towards the edges, a still film grain (7 %) gives the black some texture, headlines carry a
+soft white bloom, and the gradient key word, big numbers, numbered discs, VS winners, answer bubbles and the phone
+button glow softly and breathe. `accent` / `accent2` set the key colour pair
 (Apple system colours: orange #ff9f0a→#ffd60a, purple #bf5af2→#ff6fd8, indigo #5e5ce6→#64d2ff, blue #0a84ff→#64d2ff,
 red #ff453a→#ff9f0a, green #30d158→#64d2ff, teal #64d2ff→#0a84ff). The template keeps its story format (myth/fact,
 VS, chat, quiz, clock, numbered points); its sounds stay its own. The owner chose this on 2026-12-15 after finding

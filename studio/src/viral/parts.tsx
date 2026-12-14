@@ -33,6 +33,10 @@ export const pop = (frame: number, at: number, fps: number, damping = 12) =>
 
 /* ------------------------------------------------------------------ backdrops */
 
+/** fine monochrome noise tile (SVG turbulence) for a still film grain */
+const GRAIN = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="256" height="256" filter="url(#n)"/></svg>');
+
 /** soft neon light pools that drift slowly (the dark-neon base of every template) */
 const Aurora: React.FC<{ colors: string[]; o?: number }> = ({ colors, o = 0.3 }) => {
   const f = useCurrentFrame();
@@ -65,13 +69,30 @@ export const Backdrop: React.FC<{ st: Style; night?: number }> = ({ st, night = 
   const dark = (c1: string, c2: string) => `radial-gradient(circle at 50% 38%, ${c2} 0%, ${c1} 72%)`;
   switch (st.backdrop) {
     case "keynote": {
-      // a Keynote stage: black, one large soft glow of the key colour that breathes very slowly
-      const r = Math.max(width, height) * 0.62;
-      const y = height * 0.18 + Math.sin(f / 120) * 30;
+      // a Keynote stage that shimmers: three soft pools of the key colours drift and fade in and out (an Apple
+      // wallpaper mesh), and a faint wide sheen of light crosses now and then
+      const M = Math.max(width, height);
+      const wave = (p: number, ph: number) => 0.5 + 0.5 * Math.sin(f / p + ph);
+      const pools = [
+        { c: st.accent, x: 0.5 + 0.16 * Math.sin(f / 150), y: 0.2 + 0.06 * Math.cos(f / 170), r: 0.62, o: 0.13 + 0.09 * wave(95, 0) },
+        { c: st.accent2, x: 0.2 + 0.14 * Math.cos(f / 165), y: 0.74 + 0.07 * Math.sin(f / 135), r: 0.5, o: 0.06 + 0.08 * wave(115, 2) },
+        { c: st.accent, x: 0.86 + 0.08 * Math.sin(f / 155 + 1), y: 0.52 + 0.1 * Math.cos(f / 125), r: 0.42, o: 0.04 + 0.07 * wave(105, 4) },
+      ];
+      const sweep = (f % 300) / 300;
       return (
-        <AbsoluteFill style={{ background: "#000000" }}>
-          <div style={{ position: "absolute", left: width / 2 - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `radial-gradient(circle, ${st.accent} 0%, transparent 62%)`, opacity: 0.16 }} />
-          <div style={{ position: "absolute", left: width / 2 - r, top: height * 1.02 - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `radial-gradient(circle, ${st.accent2} 0%, transparent 62%)`, opacity: 0.07 }} />
+        <AbsoluteFill style={{ background: "#000000", overflow: "hidden" }}>
+          {pools.map((p, i) => (
+            <div key={i} style={{ position: "absolute", left: width * p.x - M * p.r, top: height * p.y - M * p.r, width: M * p.r * 2, height: M * p.r * 2, borderRadius: "50%",
+              background: `radial-gradient(circle, ${p.c} 0%, transparent 64%)`, opacity: p.o }} />
+          ))}
+          <div style={{ position: "absolute", left: interpolate(sweep, [0, 1], [-width * 1.2, width * 1.2]), top: -height * 0.2, width: width * 0.9, height: height * 1.4, transform: "rotate(18deg)",
+            background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.045), transparent)", opacity: interpolate(sweep, [0, 0.15, 0.85, 1], [0, 1, 1, 0]) }} />
+          {/* a fine grid that drifts very slowly and fades out towards the edges */}
+          <div style={{ ...base, backgroundImage: "linear-gradient(rgba(255,255,255,0.095) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.095) 1px, transparent 1px)",
+            backgroundSize: "90px 90px", backgroundPosition: `${width / 2}px ${(f * 0.25) % 90}px`,
+            WebkitMaskImage: "radial-gradient(ellipse 90% 75% at 50% 42%, #000 20%, transparent 100%)", maskImage: "radial-gradient(ellipse 90% 75% at 50% 42%, #000 20%, transparent 100%)" }} />
+          {/* still film grain: texture on the black */}
+          <div style={{ ...base, backgroundImage: `url("${GRAIN}")`, backgroundSize: "256px 256px", opacity: 0.07, mixBlendMode: "screen" }} />
         </AbsoluteFill>
       );
     }
@@ -281,7 +302,7 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.26, rowGap: size * 0.08, maxWidth,
       fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined, fontSize: size, lineHeight, color: color ?? ink, textTransform: up ? "uppercase" : undefined, textAlign: align,
       letterSpacing: st.clean ? "-0.025em" : undefined,
-      textShadow: st.clean ? undefined : color ? extrude("rgba(0,0,0,0.13)", size, 4) : extrude(st.edge, size) }}>
+      textShadow: st.clean ? `0 0 ${Math.round(size * 0.28)}px rgba(255,255,255,0.14)` : color ? extrude("rgba(0,0,0,0.13)", size, 4) : extrude(st.edge, size) }}>
       {words.map((wd, i) => {
         const t = still ? 999 : frame - at - i * per;
         const s = clamp(spring({ frame: t, fps, config: { damping: 11, stiffness: 180, mass: 0.6 } }), 0, 1.25);
@@ -317,10 +338,12 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
 export const Hi: React.FC<{ k: number; size: number; children: React.ReactNode }> = ({ k, size, children }) => {
   const { st, frame } = useV();
   const pad = "0 0.08em";
+  const breathe = 0.8 + 0.2 * Math.sin(frame / 24);
   const slab = `0 ${(size * 0.07).toFixed(1)}px 0 ${st.edge}, 0 ${(size * 0.16).toFixed(1)}px ${(size * 0.2).toFixed(1)}px rgba(0,0,0,0.35)`;
   switch (st.hi) {
     case "keynote":
-      return <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textShadow: "none" }}>{children}</span>;
+      return <span style={{ backgroundImage: `linear-gradient(90deg, ${st.accent}, ${st.accent2})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textShadow: "none",
+        filter: `drop-shadow(0 0 ${(size * 0.16 * k * breathe).toFixed(1)}px ${st.accent}aa)` }}>{children}</span>;
     case "box":
       return (
         <span style={{ position: "relative", zIndex: 0, isolation: "isolate", display: "inline-block", padding: `0 ${size * 0.12}px`, color: k > 0.4 ? st.accentInk : undefined, textShadow: k > 0.4 ? "none" : undefined }}>
@@ -375,7 +398,7 @@ export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: numbe
     return (
       <div style={{ position: "relative", width: w, height: h, flex: "none", borderRadius: Math.max(radius, 44), overflow: "hidden", filter: gray ? `grayscale(${gray})` : undefined,
         background: isDark ? "linear-gradient(180deg, #232326 0%, #161618 100%)" : "linear-gradient(180deg, #ffffff, #f2f2f7)",
-        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.06), 0 30px 60px -24px rgba(0,0,0,0.9)" }}>
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(255,255,255,0.07), 0 30px 60px -24px rgba(0,0,0,0.9), 0 0 80px -20px ${st.accent}40` }}>
         {still ? <Sequence from={cur - 90} layout="none">{inner}</Sequence> : inner}
       </div>
     );
