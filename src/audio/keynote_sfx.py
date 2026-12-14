@@ -49,7 +49,7 @@ MUSIC: dict[int, tuple[str, str]] = {
 # role -> (Uzbek label for the audition page, max seconds, Mixkit candidate ids; the first is used)
 CANDIDATES: dict[str, tuple[str, float, list[int]]] = {
     "intro": ("Бошланиш (ҳук) — riser", 2.5, [790, 2633, 2638]),
-    "paper": ("Йиртилган қоғоз ўтиши", 0.9, [2380, 1530, 2384, 1105]),
+    "paper": ("Йиртилган қоғоз ўтиши", 0.9, [1530, 2380, 2384, 1105]),
     "zoom": ("Зум ўтиши", 1.0, [2608, 2627, 772]),
     "whip": ("Свайп (whip) ўтиши", 1.0, [1490, 1492, 3115]),
     "mask": ("Доира маска ўтиши", 0.9, [166, 175, 1489]),
