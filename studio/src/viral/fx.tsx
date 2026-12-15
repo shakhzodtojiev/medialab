@@ -17,15 +17,15 @@ import { Bloom, PAPER_HALF, cutOf, type Vx } from "./vfx";
 export type Role =
   | "intro" | "cut" | "hi" | "num" | "count" | "land" | "stamp" | "good" | "bad" | "msg" | "typing" | "tick"
   | "split" | "vs" | "row" | "result" | "phone" | "sparkle" | "night"
-  // keynote vfx: one sound per cut kind, the marker stroke and the sticker
-  | "paper" | "zoom" | "whip" | "mask" | "marker" | "sticker";
+  // keynote vfx: one sound per cut kind and the marker stroke
+  | "paper" | "zoom" | "whip" | "mask" | "marker";
 export type Fx = "shake" | "ring" | "burst" | "confetti" | "flash" | "redflash" | "streak" | "pulse" | "bloom" | "nudge";
 export type Cue = { f: number; role: Role; vol: number; fx: Fx[] };
 
 const VOL: Record<Role, number> = {
   intro: 0.9, cut: 0.45, hi: 0.45, num: 0.9, count: 0.22, land: 0.9, stamp: 1, good: 0.7, bad: 0.6, msg: 0.6,
   typing: 0.22, tick: 0.3, split: 0.7, vs: 1, row: 0.6, result: 0.9, phone: 0.5, sparkle: 0.35, night: 0.5,
-  paper: 0.75, zoom: 0.6, whip: 0.45, mask: 0.5, marker: 0.35, sticker: 0.6,
+  paper: 0.75, zoom: 0.6, whip: 0.45, mask: 0.5, marker: 0.35,
 };
 
 /** default visual effect per role, then per-template overrides */
@@ -71,7 +71,6 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[]
       else if (kind !== "fade") add(from - 3, kind === "push" ? "whip" : kind);
       else add(from - 3, "cut");
     }
-    if (key && vx?.stickers && b.sticker) add(from + 10, "sticker");
     if (key && vx?.light && i === beats.length - 1 && i > 0) add(from + 2, "sparkle", 0.8);
     // highlighted words land (max 3 per beat, 5 frames apart; one in the modern look)
     const text = b.type === "chat" ? "" : b.text ?? "";
@@ -123,7 +122,7 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[]
 /** sound weight in the modern look: a cut or a landing beats a beat's own event, which beats a small accent */
 const RANK: Partial<Record<Role, number>> = {
   intro: 3, cut: 3, paper: 3, zoom: 3, whip: 3, mask: 3, num: 3, land: 3, vs: 3, stamp: 3, result: 3, good: 3, bad: 3,
-  split: 2, msg: 2, row: 2, phone: 2, night: 2, hi: 1, marker: 1, sparkle: 1, sticker: 1,
+  split: 2, msg: 2, row: 2, phone: 2, night: 2, hi: 1, marker: 1, sparkle: 1,
 };
 /** roles that come as a run (counter, typing, timer): never thinned */
 const RUN: Role[] = ["count", "typing", "tick"];

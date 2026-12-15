@@ -7,17 +7,16 @@
  *  - parallax  2.5D object cards: slow tilt, push-in, a light that moves against the tilt
  *  - light     a light leak in the key colour over the clinic call (not over the opening: the owner disliked it)
  *  - punch     soft accents on events: zoom pulse, light bloom, a small nudge
- *  - stickers  a die-cut emoji sticker per beat (`sticker` on the beat)
  * Every motion is frame-driven; it runs by default over the keynote look; `vfx: false` or `look: "classic"` turns it off.
  */
 import { lightLeak } from "@remotion/effects/light-leak";
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, random, Solid, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, random, Solid, useCurrentFrame, useVideoConfig } from "remotion";
 
-export type VfxName = "words" | "marker" | "paper" | "moves" | "parallax" | "light" | "punch" | "stickers";
-export const VFX_NAMES: VfxName[] = ["words", "marker", "paper", "moves", "parallax", "light", "punch", "stickers"];
+export type VfxName = "words" | "marker" | "paper" | "moves" | "parallax" | "light" | "punch";
+export const VFX_NAMES: VfxName[] = ["words", "marker", "paper", "moves", "parallax", "light", "punch"];
 export type Vx = Record<VfxName, boolean>;
-export const VX_NONE: Vx = { words: false, marker: false, paper: false, moves: false, parallax: false, light: false, punch: false, stickers: false };
+export const VX_NONE: Vx = { words: false, marker: false, paper: false, moves: false, parallax: false, light: false, punch: false };
 
 /** `vfx: "all"` or `{ name: true, … }`; only with the keynote look */
 export const vxOf = (spec: { look?: string; vfx?: false | "all" | Partial<Record<VfxName, boolean>> }): Vx => {
@@ -156,24 +155,6 @@ export const HandRing: React.FC<{ k: number; color: string; w?: number }> = ({ k
       pathLength={100} strokeDasharray="100 100" strokeDashoffset={100 * (1 - k)} opacity={k > 0 ? 1 : 0} />
   </svg>
 );
-
-/* ------------------------------------------------------------------ sticker */
-
-/** a die-cut emoji sticker that pops in, tilted, with a slow wiggle */
-export const Sticker: React.FC<{ s: string; V: boolean; at?: number }> = ({ s, V, at = 10 }) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const p = spring({ frame: f - at, fps, config: { damping: 9, stiffness: 160, mass: 0.7 } });
-  const size = V ? 120 : 110;
-  const o = 5;
-  const outline = [[o, 0], [-o, 0], [0, o], [0, -o], [o * 0.7, o * 0.7], [-o * 0.7, o * 0.7], [o * 0.7, -o * 0.7], [-o * 0.7, -o * 0.7]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #ffffff)`).join(" ");
-  return (
-    <div style={{ position: "absolute", right: V ? 80 : 130, top: V ? 330 : 120, zIndex: 6, fontSize: size, lineHeight: 1, fontFamily: "'Apple Color Emoji', 'Noto Color Emoji', sans-serif",
-      transform: `rotate(${-10 + 4 * Math.sin(f / 18)}deg) scale(${p})`, opacity: cl((f - at) / 3), filter: `${outline} drop-shadow(0 14px 18px rgba(0,0,0,0.55))` }}>
-      {s}
-    </div>
-  );
-};
 
 /* ------------------------------------------------------------------ punch */
 

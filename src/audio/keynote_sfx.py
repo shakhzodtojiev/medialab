@@ -48,7 +48,6 @@ MUSIC: dict[int, tuple[str, str]] = {
 
 # role -> (Uzbek label for the audition page, max seconds, Mixkit candidate ids; the first is used)
 CANDIDATES: dict[str, tuple[str, float, list[int]]] = {
-    "intro": ("Бошланиш (ҳук) — riser", 2.5, [790, 2633, 2638]),
     "paper": ("Йиртилган қоғоз ўтиши", 0.9, [1530, 2380, 2384, 1105]),
     "zoom": ("Зум ўтиши", 1.0, [2608, 2627, 772]),
     "whip": ("Свайп (whip) ўтиши", 1.0, [1490, 1492, 3115]),
@@ -57,7 +56,6 @@ CANDIDATES: dict[str, tuple[str, float, list[int]]] = {
     "marker": ("Маркер чизилиши", 1.0, [2998, 2369, 3194]),
     "land": ("Катта рақам / ҳалқа / VS (зарб)", 2.0, [2903, 498, 2609]),
     "count": ("Рақам санаши (тик)", 0.25, [2585, 1117, 2568]),
-    "sticker": ("Стикер", 0.6, [2925, 3069, 2357]),
     "tap": ("Тугма / таймер / қатор (tap)", 0.4, [2580, 2573, 1120]),
     "good": ("Тўғри жавоб / ҳақиқат", 1.5, [2870, 2867, 952]),
     "bad": ("Афсона чизилади / хато", 1.0, [2569, 946]),
@@ -71,10 +69,10 @@ CANDIDATES: dict[str, tuple[str, float, list[int]]] = {
 # every role the template plays -> the pack sound it uses
 # (the phone button only taps softly: the owner did not like a ringing phone at the end, 2026-12-15)
 ROLE_FILE: dict[str, str] = {
-    "intro": "intro", "cut": "mask", "hi": "hi", "num": "land", "count": "count", "land": "land", "stamp": "bad",
+    "cut": "mask", "hi": "hi", "num": "land", "count": "count", "land": "land", "stamp": "bad",
     "good": "good", "bad": "bad", "msg": "msg", "typing": "typing", "tick": "tap", "split": "slide", "vs": "land",
     "row": "tap", "result": "good", "phone": "tap", "sparkle": "sparkle", "night": "sparkle",
-    "paper": "paper", "zoom": "zoom", "whip": "whip", "mask": "mask", "marker": "marker", "sticker": "sticker",
+    "paper": "paper", "zoom": "zoom", "whip": "whip", "mask": "mask", "marker": "marker",
     "tap": "tap", "slide": "slide",
 }
 

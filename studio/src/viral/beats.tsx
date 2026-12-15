@@ -6,7 +6,7 @@ import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { CLINIC } from "../medkit/brand";
 import { ArtPanel, EASE, Hi, Icon, Kinetic, PeopleGrid, VCtx, clamp, extrude, fit, plain, pop, shineBg, span, useV } from "./parts";
-import { HandRing, Sticker } from "./vfx";
+import { HandRing } from "./vfx";
 import type { Beat } from "./types";
 import { T, words } from "./timing";
 
@@ -517,15 +517,7 @@ const Cta: React.FC<{ b: Beat }> = ({ b }) => {
   );
 };
 
-export const BeatView: React.FC<{ b: Beat }> = ({ b }) => {
-  const v = useV();
-  return (
-    <>
-      <BeatBody b={b} />
-      {b.sticker && v.vx.stickers ? <Sticker s={b.sticker} V={v.V} /> : null}
-    </>
-  );
-};
+export const BeatView: React.FC<{ b: Beat }> = ({ b }) => <BeatBody b={b} />;
 
 const BeatBody: React.FC<{ b: Beat }> = ({ b }) => {
   switch (b.type) {

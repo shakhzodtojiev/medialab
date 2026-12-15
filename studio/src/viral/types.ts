@@ -52,8 +52,6 @@ export type Beat = {
   phone?: string; name?: string; address?: string;
   /** cta: one soft line asking to pass the video on ("Бу видеони отангизга юборинг"): sends reach new viewers */
   share?: string;
-  /** a die-cut emoji sticker on the beat (vfx "stickers") */
-  sticker?: string;
   /** research source for the description; never shown */
   src?: string;
 };
@@ -107,8 +105,8 @@ export type ViralSpec = {
   accent?: string;
   accent2?: string;
   /** modern motion over the keynote look (vfx.tsx): all on by default; `false` for none, or a pick of words,
-   *  marker, paper, moves, parallax, light, punch, stickers */
-  vfx?: false | "all" | Partial<Record<"words" | "marker" | "paper" | "moves" | "parallax" | "light" | "punch" | "stickers", boolean>>;
+   *  marker, paper, moves, parallax, light, punch */
+  vfx?: false | "all" | Partial<Record<"words" | "marker" | "paper" | "moves" | "parallax" | "light" | "punch", boolean>>;
   /** JSON in studio/public with the spec (used by the CLI) */
   propsFile?: string;
 };

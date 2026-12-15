@@ -61,8 +61,6 @@ is fine if it is pleasant and modern):
 - **light**: a light leak tinted to the key colour over the clinic call only (the owner disliked the wash over the opening)
 - **punch**: zoom pulse + light bloom on numbers, VS and the phone (cues in fx.tsx `FX_KEY`; works with `fx: false`);
   no shake and no full-frame CSS filters
-- **stickers**: `"sticker": "🤔"` on a beat pops a die-cut emoji sticker (top right); the clinic's videos do not use
-  them (emoji read as the dated loud style, research 2026-12-15)
 
 Render lessons (owner saw flicker, 2026-12-15): the paper sheet is pure SVG, because a CSS `clip-path: path()` +
 `filter` layer stayed stale in one of the parallel render tabs and flashed back every 7th frame; underlines are
@@ -72,7 +70,7 @@ card vanished for one frame). Check every render frame by frame: single-frame sp
 
 Sounds under `vfx`: the **keynote pack**, real recorded sounds from Mixkit (free commercial licence, no attribution),
 one per role, placed on the event they belong to: paper rip on paper cuts, a whoosh per cut kind (zoom / whip / mask),
-pop on key words, marker stroke, sticker pop, tap on timers and rows, impact on numbers / VS, slider swipe, chat pops,
+pop on key words, marker stroke, tap on timers and rows, impact on numbers / VS, slider swipe, chat pops,
 phone ring, sparkle on the clinic call. Build it with `uv run python -m src.audio.keynote_sfx` (`--audition` writes a
 page with every candidate to data/output/sfx_audition/); the first id per role in `CANDIDATES` is the one used.
 
