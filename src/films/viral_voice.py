@@ -6,7 +6,7 @@ The voice comes LAST (silent first, credits): review the silent cut, then voice,
     uv run python -m src.films.viral_voice preview <name> [--render]   # silent: estimated timing + captions
     uv run python -m src.films.viral_voice voice   <name> [--redo 2,5] # ElevenLabs, one take per beat
     uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
-    uv run python -m src.films.viral_voice render  <name> [--final]    # draft 1080p / final 4K, -14 LUFS, QA
+    uv run python -m src.films.viral_voice render  <name> [--final [--folder "<series>"]]  # 1080p / 4K, -14 LUFS, QA
 
 `voice` reuses any QC'd take of the very same sentence in the same voice from other jobs (0 credits) and stops
 before it would overdraw the account. `mix` times every beat from its take (picture first, voice after LEAD,
@@ -16,7 +16,8 @@ being said in the video's key colour (studio/src/viral/captions.tsx).
 
 Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .qc.json); the voiced or preview
 spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
-data/output/<title>/<title>.mp4 (title = the spec's Cyrillic `title`).
+data/output/<title>/<title>.mp4, or with --folder all Shorts of a series in one folder,
+data/output/<series>/<title>.mp4 (title = the spec's Cyrillic `title`; the file name is the title only).
 """
 from __future__ import annotations
 
@@ -265,7 +266,7 @@ def _voice_track(sh: Short, segs: list, total: float) -> str:
 
 # ------------------------------------------------------------------ render
 
-def render(sh: Short, final: bool) -> Path:
+def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     if not sh.out_spec.exists():
         raise SystemExit(f"[render] run `mix {sh.name}` (or `preview {sh.name}`) first")
     spec = json.loads(sh.out_spec.read_text(encoding="utf-8"))
@@ -295,7 +296,7 @@ def render(sh: Short, final: bool) -> Path:
         print(f"[render] {'silent preview' if silent else 'draft'} OK -> {out.relative_to(ROOT)}")
         return out
     title = spec["title"]
-    dst = OUTPUT / title / f"{title}.mp4"
+    dst = OUTPUT / (folder or title) / f"{title}.mp4"  # a series keeps its Shorts in one folder
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists():
         dst = dst.with_name(f"{title} (янги).mp4")
@@ -311,6 +312,7 @@ def main() -> None:
     ap.add_argument("--redo", default="", help="voice: comma-separated beat numbers to re-voice (better take kept)")
     ap.add_argument("--render", action="store_true", help="preview: also render the silent cut")
     ap.add_argument("--final", action="store_true", help="render: 4K to data/output/<title>/ after QA")
+    ap.add_argument("--folder", default=None, help="render --final: one folder under data/output for a series (file = title only)")
     a = ap.parse_args()
     sh = Short(a.name)
     if a.cmd == "preview":
@@ -322,7 +324,7 @@ def main() -> None:
     elif a.cmd == "mix":
         build(sh, silent=False)
     else:
-        render(sh, a.final)
+        render(sh, a.final, a.folder)
 
 
 if __name__ == "__main__":

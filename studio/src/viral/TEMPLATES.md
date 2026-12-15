@@ -105,7 +105,7 @@ uv run python -m src.films.viral_voice render  <name> [--final]    # -14 LUFS / 
 ```
 The source spec (`studio/public/viral/<name>.json`) is never changed: the voiced or preview spec and the voice
 track go to `studio/public/jobs/viral_<name>/`, the takes and drafts to `data/jobs/viral_<name>/`, the final to
-`data/output/<title>/<title>.mp4`.
+`data/output/<title>/<title>.mp4` (a series: `--folder "<series>"` puts every Short in one folder, file name = title).
 
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.

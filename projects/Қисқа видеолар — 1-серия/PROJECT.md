@@ -9,7 +9,7 @@
 | **Бошланган** | 2026-12-14 |
 | **Овоз** | ElevenLabs, Фарруҳ (энг охирида, кредит тежаш учун) |
 | **Товушлар ва мусиқа** | Mixkit (бепул тижорий лицензия, муаллифни кўрсатиш шарт эмас): `uv run python -m src.audio.keynote_sfx --music 175 480 440 443 160 173`; қоғоз ўтиши — B (#1530) |
-| **Ҳолат** | Овозсиз тайёр — кўриб чиқиш ва овоз кутилмоқда |
+| **Ҳолат** | Тайёр: овоз, субтитр, 4K — `data/output/Қисқа видеолар — 1-серия/` |
 
 ## Видеолар
 
@@ -44,7 +44,7 @@ node scripts/viral-stills.mjs <папка> public/viral/<номи>.json     # ҳ
 uv run python -m src.films.viral_voice preview <номи> --render   # овозсиз: тахминий вақт ва субтитр
 uv run python -m src.films.viral_voice voice   <номи>            # ElevenLabs, ҳар қисмга битта ёзув
 uv run python -m src.films.viral_voice mix     <номи>            # аниқ вақт, сўзма-сўз субтитр
-uv run python -m src.films.viral_voice render  <номи> --final    # 4K, −14 LUFS, текширув
+uv run python -m src.films.viral_voice render  <номи> --final --folder "Қисқа видеолар — 1-серия"   # 4K, −14 LUFS
 ```
 
 Еттала видеонинг матни ≈ 3 527 белги (≈ 3 527 кредит); сўзларни мослаш яна ≈ 100 кредит.
