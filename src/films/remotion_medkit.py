@@ -28,6 +28,7 @@ import json
 import re
 import shutil
 import subprocess
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -39,11 +40,10 @@ COMPOSITION_ID = "MedExplainer"
 OUTPUT_DIR = ROOT_DIR / "data" / "output"        # finished media only
 WORK_ROOT = ROOT_DIR / "data" / "jobs" / "remotion"  # pending/rejected/draft renders, temp stills
 MEDIA_EXTS = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".m4a", ".mp3", ".wav"}
-# each film's YouTube text sits beside it in data/output
-# every film lives in its own folder named after it: data/output/<title>/<title>.mp4 (+ .jpg, texts)
-COMPANION_SUFFIXES = (" — YouTube.txt",)
-# names written before 2026-12-13 (Cyrillic, then Uzbek Latin): still recognised so old folders tidy up correctly
-LEGACY_COMPANION_SUFFIXES = (" — Ютуб.txt", " — текшириш.txt", " — tekshirish.txt", " — review.txt")
+# every film lives in its own folder named after it: data/output/<title>/<title>.mp4 (+ .jpg, <title>.txt YouTube
+# text, Инстаграм/ reel); every file is named by the title only (owner, 2026-12-16)
+# names written before 2026-12-16: still recognised so old folders tidy up correctly
+LEGACY_COMPANION_SUFFIXES = (" — YouTube.txt", " — Ютуб.txt", " — текшириш.txt", " — tekshirish.txt", " — review.txt")
 NEW_MARK = " (new)"  # beside an owner file that must not be overwritten
 LEGACY_NEW_MARKS = (" (yangi)",)
 TRANSIENT_MARKERS = (".qa_pending", ".picture", ".REJECTED", ".cover_temp", ".render", ".tmp", ".part")
@@ -270,8 +270,8 @@ def work_dir(name: str) -> Path:
 
 
 def film_stem(name: str) -> str:
-    """The film a data/output file belongs to: "<title> — YouTube.txt", "<title>.jpg", "<title> (new).mp4" -> "<title>"."""
-    for suf in COMPANION_SUFFIXES + LEGACY_COMPANION_SUFFIXES:
+    """The film a data/output file belongs to: "<title>.txt", "<title>.jpg", "<title> (new).mp4" -> "<title>"."""
+    for suf in LEGACY_COMPANION_SUFFIXES:
         if name.endswith(suf):
             return name[: -len(suf)]
     stem = Path(name).stem
@@ -303,37 +303,56 @@ def in_output_dir(path: str | Path, output_dir: Path = OUTPUT_DIR) -> bool:
     return p == d or d in p.parents
 
 
-def _junk(item: Path) -> bool:
-    transient = any(m in item.name for m in TRANSIENT_MARKERS)
-    return item.name.startswith(".") or transient or (item.suffix.lower() not in MEDIA_EXTS and not item.name.endswith(COMPANION_SUFFIXES + LEGACY_COMPANION_SUFFIXES))
+def _junk(item: Path, top: bool = False) -> bool:
+    """hidden, transient or not a finished file. A text is the film's own YouTube text: `<title>.txt` in the film's
+    folder (or loose beside its film, before it moves in)."""
+    if item.name.startswith(".") or any(m in item.name for m in TRANSIENT_MARKERS):
+        return True
+    if item.suffix.lower() in MEDIA_EXTS or item.name.endswith(LEGACY_COMPANION_SUFFIXES):
+        return False
+    if item.suffix.lower() != ".txt":
+        return True
+    if top:
+        return not ((item.parent / item.stem).is_dir()
+                    or any((item.parent / f"{item.stem}{e}").exists() for e in MEDIA_EXTS))
+    film = item.parent.parent.name if item.parent.name == "Инстаграм" else item.parent.name
+    return _nfc(item.stem) != _nfc(film)  # macOS may keep a name decomposed (й = и + ˘)
+
+
+def _nfc(name: str) -> str:
+    return unicodedata.normalize("NFC", name)
+
+
+def _clean_folder(folder: Path, removed: List[Path]) -> None:
+    """drop junk in a film folder and its sub-folders (Инстаграм/), then the folders left empty"""
+    for sub in sorted(folder.iterdir()):
+        if sub.is_dir():
+            _clean_folder(sub, removed)
+        elif _junk(sub):
+            sub.unlink(missing_ok=True)
+            removed.append(sub)
+    if not any(folder.iterdir()):
+        folder.rmdir()
+        removed.append(folder)
 
 
 def clean_output_dir(output_dir: Path = OUTPUT_DIR) -> List[Path]:
     """Keep data/output as one folder per film: a loose finished file moves into
-    data/output/<title>/ (its cover and "<title> — YouTube.txt" with it). Drops hidden files
-    (.DS_Store), other non-media files, sub-folders inside a film folder, empty folders and transient renders
-    (*.qa_pending, *.picture, *.REJECTED, *.cover_temp, *.render, *.tmp). Never deletes a finished film."""
+    data/output/<title>/ (its cover and "<title>.txt" with it). Drops hidden files (.DS_Store), other non-media
+    files, empty folders and transient renders (*.qa_pending, *.picture, *.REJECTED, *.cover_temp, *.render,
+    *.tmp). Sub-folders with finished files (Инстаграм/) stay. Never deletes a finished film."""
     removed: List[Path] = []
     d = Path(output_dir)
     if not d.is_dir():
         return removed
     for item in sorted(d.iterdir()):
         if item.is_dir():
-            for sub in item.iterdir():
-                if sub.is_dir():
-                    shutil.rmtree(sub, ignore_errors=True)
-                elif _junk(sub):
-                    sub.unlink(missing_ok=True)
-                else:
-                    continue
-                removed.append(sub)
-            if not any(item.iterdir()):
-                item.rmdir()
-                removed.append(item)
-        elif _junk(item):
+            _clean_folder(item, removed)
+        elif _junk(item, top=True):
             item.unlink(missing_ok=True)
             removed.append(item)
-        else:
+    for item in sorted(d.iterdir()):
+        if item.is_file():
             folder = film_dir(film_stem(item.name), d)
             folder.mkdir(exist_ok=True)
             dst = folder / item.name

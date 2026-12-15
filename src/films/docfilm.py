@@ -377,8 +377,8 @@ def cover(job: Job, title: str | None) -> Path:
     return jpg
 
 
-# the file-name suffix is English; the YouTube text inside stays in Cyrillic (like the screen text).
-YT_SUFFIX = " — YouTube.txt"
+# every file is named by the title only (owner, 2026-12-16): the YouTube text is <title>.txt, in Cyrillic.
+YT_SUFFIX = ".txt"
 _KEEP = re.compile(r"https?://\S+|\S+@\S+|\b[\w-]+\.uz\b|\b[IVX]+\b(?= ·)|\+?\d[\d -]{6,}\d")
 _BRANDS = [
     (re.compile(r"\b(?:Xolep|HoLEP)\s*\((?:HoLEP|Xolep)\)"), "ХОЛЕП"), (re.compile(r"\b(?:Milep|MiLEP)\s*\((?:MiLEP|Milep)\)"), "МИЛЕП"),
@@ -410,7 +410,7 @@ def to_cyr(text: str) -> str:
 
 
 def description(job: Job) -> Path:
-    """YouTube description -> data/jobs/<job>/YOUTUBE.txt and data/output/<title> — YouTube.txt.
+    """YouTube description -> data/jobs/<job>/YOUTUBE.txt and data/output/<title>/<title>.txt.
 
     Intro = `description` in shots.json (Latin). Chapter names = `yt` of each chapter, else its label in Latin
     (hook -> "Sizda ham shundaymi?", first unlabelled chapter -> "Kirish"). Sources = last column of RESEARCH.md's
@@ -464,7 +464,7 @@ def description(job: Job) -> Path:
         f"САРЛАВҲА:\n{to_cyr(job.data.get('ytTitle', title))}\n\nТАВСИФ:\n{text}\n"
         + (f"\nТЕГЛАР:\n{tags}\n" if tags else ""), encoding="utf-8")
     print(f"[description] {len(marks)} chapters, {len(sources)} sources -> {out.relative_to(ROOT)} + data/output/{title}/ "
-          f"(YouTube.txt)")
+          f"({title}.txt)")
     return out
 
 

@@ -10,7 +10,7 @@ def _tree(out):
     (film / "Инстаграм").mkdir(parents=True)
     (film / "Фильм.mp4").write_bytes(b"v" * 10)
     (film / "Фильм.jpg").write_bytes(b"j")
-    (film / "Фильм — YouTube.txt").write_text("desc", encoding="utf-8")
+    (film / "Фильм.txt").write_text("desc", encoding="utf-8")
     (film / "Инстаграм" / "Фильм.mp4").write_bytes(b"r")
     (film / "Фильм.qa_pending.mp4").write_bytes(b"x")
     (film / "Фильм.REJECTED.mp4").write_bytes(b"x")
@@ -27,7 +27,7 @@ def test_only_finished_media_are_delivered_in_their_project_folders(tmp_path):
     out, dest = tmp_path / "output", tmp_path / "medialab"
     _tree(out)
     got = sorted(str(p.relative_to(dest)) for p in delivery.sync(out, dest, quiet=True))
-    assert got == sorted(["Фильм/Фильм.mp4", "Фильм/Фильм.jpg", "Фильм/Фильм — YouTube.txt",
+    assert got == sorted(["Фильм/Фильм.mp4", "Фильм/Фильм.jpg", "Фильм/Фильм.txt",
                           "Фильм/Инстаграм/Фильм.mp4", "shorts/Шорт.mp4"])
     assert (dest / "Фильм" / "Фильм.mp4").read_bytes() == b"v" * 10
 

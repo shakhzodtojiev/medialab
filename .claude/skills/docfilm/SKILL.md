@@ -21,7 +21,7 @@ Spend tokens on the story, not on code:
    flicker/freeze QA) → OK → `render <job> --final` (4K, QA-gated, data/output/<title>/<title>.mp4: one folder per film) →
    `cover <job>` (the ONE cover from the `cover` block: question lines, answer chip, tag, art = any catalogue kind;
    embedded into the film) → `description <job>` (YOUTUBE.txt: `description` intro, chapter timestamps from `yt`
-   names, sources from RESEARCH.md, clinic text; also writes data/output/<title>/<title> — YouTube.txt with `ytTitle`,
+   names, sources from RESEARCH.md, clinic text; also writes data/output/<title>/<title>.txt with `ytTitle`,
    description and `tags`).
    Publish title: no ":" (macOS file names), use " — ".
    Every finished file is also copied to `~/Downloads/medialab/<title>/` after each command (`src/core/delivery.py`).

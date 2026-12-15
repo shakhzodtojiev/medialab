@@ -213,7 +213,7 @@ def test_clean_output_dir_keeps_only_finished_media(tmp_path):
     """One folder per film: loose finished files move into data/output/<title>/."""
     from src.films import remotion_medkit as mk
 
-    keep = ["Film — HoLEP.mp4", "Film — HoLEP.jpg", "thumbnail.jpg", "Film — HoLEP — YouTube.txt"]
+    keep = ["Film — HoLEP.mp4", "Film — HoLEP.jpg", "thumbnail.jpg", "Film — HoLEP.txt"]
     drop = [".DS_Store", "Film.qa_pending.mp4", "Film.picture.mp4", "Film.REJECTED.mp4",
             "Film.cover_temp.mp4", "audio.tmp.m4a", "notes.txt"]
     for n in keep + drop:
@@ -223,10 +223,31 @@ def test_clean_output_dir_keeps_only_finished_media(tmp_path):
     (old / "scratch").mkdir(parents=True)
     (old / "Old film.mp4").write_bytes(b"x")
     (old / ".DS_Store").write_bytes(b"x")
+    (old / "Old film.txt").write_bytes(b"x")
+    (old / "notes.txt").write_bytes(b"x")
+    (old / "Инстаграм").mkdir()
+    (old / "Инстаграм" / "Old film.mp4").write_bytes(b"x")
+    (old / "Инстаграм" / ".DS_Store").write_bytes(b"x")
     mk.clean_output_dir(tmp_path)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["Film — HoLEP", "Old film", "thumbnail"]
     assert sorted(p.name for p in (tmp_path / "Film — HoLEP").iterdir()) == sorted(keep[:2] + keep[3:])
-    assert [p.name for p in old.iterdir()] == ["Old film.mp4"]
+    assert sorted(p.name for p in old.iterdir()) == ["Old film.mp4", "Old film.txt", "Инстаграм"]
+    assert [p.name for p in (old / "Инстаграм").iterdir()] == ["Old film.mp4"]
+
+
+def test_clean_output_dir_keeps_the_text_of_a_decomposed_title(tmp_path):
+    """macOS may store a title decomposed (й = и + ˘): its <title>.txt is still the film's own text."""
+    import unicodedata
+
+    from src.films import remotion_medkit as mk
+
+    title = "Эски ва замонавий усуллар — Ўзбекистон"
+    film = tmp_path / unicodedata.normalize("NFC", title)
+    film.mkdir()
+    (film / f"{unicodedata.normalize('NFC', title)}.mp4").write_bytes(b"x")
+    (film / f"{unicodedata.normalize('NFD', title)}.txt").write_bytes(b"x")
+    mk.clean_output_dir(tmp_path)
+    assert len(list(film.iterdir())) == 2
 
 
 def test_default_video_output_never_overwrites_owner_file(tmp_path):
