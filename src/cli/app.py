@@ -7,7 +7,7 @@ import sys
 
 from src.core.config import DEFAULT_SPEAKER
 from src.cli.commands.system import cmd_status, cmd_formats, cmd_styles
-from src.cli.commands.media import cmd_download, cmd_probe, cmd_video, cmd_audio, cmd_image, cmd_subtitles
+from src.cli.commands.media import cmd_download, cmd_probe, cmd_video, cmd_audio, cmd_image, cmd_subtitles, cmd_refs
 from src.cli.commands.dubbing import cmd_transcribe, cmd_init, cmd_auto_subtitles, cmd_run, cmd_cover
 from src.cli.commands.voice import cmd_voices, _apply_model_flags, cmd_models
 from src.cli.commands.films import cmd_remotion, cmd_article
@@ -32,6 +32,16 @@ def main():
     # Command: styles (every video style by its unique name: golden, neon, paper, ...)
     p_styles = subparsers.add_parser("styles", help="List every video style by its unique name, or show one and how to render it")
     p_styles.add_argument("name", nargs="?", help="Style name, e.g. golden, neon, paper (omit to list all)")
+
+    # Command: refs (style references: Pinterest boards and saved pictures/clips the videos should resemble)
+    p_refs = subparsers.add_parser("refs", help="Style references in references/: list them, stills of a clip, or sync Pinterest boards")
+    refs_sub = p_refs.add_subparsers(dest="refs_cmd")
+    refs_sub.add_parser("list", help="Every reference set with its pictures and clips (default)")
+    r_fr = refs_sub.add_parser("frames", help="Stills spread over a clip, to look at its motion and cuts")
+    r_fr.add_argument("clip", help="A clip in references/")
+    r_fr.add_argument("--n", type=int, default=8, help="How many stills (default 8)")
+    r_pin = refs_sub.add_parser("pinterest", help="Copy your own Pinterest boards at full size (official API, PINTEREST_ACCESS_TOKEN)")
+    r_pin.add_argument("--board", default=None, help="Only this board (default: every board)")
 
     # Command: download
     p_dl = subparsers.add_parser("download", help="Download YouTube video in 4K or best quality")
@@ -378,6 +388,7 @@ def main():
         "formats": cmd_formats,
         "styles": cmd_styles,
         "download": cmd_download,
+        "refs": cmd_refs,
         "probe": cmd_probe,
         "transcribe": cmd_transcribe,
         "init": cmd_init,

@@ -63,3 +63,7 @@ data/archive/
 studio/public/sfx/viral/
 studio/public/music/
 studio/public/jobs/_stage/
+
+# Style references (other people's pictures/clips): only to look at, never published
+references/*
+!references/README.md

@@ -302,3 +302,24 @@ def cmd_subtitles(args):
         out = args.output or Path(args.manifest).with_suffix(".vtt")
         LinguisticsEngine.export_vtt(target_segments, out)
         print(f"✅ Exported VTT subtitles to: {out}")
+
+
+def cmd_refs(args):
+    """Style references (references/): list, stills of a clip, Pinterest boards via the official API."""
+    from src.core.config import shown
+    from src.media import references as refs
+
+    sub = args.refs_cmd or "list"
+    if sub == "frames":
+        stills = refs.frames(Path(args.clip), n=args.n)
+        print(f"[refs] {len(stills)} stills -> {shown(stills[0].parent)}")
+    elif sub == "pinterest":
+        new = refs.pinterest(args.board)
+        print(f"[refs] {len(new)} new file(s) from Pinterest")
+    else:
+        found = refs.sets()
+        if not found:
+            print(f"[refs] no references yet: put pictures or clips in {shown(refs.REFS)}/<name>/ "
+                  "or run `./medialab refs pinterest`")
+        for name, kinds in found.items():
+            print(f"  {name}: {len(kinds['images'])} picture(s), {len(kinds['clips'])} clip(s)")

@@ -62,5 +62,20 @@ When a video is finished (any workflow), add it to the project registry `project
 the video's Cyrillic title with `PROJECT.md` (all in Cyrillic) and the files it was made from, plus its row in
 `projects/README.md`. Old job folders in `data/` are not committed and get lost; `projects/` is the record.
 
+## 2e. Style references (Pinterest and saved pictures/clips)
+The owner collects looks they like in `references/<name>/` (pictures, clips) or on their Pinterest boards
+(`./medialab refs pinterest [--board B]`: official API, own token, originals at full size; pins.json has each pin's
+title, link, dominant colour and size). `src/media/references.py`, `references/README.md`.
+1. `./medialab refs` → Read every picture of the set the owner names; for a clip `./medialab refs frames <clip>` and
+   Read the stills (motion, cuts, pacing).
+2. Write down the look in a few lines: palette (hex; pins.json `dominant_color`), type (weight, size, case), layout
+   and margins, surfaces (cards, glass, paper), motion (easing, speed, transitions), sound if a clip.
+3. Map it onto what exists first (a viral style + `look`/`vfx`, a DocFilm kind, a MedKit template); build a new
+   template or effect in studio/ only for what is missing. "Like X" = resemble, never copy (memory): calm clinic look
+   rules still hold.
+4. Never put a reference's pixels in a video, cover or studio/public (other people's work; the repo is public;
+   `tests/test_references.py` guards it). Draw everything in Remotion.
+5. Render stills and compare them side by side with the reference; note the set name in the project's PROJECT.md.
+
 ## 3. Motion design
 Apply the `motion-design` skill (LottieFiles, `.claude/skills/motion-design/`): purposeful motion, easing tables, choreography, one personality per film. Keep the canvas clean: no unsolicited subtitles or subscribe CTAs (Shorts and reels do carry captions synced to the voice).
