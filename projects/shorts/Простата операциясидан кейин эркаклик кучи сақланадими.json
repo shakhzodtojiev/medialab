@@ -1,0 +1,115 @@
+{
+  "style": "messenger",
+  "title": "Простата операциясидан кейин эркаклик кучи сақланадими",
+  "brand": "ПРОСТАТА АДЕНОМАСИ",
+  "cover": {
+    "lines": [
+      "ЭРКАКЛИК КУЧИ",
+      "САҚЛАНАДИМИ?"
+    ],
+    "kicker": "ПРОСТАТА АДЕНОМАСИ",
+    "mark": "...",
+    "art": {
+      "kind": "askDoctor",
+      "p": {
+        "q": "Кучим сақланадими?",
+        "a": "Кўпчиликда — ҳа"
+      },
+      "zoom": 1.5
+    }
+  },
+  "beats": [
+    {
+      "type": "hook",
+      "sub": "Уролог жавоб беради",
+      "text": "Простата операциясидан кейин *эркаклик кучи* сақланадими?",
+      "say": "Prostata operatsiyasidan keyin erkaklik kuchi saqlanadimi?",
+      "art": {
+        "kind": "doctor"
+      }
+    },
+    {
+      "type": "chat",
+      "messages": [
+        {
+          "who": "q",
+          "text": "Доктор, лазер операциясидан кейин *эркаклик кучи* сақланадими?"
+        },
+        {
+          "who": "a",
+          "text": "Кўпчиликда сақланади: сусайиш 100 бемордан *5 тадан камида* бўлади."
+        },
+        {
+          "who": "a",
+          "text": "Уруғ суюқлиги кўпинча ташқарига чиқмайди — бу *зарарсиз*."
+        }
+      ],
+      "say": "Ko'pchilikda saqlanadi: susayish yuz bemordan beshtadan kamida bo'ladi. Urug' suyuqligi esa ko'pincha tashqariga chiqmaydi — bu zararsiz.",
+      "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)"
+    },
+    {
+      "type": "chat",
+      "messages": [
+        {
+          "who": "q",
+          "text": "Неча кун *найча* билан юраман?"
+        },
+        {
+          "who": "a",
+          "text": "Одатда *1–2 кунда* олинади."
+        },
+        {
+          "who": "q",
+          "text": "Ишга қачон қайтаман?"
+        },
+        {
+          "who": "a",
+          "text": "Кўпчилик *1–2 ҳафтада* қайтади."
+        }
+      ],
+      "say": "Naycha odatda bir-ikki kunda olinadi, ko'pchilik esa bir-ikki haftada ishga qaytadi.",
+      "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)"
+    },
+    {
+      "type": "point",
+      "text": "Найча *1–2 кунда*, ишга *1–2 ҳафтада*",
+      "art": {
+        "kind": "journey",
+        "p": {
+          "items": [
+            {
+              "at": "1–2 КУН",
+              "label": "НАЙЧА|ОЛИНАДИ",
+              "icon": "clock"
+            },
+            {
+              "at": "1–2 ҲАФТА",
+              "label": "ИШГА|ҚАЙТАДИ",
+              "icon": "clock"
+            },
+            {
+              "at": "≈ 3 ОЙ",
+              "label": "НАЗОРАТ|КЎРИГИ",
+              "icon": "clock"
+            }
+          ],
+          "upto": 2
+        }
+      },
+      "say": "Naycha odatda bir-ikki kunda olinadi, ko'pchilik bir-ikki haftada ishga qaytadi.",
+      "src": "Cambridge University Hospitals HoLEP leaflet v13 (2024); Cleveland Clinic, HoLEP (2023)"
+    },
+    {
+      "type": "cta",
+      "text": "Саволингиз борми? *Қўнғироқ қилинг*",
+      "say": "Savolingiz bormi? Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
+      "share": "Саволи бор дўстингизга юборинг"
+    }
+  ],
+  "fx": false,
+  "look": "keynote",
+  "accent": "#0a84ff",
+  "accent2": "#64d2ff",
+  "vfx": "all",
+  "music": "music/mixkit_443.mp3"
+}

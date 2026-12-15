@@ -17,7 +17,8 @@ being said in the video's key colour (studio/src/viral/captions.tsx).
 Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .qc.json); the voiced or preview
 spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
 data/output/<title>/<title>.mp4, or with --folder all Shorts of a series in one folder,
-data/output/<series>/<title>.mp4 (title = the spec's Cyrillic `title`; the file name is the title only).
+data/output/<series>/<title>.mp4 (title = the spec's Cyrillic `title`; the file name is the title only). The final
+also copies the spec to the registry, projects/<series or title>/<title>.json.
 """
 from __future__ import annotations
 
@@ -301,7 +302,10 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     if dst.exists():
         dst = dst.with_name(f"{title} (янги).mp4")
     out.replace(dst)
-    print(f"[render] final -> {dst.relative_to(ROOT)}")
+    reg = ROOT / "projects" / (folder or title)  # the registry keeps the spec, named by the video's title
+    reg.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(sh.src, reg / f"{title}.json")
+    print(f"[render] final -> {dst.relative_to(ROOT)}  (spec -> {(reg / f'{title}.json').relative_to(ROOT)})")
     return dst
 
 
