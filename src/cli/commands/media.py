@@ -8,44 +8,19 @@ from pathlib import Path
 from src.core.manifest import JobManifest
 from src.media.video_analyzer import VideoAnalyzer
 from src.core.config import ROOT_DIR
+from src.media.youtube import ytdlp_format
 
 
-def _build_ytdlp_format(quality: str) -> str:
-    """Build an orientation-aware yt-dlp format selector supporting both 16:9 and 9:16 up to 4K."""
-    q = quality.lower().strip()
-    bounds_map = {
-        "4k": (3840, 2160),
-        "2160": (3840, 2160),
-        "2160p": (3840, 2160),
-        "2k": (2560, 1440),
-        "1440": (2560, 1440),
-        "1440p": (2560, 1440),
-        "1080": (1920, 1080),
-        "1080p": (1920, 1080),
-        "fhd": (1920, 1080),
-    }
-    bounds = bounds_map.get(q)
-    if not bounds:
-        return "bestvideo+bestaudio/best"
-    long_edge, short_edge = bounds
-    return (
-        f"(bestvideo[aspect_ratio<1][width<={short_edge}][height<={long_edge}]/"
-        f"bestvideo[height<={short_edge}][width<={long_edge}]/"
-        f"bestvideo[height<={short_edge}])+bestaudio/best"
-    )
+_build_ytdlp_format = ytdlp_format  # old name, kept for scripts
 
 
 def cmd_download(args):
     """Downloads a YouTube video in 4K, 1440p, 1080p, or best available quality via yt-dlp."""
-    from yt_dlp import YoutubeDL
+    from src.media import youtube
 
     url = args.url
     quality = args.quality.lower()
-    format_opt = _build_ytdlp_format(quality)
-
     out_dir = Path(args.output_dir) if args.output_dir else (ROOT_DIR / "data" / "input")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_template = str(out_dir / "%(title).100s.%(ext)s")
 
     print("\n" + "=" * 65)
     print(f"📥 Downloading YouTube Video ({quality.upper()})")
@@ -53,24 +28,7 @@ def cmd_download(args):
     print(f"Destination: {out_dir}")
     print("=" * 65)
 
-    ydl_opts = {
-        "format": format_opt,
-        "merge_output_format": "mp4",
-        "outtmpl": out_template,
-        "quiet": False,
-        "no_warnings": False,
-    }
-    cookies_browser = getattr(args, "cookies_from_browser", None)
-    if cookies_browser:
-        ydl_opts["cookiesfrombrowser"] = (cookies_browser,)
-
-    with YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        req_downloads = info.get("requested_downloads") or []
-        raw_fp = req_downloads[0].get("filepath") if req_downloads and isinstance(req_downloads[0], dict) else None
-        downloaded_file = Path(raw_fp) if raw_fp else Path(ydl.prepare_filename(info)).with_suffix(".mp4")
-        if downloaded_file.suffix.lower() != ".mp4" and downloaded_file.with_suffix(".mp4").exists():
-            downloaded_file = downloaded_file.with_suffix(".mp4")
+    downloaded_file = youtube.download(url, out_dir, quality, cookies_browser=getattr(args, "cookies_from_browser", None))[0][0]
 
     print("\n" + "=" * 65)
     print("✅ Download Complete!")
@@ -316,6 +274,10 @@ def cmd_refs(args):
     elif sub == "pinterest":
         new = refs.pinterest(args.board)
         print(f"[refs] {len(new)} new file(s) from Pinterest")
+    elif sub == "youtube":
+        for clip in refs.youtube(args.url, args.name, quality=args.quality, start=args.start, end=args.end,
+                                 playlist=args.playlist, cookies_browser=args.cookies_from_browser, n_frames=args.frames):
+            print(f"[refs] {shown(clip)}")
     else:
         found = refs.sets()
         if not found:

@@ -34,7 +34,7 @@ def main():
     p_styles.add_argument("name", nargs="?", help="Style name, e.g. golden, neon, paper (omit to list all)")
 
     # Command: refs (style references: Pinterest boards and saved pictures/clips the videos should resemble)
-    p_refs = subparsers.add_parser("refs", help="Style references in references/: list them, stills of a clip, or sync Pinterest boards")
+    p_refs = subparsers.add_parser("refs", help="Style references in references/: list them, stills of a clip, Pinterest boards, YouTube videos")
     refs_sub = p_refs.add_subparsers(dest="refs_cmd")
     refs_sub.add_parser("list", help="Every reference set with its pictures and clips (default)")
     r_fr = refs_sub.add_parser("frames", help="Stills spread over a clip, to look at its motion and cuts")
@@ -42,6 +42,15 @@ def main():
     r_fr.add_argument("--n", type=int, default=8, help="How many stills (default 8)")
     r_pin = refs_sub.add_parser("pinterest", help="Copy your own Pinterest boards at full size (official API, PINTEREST_ACCESS_TOKEN)")
     r_pin.add_argument("--board", default=None, help="Only this board (default: every board)")
+    r_yt = refs_sub.add_parser("youtube", help="A YouTube video, Short or playlist as a reference, up to 4K, with stills")
+    r_yt.add_argument("url", help="YouTube video, Shorts or playlist URL")
+    r_yt.add_argument("--name", default=None, help="Reference set (folder in references/; default: youtube)")
+    r_yt.add_argument("--quality", default="4k", choices=["4k", "2k", "1080", "best"], help="Maximum quality (default 4k)")
+    r_yt.add_argument("--start", default=None, help="Only from here: seconds or m:ss (e.g. 1:15)")
+    r_yt.add_argument("--end", default=None, help="Only up to here: seconds or m:ss")
+    r_yt.add_argument("--playlist", action="store_true", help="Every video of a playlist URL")
+    r_yt.add_argument("--frames", type=int, default=12, help="Stills per video to study it (default 12, 0 = none)")
+    r_yt.add_argument("--cookies-from-browser", default=None, help="Browser (chrome, safari) for age-restricted videos")
 
     # Command: download
     p_dl = subparsers.add_parser("download", help="Download YouTube video in 4K or best quality")

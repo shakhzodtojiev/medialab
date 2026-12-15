@@ -10,6 +10,8 @@ references/ except README.md is git-ignored, so nothing of it is published with 
     ./medialab refs                        # every set with its pictures and clips
     ./medialab refs frames <clip> [--n 8]  # stills of a clip, to look at its motion and cuts
     ./medialab refs pinterest [--board B]  # the owner's boards via the official API (PINTEREST_ACCESS_TOKEN in .env)
+    ./medialab refs youtube <url> [--name N] [--start 1:15 --end 1:40] [--playlist]   # up to 4K + stills
+    references/<set>/<title>.mp4 + <title>_frames/ + videos.json   a YouTube video, with its source and size
 
 Pinterest is read only through its official API with the owner's own token (developers.pinterest.com: an app with
 Trial access, then "Generate access token" with boards:read and pins:read). Pinterest pages are not scraped.
@@ -181,6 +183,76 @@ def size(file: Path) -> tuple[int, int]:
 
 
 FULL_SIZE = 1920  # long edge; below this a reference is flagged small (4K = 3840)
+
+
+# ------------------------------------------------------------------ YouTube (yt-dlp, up to 4K)
+
+PLAYS = {"h264", "hevc"}  # what QuickTime plays on every Mac (AV1 needs an M3 or newer)
+
+
+def _codecs(clip: Path) -> tuple[str, Optional[str]]:
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(clip)],
+                                      capture_output=True, text=True, check=True).stdout)
+    v = next((s["codec_name"] for s in probe["streams"] if s.get("codec_type") == "video"), "")
+    a = next((s["codec_name"] for s in probe["streams"] if s.get("codec_type") == "audio"), None)
+    return v, a
+
+
+def playable(clip: Path) -> bool:
+    """Make a clip play in QuickTime at its full size: VP9/AV1 -> HEVC (hardware encoder, high bitrate, hvc1 tag),
+    Opus -> AAC. True if it was converted."""
+    v, a = _codecs(clip)
+    if v in PLAYS and a in (None, "aac"):
+        return False
+    w, h = size(clip)
+    mbps = 45 if max(w, h) >= 3840 else 24 if max(w, h) >= 2560 else 14 if max(w, h) >= 1920 else 6
+    video = ["-c:v", "copy"] if v in PLAYS else ["-c:v", "hevc_videotoolbox", "-b:v", f"{mbps}M", "-tag:v", "hvc1"]
+    audio = [] if a is None else ["-c:a", "copy"] if a == "aac" else ["-c:a", "aac", "-b:a", "256k"]
+    tmp = clip.with_name(f".{clip.stem}.convert.mp4")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(clip), "-map", "0:v:0", *(["-map", "0:a:0"] if a else []),
+                    *video, *audio, "-movflags", "+faststart", str(tmp)], check=True)
+    tmp.replace(clip)
+    print(f"[refs] {clip.name}: {v}/{a} -> {'hevc' if v not in PLAYS else v}/{'aac' if a else '-'} (plays in QuickTime)")
+    return True
+
+
+def youtube(url: str, name: Optional[str] = None, *, quality: str = "4k", start=None, end=None, playlist: bool = False,
+            cookies_browser: Optional[str] = None, n_frames: int = 12, root: Path = REFS, ydl_cls=None,
+            measure: Callable[[Path], tuple[int, int]] = size, stills: Callable[..., list[Path]] = frames,
+            convert: Optional[Callable[[Path], bool]] = None) -> list[Path]:
+    """A YouTube video, Short or playlist into references/<name or youtube>/ at the best quality up to `quality`
+    (4K when the video has it), only the part from start to end if given; stills of each (<title>_frames/) and
+    its source, channel and size in videos.json. A 4K video comes as VP9/AV1 + Opus, which QuickTime on this Mac
+    cannot play: it is turned into HEVC + AAC at the same size (playable())."""
+    from src.media import youtube as yt
+
+    convert = playable if convert is None else convert
+
+    folder = root / (_folder(name) if name else "youtube")
+    got = yt.download(url, folder, quality, start=yt.seconds(start), end=yt.seconds(end), playlist=playlist,
+                      cookies_browser=cookies_browser, ydl_cls=ydl_cls)
+    log_file = folder / "videos.json"
+    try:
+        log = json.loads(log_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        log = []
+    clips = []
+    for clip, info in got:
+        w, h = measure(clip)
+        log = [e for e in log if e.get("file") != clip.name] + [{
+            "file": clip.name, "url": info.get("webpage_url") or url, "title": info.get("title"),
+            "channel": info.get("channel") or info.get("uploader"), "upload_date": info.get("upload_date"),
+            "duration": info.get("duration"), "part": [start, end] if start or end else None,
+            "width": w, "height": h, "fps": info.get("fps"), "vcodec": info.get("vcodec")}]
+        note = "" if max(w, h) >= 3840 or quality != "4k" else f"  (the best YouTube has: {w}x{h})"
+        print(f"[refs] {clip.name}: {w}x{h}{note}")
+        if convert:
+            convert(clip)
+        if n_frames > 0:
+            stills(clip, n=n_frames)
+        clips.append(clip)
+    log_file.write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
+    return clips
 
 
 def pinterest(board: Optional[str] = None, root: Path = REFS, fetch: Fetch = _get,

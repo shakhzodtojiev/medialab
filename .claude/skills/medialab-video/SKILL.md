@@ -65,7 +65,9 @@ the video's Cyrillic title with `PROJECT.md` (all in Cyrillic) and the files it 
 ## 2e. Style references (Pinterest and saved pictures/clips)
 The owner collects looks they like in `references/<name>/` (pictures, clips) or on their Pinterest boards
 (`./medialab refs pinterest [--board B]`: official API, own token, originals at full size; pins.json has each pin's
-title, link, dominant colour and size). `src/media/references.py`, `references/README.md`.
+title, link, dominant colour and size) or YouTube (`./medialab refs youtube <url> [--name N] [--start --end] [--playlist]`:
+up to 4K SDR, VP9/AV1 turned into HEVC + AAC so QuickTime plays it, 12 stills in `<title>_frames/`, source in
+videos.json). `src/media/references.py`, `src/media/youtube.py`, `references/README.md`.
 1. `./medialab refs` → Read every picture of the set the owner names; for a clip `./medialab refs frames <clip>` and
    Read the stills (motion, cuts, pacing).
 2. Write down the look in a few lines: palette (hex; pins.json `dominant_color`), type (weight, size, case), layout

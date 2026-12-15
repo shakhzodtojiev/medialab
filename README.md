@@ -52,7 +52,7 @@ medialab/
 │   └── scripts/             # render-stills.mjs (batch stills), viral-preview.mjs, docfilm-stills.cjs
 ├── projects/                # Registry of every video project (table + one folder per film, Cyrillic titles)
 ├── references/              # Style references (Pinterest boards, saved pictures/clips): only to look at, git-ignored
-│                            #   ./medialab refs [frames <clip> | pinterest [--board B]]  (src/media/references.py)
+│                            #   ./medialab refs [frames <clip> | pinterest [--board B] | youtube <url>]  (src/media/references.py)
 ├── examples/
 │   └── dubbing/             # Job manifest template
 ├── docs/                    # Guides (see docs/INDEX.md)

@@ -134,3 +134,75 @@ def test_video_playlist_is_saved_from_its_highest_resolution(tmp_path):
     kinds = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(out)],
                            capture_output=True, text=True).stdout.split()
     assert kinds == ["video", "audio"]
+
+
+def test_youtube_format_takes_4k_sdr_before_hdr_and_still_works_without_the_field():
+    from yt_dlp import YoutubeDL
+
+    from src.media.youtube import ytdlp_format
+
+    fmt = ytdlp_format("4k")
+    pick = YoutubeDL({"quiet": True}).build_format_selector(fmt)
+    fmts = [  # yt-dlp lists formats worst first
+        {"format_id": "1080", "ext": "mp4", "url": "https://x/3", "width": 1920, "height": 1080, "vcodec": "avc1",
+         "acodec": "none", "aspect_ratio": 1.78, "dynamic_range": "SDR"},
+        {"format_id": "sdr", "ext": "webm", "url": "https://x/2", "width": 3840, "height": 2160, "vcodec": "vp9",
+         "acodec": "none", "aspect_ratio": 1.78, "dynamic_range": "SDR"},
+        {"format_id": "hdr", "ext": "webm", "url": "https://x/1", "width": 3840, "height": 2160, "vcodec": "vp09.02",
+         "acodec": "none", "aspect_ratio": 1.78, "dynamic_range": "HDR10"},
+        {"format_id": "aud", "ext": "m4a", "url": "https://x/4", "vcodec": "none", "acodec": "aac"},
+    ]
+    assert list(pick({"formats": fmts}))[0]["format_id"] == "sdr+aud"
+    no_field = [{k: v for k, v in f.items() if k != "dynamic_range"} for f in fmts if f["format_id"] != "hdr"]
+    assert list(pick({"formats": no_field}))[0]["format_id"] == "sdr+aud"
+
+
+def test_youtube_reference_is_saved_with_its_source_and_stills(tmp_path):
+    seen = {}
+
+    class FakeYDL:
+        def __init__(self, opts):
+            seen.update(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def extract_info(self, url, download):
+            f = Path(seen["outtmpl"]).parent / "Keynote style.mp4"
+            f.write_bytes(b"x")
+            return {"title": "Keynote style", "channel": "Studio", "webpage_url": url, "duration": 60, "fps": 30,
+                    "requested_downloads": [{"filepath": str(f)}]}
+
+    stills, converted = [], []
+    clips = refs.youtube("https://youtu.be/abc", "calm / keynote", start="1:15", end="90", root=tmp_path, ydl_cls=FakeYDL,
+                         measure=lambda f: (3840, 2160), stills=lambda c, n: stills.append((c.name, n)),
+                         convert=lambda c: converted.append(c.name))
+    assert [c.name for c in clips] == ["Keynote style.mp4"] and clips[0].parent.name == "calm - keynote"
+    assert seen["noplaylist"] is True and "download_ranges" in seen and "dynamic_range=SDR" in seen["format"]
+    assert stills == [("Keynote style.mp4", 12)] and converted == ["Keynote style.mp4"]
+    log = json.loads((clips[0].parent / "videos.json").read_text(encoding="utf-8"))
+    assert log == [{"file": "Keynote style.mp4", "url": "https://youtu.be/abc", "title": "Keynote style", "channel": "Studio",
+                    "upload_date": None, "duration": 60, "part": ["1:15", "90"], "width": 3840, "height": 2160, "fps": 30,
+                    "vcodec": None}]
+
+
+def test_timestamps():
+    from src.media.youtube import seconds
+
+    assert [seconds("75"), seconds("1:15"), seconds("0:01:15"), seconds(None), seconds(2.5)] == [75, 75, 75, None, 2.5]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_a_clip_quicktime_cannot_play_becomes_hevc_aac_at_the_same_size(tmp_path):
+    clip = tmp_path / "c.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=25:duration=1",
+                    "-f", "lavfi", "-i", "sine=duration=1", "-c:v", "libvpx-vp9", "-c:a", "libopus", str(clip)], check=True)
+    encoders = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
+    if "hevc_videotoolbox" not in encoders:
+        pytest.skip("needs the Mac hardware HEVC encoder")
+    assert refs.playable(clip) is True
+    assert refs._codecs(clip) == ("hevc", "aac") and refs.size(clip) == (640, 360)
+    assert refs.playable(clip) is False

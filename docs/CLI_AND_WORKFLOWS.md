@@ -17,7 +17,7 @@ The primary command-line tool is the root executable [`medialab`](file:///Users/
 | Command | Purpose | Key Arguments |
 | :--- | :--- | :--- |
 | **`status`** | System health, MPS hardware, neural models, voices & jobs audit. | *(none)* |
-| **`refs`** | Style references in `references/`: list the sets, stills of a clip (`frames <clip>`), or copy your own Pinterest boards at full size (`pinterest [--board B]`, official API, `PINTEREST_ACCESS_TOKEN` in `.env`). | `[list \| frames <clip> [--n 8] \| pinterest [--board B]]` |
+| **`refs`** | Style references in `references/`: list the sets, stills of a clip (`frames <clip>`), copy your own Pinterest boards at full size (`pinterest [--board B]`, official API, `PINTEREST_ACCESS_TOKEN` in `.env`), or a YouTube video/Short/playlist up to 4K SDR, made playable in QuickTime (HEVC + AAC), with stills and `videos.json` (`youtube <url> [--name N] [--start 1:15 --end 1:40] [--playlist]`). | `[list \| frames <clip> [--n 8] \| pinterest [--board B] \| youtube <url> …]` |
 | **`download`** | Download YouTube video in 4K, 1440p, 1080p via `yt-dlp`. | `<url> [--quality 4k] [--init]` |
 | **`probe`** | Inspect video resolution, FPS, duration, and subtitle layout. | `<video>` |
 | **`transcribe`** | Transcribe foreign speech with Whisper into timestamps. | `<media> [--model tiny] [--lang en]` |
