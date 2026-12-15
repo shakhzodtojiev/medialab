@@ -69,10 +69,11 @@ CANDIDATES: dict[str, tuple[str, float, list[int]]] = {
 }
 
 # every role the template plays -> the pack sound it uses
+# (the phone button only taps softly: the owner did not like a ringing phone at the end, 2026-12-15)
 ROLE_FILE: dict[str, str] = {
     "intro": "intro", "cut": "mask", "hi": "hi", "num": "land", "count": "count", "land": "land", "stamp": "bad",
     "good": "good", "bad": "bad", "msg": "msg", "typing": "typing", "tick": "tap", "split": "slide", "vs": "land",
-    "row": "tap", "result": "good", "phone": "phone", "sparkle": "sparkle", "night": "sparkle",
+    "row": "tap", "result": "good", "phone": "tap", "sparkle": "sparkle", "night": "sparkle",
     "paper": "paper", "zoom": "zoom", "whip": "whip", "mask": "mask", "marker": "marker", "sticker": "sticker",
     "tap": "tap", "slide": "slide",
 }
