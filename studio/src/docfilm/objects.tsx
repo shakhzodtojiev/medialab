@@ -247,18 +247,23 @@ const Calendar: Obj = ({ p }) => {
         <T x={cx} y={top + 66} s={34} c={P.card} f={F.mono} w={400} ls={6}>
           ЙИЛ
         </T>
+        {/* while a page flips, the next year waits underneath and the page on top is the current year, drawn exactly
+            like the resting page: the first frame of a flip used to cover the gold year with a grey one (a blink) */}
         <Text3D x={cx} y={top + 330} s={168} f={headFont(m)} depth={10}>
-          {year}
+          {frac > 0 ? Math.min(Math.max(from, to), year + 1) : year}
         </Text3D>
         {[1, 2, 3, 4, 5, 6, 7].map((i) => (
           <line key={i} x1={cx - 170 + (i - 1) * 56} y1={top + 420} x2={cx - 150 + (i - 1) * 56} y2={top + 420} stroke={P.faint} strokeWidth={10} strokeLinecap="round" />
         ))}
         {frac > 0 ? (
           <g opacity={1 - frac} transform={`translate(0 ${-frac * 160}) rotate(${-10 * frac} ${cx} ${top + 96})`}>
-            <rect x={cx - w / 2} y={top + 96} width={w} height={(h - 96) * (1 - frac * 0.6)} fill={P.card} stroke={P.line} strokeWidth={2} />
-            <T x={cx} y={top + 330 - frac * 80} s={168} c={P.ink} f={headFont(m)} w={900} o={0.6}>
-              {Math.max(from, year - 1)}
-            </T>
+            <rect x={cx - w / 2} y={top + 96} width={w} height={(h - 96) * (1 - frac * 0.6)} fill={P.card} />
+            <Text3D x={cx} y={top + 330} s={168} f={headFont(m)} depth={10}>
+              {year}
+            </Text3D>
+            {[1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <line key={i} x1={cx - 170 + (i - 1) * 56} y1={top + 420} x2={cx - 150 + (i - 1) * 56} y2={top + 420} stroke={P.faint} strokeWidth={10} strokeLinecap="round" />
+            ))}
           </g>
         ) : null}
       </g>
