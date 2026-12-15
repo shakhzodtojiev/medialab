@@ -17,7 +17,7 @@ TTS + Uzbek-ASR QC, storyboard timing, stems/mix/master, props export, ffmpeg mu
 |---|---|---|
 | **Documentary film for the clinic (default for new films)** | `docfilm` skill: shots.json → `python -m src.films.docfilm …` | **`DocFilm`**, cover `DocCover`, Instagram reel `DocReel` |
 | Rebuild an already-voiced explainer (resolved storyboard + its audio) | none: the narration is reused bit-exact | **MedKit** `MedExplainer` (`./medialab remotion export/render`, §2b) |
-| Viral Shorts/Reels and covers | voice/mix if needed | **7 viral templates** (keynote look + modern motion by default) `studio/src/viral/` (`TEMPLATES.md`), chosen by unique style name (`studio/styles.json`, `./medialab styles`): `neon-reel` … `confetti-reelcover`, spec `"style": "<name>"`; sounds `uv run python -m src.audio.viral_sfx` |
+| Viral Shorts/Reels and covers | `python -m src.films.viral_voice preview/voice/mix/render <name>` (voice last, captions synced word by word) | **7 viral templates** (keynote look + modern motion by default) `studio/src/viral/` (`TEMPLATES.md`), chosen by unique style name (`studio/styles.json`, `./medialab styles`): `neon-reel` … `confetti-reelcover`, spec `"style": "<name>"`; sounds `uv run python -m src.audio.viral_sfx` |
 | Any cover / thumbnail | none | `./medialab remotion thumbnail` (`MedThumbnail`) |
 
 Both share the same voices and takes: TTS always goes through `create_tts_engine()` (see `docs/MODEL_SELECTION.md`).
@@ -58,4 +58,4 @@ the video's Cyrillic title with `PROJECT.md` (all in Cyrillic) and the files it 
 `projects/README.md`. Old job folders in `data/` are not committed and get lost; `projects/` is the record.
 
 ## 3. Motion design
-Apply the `motion-design` skill (LottieFiles, `.claude/skills/motion-design/`): purposeful motion, easing tables, choreography, one personality per film. Keep the canvas clean: no unsolicited subtitles or subscribe CTAs.
+Apply the `motion-design` skill (LottieFiles, `.claude/skills/motion-design/`): purposeful motion, easing tables, choreography, one personality per film. Keep the canvas clean: no unsolicited subtitles or subscribe CTAs (Shorts and reels do carry captions synced to the voice).

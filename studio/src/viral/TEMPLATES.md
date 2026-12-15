@@ -87,6 +87,25 @@ Rules from the 2026-12-15 research (`docs/research/short-form-trends-2026.md`):
 - **Sound**: in the modern look two different sounds less than 0.4 s apart do not both play (the weightier one
   stays: cut > landing > beat event > accent), one key-word pop per beat, hits one frame early.
 
+## Voice and captions synced to it
+The voice comes last (silent first): `uv run python -m src.films.viral_voice` voices every beat's `say`
+(ElevenLabs, one take each, the same Farruh voice and tempo as the films; a take of the very same sentence from any
+job is reused for free), times the beats from the takes (the hook speaks at once, then LEAD 0.3 s after each cut and
+a 0.3 s breath; a beat never runs shorter than its picture needs) and finds every word's own start and end in its
+take by forced alignment of the known text (`src/voice/forced_align.py`, the multilingual MMS aligner). The voiced
+spec gets `captions`: Cyrillic, 2-3 words a page (a clause end closes a page; no lone words; "Янги Замон" is never
+split), on a soft dark pill in the band y 1335-1435, x 120-960; the word being said lights up in the key colour.
+With captions the beats are scaled to 0.9 from the top so they end above the band (`captions.tsx`).
+```
+uv run python -m src.films.viral_voice preview <name> [--render]   # silent: estimated timing and captions
+uv run python -m src.films.viral_voice voice   <name> [--redo 2,5] # ask the owner which voice first
+uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
+uv run python -m src.films.viral_voice render  <name> [--final]    # -14 LUFS / -1 dBTP, QA; final 4K
+```
+The source spec (`studio/public/viral/<name>.json`) is never changed: the voiced or preview spec and the voice
+track go to `studio/public/jobs/viral_<name>/`, the takes and drafts to `data/jobs/viral_<name>/`, the final to
+`data/output/<title>/<title>.mp4`.
+
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.
 
@@ -107,7 +126,8 @@ particles in the accent (`Sparkles`). `art` works in `hook`, `point`, `stat` (wi
 ## Make a new video
 1. Copy a sample from `samples.ts` into `studio/public/viral/<name>.json`, set `style` to the look you want and change
    `title`, `beats`, `cover`.
-   `*word*` = highlighted word. `dur` (seconds) per beat comes from the voice later; without it it is estimated.
+   `*word*` = highlighted word. `dur` (seconds) per beat comes from the voice later (`viral_voice mix`); without it
+   it is estimated.
    Optional `audio` / `music` = files in `studio/public`.
 2. Preview: `npx remotion studio` (folder Viral-NN-<name>), or `node scripts/viral-preview.mjs <out-dir> <name>`.
 3. Render (from `studio/`):

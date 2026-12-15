@@ -70,6 +70,9 @@ export type CoverSpec = {
   mark?: string;
 };
 
+/** one caption page: 2-3 words with their spoken times (s from the start of the video) */
+export type CaptionChunk = { start: number; end: number; words: { w: string; s: number; e: number }[] };
+
 export type ViralSpec = {
   /** unique style name that picks the template: neon, paper, messenger, dusk, hazard, arena, confetti
    *  (catalogue: studio/styles.json, `./medialab styles`) */
@@ -84,6 +87,9 @@ export type ViralSpec = {
   cover: CoverSpec;
   /** voice and music files in studio/public (optional) */
   audio?: string | null;
+  /** captions synced to the voice, word by word (written by `python -m src.films.viral_voice mix`; a silent
+   *  `preview` writes estimated ones). With captions the beats shrink to 0.9 to keep the band below them free. */
+  captions?: CaptionChunk[];
   music?: string | null;
   musicVolume?: number;
   /** QC only: tint the areas the apps cover (reel) or Instagram's grid crops (reel cover) */

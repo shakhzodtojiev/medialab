@@ -33,6 +33,22 @@ npx remotion render src/index.ts neon-reel out.mp4 --props=public/viral/<ном�
 node scripts/viral-stills.mjs <папка> public/viral/<номи>.json     # ҳар бир қисмдан расм
 ```
 
+## Овоз ва субтитр
+
+Овоз энг охирида ёзилади. Субтитр овозга сўзма-сўз мос: ҳар бир сўзнинг аниқ вақти ёзилган овоздан топилади
+(маълум матнни овозга мослаш — forced alignment). Кириллчада, бир саҳифада 2–3 сўз, айтилаётган сўз видеонинг
+рангида; y 1335–1435, x 120–960 оралиғида (иловалар тугмалари ва ёзуви остида қолмайди), кадрлар 0,9 га
+кичраяди.
+
+```
+uv run python -m src.films.viral_voice preview <номи> --render   # овозсиз: тахминий вақт ва субтитр
+uv run python -m src.films.viral_voice voice   <номи>            # ElevenLabs, ҳар қисмга битта ёзув
+uv run python -m src.films.viral_voice mix     <номи>            # аниқ вақт, сўзма-сўз субтитр
+uv run python -m src.films.viral_voice render  <номи> --final    # 4K, −14 LUFS, текширув
+```
+
+Еттала видеонинг матни ≈ 3 527 белги (≈ 3 527 кредит).
+
 ## Олтин вариант
 
 Худди шу 7 видео аниқ олтин DocFilm услубида ҳам қилинган (`DocReel`): `shots/<иш номи>.json`. Қайта тиклаш учун

@@ -12,6 +12,7 @@ import { fontOf, keynoteOf, styleOf, type Style } from "./styles";
 import type { ViralSpec } from "./types";
 import { layout } from "./timing";
 import { Camera, FxOverlay, SfxTrack, cuesFor, sfxPack } from "./fx";
+import { CAPTION_FIT, Captions } from "./captions";
 import { Leak, PAPER_HALF, PaperSweep, cutOf, enterStyle, vxOf, type CutKind } from "./vfx";
 export { beatSec } from "./timing";
 
@@ -76,6 +77,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
   // music sits low under a voice, a bit higher in a silent cut; it fades in and out with the video
   const musicVol = spec.musicVolume ?? (spec.audio ? 0.12 : 0.3);
   const calm = spec.fx === false;
+  const capt = !!spec.captions?.length;
   const fx = !calm || vx.punch;
   const moving = vx.moves || vx.paper;
   // sky template: day/night mix follows the beats, with a 15-frame blend at each cut
@@ -89,6 +91,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
         <Backdrop st={st} night={night} />
         <Sparkles st={st} />
         <Camera cues={fx ? cues : []}>
+          <AbsoluteFill style={capt ? { transform: `scale(${CAPTION_FIT.scale})`, transformOrigin: `50% ${V ? CAPTION_FIT.originY.V : CAPTION_FIT.originY.H}px` } : undefined}>
           {beats.map(({ b, from, dur }, i) => (
             <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
               <VCtx.Provider value={{ st, font, V, dur, still: false, night, vx, open: i === 0 && vx.words }}>
@@ -98,6 +101,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
               </VCtx.Provider>
             </Sequence>
           ))}
+          </AbsoluteFill>
         </Camera>
         {fx ? <FxOverlay cues={cues} st={st} /> : null}
         {spec.brand && !beats[cur]?.b.type.match(/split/) ? <BrandPill text={spec.brand} /> : null}
@@ -113,6 +117,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
           </>
         ) : null}
       </VCtx.Provider>
+      {capt ? <Captions chunks={spec.captions!} st={st} font={font} /> : null}
       {spec.safeZones ? <SafeZones /> : null}
       {spec.audio ? <Audio src={staticFile(spec.audio)} /> : null}
       {spec.sfx !== false ? <SfxTrack cues={cues} tpl={sfxPack(base, vx)} volume={sfxVol} /> : null}

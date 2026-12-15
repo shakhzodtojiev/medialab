@@ -458,6 +458,15 @@ npx remotion render src/index.ts arena-reel out/my.mp4 --props my_spec.json   # 
 A spec (`ViralSpec`, `studio/src/viral/types.ts`) holds the template, beats, optional `audio` (voice), `music`,
 `sfx` / `sfxVolume`, `fx` and the cover. With a voice track the effects duck to 0.55.
 
+Voice and word-synced captions (after the silent cut is approved; ask which voice first):
+
+```bash
+uv run python -m src.films.viral_voice preview <name> --render   # silent check: estimated timing + captions
+uv run python -m src.films.viral_voice voice   <name>            # ElevenLabs takes, free reuse of identical lines
+uv run python -m src.films.viral_voice mix     <name>            # timing from the takes, forced-aligned captions
+uv run python -m src.films.viral_voice render  <name> --final    # 4K, -14 LUFS, QA -> data/output/<title>/
+```
+
 ---
 
 ### Recipe 16: DocFilm Documentary
