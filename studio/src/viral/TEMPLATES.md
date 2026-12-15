@@ -58,7 +58,7 @@ is fine if it is pleasant and modern):
 - **paper**: a torn-paper sheet in the key colours sweeps over every other cut
 - **moves**: the other cuts take turns: zoom-through, a calm push (short slide), circle mask
 - **parallax**: the object inside its card pushes in slowly (no 3D tilt: it made fine lines shimmer)
-- **light**: a light leak tinted to the key colour over the hook and the clinic call
+- **light**: a light leak tinted to the key colour over the clinic call only (the owner disliked the wash over the opening)
 - **punch**: zoom pulse + light bloom on numbers, VS and the phone (cues in fx.tsx `FX_KEY`; works with `fx: false`);
   no shake and no full-frame CSS filters
 - **stickers**: `"sticker": "🤔"` on a beat pops a die-cut emoji sticker (top right); the clinic's videos do not use

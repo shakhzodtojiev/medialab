@@ -5,7 +5,7 @@
  *  - paper     torn-paper sweep on some cuts (colour paper with grain and a white torn fringe)
  *  - moves     cuts rotate zoom-through, whip, circle mask (besides paper)
  *  - parallax  2.5D object cards: slow tilt, push-in, a light that moves against the tilt
- *  - light     a light leak in the key colour over the hook and the clinic call
+ *  - light     a light leak in the key colour over the clinic call (not over the opening: the owner disliked it)
  *  - punch     soft accents on events: zoom pulse, light bloom, a small nudge
  *  - stickers  a die-cut emoji sticker per beat (`sticker` on the beat)
  * Every motion is frame-driven; it runs by default over the keynote look; `vfx: false` or `look: "classic"` turns it off.

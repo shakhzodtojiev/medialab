@@ -110,11 +110,9 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
             <PaperSweep seed={`${spec.title}${i}`} c1={st.accent} c2={st.accent2} />
           </Sequence>
         ) : null) : null}
+        {/* only on the clinic call: the owner disliked the coloured wash over the opening (2026-12-16) */}
         {vx.light ? (
-          <>
-            <Sequence from={0} durationInFrames={70} name="light leak"><Leak dur={70} seed={3} accent={st.accent} o={0.38} /></Sequence>
-            <Sequence from={beats[beats.length - 1].from} durationInFrames={70} name="light leak cta"><Leak dur={70} seed={11} accent={st.accent2} o={0.3} /></Sequence>
-          </>
+          <Sequence from={beats[beats.length - 1].from} durationInFrames={70} name="light leak cta"><Leak dur={70} seed={11} accent={st.accent2} o={0.3} /></Sequence>
         ) : null}
       </VCtx.Provider>
       {capt ? <Captions chunks={spec.captions!} st={st} font={font} /> : null}

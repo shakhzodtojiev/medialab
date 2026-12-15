@@ -61,8 +61,10 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[]
   let wasNight = false;
   beats.forEach(({ b, from, dur }, i) => {
     const at = (k: number) => from + k * dur;
-    if (i === 0) add(0, "intro");
-    else if (!key || !vx) add(from - 3, "cut");
+    if (i === 0) {
+      // the modern look opens quietly: no intro hit and no bloom on frame 0 (the owner disliked the noisy opening)
+      if (!key) add(0, "intro");
+    } else if (!key || !vx) add(from - 3, "cut");
     else {
       const kind = cutOf(i, vx);
       if (kind === "paper") add(from - PAPER_HALF + 1, "paper");
