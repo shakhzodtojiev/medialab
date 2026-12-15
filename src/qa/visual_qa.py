@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Full-Frame Visual QA & Overlay Mask Leak Auditor for Medialab.
+Full-Frame Visual QA & Overlay Mask Leak Auditor for medialab.
 
 Prevents partial-frame sampling blind spots (such as midpoint-only QA missing
 elastic zoom/bounce overshoots at +/-0.24s around scene transitions) by scanning

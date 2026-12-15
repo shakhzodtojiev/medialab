@@ -1,4 +1,4 @@
-"""Catalogue of every Medialab video style, each with a unique name (studio/styles.json).
+"""Catalogue of every medialab video style, each with a unique name (studio/styles.json).
 
 A style is chosen by its name: `"style": "<name>"` in a viral spec, the Studio composition ids
 (`<name>-reel`, `<name>-film`, `<name>-cover`, `<name>-reelcover`; DocFilm's "golden" uses DocFilm, DocReel,

@@ -1,5 +1,5 @@
 """
-Medialab Python SDK: one import for scripts and notebooks.
+medialab Python SDK: one import for scripts and notebooks.
 
     from src import sdk as ml
     ml.video.probe("clip.mp4"); ml.linguistics.normalize("15-may"); ml.dub("video.mp4")

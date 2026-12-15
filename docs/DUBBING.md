@@ -1,6 +1,6 @@
 # 📑 Dubbing: Video Localization Job Manifests
 
-This directory contains standardized JSON schemas, presets, and templates for translating and localizing **any video** with Medialab.
+This directory contains standardized JSON schemas, presets, and templates for translating and localizing **any video** with medialab.
 
 ---
 

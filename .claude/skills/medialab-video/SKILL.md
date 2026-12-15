@@ -1,9 +1,9 @@
 ---
 name: medialab-video
-description: How to make or change a video in this Medialab project. All picture, motion effects and thumbnails are Remotion only; Python only voices, times, mixes and QA-checks. Picks the Remotion composition (viral templates, DocFilm, MedKit), the TTS model, motion effects (FxKit, Lottie, Remotion Elements), local vs Remotion Lambda rendering and the mandatory Uzbek QC. Use for any request to create, re-voice, animate, rebuild in Remotion, add motion effects/objects to, or render a video here.
+description: How to make or change a video in this medialab project. All picture, motion effects and thumbnails are Remotion only; Python only voices, times, mixes and QA-checks. Picks the Remotion composition (viral templates, DocFilm, MedKit), the TTS model, motion effects (FxKit, Lottie, Remotion Elements), local vs Remotion Lambda rendering and the mandatory Uzbek QC. Use for any request to create, re-voice, animate, rebuild in Remotion, add motion effects/objects to, or render a video here.
 ---
 
-# Making videos in Medialab
+# Making videos in medialab
 
 ## 0. Remotion for everything you see, Python for everything else
 Every picture, animation, motion effect, overlay, intro/outro and **thumbnail** is made in Remotion, using all the
@@ -53,7 +53,7 @@ Map: `studio/src/medkit/` = `theme.ts` (palette, fonts), `util.ts` (easing, shap
 Film cover with the MedKit template: `./medialab remotion thumbnail --variant <layout> --video <film>` → `<film>.jpg` in the film's folder (each film its own cover, named after it), embedded into that film automatically (`studio/src/medkit/Thumbnail.tsx`, default layout `question`). No A/B sets, no PIL covers, no footage frames. Topic first, claims only from the storyboard, own art only. Audience: older men; huge Cyrillic type; text + art in one centred row with even margins. HoLEP channel brand: pill `ПРОСТАТА БЕЗИ АДЕНОМАСИ`, no logo, ribbon `HoLEP АМАЛИЁТИ`.
 
 ## 2c½. Finished videos land in Downloads
-Everything finished in `data/output/<project>/` is copied to `~/Downloads/Medialab/<project>/` after every command
+Everything finished in `data/output/<project>/` is copied to `~/Downloads/medialab/<project>/` after every command
 (`./medialab …`, `docfilm`, `viral_voice`; by hand: `./medialab deliver`). Keep finals in data/output folders named
 after the title; drafts stay in data/jobs.
 

@@ -384,7 +384,7 @@ def run_pipeline(
 
 
 def main():
-    """Delegates execution to unified Medialab CLI."""
+    """Delegates execution to unified medialab CLI."""
     from src.cli import main as cli_main
     cli_main()
 

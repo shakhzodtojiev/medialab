@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Medialab command line: ./medialab <command> [options]   (help: ./medialab -h)
+# medialab command line: ./medialab <command> [options]   (help: ./medialab -h)
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ -x "$DIR/.venv/bin/python" ]; then
     PYTHON="$DIR/.venv/bin/python"

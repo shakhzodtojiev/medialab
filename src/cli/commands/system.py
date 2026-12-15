@@ -58,7 +58,7 @@ def cmd_styles(args):
         return
     styles = load_styles()
     print("\n" + "=" * 82)
-    print(f"🎨 MEDIALAB STYLES ({len(styles)}, each with its own unique name)")
+    print(f"🎨 medialab styles ({len(styles)}, each with its own unique name)")
     print("=" * 82)
     for st in styles:
         print(f"• {st['name']:<10s} {st['system']:<8s} {st['label']:<22s} {st['use']}")

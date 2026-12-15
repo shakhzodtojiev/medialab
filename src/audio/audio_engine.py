@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Audio Engine for Medialab Super App.
+Audio Engine for medialab Super App.
 Provides Demucs vocal separation, Whisper transcription, Navoiy-TTS voice synthesis,
 silence trimming, timeline assembly, and broadcast mastering (EBU R128 -14 LUFS).
 """

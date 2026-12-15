@@ -671,7 +671,7 @@ def main() -> None:
         render(job, a.final, a.title)
     from src.core.delivery import sync_quietly
 
-    sync_quietly()  # finished films, covers, texts and reels also go to ~/Downloads/Medialab/
+    sync_quietly()  # finished films, covers, texts and reels also go to ~/Downloads/medialab/
 
 
 if __name__ == "__main__":

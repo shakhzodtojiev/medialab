@@ -1,5 +1,5 @@
 {
-  "about": "Every video style of Medialab, each with a unique name. Pick a style by this name: `style` in a viral spec, the Studio composition ids below, `./medialab styles <name>`. Names are lowercase Latin, one word, used nowhere else as a style name.",
+  "about": "Every video style of medialab, each with a unique name. Pick a style by this name: `style` in a viral spec, the Studio composition ids below, `./medialab styles <name>`. Names are lowercase Latin, one word, used nowhere else as a style name.",
   "styles": [
     {
       "name": "golden",

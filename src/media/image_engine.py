@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Image Engine for Medialab: image optimisation, social aspect cropping, AI upscaling and format
+Image Engine for medialab: image optimisation, social aspect cropping, AI upscaling and format
 conversion of real images. Covers are designed and rendered in Remotion (src/remotion/covers.py).
 """
 

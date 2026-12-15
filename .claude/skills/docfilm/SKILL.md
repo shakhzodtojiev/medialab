@@ -24,7 +24,7 @@ Spend tokens on the story, not on code:
    names, sources from RESEARCH.md, clinic text; also writes data/output/<title>/<title> — YouTube.txt with `ytTitle`,
    description and `tags`).
    Publish title: no ":" (macOS file names), use " — ".
-   Every finished file is also copied to `~/Downloads/Medialab/<title>/` after each command (`src/core/delivery.py`).
+   Every finished file is also copied to `~/Downloads/medialab/<title>/` after each command (`src/core/delivery.py`).
    **All in Cyrillic:** `title` (= folder/file names) and `ytTitle` in Cyrillic, HoLEP/MiLEP as
    ХОЛЕП/МИЛЕП; `description` turns the description, chapters and tags into Cyrillic (`to_cyr`); only
    the sources (authors, journals, PMIDs, URLs) stay Latin.

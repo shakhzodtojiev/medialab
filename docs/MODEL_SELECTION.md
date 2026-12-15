@@ -1,12 +1,12 @@
 # Model Selection (Model-Agnostic Architecture)
 
-Medialab does not hard-wire any model. There are two kinds of choices:
+medialab does not hard-wire any model. There are two kinds of choices:
 
 1. **The TTS engine** (navoiy / elevenlabs / voicelab / your own) plus its voice and model: sections below.
 2. **Every other model slot** (speech-to-text, word aligner, Uzbek ASR judge, stem separator,
    upscaler, inpainter): see [Other model slots](#other-model-slots).
 
-Medialab does not depend on one speech model. Every pipeline asks the **TTS registry**
+medialab does not depend on one speech model. Every pipeline asks the **TTS registry**
 (`src/voice/tts/registry.py`) for "the selected engine". The engine can be changed at any time without
 touching code: for one command, for one project, or as the default.
 

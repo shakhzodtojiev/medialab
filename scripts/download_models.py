@@ -32,7 +32,7 @@ BASE_FILES = [
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Pre-fetch offline AI weights for Medialab")
+    parser = argparse.ArgumentParser(description="Pre-fetch offline AI weights for medialab")
     parser.add_argument("--skip-lama", action="store_true", help="Skip Big-LaMa inpainting model download")
     parser.add_argument("--whisper", default="small", choices=["none", "tiny", "base", "small", "medium"], help="Whisper model to pre-cache for source-language STT")
     parser.add_argument("--skip-uz-asr", action="store_true", help="Skip the Uzbek ASR model used by TTS QC")

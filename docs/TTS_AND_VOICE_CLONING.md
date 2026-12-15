@@ -166,7 +166,7 @@ This delivers clear, warm, punchy dialogue with musical ducking tailored for mob
 
 ## 6. Multi-Speaker Voice Cloning Library (`SpeakerManager`)
 
-In production, localizing content requires having access to distinct character and narrator voices. Medialab provides a multi-speaker profile manager in [`src/voice/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/speaker_manager.py) and a permanent library in `data/voices/`.
+In production, localizing content requires having access to distinct character and narrator voices. medialab provides a multi-speaker profile manager in [`src/voice/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/speaker_manager.py) and a permanent library in `data/voices/`.
 
 ### Speaker Registry Structure
 ```text

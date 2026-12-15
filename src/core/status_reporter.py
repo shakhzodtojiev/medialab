@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Status Reporter & System Health Auditor for Medialab.
+Status Reporter & System Health Auditor for medialab.
 Displays hardware/encoder capabilities, model weights, voice profiles, active jobs, and outputs.
 """
 
@@ -23,7 +23,7 @@ class StatusReporter:
     @staticmethod
     def report() -> None:
         print("\n" + "=" * 68)
-        print("🎬 MEDIALAB SYSTEM STATUS & HEALTH REPORT")
+        print("🎬 medialab SYSTEM STATUS & HEALTH REPORT")
         print("=" * 68)
 
         # 1. Hardware & Acceleration

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Linguistics & Subtitles Engine for Medialab Super App.
+Linguistics & Subtitles Engine for medialab Super App.
 Provides comprehensive text normalization, phonetic subword tuning for Qwen2,
 and SRT/VTT subtitle serialization and card plate layout calculation.
 """

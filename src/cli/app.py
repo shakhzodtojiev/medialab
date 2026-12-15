@@ -18,15 +18,15 @@ def main():
 
     parser = argparse.ArgumentParser(
         prog="medialab",
-        description="Medialab: Uzbek medical videos rendered in Remotion, plus dubbing, voices and media tools.",
+        description="medialab: Uzbek medical videos rendered in Remotion, plus dubbing, voices and media tools.",
     )
     subparsers = parser.add_subparsers(dest="subcommand", help="Available Commands")
 
     # Command: status
     subparsers.add_parser("status", help="Inspect system health, neural models, voices, and active jobs")
 
-    # Command: deliver (finished projects -> ~/Downloads/Medialab/, also after every command)
-    subparsers.add_parser("deliver", help="Copy every finished project from data/output to ~/Downloads/Medialab/")
+    # Command: deliver (finished projects -> ~/Downloads/medialab/, also after every command)
+    subparsers.add_parser("deliver", help="Copy every finished project from data/output to ~/Downloads/medialab/")
 
     # Command: formats
     subparsers.add_parser("formats", help="Show supported YouTube & Instagram video/thumbnail presets")
@@ -407,6 +407,6 @@ def main():
     handler = dispatch.get(args.subcommand)
     if handler:
         handler(args)
-        delivery.sync_quietly()  # whatever this command finished is also in ~/Downloads/Medialab/
+        delivery.sync_quietly()  # whatever this command finished is also in ~/Downloads/medialab/
     else:
         parser.print_help()

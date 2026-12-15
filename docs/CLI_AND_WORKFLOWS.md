@@ -1,6 +1,6 @@
 # CLI Reference & Production Workflows
 
-This document provides a comprehensive operational guide to the **Medialab Super App** command-line interface (`./medialab`) and practical step-by-step production recipes for processing video, audio, images, and subtitles.
+This document provides a comprehensive operational guide to the **medialab Super App** command-line interface (`./medialab`) and practical step-by-step production recipes for processing video, audio, images, and subtitles.
 
 ---
 
@@ -32,7 +32,7 @@ The primary command-line tool is the root executable [`medialab`](file:///Users/
 | **`models`** | Choose the TTS engine/voice/model and every other model slot. | `list \| use \| voices \| add-voice \| test \| slots \| set \| reset` |
 | **`remotion`** | Remotion MedKit: render a resolved storyboard with React templates, original narration kept, QA-gated 4K (local or Remotion Lambda). | `icons \| export \| render \| lambda-deploy \| publish \| thumbnail` (Recipe 20) |
 | **`formats`** | YouTube / Instagram size presets. | - |
-| **`deliver`** | Copy every finished project from `data/output/` to `~/Downloads/Medialab/` (also runs after every command, `docfilm` and `viral_voice` included). | *(none)* |
+| **`deliver`** | Copy every finished project from `data/output/` to `~/Downloads/medialab/` (also runs after every command, `docfilm` and `viral_voice` included). | *(none)* |
 
 Pictures (viral templates, DocFilm, MedKit) are rendered with Remotion in `studio/`; see Recipes 15-16 and 19-20.
 
@@ -227,7 +227,7 @@ python src/dubbing/pipeline.py --mode separate --input data/input/video.MP4
 ---
 
 ### Recipe 6: Translating & Localizing Any New Video from Scratch
-Medialab supports an automated 3-step workflow for translating **any new video** (vertical Reels/Shorts or widescreen YouTube videos):
+medialab supports an automated 3-step workflow for translating **any new video** (vertical Reels/Shorts or widescreen YouTube videos):
 
 #### Step 1: Initialize Project & Transcribe Foreign Speech
 ```bash
@@ -298,7 +298,7 @@ Takes only ~5–6 seconds on Apple Silicon.
 For pure dubbed videos (such as YouTube documentaries, BBC Ideas, etc.) where zero burned-in subtitles are required, 100% natural Uzbek spoken pronunciation is demanded, and audio must strictly align with visual scene transitions without unnatural speedup:
 
 ```bash
-# Execute master production dubbing via Medialab CLI
+# Execute master production dubbing via medialab CLI
 ./medialab run data/jobs/why_algorithms/manifest.json
 ```
 * **Key Operations:**
@@ -332,7 +332,7 @@ A film's one cover is still `./medialab remotion thumbnail`.
 ---
 
 ### Recipe 11: End-to-End Python SDK Workflow (`from src import sdk as ml`)
-For developers automating workflows or integrating Medialab into external Python applications:
+For developers automating workflows or integrating medialab into external Python applications:
 
 ```python
 from src import sdk as ml
@@ -588,7 +588,7 @@ Effects in `studio/src/shared/FxKit.tsx`: `LottieAsset` (files in `studio/public
 
 ### Recipe 20: Rebuild an Explainer in Remotion with Its Original Voice (`remotion`)
 
-The **MedKit** templates (`studio/src/medkit/`) render any resolved Medialab storyboard in Remotion: one React
+The **MedKit** templates (`studio/src/medkit/`) render any resolved medialab storyboard in Remotion: one React
 template per `scene_type`, the medical hero art and 37 pictograms as SVG components, the same palette and
 timing. The narration of an existing video is reused bit-for-bit, so nothing is re-voiced.
 

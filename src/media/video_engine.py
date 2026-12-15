@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Video Engine for Medialab Super App.
+Video Engine for medialab Super App.
 Provides video inspection, hardware-accelerated transcoding/compression,
 zero-loss stream trimming, audio extraction, neural inpainting, and dubbing muxer.
 """

@@ -2,7 +2,7 @@
   "name": "medialab-motion-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Remotion studio: every picture of Medialab (viral templates, DocFilm, MedKit)",
+  "description": "Remotion studio: every picture of medialab (viral templates, DocFilm, MedKit)",
   "scripts": {
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",

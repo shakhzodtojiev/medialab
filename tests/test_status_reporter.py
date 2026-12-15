@@ -19,7 +19,7 @@ class TestStatusReporter(unittest.TestCase):
         finally:
             sys.stdout = old_stdout
 
-        self.assertIn("MEDIALAB SYSTEM STATUS & HEALTH REPORT", output)
+        self.assertIn("medialab SYSTEM STATUS & HEALTH REPORT", output)
         self.assertIn("Compute Hardware", output)
         self.assertIn("Neural Models", output)
         self.assertIn("Studio Voice Profiles", output)

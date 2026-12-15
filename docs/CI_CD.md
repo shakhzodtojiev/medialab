@@ -1,6 +1,6 @@
 # 🔁 CI/CD: Continuous Integration & Delivery
 
-This document explains how Medialab checks every change automatically (**CI**) and why there is no automatic
+This document explains how medialab checks every change automatically (**CI**) and why there is no automatic
 deployment (**CD**) today. It also covers how to read results, run the same checks locally, fix the usual
 failures, change the pipeline safely, and what a future CD step would have to respect.
 
@@ -29,10 +29,10 @@ failures, change the pipeline safely, and what a future CD step would have to re
 
 ## 1. What CI and CD mean here
 
-| Term | Meaning | In Medialab |
+| Term | Meaning | In medialab |
 | :--- | :--- | :--- |
 | **CI** (Continuous Integration) | Every push and pull request is installed from scratch on a clean machine and tested automatically. | ✅ GitHub Actions, workflow `CI`, two jobs. |
-| **CD** (Continuous Delivery / Deployment) | Code that passed CI is released or deployed automatically (server, website, cloud bundle, package). | ❌ Not used. Medialab runs on the owner's Mac; films are rendered and published by hand. |
+| **CD** (Continuous Delivery / Deployment) | Code that passed CI is released or deployed automatically (server, website, cloud bundle, package). | ❌ Not used. medialab runs on the owner's Mac; films are rendered and published by hand. |
 
 **Why CI matters for this project.**
 * **"Works on my machine" is not proof.** The development Mac has every package, model and cache installed.
@@ -207,7 +207,7 @@ pytest -q --ignore=tests/test_ai_inpaint.py --ignore=tests/test_navoiy_engine.py
 
 ## 10. CD: why there is none, and what it would take
 
-**Why not today.** Medialab is a local production tool. There is no server or website to deploy, films are
+**Why not today.** medialab is a local production tool. There is no server or website to deploy, films are
 rendered on the owner's Mac, and every film is reviewed by the owner before it is published. An automatic
 deploy would add risk without saving work.
 

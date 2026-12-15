@@ -1,5 +1,5 @@
 """
-Medialab command line (`./medialab`, `python -m src.cli`).
+medialab command line (`./medialab`, `python -m src.cli`).
 
     app.py              parser and dispatch
     commands/system     status, formats

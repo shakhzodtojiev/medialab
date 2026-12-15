@@ -1,8 +1,8 @@
-# 🧠 Medialab: Master Developer & AI Agent Manual
+# 🧠 medialab: Master Developer & AI Agent Manual
 ## Comprehensive Single Source of Truth for Engineers and Autonomous Agents
 
 > **IMPORTANT NOTICE FOR ALL AGENTS AND DEVELOPERS:**
-> This document serves as the **Single Source of Truth** for understanding the architecture, engineering principles and workflows of the **Medialab Super App**. Whenever a new task or refactor is assigned, reading this manual equips any agent or developer with complete, instantaneous mastery over every layer of the system.
+> This document serves as the **Single Source of Truth** for understanding the architecture, engineering principles and workflows of the **medialab Super App**. Whenever a new task or refactor is assigned, reading this manual equips any agent or developer with complete, instantaneous mastery over every layer of the system.
 
 ---
 
@@ -10,7 +10,7 @@
 1. [Project Philosophy & Mission](#1-project-philosophy--mission)
 2. [Codebase Map & Directory Structure](#2-codebase-map--directory-structure)
 3. [How the Pieces Fit](#3-how-the-pieces-fit)
-4. [Medialab Super App: 4 Core Engines](#4-medialab-super-app-4-core-engines)
+4. [medialab Super App: 4 Core Engines](#4-medialab-super-app-4-core-engines)
 5. [Unified CLI and Python SDK Guide](#5-unified-cli-and-python-sdk-guide)
 6. [Step-by-Step New Video Dubbing Playbook](#6-step-by-step-new-video-dubbing-playbook)
 7. [Voice Profiles & Zero-Shot Cloning System](#7-voice-profiles--zero-shot-cloning-system)
@@ -32,7 +32,7 @@
 
 ## 1. Project Philosophy & Mission
 
-**Medialab** is an AI-powered multimedia localization and restoration **Super App** engineered to translate and dub foreign videos (YouTube, Reels, TikTok, Shorts) into **authentic, broadcast-grade native Uzbek**, and produce production-ready social media assets.
+**medialab** is an AI-powered multimedia localization and restoration **Super App** engineered to translate and dub foreign videos (YouTube, Reels, TikTok, Shorts) into **authentic, broadcast-grade native Uzbek**, and produce production-ready social media assets.
 
 ### Core Objectives:
 1. **100% Offline & Sovereign Execution:** Zero reliance on third-party commercial APIs (OpenAI, ElevenLabs, Azure, Edge-TTS). All computation executes locally on Apple Silicon (M1/M2/M3/M4 MPS) or Linux NVIDIA CUDA GPUs.
@@ -44,7 +44,7 @@
 
 ## 2. Codebase Map & Directory Structure
 
-Every file and directory in Medialab has a strictly enforced purpose:
+Every file and directory in medialab has a strictly enforced purpose:
 
 ```text
 medialab/
@@ -127,7 +127,7 @@ medialab/
 
 ---
 
-## 4. Medialab Super App: 4 Core Engines
+## 4. medialab Super App: 4 Core Engines
 
 The Super App architecture rests on 4 independent, highly composable domain engines:
 
@@ -339,7 +339,7 @@ Open `manifest.json` and insert natural Uzbek sentences into `"text"` fields:
 
 ## 7. Voice Profiles & Zero-Shot Cloning System
 
-Medialab ships with 4 voice profiles:
+medialab ships with 4 voice profiles:
 
 | Voice ID | Display Name | Timbre & Ideal Genre | Reference Sample |
 | :--- | :--- | :--- | :---: |
@@ -403,7 +403,7 @@ Linguistic normalization and subtitle serialization ([`src/voice/linguistics_eng
 
 ### 1. `TorchCodec is required for load_with_torchcodec`
 * **Cause:** torchaudio 2.5+ on macOS prompts for optional `torchcodec`.
-* **Fix:** Medialab reads and writes audio directly via `soundfile` with PCM normalization, bypassing this error completely.
+* **Fix:** medialab reads and writes audio directly via `soundfile` with PCM normalization, bypassing this error completely.
 
 ### 2. Apple Silicon MPS Out of Memory
 * **Cause:** 8 GB RAM Macs running large PyTorch models.
@@ -421,7 +421,7 @@ Linguistic normalization and subtitle serialization ([`src/voice/linguistics_eng
 
 ## 11. Testing & Quality Assurance
 
-Medialab maintains a comprehensive automated test suite + Remotion TypeScript checks with 100% pass guarantee:
+medialab maintains a comprehensive automated test suite + Remotion TypeScript checks with 100% pass guarantee:
 
 ```bash
 .venv/bin/pytest -q && (cd studio && npx tsc --noEmit)
@@ -453,7 +453,7 @@ Medialab maintains a comprehensive automated test suite + Remotion TypeScript ch
 
 ## 12. 4K Super-Resolution & YouTube Broadcast Architecture
 
-Medialab implements an advanced Dual-Track architecture to deliver broadcast-standard 4K Ultra HD visual content.
+medialab implements an advanced Dual-Track architecture to deliver broadcast-standard 4K Ultra HD visual content.
 
 ### 12.1 Dual-Track 4K Strategy: Hardware Lanczos vs Real-ESRGAN AI
 
@@ -470,7 +470,7 @@ Medialab implements an advanced Dual-Track architecture to deliver broadcast-sta
 Video quality on YouTube depends directly on the video codec assigned by YouTube's ingest servers:
 1. **1080p Uploads (`avc1`):** YouTube assigns its lowest-tier, heavily compressed `avc1` (H.264) codec, causing noticeable pixelation and text blurring.
 2. **4K (3840x2160) Uploads (`VP09 / AV01`):** When uploaded in 4K, YouTube is forced to allocate its **premium, high-bitrate VP09 or AV01 codec** with a `2160p 4K` badge. Playback is pristine, even when downsampled onto 1080p monitors.
-3. **Conclusion:** Medialab always delivers `3840x2160` (4K) master videos to unlock YouTube's premium VP09 codec tier.
+3. **Conclusion:** medialab always delivers `3840x2160` (4K) master videos to unlock YouTube's premium VP09 codec tier.
 
 ### 12.3 YouTube Video Immutability & Creator Playbook
 
@@ -564,4 +564,4 @@ New accounts are limited to 10 concurrent Lambdas (`--max-lambdas 9`): measured 
 $0.016, i.e. no faster than the Mac until the concurrency quota (requested 10 → 1000 on 2026-12-06) is granted.
 
 ---
-> **Summary:** This manual is the definitive engineering reference for Medialab, ensuring uncompromising broadcast quality, reproducibility, and architectural excellence! 🚀
+> **Summary:** This manual is the definitive engineering reference for medialab, ensuring uncompromising broadcast quality, reproducibility, and architectural excellence! 🚀

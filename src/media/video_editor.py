@@ -1,5 +1,5 @@
 """
-Professional Video, B-Roll & Audio Editing Engine for Medialab Super App.
+Professional Video, B-Roll & Audio Editing Engine for medialab Super App.
 Provides FFmpeg + VideoToolbox B-Roll compositing (fullscreen / PiP), automated
 silence jump-cutting, multi-clip concatenation (hard cuts), cinematic color grading,
 speed ramping, YouTube/Instagram smart reframing, and broadcast voice polish.

@@ -327,7 +327,7 @@ def main() -> None:
         render(sh, a.final, a.folder)
     from src.core.delivery import sync_quietly
 
-    sync_quietly()  # finished Shorts also go to ~/Downloads/Medialab/
+    sync_quietly()  # finished Shorts also go to ~/Downloads/medialab/
 
 
 if __name__ == "__main__":

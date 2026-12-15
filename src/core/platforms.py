@@ -1,5 +1,5 @@
 """
-Canonical YouTube & Instagram Format Specifications for Medialab.
+Canonical YouTube & Instagram Format Specifications for medialab.
 Single source of truth for resolutions, aspect ratios, thumbnail presets,
 bitrates, and mobile safe-zone defaults.
 """

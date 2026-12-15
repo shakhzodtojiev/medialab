@@ -30,7 +30,7 @@ from src.voice.speaker_manager import SpeakerManager
 from src.voice.tts import NavoiyTTSEngine
 
 
-class TestMedialabImprovements(unittest.TestCase):
+class TestImprovements(unittest.TestCase):
     def test_media_utils_run_checked_and_encoder_and_fonts(self):
         with self.assertRaises(RuntimeError) as ctx:
             run_checked(

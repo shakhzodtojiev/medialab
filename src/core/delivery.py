@@ -1,11 +1,11 @@
-"""Finished videos also land in ONE folder in Downloads: ~/Downloads/Medialab/ (owner, 2026-12-16).
+"""Finished videos also land in ONE folder in Downloads: ~/Downloads/medialab/ (owner, 2026-12-16).
 
 data/output/ keeps every finished project in its own folder (a film with its cover, YouTube text and Instagram
 reel; a Shorts series side by side). After every command that can finish something (`./medialab …`,
 `python -m src.films.docfilm …`, `python -m src.films.viral_voice …`) `sync()` copies what is new or changed
 into the same place under the delivery folder:
 
-    data/output/<project>/<file>   ->   ~/Downloads/Medialab/<project>/<file>
+    data/output/<project>/<file>   ->   ~/Downloads/medialab/<project>/<file>
 
 Only finished media and their texts go (video, cover, description); drafts, pending or rejected renders, temp
 files and the tool folders (voice samples, sound audition) stay behind. Nothing in Downloads is ever deleted or
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "data" / "output"
-DEFAULT_DIR = Path.home() / "Downloads" / "Medialab"
+DEFAULT_DIR = Path.home() / "Downloads" / "medialab"
 LEDGER = ".medialab-delivered.json"
 
 MEDIA = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".txt", ".srt", ".vtt", ".pdf"}

@@ -1,5 +1,5 @@
 """
-MedKit: render any timed Medialab storyboard with the Remotion template library in `studio/`.
+MedKit: render any timed medialab storyboard with the Remotion template library in `studio/`.
 
 The Python side stays the single source of truth for narration, voices (any TTS engine), QC,
 timing and cue resolution. This module only *exports* a resolved storyboard (scene start/end in

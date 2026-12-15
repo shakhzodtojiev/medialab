@@ -1,6 +1,6 @@
-# 📚 Medialab Documentation Index
+# 📚 medialab Documentation Index
 
-Welcome to the comprehensive technical documentation for **Medialab Super App**.
+Welcome to the comprehensive technical documentation for **medialab Super App**.
 
 All documents are interlinked and kept up to date:
 

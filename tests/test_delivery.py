@@ -24,7 +24,7 @@ def _tree(out):
 
 
 def test_only_finished_media_are_delivered_in_their_project_folders(tmp_path):
-    out, dest = tmp_path / "output", tmp_path / "Medialab"
+    out, dest = tmp_path / "output", tmp_path / "medialab"
     _tree(out)
     got = sorted(str(p.relative_to(dest)) for p in delivery.sync(out, dest, quiet=True))
     assert got == sorted(["Фильм/Фильм.mp4", "Фильм/Фильм.jpg", "Фильм/Фильм — YouTube.txt",
@@ -33,7 +33,7 @@ def test_only_finished_media_are_delivered_in_their_project_folders(tmp_path):
 
 
 def test_nothing_is_copied_twice_or_back_after_the_owner_moves_it(tmp_path):
-    out, dest = tmp_path / "output", tmp_path / "Medialab"
+    out, dest = tmp_path / "output", tmp_path / "medialab"
     _tree(out)
     delivery.sync(out, dest, quiet=True)
     assert delivery.sync(out, dest, quiet=True) == []
@@ -42,7 +42,7 @@ def test_nothing_is_copied_twice_or_back_after_the_owner_moves_it(tmp_path):
 
 
 def test_a_new_version_is_delivered_again(tmp_path):
-    out, dest = tmp_path / "output", tmp_path / "Medialab"
+    out, dest = tmp_path / "output", tmp_path / "medialab"
     _tree(out)
     delivery.sync(out, dest, quiet=True)
     f = out / "Фильм" / "Фильм.mp4"

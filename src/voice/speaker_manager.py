@@ -89,7 +89,7 @@ class SpeakerProfile:
 
 class SpeakerManager:
     """
-    Central Manager for Voice Cloning Profiles in Medialab.
+    Central Manager for Voice Cloning Profiles in medialab.
     Manages registering, retrieving, and organizing multi-speaker references.
     """
 

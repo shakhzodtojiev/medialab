@@ -1,5 +1,5 @@
 /**
- * MedExplainer: renders any exported Medialab storyboard (studio/public/jobs/<name>/props.json).
+ * MedExplainer: renders any exported medialab storyboard (studio/public/jobs/<name>/props.json).
  * Scene timing is absolute (seconds on the narration track) so picture and voice stay locked;
  * consecutive scenes slide-push over `transitionSec`, exactly like the Python renderer.
  */
