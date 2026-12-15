@@ -85,7 +85,7 @@ It catches wrong props, renamed exports, missing imports and API changes after a
 | `actions/checkout@v4`, `actions/setup-python@v5` (Python 3.11) | Checks out the commit and installs Python. |
 | `apt-get install ffmpeg libsndfile1` | Media tools the tests use (probing, muxing, `soundfile`). |
 | `pip install … torch torchaudio yt-dlp` (CPU wheels from `download.pytorch.org/whl/cpu`) | Lightweight test dependencies: `pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp`. CPU wheels keep the install small and fast. |
-| `mkdir -p data/input data/jobs` | Creates the runtime folders. They are git-ignored (never committed) but `tests/test_pipeline.py::test_project_structure` expects them. |
+| `mkdir -p data/jobs` | Creates the runtime folders. They are git-ignored (never committed) but `tests/test_pipeline.py::test_project_structure` expects them. |
 | `pytest -q --ignore=…` | Runs the whole suite except the tests that need downloaded model weights. |
 
 **Excluded test files (need model weights that CI does not download):**
@@ -168,7 +168,7 @@ To reproduce a clean-machine failure, use a fresh virtual environment with only 
 python3.11 -m venv /tmp/ci-venv && source /tmp/ci-venv/bin/activate
 pip install --extra-index-url https://download.pytorch.org/whl/cpu \
   pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp
-mkdir -p data/input data/jobs
+mkdir -p data/jobs
 pytest -q --ignore=tests/test_ai_inpaint.py --ignore=tests/test_navoiy_engine.py --ignore=tests/test_transcriber.py
 ```
 
@@ -180,7 +180,7 @@ pytest -q --ignore=tests/test_ai_inpaint.py --ignore=tests/test_navoiy_engine.py
 | :--- | :--- | :--- |
 | `ModuleNotFoundError: No module named 'torchaudio'` during collection (many files fail at once) | A module imports a package at import time that CI does not install (`src/voice/tts/navoiy_engine.py` imports `torchaudio`). | Add the package to the `pip install` line (CPU wheel), or move the import inside the function that needs it. |
 | `ModuleNotFoundError: No module named 'yt_dlp'` | Same, for a single test. | Add `yt-dlp` to the install line. |
-| `AssertionError: Directory missing: …/data/input` | Runtime folders are git-ignored, so they do not exist on a clean checkout. | Keep the `mkdir -p data/input data/jobs` step. |
+| `AssertionError: Directory missing: …/data/jobs` | Runtime folders are git-ignored, so they do not exist on a clean checkout. | Keep the `mkdir -p data/jobs` step. |
 | `sh: 1: tsc: not found` or `npx remotion render` fails in `python-tests` | The test needs `studio/node_modules`. | Guard it with `@unittest.skipUnless((ROOT_DIR / "studio" / "node_modules").exists(), …)`; TypeScript is checked by `studio-typecheck`. |
 | `npm ci` fails: lock file out of sync | `package.json` changed without updating `package-lock.json`. | Run `npm install` in `studio/` and commit both files. |
 | `tsc` errors in `studio-typecheck` | A real type error (wrong prop, removed export). | Run `npm run typecheck` locally and fix the code. |

@@ -6,14 +6,14 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from src.core.config import (
-    ROOT_DIR, DATA_DIR, INPUT_DIR, OUTPUT_DIR, VOICES_DIR
+    ROOT_DIR, DATA_DIR, OUTPUT_DIR, VOICES_DIR
 )
 from src.voice.tts import NavoiyTTSEngine, TTSEngine
 from src.remotion import subtitles
 
 def test_project_structure():
     print("Checking directories...")
-    for d in [DATA_DIR, INPUT_DIR, OUTPUT_DIR, VOICES_DIR]:
+    for d in [DATA_DIR, OUTPUT_DIR, VOICES_DIR]:  # data/input is made when a video is downloaded
         assert d.exists(), f"Directory missing: {d}"
     print("All directories verified!")
 

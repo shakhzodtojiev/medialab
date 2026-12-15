@@ -55,7 +55,7 @@ medialab/
 │   └── dubbing/             # Job manifest template
 ├── docs/                    # Guides (see docs/INDEX.md)
 ├── tests/                   # pytest suite (+ `npx tsc --noEmit` in studio/)
-├── data/                    # Runtime: input/, jobs/, output/, voices/, lexicon/, config/ (not committed)
+├── data/                    # Runtime: jobs/, voices/, lexicon/, config/; input/ only when a foreign video is downloaded (not committed)
 └── CosyVoice/, navoiy-tts/, pretrained_models/   # Local TTS runtime and weights (4.8 GB, not committed)
 ```
 
