@@ -98,7 +98,7 @@ shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). 
 | :--- | :--- |
 | `actions/checkout@v4`, `actions/setup-python@v5` (Python 3.11) | Checks out the commit and installs Python. |
 | `apt-get install ffmpeg libsndfile1` | Media tools the tests use (probing, muxing, `soundfile`). |
-| `pip install … torch torchaudio yt-dlp` (CPU wheels from `download.pytorch.org/whl/cpu`) | Lightweight test dependencies: `pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp`. CPU wheels keep the install small and fast. |
+| `pip install … torch torchaudio yt-dlp` (CPU wheels from `download.pytorch.org/whl/cpu`) | Lightweight test dependencies: `pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp librosa`. CPU wheels keep the install small and fast. |
 | `mkdir -p data/jobs` | Creates the runtime folders. They are git-ignored (never committed) but `tests/test_pipeline.py::test_project_structure` expects them. |
 | `pytest -q --ignore=…` | Runs the whole suite except the tests that need downloaded model weights. |
 
@@ -179,7 +179,7 @@ To reproduce a clean-machine failure, use a fresh virtual environment with only 
 ```bash
 python3.11 -m venv /tmp/ci-venv && source /tmp/ci-venv/bin/activate
 pip install --extra-index-url https://download.pytorch.org/whl/cpu \
-  pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp
+  pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp librosa
 mkdir -p data/jobs
 pytest -q --ignore=tests/test_ai_inpaint.py --ignore=tests/test_navoiy_engine.py --ignore=tests/test_transcriber.py
 ```
