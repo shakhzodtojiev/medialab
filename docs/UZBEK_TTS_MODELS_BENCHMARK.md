@@ -1,6 +1,12 @@
-# 📊 Uzbek Text-to-Speech (TTS) Ecosystem & Offline Models Benchmark (2025–2026)
+# Uzbek text-to-speech models: offline benchmark (2025-2026)
 
-This document provides a comprehensive technical investigation, architectural analysis, and comparative benchmark of all current **Uzbek Text-to-Speech (TTS)** models, with a special emphasis on **100% offline (local/on-premise) execution**, hardware feasibility (NVIDIA GPU vs. Apple Silicon/CPU), voice naturalness, and pipeline integration.
+A comparison of the Uzbek text-to-speech models that run offline: architecture, hardware (NVIDIA GPU vs. Apple
+Silicon/CPU), naturalness and how each fits medialab.
+
+> [!NOTE]
+> **What is used today (2026-12-16).** Clinic videos (DocFilm, Shorts, MedKit) are voiced only with the cloud engine
+> ElevenLabs `eleven_v4`, voice Farruh, by the owner's decision. This benchmark covers the offline models, which
+> serve dubbing; of them only Navoiy-TTS is integrated.
 
 ---
 
@@ -8,7 +14,7 @@ This document provides a comprehensive technical investigation, architectural an
 
 | Deployment Target | Recommended Model | Architecture | Hardware Requirement | Offline? | Quality Rating |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **🥇 Sole Production Model (Exclusive)** | **[Navoiy-TTS](https://huggingface.co/aisha-org/navoiy-tts)** | CosyVoice2 (0.5B) + 600h Studio | NVIDIA GPU / Apple Silicon CPU | **100% Offline** | ⭐⭐⭐⭐⭐ (9.5/10) |
+| **🥇 Best offline model (integrated, dubbing)** | **[Navoiy-TTS](https://huggingface.co/aisha-org/navoiy-tts)** | CosyVoice2 (0.5B) + 600h Studio | NVIDIA GPU / Apple Silicon CPU | **100% Offline** | ⭐⭐⭐⭐⭐ (9.5/10) |
 | **🥈 Conversational Speech-LLM (GPU)** | **[Sayro-TTS](https://huggingface.co/uzlm/sayro-tts-1.7B)** | Qwen-TTS (1.7B) | NVIDIA GPU (8 GB+ VRAM) | **100% Offline** | ⭐⭐⭐⭐☆ (9.0/10) |
 | **🥉 Ultra-Fast Local CPU / Mac (Offline)**| **[Silero TTS (`v4_uz`)](https://github.com/snakers4/silero-models)** | VITS / FastSpeech | Any CPU (Intel/AMD/Apple M-series) | **100% Offline** | ⭐⭐⭐☆☆ (7.5/10) |
 | **Lightweight HF CPU (Offline)** | **[MMS-Uzbek Finetuned](https://huggingface.co/MuzaffarSharofitdinov/mms-tts-uzbek-finetuned)** | Meta MMS VITS | Any CPU via `transformers` | **100% Offline** | ⭐⭐⭐☆☆ (7.0/10) |
@@ -22,7 +28,7 @@ This document provides a comprehensive technical investigation, architectural an
 1. **For Production Servers with NVIDIA GPUs:** **Navoiy-TTS (`aisha-org/navoiy-tts`)** is the undisputed state-of-the-art offline model for Uzbek. It is trained on 600+ hours of studio speech, supports zero-shot voice cloning, provides 10 emotion presets, and bundles a robust text normalizer (`uztts.normalize`).
 2. **For Offline CPU / macOS Without GPU:** **Silero TTS (`v4_uz` / `v5_turkic`)** is the fastest and most stable local offline model (< 20 ms latency, ~60 MB model weight).
 3. **Upstream Piper TTS Status:** Upstream Piper (`rhasspy/piper-voices`) currently does **not** have an official pre-trained Uzbek checkpoint (`uz_UZ`); using Piper for Uzbek requires manual conversion of third-party VITS checkpoints into ONNX format.
-4. **Current medialab Production Pipeline:** The pipeline is model-agnostic (`src/voice/tts/registry.py`). The default engine is **Navoiy-TTS / CosyVoice2 (`src/voice/tts/navoiy_engine.py`)**, local and offline with zero-copy memory mapping (`mmap=True`) and 4 cloned voice profiles (`donolik_sari` [Default], `najot_nur`, `nurli_media`, `afzal_rafiqov`). Cloud alternatives selectable at any time: **ElevenLabs `eleven_v4`** and **VoiceLab `lison-v2`**.
+4. **Current medialab pipeline:** model-agnostic (`src/voice/tts/registry.py`). Clinic videos use **ElevenLabs `eleven_v4`** (voice Farruh) only. For dubbing, the default engine is **Navoiy-TTS / CosyVoice2 (`src/voice/tts/navoiy_engine.py`)**, local and offline with zero-copy memory mapping (`mmap=True`) and 4 cloned voice profiles (`donolik_sari` [default], `najot_nur`, `nurli_media`, `afzal_rafiqov`); **VoiceLab `lison-v2`** is selectable too.
 5. **Measured in production (2026-12):** Navoiy on CPU takes ~30-40 s per sentence (Apple MPS is 2-8x slower); ElevenLabs takes 4-7 s with the same Uzbek-ASR CER on the test set. Native-Uzbek catalogue voices (ElevenLabs Farruh, VoiceLab Amir) sound far more natural than premade English voices (George).
 
 ---
@@ -56,7 +62,7 @@ flowchart TD
 * **Architecture:** Fine-tuned `FunAudioLLM/CosyVoice2-0.5B` (Qwen LLM backbone + Conditional Flow Matching + HiFT vocoder + CampPlus speaker encoder)
 * **Model Checkpoints:** `emotion_600h_joint.pt` (~1.88 GB), `emotions_40h.json`
 * **License:** Apache-2.0
-* **Integrated in Pipeline:** [`src/voice/tts/navoiy_engine.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts/navoiy_engine.py)
+* **Integrated in Pipeline:** [`src/voice/tts/navoiy_engine.py`](../src/voice/tts/navoiy_engine.py)
 
 #### Strengths:
 * **Massive Studio Training Data:** Fine-tuned on over **600 hours** of high-fidelity Uzbek studio recordings, capturing regional phonetic nuances, stress patterns, and natural breathing.
@@ -236,14 +242,15 @@ The `medialab` video dubbing pipeline selects its speech engine through the regi
 flowchart TD
     Start["User Triggers Localization Pipeline"] --> Check{"create_tts_engine()<br/>--tts-engine / project / models.json"}
 
-    Check -->|"Default (local)"| Tier1["Navoiy-TTS (CosyVoice2 0.5B + 600h Joint Checkpoint)<br/>- Offline execution on CPU / CUDA<br/>- Zero-shot voice cloning with human reference profiles<br/>- 10 emotion presets & EBU R128 mastering"]
+    Check -->|"Default for dubbing (local)"| Tier1["Navoiy-TTS (CosyVoice2 0.5B + 600h Joint Checkpoint)<br/>- Offline execution on CPU / CUDA<br/>- Zero-shot voice cloning with human reference profiles<br/>- 10 emotion presets & EBU R128 mastering"]
 
-    Check -->|"Cloud (optional)"| Tier3["ElevenLabs eleven_v4 / VoiceLab lison-v2<br/>- Native Uzbek catalogue voices<br/>- 4-7 s per sentence, credits per character"]
+    Check -->|"Cloud (clinic: ElevenLabs only)"| Tier3["ElevenLabs eleven_v4 (Farruh) / VoiceLab lison-v2<br/>- Native Uzbek catalogue voices<br/>- 4-7 s per sentence, credits per character"]
     
-    Check -->|"Edge-TTS Policy"| Tier2["🚫 BANNED & PURGED (--engine edge)<br/>- Not supported<br/>- Zero cloud dependencies allowed"]
+    Check -->|"Edge-TTS Policy"| Tier2["🚫 Not supported (--engine edge)"]
 ```
 
 ### Recommendation Summary:
-1. **Default Production Engine:** **Navoiy-TTS (`aisha-org/navoiy-tts`)** delivers authentic, human-grade Uzbek speech in the owner's cloned voices, free and offline. ElevenLabs / VoiceLab are selectable when speed or a native catalogue voice matters (`medialab models use <engine>`).
-2. **Strict Prohibition:** `edge-tts` is completely purged and forbidden.
-3. **Hardware Acceleration:** Native multi-threaded inference on Apple Silicon CPU / MPS and NVIDIA CUDA GPUs.
+1. **Clinic videos:** ElevenLabs `eleven_v4`, voice Farruh, only.
+2. **Dubbing:** **Navoiy-TTS (`aisha-org/navoiy-tts`)** gives natural Uzbek speech in cloned voices, free and offline; ElevenLabs / VoiceLab are selectable when speed or a native catalogue voice matters (`medialab models use <engine>`).
+3. **Not supported:** `edge-tts`.
+4. **Hardware Acceleration:** Native multi-threaded inference on Apple Silicon CPU / MPS and NVIDIA CUDA GPUs.

@@ -1,17 +1,18 @@
-# API Reference & Developer Guide
+# API reference
 
-This document provides a comprehensive technical reference for all Python modules, classes, and utility functions in the `src/` codebase.
+The Python modules, classes and functions in `src/`. Pictures are never made here: every one is a Remotion
+composition in `studio/` (see §6 and §25).
 
 ---
 
 ## 1. Module: `src.core.config`
 
-The central configuration repository containing directory structures, subtitle layout metrics, and timing segment schedules.
+Paths, the default speaker and the subtitle plate metrics of the built-in demo job.
 
 ### Global Path Constants
 * **`ROOT_DIR`** (`Path`): Project root directory.
-* **`DATA_DIR`** (`Path`): Storage directory for inputs, outputs, and intermediate stems.
-* **`INPUT_DIR`** (`Path`): Location of raw foreign videos (`data/input/`).
+* **`DATA_DIR`** (`Path`): Working data (`data/`): jobs, voices, config, cache.
+* **`INPUT_DIR`** (`Path`): Downloaded foreign videos (`data/input/`, made on the first download).
 * **`OUTPUT_DIR`** (`Path`): Where finished videos go: `~/Downloads/medialab/` (`MEDIALAB_OUTPUT_DIR` overrides). `shown(path)` prints a path relative to the repo or as `~/…`.
 * **`STEMS_DIR`** (`Path`): Demucs isolated audio stems (`data/audio/stems/`).
 * **`NAVOIY_DIR`** (`Path`): Synthesized Navoiy-TTS speech segments (`data/audio/navoiy/`).
@@ -29,13 +30,12 @@ The central configuration repository containing directory structures, subtitle l
 * **`CARD_TEXT_COLOR`** (`tuple[int, int, int, int] = (255, 255, 255, 255)`): RGBA crisp white text.
 * **`CARD_OVERLAY_X`** (`int = 131`): Absolute X position on the $1080 \times 1920$ canvas.
 * **`CARD_OVERLAY_Y`** (`int = 972`): Absolute Y position on the $1080 \times 1920$ canvas.
-* **`CARD_FONT_PATH`** (`str`): Path to the TrueType bold font (defaults to `/System/Library/Fonts/Supplemental/Arial Bold.ttf` on macOS).
 
 ---
 
 ## 2. Module: `src.media.ai_inpaint`
 
-Contains the [`AIWatermarkRemover`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/ai_inpaint.py) class responsible for neural video watermark and title removal using Big-LaMa on Apple Silicon Metal Performance Shaders (`mps`).
+Contains the [`AIWatermarkRemover`](../src/media/ai_inpaint.py) class responsible for neural video watermark and title removal using Big-LaMa on Apple Silicon Metal Performance Shaders (`mps`).
 
 ### Coordinates & Window Metrics
 * **`NATIVE_X0`** (`int = 156`): Top-left X coordinate of the inpainting window on the $1080 \times 1920$ canvas.
@@ -75,7 +75,7 @@ Processes an entire MP4 video stream at 1:1 scale using FFmpeg rawvideo pipes an
 
 ## 3. Module: `src.voice.uzbek_normalizer`
 
-Contains the [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/uzbek_normalizer.py) class for deep linguistic standardization, apostrophe cleaning, numeral expansion, and audio artifact suppression.
+Contains the [`UzbekNormalizer`](../src/voice/uzbek_normalizer.py) class for deep linguistic standardization, apostrophe cleaning, numeral expansion, and audio artifact suppression.
 
 ### Class: `UzbekNormalizer`
 
@@ -100,7 +100,7 @@ Audits synthesized audio waveforms and trims non-speech acoustic artifacts (such
 
 ## 4. Module: `src.audio.vocal_separator`
 
-Contains the [`VocalSeparator`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio/vocal_separator.py) class responsible for audio extraction and source separation using the Demucs neural network.
+Contains the [`VocalSeparator`](../src/audio/vocal_separator.py) class responsible for audio extraction and source separation using the Demucs neural network.
 
 ### `VocalSeparator.separate(video_path, output_dir, model_name="htdemucs")`
 Runs source separation on the input video, combining `drums + bass + other` into an instrumental background score while saving dry vocals separately.
@@ -123,7 +123,7 @@ Extracts a clean vocal slice from the isolated vocal track to serve as the refer
 
 ## 5. Package: `src.voice.tts`
 
-Contains the pluggable voice synthesis engines in [`src/voice/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts). Guide: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+Contains the pluggable voice synthesis engines in [`src/voice/tts/`](../src/voice/tts). Guide: [MODEL_SELECTION.md](MODEL_SELECTION.md).
 
 ### Registry (`src.voice.tts.registry`) — always create engines through it
 
@@ -150,8 +150,8 @@ Every engine has `name`, `kind` (`"local"`/`"cloud"`), `voice_id` and:
 `separator`, `upscaler` or `inpaint` (arg > `MEDIALAB_MODEL_<SLOT>` > `models.json` > default); `set_model(slot, model)` persists it.
 
 ### Local engine classes
-* [`NavoiyTTSEngine`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts/navoiy_engine.py) (aliased as `TTSEngine`)
-* [`NavoiyVoice2`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts/navoiy_engine.py)
+* [`NavoiyTTSEngine`](../src/voice/tts/navoiy_engine.py) (aliased as `TTSEngine`)
+* [`NavoiyVoice2`](../src/voice/tts/navoiy_engine.py)
 
 ### `NavoiyVoice2` & `NavoiyTTSEngine` (CosyVoice2 Runtime)
 Zero-shot voice cloning engine fine-tuned by Aisha Group on 600 hours of Uzbek studio speech.
@@ -193,7 +193,7 @@ Every picture Python asks for is a Remotion composition. Python passes data (pro
 
 ## 7. Module: `src.audio.audio_mixer`
 
-Contains [`AudioMixer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio/audio_mixer.py) for sequential vocal assembly, 8-stage broadcast mastering, dynamic sidechain ducking, and EBU R128 loudness normalization.
+Contains [`AudioMixer`](../src/audio/audio_mixer.py) for sequential vocal assembly, 8-stage broadcast mastering, dynamic sidechain ducking, and EBU R128 loudness normalization.
 
 ### `AudioMixer.assemble_vocal_track(timed_segments, total_duration, output_path, sample_rate=48000, min_gap=0.20, sequential=True)`
 Constructs a master vocal track from individual segment clips by inspecting durations, removing silence artifacts, standardizing RMS levels to `-18.5 dB`, and placing segments sequentially with natural human pauses.
@@ -211,7 +211,7 @@ Applies an 8-stage broadcast mastering chain (High-pass 75Hz, Warmth 220Hz, De-m
 
 ## 8. Module: `src.media.video_builder`
 
-Contains [`VideoBuilder`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/video_builder.py) for hardware-accelerated video rendering.
+Contains [`VideoBuilder`](../src/media/video_builder.py) for hardware-accelerated video rendering.
 
 ### `VideoBuilder.build_dubbed(video_path, audio_path, output_path, video_bitrate="20000k", audio_bitrate="320k", resolution=None)`
 Combines video visuals with the new localized audio track (no subtitles). Retimes background video smoothly using `setpts` if audio duration exceeds video length. Supports `resolution="4k"` for hardware Lanczos scaling to 3840x2160 at 40 Mbps.
@@ -229,7 +229,7 @@ Combines video visuals, localized audio, and time-enabled subtitle card overlays
 
 ## 9. Module: `src.voice.speaker_manager`
 
-Contains the multi-speaker profile registry and reference audio management system in [`src/voice/speaker_manager.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/speaker_manager.py).
+Contains the multi-speaker profile registry and reference audio management system in [`src/voice/speaker_manager.py`](../src/voice/speaker_manager.py).
 
 ### Built-in Voice Profiles
 1. **`donolik_sari` (Default):** Deep, calm, philosophical monologue narrator (*Donolik Sari* channel).
@@ -331,9 +331,11 @@ Probes video, calculates layout, transcribes foreign speech, and exports an edit
 `./medialab` = `python -m src.cli` = `medialab` console script (`src.cli:main`). `app.py` builds the parser and dispatches;
 the handlers live in `commands/`: `system` (status, formats), `media` (download, probe, video, audio, image, subtitles),
 `dubbing` (transcribe, init, auto-subtitles, run, cover), `voice` (voices, models, global `--tts-*` / `--use-model` flags),
-`films` (remotion).
+`films` (article, remotion), `media` also holds `refs` and `styles`.
 
 * `status`: Audits system health, neural models, voices, and active jobs.
+* `styles`: Every video style by its unique name (`studio/styles.json`), or one style and how to render it.
+* `refs`: Style references (`list`, `frames`, `pinterest`, `youtube`), see §26.
 * `formats`: Displays canonical YouTube (`16:9` / `9:16`) and Instagram (`9:16` / `4:5` / `1:1`) specifications.
 * `download`: Downloads YouTube videos in 4K or best available quality via `yt-dlp`.
 * `probe`: Inspects video resolution, orientation, and calculated subtitle layout.
@@ -341,10 +343,10 @@ the handlers live in `commands/`: `system` (status, formats), `media` (download,
 * `init`: Sets up workspace and manifest for a new video (`./medialab init <video>`).
 * `auto-subtitles`: Regenerates subtitle plates from segments.
 * `run`: Executes full dubbing and localization from a manifest or video file.
-* `thumbnail`: Generates localized Uzbek thumbnails (`youtube`, `instagram`, `reels`, `shorts`, `feed`, `square`).
 * `voices`: Manages speaker voice profiles (`./medialab voices list|add|from-video|test`).
-* `video`: Domain engine for probe, trim, extract-audio, and compress.
-* `audio`: Domain engine for stem separation, transcription, synthesis, and mastering.
+* `video`: probe, trim, extract-audio, extract-frame, extract-candidates, compress, upscale-ai, broll, jumpcut, concat, grade, speed, reframe.
+* `audio`: separate, transcribe, synthesize, master, enhance, fade.
+* `article`: a clinic article to a draft DocFilm `shots.json` (`src.films.article`).
 * `cover` (alias `thumbnail`): Remotion `DubCover` for a dubbed video or image (`--platform youtube|instagram|reels|feed|all`, `--variant`, `--text1..3`, `--candidates`).
 * `image`: cover (Remotion), optimization, social aspect cropping, AI upscaling.
 * `subtitles`: Domain engine for exporting manifest to SRT and WebVTT.
@@ -513,11 +515,14 @@ ml.__version__   # "3.0.0"
 
 ---
 
-## 23. Films and sound packs: `src.films.docfilm`, `src.audio.viral_sfx`
-* **`src.films.docfilm`** (CLI `uv run python -m src.films.docfilm <cmd> <job>`): `Job`, `kinds()` (object catalogue kinds from `studio/src/docfilm/CATALOG.md`), `check()`, `timing()`, `stills()`, `voice()`, `mix()`, `render(final, title)`, `reel()`, `cover()`, `description()`, `qa(path)` (flicker + freeze gate), `prepend_cover()`.
-* **`src.audio.viral_sfx`** (CLI `uv run python -m src.audio.viral_sfx`): `ROLES` (19 sound roles), procedural synths (`boom`, `ping`, `bubble`, `ding`, `buzzer`, `alarm`, `laser`, `synth_whoosh`, `counter`, `phone`, `clock_tick`, `vs_hit`, `confetti`, `reverse_swell`, `key_click`, `drone`), `BASE` + `PACKS` (per-template sound choices); `build(out)` writes `studio/public/sfx/viral/<template>/<role>.wav` + `manifest.json`.
+## 23. Films and sound packs: `src.films.docfilm`, `src.films.viral_voice`, `src.voice.forced_align`, `src.audio.keynote_sfx`, `src.audio.viral_sfx`
+* **`src.films.docfilm`** (CLI `uv run python -m src.films.docfilm <cmd> <job>`): `Job`, `kinds()` (object catalogue kinds from `studio/src/docfilm/CATALOG.md`), `check()`, `timing()`, `stills()`, `voice()`, `mix()`, `render(final, title)`, `reel()`, `cover()`, `description()` (`data/jobs/<job>/YOUTUBE.txt` and `<title>/<title>.txt`), `qa(path)` (flicker + freeze gate), `prepend_cover()`. Finals: `~/Downloads/medialab/<title>/<title>.mp4`, `.jpg`, `.txt`, `Инстаграм/<title>.mp4`.
+* **`src.films.viral_voice`** (CLI `uv run python -m src.films.viral_voice {preview,voice,mix,render} <name> [--redo 2,5] [--render] [--final] [--folder shorts]`): `Short(name)` (spec `studio/public/viral/<name>.json`, takes in `data/jobs/viral_<name>/audio/elevenlabs_farruh/`, voiced spec `studio/public/jobs/viral_<name>/spec.json`), `voice(sh, redo)` (one ElevenLabs take per beat, a take of the same sentence reused for free), `build(sh, silent)` (beat lengths from the takes or estimates, word-synced caption pages), `render(sh, final, folder=None)` (1080p draft or 4K final with QA; a final goes to `~/Downloads/medialab/<folder>/<title>.mp4` and copies the spec to `projects/<folder or title>/<title>.json`). Timing constants: `FIRST_LEAD = 0.1`, `LEAD = 0.3`, `GAP = 0.3`, `CTA_TAIL = 1.4`, `MIN_SEC` (shortest beat per kind).
+* **`src.voice.forced_align`**: `align(wav, text) -> list[Word]` (`Word(text, start, end)`): ElevenLabs forced alignment of the known text, cached beside the take as `.align.json`; one aligned word per written word, a dash joins the word before it.
+* **`src.audio.keynote_sfx`** (CLI `uv run python -m src.audio.keynote_sfx [--music ID …] [--audition]`): the keynote sound pack from Mixkit (`build_pack()` → `studio/public/sfx/viral/keynote/`), music (`fetch_music(id)` → `studio/public/music/`), downloads cached in `data/cache/mixkit/`; `build_audition()` writes a listening page to `data/jobs/sfx_audition/`.
+* **`src.audio.viral_sfx`** (CLI `uv run python -m src.audio.viral_sfx`, the classic look): `ROLES` (19 sound roles), procedural synths (`boom`, `ping`, `bubble`, `ding`, `buzzer`, `alarm`, `laser`, `synth_whoosh`, `counter`, `phone`, `clock_tick`, `vs_hit`, `confetti`, `reverse_swell`, `key_click`, `drone`), `BASE` + `PACKS` (per-template sound choices); `build(out)` writes `studio/public/sfx/viral/<template>/<role>.wav` + `manifest.json`.
 * **`src.audio.sfx`**: `SFXGenerator` (procedural 48 kHz studio sounds, reused by the viral packs).
-* **TypeScript (`studio/src/viral/`)**: `STYLES`, `TEMPLATE_IDS`, `fontOf` (`styles.ts`); `ViralSpec`, `Beat`, `CoverSpec` (`types.ts`); `T`, `layout`, `words`, `beatSec` (`timing.ts`); `cuesFor`, `SfxTrack`, `Camera`, `FxOverlay` (`fx.tsx`); `ViralVideo`, `ViralCover`, `viralCalculateMetadata` (`ViralTemplate.tsx`); `SAMPLES` (`samples.ts`).
+* **TypeScript (`studio/src/viral/`)**: `STYLES`, `TEMPLATE_IDS`, `fontOf` (`styles.ts`); `ViralSpec`, `Beat`, `CoverSpec` (`types.ts`); `T`, `layout`, `words`, `beatSec` (`timing.ts`); `cuesFor`, `SfxTrack`, `Camera`, `FxOverlay` (`fx.tsx`); `ViralVideo`, `ViralCover`, `viralCalculateMetadata` (`ViralTemplate.tsx`); keynote motion (`vfx.tsx`); word-synced caption pages (`captions.tsx`); `SAMPLES` (`samples.ts`). Seven templates: `neon`, `paper`, `messenger`, `dusk`, `hazard`, `arena`, `confetti`.
 
 ---
 
@@ -547,15 +552,17 @@ reusing an existing narration bit-for-bit. Constants: `STUDIO_DIR`, `PUBLIC_DIR`
 * `build_payload(storyboard, name, audio_rel, duration_sec=None) -> dict`: storyboard → `MedProps` (`fps`, `width`, `height`, `durationSec`, `transitionSec`, `audio`, `accents`, `scenes[{id, type, start, end, narration, visual}]`). Injects `accent` (and checks `icon` against `icon_names()`) per item, `lab_icon` / `lab_accent` for morcellation art, `takeaway_icons` / `takeaway_accents` for the outro. Passes through `visual.emphasis`, `visual.lottie`, `visual.transition`. Raises `ValueError` for an unsupported scene type or an untimed scene. Never mutates the storyboard.
 * `export_job(storyboard_path, audio_path=None, name=None) -> Path`: writes `studio/public/jobs/<name>/props.json`; a video `audio_path` is stream-copied to `audio.m4a` (written to a temp name first, so a failure never deletes the previous audio).
 
-**Render & delivery**
+**Render and output**
 * `render_job(name, output, scale=2.0, draft=False, concurrency=None, frames=None, timeout_ms=120000) -> Path`: local `npx remotion render --muted` (master: CRF 16 `slow`; draft: 1080p CRF 23 `veryfast`), then `mux_audio`.
 * `render_job_lambda(name, output, scale=2.0, frames_per_lambda=None, region=LAMBDA_REGION, site=LAMBDA_SITE, max_lambdas=9) -> Path`: same on Remotion Lambda; props go up with `audio: null`, the audio is muxed locally.
 * `deploy_lambda_site(region=LAMBDA_REGION, site=LAMBDA_SITE)`: uploads the studio bundle without `public/jobs/`.
 * `work_dir(name) -> Path`: `data/jobs/remotion/<name>/`, home of pending/REJECTED/draft renders and temp stills.
 * `default_video_output(name, title=None, output_dir=OUTPUT_DIR) -> Path`: `~/Downloads/medialab/<title>/<title>.mp4`, or `<title> (new).mp4` if taken.
-* `finished_films(output_dir=OUTPUT_DIR) -> list[Path]`: MP4s in `~/Downloads/medialab/` that have sound; `has_audio(path) -> bool`.
+* `film_dir(title)`: `~/Downloads/medialab/<title>/`; `in_output_dir(path) -> bool`.
+* `finished_films(output_dir=OUTPUT_DIR) -> list[Path]`: MP4s with sound in `~/Downloads/medialab/` and its film folders; `has_audio(path) -> bool`.
+* `cover_path(film) -> Path`: the film's cover beside it (`<title>.jpg`).
 * `embed_cover(cover, videos=None) -> list[Path]`: embeds the cover (stream copy) into the given films or the one finished film; raises if the audio packets change.
-* `render_thumbnail(output=OUTPUT_DIR / "thumbnail.jpg", variant="question", scale=2.0, brand_name=None, tag=None, quality=92) -> Path`: the film's one cover. Renders the `MedThumbnail` still at frame `THUMB_FRAME` (59), saves a 3840x2160 JPG and lowers quality until it is ≤ `THUMB_MAX_BYTES` (2 MB). `variant` ∈ `THUMB_VARIANTS = ("question", "solution", "recovery")` (kept equal to the TS list by a test); raises `ValueError` otherwise.
+* `render_thumbnail(output=OUTPUT_DIR / "thumbnail.jpg", variant="question", scale=2.0, brand_name=None, tag=None, quality=92) -> Path`: the film's one cover. Renders the `MedThumbnail` still at frame `THUMB_FRAME` (59), saves a 3840x2160 JPG and lowers quality until it is ≤ `THUMB_MAX_BYTES` (2 MB). `variant` ∈ `THUMB_VARIANTS = ("question", "solution", "recovery", "process")` (kept equal to the TS list by a test); raises `ValueError` otherwise.
 * `mux_audio(picture, audio, output) -> Path`: `-c:v copy -c:a copy` (AAC/M4A), no `-shortest`.
 * `audio_packets_md5(path) -> str`: MD5 of the first audio stream's packets (identity check).
 * `freeze_spans(path, min_sec=4.0) -> list[(start, end)]`: stretches with no picture change (`freezedetect`).
@@ -563,3 +570,28 @@ reusing an existing narration bit-for-bit. Constants: `STUDIO_DIR`, `PUBLIC_DIR`
 
 **TypeScript side (`studio/src/medkit/`)**: `MedExplainer` + `medCalculateMetadata` (`MedExplainer.tsx`), `TEMPLATES` (`scenes/templates.tsx`), `HERO_ART` / `HeroArt` (`art/heroes.tsx`), `T`, `ART`, `FONT_HEAD`, `FONT_BODY` (`theme.ts`), `EASE`, `QUICK`, `STANDARD`, `SLOW`, `useScene`, `useReveal`, `useFocus`, `usePop`, `Backdrop`, `Header`, `Card`, `FocusTitle`, `Pictogram`, `Tag` (`ui/kit.tsx`), `transitionFor` (`push|rise|split|iris`), `MedThumbnail` / `THUMB_VARIANTS` (`Thumbnail.tsx`, the cover), `ClinicCard` / `ClinicEndCard` / `withClinicSec` / `loadClinicTiming` / `clinicCalculateMetadata` (`ClinicCard.tsx`, the contact end card; themes `light|navy`; voice-synced from `public/jobs/clinic_card/timing.json`; both film compositions take `clinic?: boolean`, `clinicTiming`). Python: `src.films.clinic_card` (`LINES`, `voice()`, `export()`, `timeline()`, `total_sec(film_sec)`, `extend_vocals(film_vocals, film_sec, out, film_segments=None)`, `extend_music(src, total, out, cut_at, loop_from=20, xfade=3)`), `CLINIC` / `CLINIC_DESCRIPTION` (`brand.ts`). `render_job(..., composition=COMPOSITION_ID)` renders any registered composition.
 
+---
+
+## 26. Style references: `src.media.references`, `src.media.youtube`
+
+Looks the owner likes, kept in `references/<set>/` (git-ignored except `README.md`) to study and rebuild in Remotion.
+CLI: `./medialab refs` (Recipe 3 in [CLI_AND_WORKFLOWS.md](CLI_AND_WORKFLOWS.md)).
+
+**`src.media.references`**: `REFS` (`references/`), `IMAGES`, `CLIPS`, `FULL_SIZE = 1920` (a reference with a
+shorter long edge is flagged small).
+* `sets(root=REFS) -> dict`: every set with its pictures and clips.
+* `frames(clip, n=8, width=720) -> list[Path]`: stills spread over a clip into `<clip>_frames/`.
+* `media_urls(pin) -> (urls, ext) | None`: the best sources of a Pinterest pin: the original image
+  (`i.pinimg.com/originals/…`) then the largest listed size, or the highest-resolution HLS stream of a video pin.
+* `pinterest(board=None) -> list[Path]`: the owner's boards (or one) into `references/pinterest/<board>/`, through the
+  official API v5 (`https://api.pinterest.com/v5`, `PINTEREST_ACCESS_TOKEN`), with each file's size in `pins.json`. No scraping.
+* `playable(clip) -> bool`: H.264 and HEVC are kept; VP9/AV1 video and Opus audio are converted to HEVC
+  (`hevc_videotoolbox`, tag `hvc1`, bitrate by size) + AAC so QuickTime plays the clip.
+* `youtube(url, name=None, *, quality="4k", start=None, end=None, playlist=False, cookies_browser=None, n_frames=12)
+  -> list[Path]`: download, make playable, write stills and `videos.json` (source, channel and size of each clip).
+
+**`src.media.youtube`** (also used by `./medialab download`):
+* `ytdlp_format(quality) -> str`: the best video up to `BOUNDS[quality]`, SDR before HDR, plus the best audio.
+* `seconds(stamp) -> float | None`: `75`, `"1:15"` or `"0:01:15"` to seconds.
+* `download(url, out_dir, quality="4k", *, start=None, end=None, playlist=False, cookies_browser=None)
+  -> list[(Path, info)]`: yt-dlp with `format_sort` resolution, fps, H.264, AAC; `start`/`end` download only that part.

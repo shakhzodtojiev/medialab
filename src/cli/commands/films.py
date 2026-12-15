@@ -71,4 +71,4 @@ def cmd_remotion(args):
         if not report["passed"]:
             sys.exit(1)
     else:
-        print("Usage: medialab remotion {icons|export|render|lambda-deploy|publish|thumbnail} ... (see docs/CLI_AND_WORKFLOWS.md, Recipe 22)")
+        print("Usage: medialab remotion {icons|export|render|lambda-deploy|publish|thumbnail} ... (see docs/CLI_AND_WORKFLOWS.md, Recipe 14)")

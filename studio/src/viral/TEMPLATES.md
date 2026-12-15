@@ -20,17 +20,17 @@ One spec (`ViralSpec`, see `types.ts`) renders four ways:
 | `<name>-cover` | YouTube cover | 1920×1080 → 3840×2160 |
 | `<name>-reelcover` | reel cover | 1080×1920 → 2160×3840 |
 
-| nn | style name | title | key colours (keynote) | signature beats | classic look |
+| nn | style name | format | key colours (keynote) | signature beats | classic look |
 |---|---|---|---|---|---|
-| 01 | **neon** | Топ-3 | green #30d158 → #64d2ff | `point` with `n` 3→2→1 = giant numerals | synthwave grid + neon sun, Tektur, whip cut |
-| 02 | **paper** | Афсона ва ҳақиқат | purple #bf5af2 → #ff6fd8 | `myth` (АФСОНА stamp) → `fact` (green tick) | paper + halftone, Onest, stamp words, slam cut |
-| 03 | **messenger** | Бемор сўрайди | blue #0a84ff → #64d2ff | `chat` (`messages` q/a) | messenger, Inter, bubbles type in |
-| 04 | **dusk** | Бир кун | orange #ff9f0a → #ffd60a | `time` (flipping clock; `night: true`), `stat` | sky that turns to night, Golos, dissolve |
-| 05 | **hazard** | 3 хато | red #ff453a → #ff9f0a | `point` with `n` = “ХАТО №n” + red ✕ | hazard tape, Oswald, slam words |
-| 06 | **arena** | А ёки Б | indigo #5e5ce6 → #64d2ff | `versus` (columns + rows), `slider` | red/blue diagonal, Exo 2 italic, VS badge |
-| 07 | **confetti** | Ўзингизни текширинг | teal #64d2ff → #0a84ff | `quiz` (ҲА/ЙЎҚ, timer) → `result` (gauge) | purple→pink + confetti, Nunito, bounce cut |
+| 01 | **neon** | Top 3 | green #30d158 → #64d2ff | `point` with `n` 3→2→1 = giant numerals | synthwave grid + neon sun, Tektur, whip cut |
+| 02 | **paper** | Myth and fact | purple #bf5af2 → #ff6fd8 | `myth` (“АФСОНА” stamp) → `fact` (green tick) | paper + halftone, Onest, stamp words, slam cut |
+| 03 | **messenger** | The patient asks | blue #0a84ff → #64d2ff | `chat` (`messages` q/a) | messenger, Inter, bubbles type in |
+| 04 | **dusk** | One day | orange #ff9f0a → #ffd60a | `time` (flipping clock; `night: true`), `stat` | sky that turns to night, Golos, dissolve |
+| 05 | **hazard** | 3 mistakes | red #ff453a → #ff9f0a | `point` with `n` = “ХАТО №n” + red ✕ | hazard tape, Oswald, slam words |
+| 06 | **arena** | A or B | indigo #5e5ce6 → #64d2ff | `versus` (columns + rows), `slider` | red/blue diagonal, Exo 2 italic, VS badge |
+| 07 | **confetti** | Check yourself | teal #64d2ff → #0a84ff | `quiz` (“ҲА”/“ЙЎҚ”, timer) → `result` (gauge) | purple→pink + confetti, Nunito, bounce cut |
 
-The key colours are the template's default pair (`KEY` in `styles.ts`); `accent` / `accent2` in a spec override them.
+Quoted Cyrillic words are on-screen text. The key colours are the template's default pair (`KEY` in `styles.ts`); `accent` / `accent2` in a spec override them.
 
 Every beat type works in every template (the look follows the template), and every video ends with `cta`
 (phone and address from `medkit/brand.ts`). Any DocFilm object (`docfilm/CATALOG.md`) can be put in a beat as
@@ -59,6 +59,7 @@ is fine if it is pleasant and modern):
 - **moves**: the other cuts take turns: zoom-through, a calm push (short slide), circle mask
 - **parallax**: the object inside its card pushes in slowly (no 3D tilt: it made fine lines shimmer)
 - **light**: a light leak tinted to the key colour over the clinic call only (the owner disliked the wash over the opening)
+- **quiet opening**: the first beat has no intro hit, no light wash and no bloom on frame 0 (owner, 2026-12-15)
 - **punch**: zoom pulse + light bloom on numbers, VS and the phone (cues in fx.tsx `FX_KEY`; works with `fx: false`);
   no shake and no full-frame CSS filters
 
@@ -71,7 +72,9 @@ card vanished for one frame). Check every render frame by frame: single-frame sp
 Sounds under `vfx`: the **keynote pack**, real recorded sounds from Mixkit (free commercial licence, no attribution),
 one per role, placed on the event they belong to: paper rip on paper cuts, a whoosh per cut kind (zoom / whip / mask),
 pop on key words, marker stroke, tap on timers and rows, impact on numbers / VS, slider swipe, chat pops,
-phone ring, sparkle on the clinic call. Build it with `uv run python -m src.audio.keynote_sfx` (`--audition` writes a
+a soft tap (not a phone ring: the owner disliked it) and a sparkle on the clinic call. The paper rip is candidate B
+(Mixkit #1530). Background music is Mixkit too (Stock Music Free License): `--music <id>` fetches a track to
+`studio/public/music/mixkit_<id>.mp3`, a spec uses it with `"music": "music/mixkit_<id>.mp3"`. Build it with `uv run python -m src.audio.keynote_sfx` (`--audition` writes a
 page with every candidate to data/jobs/sfx_audition/); the first id per role in `CANDIDATES` is the one used.
 
 Rules from the 2026-12-15 research (`docs/research/short-form-trends-2026.md`):
@@ -81,7 +84,8 @@ Rules from the 2026-12-15 research (`docs/research/short-form-trends-2026.md`):
 - **Safe zones**: key text and the phone stay inside x 120-960, y 270-1250 of 1080x1920 (the apps' header, caption
   and buttons cover the rest); cards may reach y 1450. Check with `node scripts/viral-stills.mjs --safe <dir> <spec>`
   (red = covered, yellow line = lowest card edge; on the reel cover: the band Instagram's 3:4 grid keeps).
-- **Ending**: the clinic card is 4.5 s and carries one soft share line (`"share": "Бу видеони отангизга юборинг"`).
+- **Ending**: the clinic card is 4.5 s and carries one soft share line (`"share": "Бу видеони отангизга юборинг"`,
+  "send this video to your father").
 - **Sound**: in the modern look two different sounds less than 0.4 s apart do not both play (the weightier one
   stays: cut > landing > beat event > accent), one key-word pop per beat, hits one frame early.
 
@@ -99,11 +103,13 @@ With captions the beats are scaled to 0.9 from the top so they end above the ban
 uv run python -m src.films.viral_voice preview <name> [--render]   # silent: estimated timing and captions
 uv run python -m src.films.viral_voice voice   <name> [--redo 2,5] # ask the owner which voice first
 uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
-uv run python -m src.films.viral_voice render  <name> [--final]    # -14 LUFS / -1 dBTP, QA; final 4K
+uv run python -m src.films.viral_voice render  <name> [--final [--folder shorts]]   # -14 LUFS / -1 dBTP, QA; final 4K
 ```
 The source spec (`studio/public/viral/<name>.json`) is never changed: the voiced or preview spec and the voice
 track go to `studio/public/jobs/viral_<name>/`, the takes and drafts to `data/jobs/viral_<name>/`, the final to
-`~/Downloads/medialab/<title>/<title>.mp4` (a series: `--folder "<series>"` puts every Short in one folder, file name = title).
+`~/Downloads/medialab/<title>/<title>.mp4` (a series: `--folder "<series>"` puts every Short in one folder, file name = title;
+series 1 is `~/Downloads/medialab/shorts/`). A final render also copies the source spec to the project registry,
+`projects/<series or title>/<title>.json`.
 
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.
@@ -139,12 +145,12 @@ particles in the accent (`Sparkles`). `art` works in `hook`, `point`, `stat` (wi
 
 ## Sound and visual effects (on by default)
 Every animation event has its own sound and effect, on the same frame (`timing.ts` drives both the animation and
-`fx.tsx`): intro hit, whoosh on every cut, a hit on each *highlighted* word, numeral slam, counter ticks + landing
+`fx.tsx`). In the classic look: intro hit, whoosh on every cut, a hit on each *highlighted* word, numeral slam, counter ticks + landing
 boom, АФСОНА stamp, correct ding, error buzzer, chat ping + typing clicks, clock ticks, night pad, before/after
 sweep, VS hit, comparison rows, quiz timer ticks, result fanfare + confetti, phone ring on the clinic card.
 
-In the default keynote look every template plays the keynote pack (above) and the soft punch effects. The table is
-the classic look:
+In the default keynote look every template plays the keynote pack (above) and the soft punch effects instead. The
+table is the classic look:
 
 | style | sound character | visual effects |
 |---|---|---|

@@ -1,6 +1,7 @@
-# Installation, Hardware Requirements & Production Deployment
+# Installation and hardware
 
-This guide outlines setup instructions, hardware constraints, dependencies, and deployment strategies for running the AI Video Dubbing & Localization pipeline on **macOS (Apple Silicon)** and **Linux (NVIDIA CUDA GPU)** environments.
+How to set up medialab on **macOS (Apple Silicon)**, the main machine (an M2), and on **Linux with an NVIDIA GPU**,
+plus the hardware limits that shaped the design.
 
 ---
 
@@ -28,7 +29,7 @@ A crucial design consideration in this pipeline is video inpainting memory consu
 
 ### Why Big-LaMa is the Optimal Architecture:
 1. **Streaming Memory Architecture:**
-   - In [`src/media/ai_inpaint.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/ai_inpaint.py), frames are piped on-the-fly via uncompressed FFmpeg `rawvideo` streams in mini-batches ($B = 4$).
+   - In [`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py), frames are piped on-the-fly via uncompressed FFmpeg `rawvideo` streams in mini-batches ($B = 4$).
    - The model never loads the full video into memory.
    - Total peak RAM usage is kept under **~1.5 GB**, leaving ample memory for the operating system and preventing memory paging (swap thrashing).
 2. **Speed on Apple Silicon:**
@@ -79,7 +80,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ### 4.2 Clone Repository & Create Virtual Environment
 ```bash
-git clone https://github.com/USER/medialab.git
+git clone https://github.com/shakhzodtojiev/medialab.git
 cd medialab
 
 # One command: creates .venv (Python 3.11) and installs every dependency pinned in uv.lock,
@@ -98,24 +99,35 @@ python scripts/download_models.py
 The Uzbek ASR judge (`pretrained_models/whisper-small-uzbek`) is needed by **every** engine (TTS QC);
 it is downloaded by the same script or fetched from `navai-uz/whisper-small-uzbek` on first use.
 
-### 4.4 Optional: Cloud TTS Engines
+### 4.4 ElevenLabs (required for clinic videos) and other cloud engines
+Clinic narration and Shorts caption timing use ElevenLabs only.
 ```bash
 # ElevenLabs (credential stored in the macOS Keychain by the CLI)
 npm install -g @elevenlabs/cli && elevenlabs auth login
+elevenlabs user subscription get                 # credits left; check before voicing
 # VoiceLab.uz: put the key in .env (gitignored, never committed)
 echo 'VOICELAB_API_KEY=...' >> .env
 
 ./medialab models                              # engines and model slots
 ./medialab models test --engine elevenlabs --text "Salom!"
-./medialab models use elevenlabs --voice farruh      # make it the default
 ```
 See [MODEL_SELECTION.md](MODEL_SELECTION.md).
 
-### 4.5 Remotion Studio (motion graphics & MedKit)
+### 4.5 Style references (optional)
+* **YouTube:** nothing to set up; yt-dlp is a Python dependency and ffmpeg converts clips to HEVC + AAC
+  (`hevc_videotoolbox`). `--cookies-from-browser chrome` for age-restricted videos.
+* **Pinterest:** an app on developers.pinterest.com with Trial access, then "Generate access token" with
+  `boards:read` and `pins:read` (a test token lasts 24 hours):
+  ```bash
+  echo 'PINTEREST_ACCESS_TOKEN=...' >> .env      # gitignored, never committed or printed
+  ./medialab refs pinterest
+  ```
+
+### 4.6 Remotion Studio (every picture)
 ```bash
 cd studio && npm install          # Remotion 4.0.549; every @remotion/* is pinned to the same version
 npx tsc --noEmit                  # type check
-npx remotion studio               # preview: Viral-01..10 templates, DocFilm, MedKit
+npx remotion studio               # preview: Viral-01..07 templates, DocFilm, MedKit
 cd .. && ./medialab remotion icons   # list MedKit's SVG pictograms (studio/src/medkit/art/icons.tsx)
 ```
 * Node 18+ and Chrome Headless Shell (downloaded by Remotion on first render). `remotion.config.ts` sets the ANGLE GL renderer.
@@ -123,12 +135,12 @@ cd .. && ./medialab remotion icons   # list MedKit's SVG pictograms (studio/src/
 * First render after a change can exceed the 30 s load timeout: renders pass `--timeout` ≥ 60000 (MedKit uses 120000-180000).
 * Upgrade only with `npx remotion upgrade` so all `@remotion/*` stay on one version.
 
-### 4.6 Claude Code tooling (optional, for AI-assisted video work)
+### 4.7 Claude Code tooling (optional, for AI-assisted video work)
 * Remotion plugin (`remotion@remotion`, user scope): best-practices, markup, render, studio, elements ... skills.
-* Skills in the repo: `.claude/skills/medialab-video/` (how video work is done here) and `.claude/skills/motion-design/` (LottieFiles, MIT).
+* Skills in the repo: `.claude/skills/medialab-video/` (how video work is done here), `.claude/skills/docfilm/` (new documentaries) and `.claude/skills/motion-design/` (LottieFiles, MIT).
 * LottieFiles `creator-mcp` (local scope): `claude mcp add --transport http --scope local creator-mcp https://creator.mcp.lottiefiles.com/mcp`, then sign in with `/mcp`. Used to make the MedKit Lottie objects.
 
-### 4.7 Optional: Remotion Lambda (AWS cloud rendering)
+### 4.8 Optional: Remotion Lambda (AWS cloud rendering)
 ```bash
 brew install awscli
 aws login --region eu-central-1     # browser sign-in, temporary credentials; no access keys stored
@@ -145,13 +157,20 @@ aws lambda get-account-settings --query 'AccountLimit.ConcurrentExecutions'   # 
 
 ---
 
+### 4.9 Where the output goes
+Finished videos are written to `~/Downloads/medialab/<project>/` (`MEDIALAB_OUTPUT_DIR` overrides it; the tests set
+it to a temp folder). Nothing needs to be created by hand: `data/jobs/`, `data/input/` and the Downloads folder are
+made when first needed.
+
+---
+
 ## 5. Critical macOS Compatibility Patches
 
 The codebase includes built-in mitigations for known Apple Silicon and PyTorch 2.6+ quirks:
 
 ### 1. PyTorch 2.6+ `weights_only` Bottleneck
 * **Issue:** Default `weights_only=True` performs recursive byte-by-byte AST opcode parsing on the 2.02 GB Navoiy checkpoint, taking over 4 minutes to load on macOS.
-* **Solution:** Bypassed in [`src/voice/tts/navoiy_engine.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts/navoiy_engine.py) using memory-mapped zero-copy deserialization:
+* **Solution:** Bypassed in [`src/voice/tts/navoiy_engine.py`](../src/voice/tts/navoiy_engine.py) using memory-mapped zero-copy deserialization:
   ```python
   torch.load(ckpt_path, map_location="cpu", weights_only=False, mmap=True)
   ```
@@ -170,4 +189,4 @@ The codebase includes built-in mitigations for known Apple Silicon and PyTorch 2
 
 ### 3. Apple Silicon MPS Dynamic Shapes for Inpainting
 * **Issue:** Early inpainting models fail or recompile repeatedly when input dimensions change between batches.
-* **Solution:** Dimensions in [`src/media/ai_inpaint.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/ai_inpaint.py) are strictly fixed to multiples of 64 and 32 ($W=768, H=160$), ensuring zero JIT recompilations and full GPU throughput on Apple Silicon.
+* **Solution:** Dimensions in [`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py) are strictly fixed to multiples of 64 and 32 ($W=768, H=160$), ensuring zero JIT recompilations and full GPU throughput on Apple Silicon.

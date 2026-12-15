@@ -326,7 +326,7 @@ def main():
     rm_exp.add_argument("--name", default=None, help="Job name (default: storyboard folder name)")
     rm_ren = rm_subs.add_parser("render", help="Render an exported job; master = 4K, QA-gated, original audio muxed bit-exact")
     rm_ren.add_argument("name", help="Job name used at export")
-    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: ~/Downloads/medialab/<title>.mp4, ' (new)' if taken)")
+    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: ~/Downloads/medialab/<title>/<title>.mp4, ' (new)' if taken)")
     rm_ren.add_argument("--composition", default="MedExplainer",
                         help="Remotion composition id (default MedExplainer, the storyboard film)")
     rm_ren.add_argument("--title", default=None, help="Publish title = file name in ~/Downloads/medialab (default: job name)")
@@ -342,7 +342,7 @@ def main():
     rm_ren.add_argument("--max-lambdas", type=int, default=9, help="Stay under the AWS concurrency limit (new accounts: 10)")
     rm_subs.add_parser("lambda-deploy", help="Upload the studio bundle to S3 (run after any template change); job audio is never uploaded")
     rm_th = rm_subs.add_parser("thumbnail", help="Render the film's one cover in Remotion: 3840x2160 JPG under 2 MB")
-    rm_th.add_argument("--output", default=None, help="Default: ~/Downloads/medialab/<film>.jpg with one --video, else ~/Downloads/medialab/thumbnail.jpg")
+    rm_th.add_argument("--output", default=None, help="Default: beside the film (<title>/<title>.jpg) with one --video, else ~/Downloads/medialab/thumbnail.jpg")
     rm_th.add_argument("--video", nargs="*", default=None, help="Film(s) to embed the cover into (default: the one film in ~/Downloads/medialab)")
     rm_th.add_argument("--no-embed", action="store_true", help="Only write the JPG")
     rm_th.add_argument("--variant", default="question", choices=["question", "solution", "recovery", "process"],

@@ -1,15 +1,15 @@
 # System Architecture & Technical Design
 
-This document provides a comprehensive technical overview of the architecture, mathematical formulations, and engineering workflows of the **Medialab Super App** for Uzbek voice synthesis, neural inpainting, video composition, and media engineering.
+This document provides a comprehensive technical overview of the architecture, mathematical formulations, and engineering workflows of the **medialab Super App** for Uzbek voice synthesis, neural inpainting, video composition, and media engineering.
 
 ---
 
 ## 1. Unified Super App Architecture
 
-Medialab is built on a clean layered architecture:
+medialab is built on a clean layered architecture:
 1. **Interface Layer:** Unified CLI (`./medialab`, `src/cli/`: `app.py` parser + `commands/` per area) and Python SDK (`src/sdk.py`, `from src import sdk as ml`).
 2. **Domain Engine Layer:** Four specialized processing engines (`VideoEngine`, `AudioEngine`, `ImageEngine`, `LinguisticsEngine`).
-3. **Renderers:** Remotion is the only picture/motion/cover renderer: the 10 viral templates (`studio/src/viral/`, Stage 6), `DocFilm` and MedKit (`MedExplainer`, `ClinicCard`, `MedThumbnail`, `MedIcons`; Stage 7), dubbing covers and subtitle plates (`DubCover`, `SubtitleCard`; Stage 3, `src/remotion/`). Python voices, times, mixes, exports props and QA-checks.
+3. **Renderers:** Remotion is the only picture/motion/cover renderer: the 7 viral Shorts templates (`studio/src/viral/`, Stage 6), `DocFilm` and MedKit (`MedExplainer`, `ClinicCard`, `MedThumbnail`, `MedIcons`; Stage 7), dubbing covers and subtitle plates (`DubCover`, `SubtitleCard`; Stage 3, `src/remotion/`). Python voices, times, mixes, exports props and QA-checks.
 4. **Core Processing & Neural Pipeline Layer:** Neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2 or cloud ElevenLabs/VoiceLab, OpenAI Whisper, Uzbek ASR judge, Real-ESRGAN, Pillow, FFmpeg EBU R128). No model is hard-wired: each is resolved through the model registry / model slots (§1.1).
 
 ```mermaid
@@ -37,8 +37,8 @@ flowchart TD
     end
 
     subgraph OUTPUT["4. Single Master Production Output"]
-        OUT_VID["data/output/video.mp4 or owner-titled master (4K)"]
-        OUT_THUMB["data/output/thumbnail.jpg (cover art)"]
+        OUT_VID["~/Downloads/medialab/video.mp4 (dubbing) or ~/Downloads/medialab/TITLE/TITLE.mp4 (film, 4K)"]
+        OUT_THUMB["cover JPG beside each master (also embedded)"]
     end
 
     CLI --> ENGINES
@@ -109,15 +109,15 @@ flowchart TD
     W1 --> M["Stage 5: Hardware Video Builder (VideoToolbox / NVENC)"]
     L --> M
     J --> M
-    M --> N["Single Master Localized Video (data/output/video.mp4)"]
+    M --> N["Single Master Localized Video (~/Downloads/medialab/video.mp4)"]
 ```
 
 ---
 
 ## 2. Pipeline Execution Stages
 
-### Stage 0: Neural Watermark & Text Inpainting ([`src/media/ai_inpaint.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/ai_inpaint.py))
-* **Class:** [`AIWatermarkRemover`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/ai_inpaint.py)
+### Stage 0: Neural Watermark & Text Inpainting ([`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py))
+* **Class:** [`AIWatermarkRemover`](../src/media/ai_inpaint.py)
 * **Model:** Big-LaMa (`JosephCatrambone/big-lama-torchscript`, `lama.pt`) Large Mask Inpainting using Fast Fourier Convolutions (FFC).
 * **Hardware Acceleration:** Native PyTorch Metal Performance Shaders (`mps`) on Apple Silicon.
 
@@ -156,8 +156,8 @@ By piping raw uncompressed frames through `ffmpeg rawvideo` (`stdin` and `stdout
 
 ---
 
-### Stage 1: Stem Separation & Voice Profiling ([`src/audio/vocal_separator.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio/vocal_separator.py))
-* **Class:** [`VocalSeparator`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio/vocal_separator.py)
+### Stage 1: Stem Separation & Voice Profiling ([`src/audio/vocal_separator.py`](../src/audio/vocal_separator.py))
+* **Class:** [`VocalSeparator`](../src/audio/vocal_separator.py)
 * **Model:** Meta Demucs Hybrid Transformer (`htdemucs` bag of 4 models).
 * **Workflow:**
   1. Extract uncompressed audio from video container (`pcm_s16le`, 44.1 kHz stereo).
@@ -170,26 +170,29 @@ By piping raw uncompressed frames through `ffmpeg rawvideo` (`stdin` and `stdout
 
 ### Stage 2: Linguistic Normalization & Speech Synthesis
 
-#### 1. Uzbek Linguistic & Phonetic Normalizer ([`src/voice/uzbek_normalizer.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/uzbek_normalizer.py))
-Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/uzbek_normalizer.py):
+#### 1. Uzbek Linguistic & Phonetic Normalizer ([`src/voice/uzbek_normalizer.py`](../src/voice/uzbek_normalizer.py))
+Before text enters speech synthesis, it passes through [`UzbekNormalizer`](../src/voice/uzbek_normalizer.py):
 * **Apostrophe Canonicalization:** Harmonizes all typographic variations (`‘`, `’`, `'`, `ʻ`, `ʼ`) for `o‘` and `g‘`.
 * **Number & Numeral Expansion:** Expands digits, years, ordinals, percentages, and currencies into natural spoken Uzbek words.
 * **Dialectal Pronunciation Protection:** Enforces standard phonetic orthography (e.g. `halovat` instead of mispronounced `halavat`).
 * **Artifact Suppression:** Strips trailing laughter tokens, chuckles, and audible breathing noises ("ih" sounds) from generated audio.
 
-#### 2. Speech Synthesis Engine ([`src/voice/tts/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts))
+#### 2. Speech Synthesis Engine ([`src/voice/tts/`](../src/voice/tts))
 * **Engine selection:** Step 2 calls `create_tts_engine(tts_engine, voice=..., project_engine=manifest.tts_engine)`; the engine is `navoiy` (default), `elevenlabs` or `voicelab` ([MODEL_SELECTION.md](MODEL_SELECTION.md)). Takes go to `audio/navoiy/` or `audio/tts_<engine>_<voice>/`.
-* **Cloud engines ([`src/voice/tts/base.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts/base.py) `CloudTTSEngine`):** best-of-3 takes judged by the Uzbek ASR, tolerated sentence-end breaths, one even tempo (WSOLA), neighbour-sentence context, credit budget with a reserve so no scene is left unvoiced, a `.qc.json` report per segment.
-* **Navoiy-TTS / CosyVoice2 ([`src/voice/tts/navoiy_engine.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/voice/tts/navoiy_engine.py)):**
+* **Cloud engines ([`src/voice/tts/base.py`](../src/voice/tts/base.py) `CloudTTSEngine`):** best-of-3 takes judged by the Uzbek ASR, tolerated sentence-end breaths, one even tempo (WSOLA), neighbour-sentence context, credit budget with a reserve so no scene is left unvoiced, a `.qc.json` report per segment.
+* **Navoiy-TTS / CosyVoice2 ([`src/voice/tts/navoiy_engine.py`](../src/voice/tts/navoiy_engine.py)):**
   * Architecture: Qwen 0.5B LLM + Conditional Flow Matching (`flow.pt`) + HiFT 24kHz vocoder (`hift.pt`).
   * Capabilities: Zero-shot voice cloning from reference audio clips, 10 emotion modulation presets (`calm`, `warm`, `happy`, `sad`, etc.).
   * Checkpoint: Aisha Group 600h fine-tuned Uzbek model (`emotion_600h_joint.pt`).
+  * Voice match ([`src/voice/voice_match.py`](../src/voice/voice_match.py)): each local voice has `data/voices/<id>/match.json`, a matching-EQ curve that gives every take the real speaker's tone balance (chest resonance, presence), plus a pause cap. Takes keep the model's own pace (`match_pace` is opt-in). Among equally intelligible takes, the CAM++ speaker similarity picks the one closest to the real speaker. Disable with `MEDIALAB_VOICE_MATCH=0`.
+  * Rejected by ear (do not retry): pitch-shifting the vocoder F0 toward the speaker and fine-tuning the flow decoder (SFT) on the reference. Both looked fine on metrics but sounded broken or slurred.
 
 #### 3. Visual Scene-Locked Timeline Synchronization & Automated Whisper QC
 * **Visual Scene Anchor Locking:** In full video dubbing mode, speech segments are anchored directly to their scene cut timestamps (`seg.start`). Instead of allowing early segments to push subsequent segments into cumulative drift (lag), each scene begins exactly on its visual keyframe.
 * **Dramaturgic Syllable/Time-Matched Adaptation:** To prevent unnatural speedup, translations are adapted concisely so that their syllable count fits the scene window naturally at standard 1.0x human speaking speed.
 * **Automated Uzbek ASR Quality Control (QC):** Every synthesized segment is scored by the Uzbek-native ASR `navai-uz/whisper-small-uzbek` (CER, missing words, odd pauses, slot overflow) before timeline insertion; vanilla Whisper is used only for word timestamps and foreign-glyph checks.
 * **Engines:** local Navoiy-TTS (Aisha Group 600h checkpoint) or the cloud engines ElevenLabs / VoiceLab, all behind the same QC gate; `edge-tts` remains prohibited.
+* **Clinic videos** (DocFilm, Shorts, MedKit) use only ElevenLabs `eleven_v4` with voice Farruh, voiced last after the silent cut is approved; the local cloned voices serve dubbing.
 
 ---
 
@@ -200,15 +203,15 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 
 ---
 
-### Stage 4: Timeline Assembly, Broadcast Vocal Mastering & Ducking ([`src/audio/audio_mixer.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio/audio_mixer.py))
-* **Class:** [`AudioMixer`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/audio/audio_mixer.py)
+### Stage 4: Timeline Assembly, Broadcast Vocal Mastering & Ducking ([`src/audio/audio_mixer.py`](../src/audio/audio_mixer.py))
+* **Class:** [`AudioMixer`](../src/audio/audio_mixer.py)
 * **Sequential Speech Segment Alignment (`assemble_vocal_track`):**
   Places 12 synthesized segments sequentially with dynamic RMS leveling (`target_rms_db = -18.5 dB`) and artifact rejection filters, preserving natural conversational pauses between phrases.
 * **8-Stage Broadcast Studio Vocal Mastering Chain:**
   1. **High-Pass Filter at 75 Hz:** Eliminates subsonic rumble and pops without affecting vocal body.
-  2. **Warmth & Chest Resonance (220 Hz, +2.6 dB):** Imparts rich, confident, human vocal warmth (*shirali inson ovozi*).
+  2. **Warmth & Chest Resonance (220 Hz, +2.6 dB):** Imparts rich, confident, human vocal warmth.
   3. **De-Mud Clarification (480 Hz, -2.0 dB):** Removes hollow/boxy nasal frequencies.
-  4. **Presence & Articulation Boost (3400 Hz, +3.2 dB):** Enhances consonant intelligibility (*jarangdorlik*).
+  4. **Presence & Articulation Boost (3400 Hz, +3.2 dB):** Enhances consonant intelligibility.
   5. **Air & Brilliance Shelf (10.5 kHz, +2.5 dB):** Adds studio condenser mic sparkle.
   6. **Harmonic Exciter:** Synthesizes musical upper harmonics (`drive=2.0, freq=3200Hz`).
   7. **Optical Compressor:** Broadcast leveling (`threshold=-18dB, ratio=3.2:1, attack=12ms, release=120ms`).
@@ -218,8 +221,8 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 
 ---
 
-### Stage 5: Hardware-Accelerated Video Composition ([`src/media/video_builder.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/video_builder.py))
-* **Class:** [`VideoBuilder`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/media/video_builder.py)
+### Stage 5: Hardware-Accelerated Video Composition ([`src/media/video_builder.py`](../src/media/video_builder.py))
+* **Class:** [`VideoBuilder`](../src/media/video_builder.py)
 * **Hardware Video Codec:**
   * macOS: Apple Silicon hardware encoder `h264_videotoolbox` targeting 9000 kbps bitrate.
   * Linux/CUDA: NVIDIA NVENC `h264_nvenc` with fallback to software `libx264`.
@@ -229,14 +232,15 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
   When synthesized Uzbek speech runs longer than the original video duration, VideoBuilder retimes video playback smoothly (`setpts=ratio*PTS`), ensuring the background video motion never freezes at the end.
 * **17 Synchronized Subtitle Cards:**
   17 transparent subtitle card PNGs (`card_0.png` through `card_16.png`) are keyed sequentially across the timeline with sub-frame accuracy.
-* **Single Output File Enforcement:**
-  Prunes any intermediate or redundant `.mp4` files, guaranteeing strictly **one master localized video**: `data/output/video.mp4` (+ `thumbnail.jpg`).
+* **Output:** the master localized video goes to `~/Downloads/medialab/video.mp4` (+ `thumbnail.jpg`); nothing else in that folder is touched.
 
 ---
 
 ### Stage 6: Remotion picture side: viral templates, DocFilm, shared FX ([`studio/`](../studio/))
-* **Viral templates (`studio/src/viral/`):** 10 styles (`sunburst`, `neon`, `paper`, `glitch`, `bokeh`, `messenger`, `dusk`, `hazard`, `arena`, `confetti`), each registered as a reel (9:16), film (16:9), cover and reel cover. A `ViralSpec` (template, beats, optional voice track, cover) drives `ViralVideo`; `timing.ts` holds the shared constants that place both the animation and the sound cues (`fx.tsx` `cuesFor`), so they land on the same frame. Visual FX (camera shake/pulse, rings, bursts, confetti, glitch, streaks, flashes) are in `fx.tsx`. Catalogue: [`TEMPLATES.md`](../studio/src/viral/TEMPLATES.md).
-* **Viral sound packs (`src/audio/viral_sfx.py`):** synthesizes one WAV per template and role (`studio/public/sfx/viral/<template>/<role>.wav`, 48 kHz, git-ignored) from procedural synths built on `SFXGenerator` (`src/audio/sfx.py`).
+* **Viral templates (`studio/src/viral/`):** 7 styles (`neon`, `paper`, `messenger`, `dusk`, `hazard`, `arena`, `confetti`), each registered as a reel (9:16), film (16:9), cover and reel cover. A `ViralSpec` (template, beats, look, optional voice track and captions) drives `ViralVideo`. The default `look` is `keynote` (black stage, Inter, widget cards, one key colour) with soft modern motion from `vfx.tsx` (paper sweep, zoom/whip/mask cuts, marker, slider, light leaks); `look: "classic"` keeps the original neon designs and their `fx.tsx` effects. `timing.ts` holds the shared constants that place both the animation and the sound cues (`cuesFor`), so they land on the same frame. Captions (`captions.tsx`) are word-synced pages on a dark pill. Catalogue: [`TEMPLATES.md`](../studio/src/viral/TEMPLATES.md).
+* **Shorts voice and timing (`src/films/viral_voice.py`):** one ElevenLabs take per beat (Farruh), ElevenLabs forced alignment of the known text (`src/voice/forced_align.py`) for each word's start and end, beat lengths from the real takes, then the voiced spec and voice in `studio/public/jobs/viral_<name>/`. A `--final` render goes to `~/Downloads/medialab/shorts/<title>.mp4` and copies the spec to `projects/shorts/<title>.json`.
+* **Shorts sounds:** the keynote look uses a soft pack from Mixkit (`src/audio/keynote_sfx.py`, downloads cached in `data/cache/`); the classic look uses synthesized packs (`src/audio/viral_sfx.py`, built on `SFXGenerator`). Both write `studio/public/sfx/viral/<pack>/<role>.wav` (git-ignored).
+* **Style references (`src/media/references.py`, `src/media/youtube.py`):** looks the owner likes, kept in `references/<set>/` (git-ignored): YouTube videos up to 4K SDR made playable in QuickTime (HEVC + AAC), Pinterest boards through the official API at full size, and stills from any clip. They are studied and rebuilt in Remotion, never put in a video.
 * **DocFilm (`src/films/docfilm.py`, `studio/src/docfilm/`):** one `shots.json` per film; Python checks, voices, mixes and QA-gates, Remotion renders the film, reel and covers from a 60+ object catalogue ([`CATALOG.md`](../studio/src/docfilm/CATALOG.md)).
 * **Shared FX (`studio/src/shared/FxKit.tsx`):** Lottie, light leak, draw-path, noise drift, hand-drawn annotations; used by DocFilm and MedKit.
 * **Formats ([`src/core/platforms.py`](../src/core/platforms.py)):** `youtube` 16:9 `1920x1080` / 4K, `instagram` / `reels` / `shorts` 9:16 `1080x1920` / 4K, `feed` 4:5 `1080x1350`, `square` 1:1 `1080x1080`; Remotion renders 4K with `--scale 2`.
@@ -244,7 +248,7 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](file:
 
 ---
 
-### Stage 7: Remotion MedKit, a second renderer for explainer storyboards ([`src/films/remotion_medkit.py`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/src/films/remotion_medkit.py), [`studio/src/medkit/`](file:///Users/shakhzodtojiev/Downloads/Dev/medialab/studio/src/medkit/))
+### Stage 7: Remotion MedKit, a second renderer for explainer storyboards ([`src/films/remotion_medkit.py`](../src/films/remotion_medkit.py), [`studio/src/medkit/`](../studio/src/medkit/))
 
 ```text
 resolved storyboard.json ──► remotion export ──► studio/public/jobs/<job>/props.json  (scenes, start/end, at, accents, icon namesrc)
@@ -268,7 +272,7 @@ pictograms ───────────────► SVG components in st
 * **Motion identity** (`ui/kit.tsx`): `EASE` = cubic-bezier(0.2,0,0,1), QUICK/STANDARD/SLOW = 0.25/0.45/1.2 s, `useReveal` (card then content), `useFocus` + `FocusTitle` (narrator focus, hand-drawn underline), heading highlight (`visual.emphasis`), `Backdrop` (noise drift, dot grid, frame-offset copy for clip transitions), 2.5 % push-in per scene.
 * **Transitions** (`SceneFrame`): by incoming scene type, `push` / `rise` (dip crossfade) / `split` / `iris` (own backdrop under the clip); light-leak overlay at every cut.
 * **Assets:** `theme.ts` (corporate_clean palette + art palette, Nunito/Inter with `cyrillic-ext`), Lottie objects from creator-mcp in `public/lottie/`.
-* **Remotion Lambda (optional):** `deploy_lambda_site()` uploads the bundle without `public/jobs/`; `render_job_lambda()` splits frames under the account concurrency limit (`--max-lambdas`, 9 for a new account) and muxes the audio locally. Region `eu-central-1`, function `remotion-render-4-0-548-mem3008mb-disk10240mb-900sec`, site `medialab-medkit`; credentials from `aws login` via `AWS_PROFILE=default`.
+* **Remotion Lambda (optional):** `deploy_lambda_site()` uploads the bundle without `public/jobs/`; `render_job_lambda()` splits frames under the account concurrency limit (`--max-lambdas`, 9 for a new account) and muxes the audio locally. Region `eu-central-1`, function `remotion-render-<version>-mem3008mb-disk10240mb-900sec` (named after the installed Remotion version, 4.0.549 today; redeploy after an upgrade), site `medialab-medkit`; credentials from `aws login` via `AWS_PROFILE=default`.
 
 ---
 
@@ -277,50 +281,53 @@ pictograms ───────────────► SVG components in st
 ```text
 medialab/
 ├── data/
-│   ├── input/
-│   │   ├── video.MP4                      # Original source video
-│   │   └── video_clean.mp4                # AI-inpainted clean visual master
-│   ├── output/
-│   │   ├── video.mp4                      # Master of a dubbing run (when present)
-│   │   ├── <owner title>.mp4              # Owner-kept finished films, e.g. "Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
-│   │   └── thumbnail.jpg                  # Cover art (also embedded in the MP4s)
-│   ├── audio/
-│   │   ├── stems/                         # Demucs extracted stems (no_vocals.wav, vocals.wav, ref_speaker.wav)
-│   │   ├── navoiy/                        # 12 synthesized speech segment WAV files
-│   │   └── mixed/                         # Assembled master tracks (uzbek_vocals.wav, uzbek_final_audio.wav)
-│   ├── subtitle_cards/                    # 17 rendered subtitle plates + blank_card.png base plate
-│   └── voices/                            # 3 registered studio cloned voice profiles
-│       ├── voices.json                    # Central catalog of all registered speakers
-│       ├── donolik_sari/                  # Default narrator voice
-│       │   ├── reference.wav              # Real speaker recording (18.6s, 24kHz)
-│       │   └── match.json                 # Voice match: matching EQ (src/voice/voice_match.py)
-│       ├── najot_nur/                     # Najot Nur voice (reference.wav + match.json)
-│       ├── nurli_media/                   # Nurli Media voice (reference.wav + match.json)
-│       └── afzal_rafiqov/                 # Afzal Rafiqov voice (reference.wav + match.json)
-├── examples/
-│   ├── docfilm/                       # Two finished films (shots.json, research) as worked examples
-│   └── dubbing/job_manifest.template.json   # Universal dubbing manifest schema
+│   ├── config/models.json                 # Active model per slot, TTS engine voices, char budgets (MODEL_SELECTION.md)
+│   ├── lexicon/uz_tts_hard_words.json     # Uzbek TTS pronunciation lexicon (src/voice/tts_lexicon.py)
+│   ├── voices/                            # 4 registered local voice profiles (Navoiy clone mode)
+│   │   ├── voices.json                    # Central catalog of all registered speakers
+│   │   ├── donolik_sari/                  # Default narrator voice: reference.wav (18.6 s, 24 kHz) + match.json
+│   │   ├── najot_nur/                     # reference.wav (12.5 s) + match.json
+│   │   ├── nurli_media/                   # reference.wav (12.9 s) + match.json
+│   │   ├── afzal_rafiqov/                 # reference.wav (6.6 s) + match.json
+│   │   └── <id>/                          #   each also holds sample_original.wav + sample_clone.wav (listening pair)
+│   ├── input/                             # Downloaded source videos (git-ignored; made by `./medialab download`)
+│   ├── jobs/<job>/                        # One workspace per job: manifest.json, storyboard.json, shots.json,
+│   │                                      #   audio/ (takes, stems, mixes), drafts and rejected renders
+│   ├── cache/                             # Mixkit sound and music downloads
+│   └── audio/, subtitle_cards/            # Legacy workspace of the built-in demo job (git-ignored, created on demand)
+│                                          # (finished videos are not here: ~/Downloads/medialab/<project>/)
+├── projects/                          # Registry of every finished video (Cyrillic title folders; shorts/<title>.json)
+├── references/                        # Style references (git-ignored except README.md)
+├── examples/dubbing/job_manifest.template.json   # Universal dubbing manifest schema
 ├── studio/                            # Remotion: every picture of the project
-│   ├── src/Root.tsx                   # All compositions (<style>-reel/-film/-cover/-reelcover, DocFilm, MedKit)
-│   ├── src/viral/                     # 10 viral templates: styles, beats, timing, FX, samples
+│   ├── src/Root.tsx                   # All compositions (<style>-reel/-film/-cover/-reelcover, DocFilm, MedKit, dubbing stills)
+│   ├── src/viral/                     # 7 viral templates: styles, beats, timing, FX, vfx, captions, samples
 │   ├── src/docfilm/                   # DocFilm kit and object catalogue
-│   ├── src/medkit/                    # MedKit: MedExplainer.tsx, theme.ts, util.ts, types.ts, ui/kit.tsx, art/heroes.tsx, scenes/templates.tsx
+│   ├── src/medkit/                    # MedKit: MedExplainer.tsx, ClinicCard.tsx, Thumbnail.tsx, IconSheet.tsx, brand.ts,
+│   │                                  #   theme.ts, util.ts, types.ts, ui/kit.tsx, art/{heroes,icons}.tsx, scenes/templates.tsx
+│   ├── src/dubbing/                   # DubCover and SubtitleCard stills for dubbing jobs
 │   ├── src/shared/FxKit.tsx           # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
-│   └── public/                        # brand/, lottie/, sfx/viral/ (generated), jobs/<job>/props.json, jobs/_stage/ (render-time assets)
+│   ├── styles.json                    # Named video styles (src/remotion/styles.py, `./medialab styles`)
+│   ├── scripts/                       # ci-smoke.mjs, render-stills.mjs, viral-preview.mjs, viral-stills.mjs, docfilm-stills.cjs
+│   └── public/                        # brand/, lottie/, sfx/, music/, viral/<name>.json, jobs/<job>/, jobs/_stage/
 ├── src/
 │   ├── cli/                               # ./medialab: app.py (parser, dispatch) + commands/{system,media,dubbing,voice,films}.py
 │   ├── sdk.py                             # Python SDK (`from src import sdk as ml`)
 │   ├── core/                              # config, model_settings, platforms, manifest, media_utils, status_reporter
-│   ├── voice/                             # tts/ (registry, base, navoiy, elevenlabs, voicelab), uzbek_normalizer,
-│   │                                      #   tts_lexicon, uzbek_asr, linguistics_engine, speaker_manager, word_aligner
+│   ├── voice/                             # tts/ (registry, base, navoiy, elevenlabs, voicelab), voice_match (matching EQ),
+│   │                                      #   forced_align (ElevenLabs), uzbek_normalizer, tts_lexicon, uzbek_asr,
+│   │                                      #   linguistics_engine, speaker_manager, word_aligner
 │   ├── audio/                             # audio_mixer (EBU R128, ducking), audio_engine, vocal_separator (Demucs),
-│   │                                      #   sfx (procedural SFX), viral_sfx (viral sound packs), audio_score
-│   ├── films/                             # docfilm, remotion_medkit, clinic_card (films drive their Remotion compositions)s)
+│   │                                      #   sfx (procedural SFX), keynote_sfx (Mixkit pack), viral_sfx (classic packs), audio_score
+│   ├── films/                             # docfilm, viral_voice (Shorts), article (clinic article -> DocFilm draft),
+│   │                                      #   remotion_medkit, clinic_card
 │   ├── media/                             # video_analyzer, video_builder, video_editor, video_engine, image_engine,
-│   │                                      #   ai_inpaint (Big-LaMa), frames (pick / extract real frames), assets/
-│   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard)
+│   │                                      #   ai_inpaint (Big-LaMa), frames (pick / extract real frames), youtube (yt-dlp),
+│   │                                      #   references (style references), assets/
+│   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard),
+│   │                                      #   styles (style catalogue from studio/styles.json)
 │   ├── dubbing/                           # pipeline (multi-video orchestrator), transcriber (Whisper)
 │   └── qa/visual_qa.py                    # Flicker and freeze audit
-├── tests/                                 # pytest suite (139 tests, 2026-12-12)
+├── tests/                                 # pytest suite (31 files, 205 tests, 2026-12-16)
 └── docs/                                  # Technical documentation suite
 ```

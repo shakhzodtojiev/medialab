@@ -19,6 +19,11 @@ touching code: for one command, for one project, or as the default.
 Every engine is judged by the same Uzbek quality loop: Uzbek-ASR CER,
 missing words, gaps, unnatural pauses, slot overflow, one even tempo, and a `.qc.json` report per take.
 
+**Clinic videos do not follow the default.** DocFilm and Shorts always ask the registry for `elevenlabs` with the
+spec's voice (Farruh unless the spec names another), one take per line, takes in
+`data/jobs/<job>/audio/elevenlabs_farruh/`. The selected default engine applies to dubbing and the media tools.
+Ask the owner before voicing; do not change the default on your own.
+
 ## Choosing a model
 
 ```bash
@@ -36,7 +41,7 @@ For a single run, with **any** command, before or after the subcommand:
 
 ```bash
 ./medialab run data/jobs/<job>/manifest.json --tts-engine voicelab --tts-voice amir --tts-model lison
-./medialab audio synthesize --text "Salom" --tts-engine navoiy
+./medialab audio synthesize "Salom" --tts-engine navoiy
 ```
 
 Per project (job manifest or MedKit storyboard):
@@ -122,7 +127,7 @@ so it never reuses takes made by the stock `emotion_600h_joint.pt`. Values that 
 ./medialab models set transcriber medium        # persist (models.json "models": {...})
 ./medialab models reset transcriber             # back to default
 ./medialab run manifest.json --use-model separator=htdemucs_ft --use-model aligner=small   # one run
-MEDIALAB_MODEL_UPSCALER=realesrgan-x4plus ./medialab video upscale ...                     # env
+MEDIALAB_MODEL_UPSCALER=realesrgan-x4plus ./medialab video upscale-ai ...                     # env
 ```
 
 Precedence: explicit argument (e.g. `--model` of a subcommand) → `--use-model` / `MEDIALAB_MODEL_<SLOT>`

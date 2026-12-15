@@ -1,4 +1,4 @@
-# 🔁 CI/CD: Continuous Integration & Delivery
+# CI/CD: continuous integration and delivery
 
 This document explains how medialab checks every change automatically (**CI**) and why there is no automatic
 deployment (**CD**) today. It also covers how to read results, run the same checks locally, fix the usual
@@ -10,7 +10,7 @@ failures, change the pipeline safely, and what a future CD step would have to re
 
 ---
 
-## 📌 Table of Contents
+## Contents
 1. [What CI and CD mean here](#1-what-ci-and-cd-mean-here)
 2. [Current status](#2-current-status)
 3. [The CI pipeline](#3-the-ci-pipeline)
@@ -31,7 +31,7 @@ failures, change the pipeline safely, and what a future CD step would have to re
 
 | Term | Meaning | In medialab |
 | :--- | :--- | :--- |
-| **CI** (Continuous Integration) | Every push and pull request is installed from scratch on a clean machine and tested automatically. | ✅ GitHub Actions, workflow `CI`, two jobs. |
+| **CI** (Continuous Integration) | Every push and pull request is installed from scratch on a clean machine and tested automatically. | ✅ GitHub Actions, workflow `CI`, four jobs. |
 | **CD** (Continuous Delivery / Deployment) | Code that passed CI is released or deployed automatically (server, website, cloud bundle, package). | ❌ Not used. medialab runs on the owner's Mac; films are rendered and published by hand. |
 
 **Why CI matters for this project.**
@@ -47,13 +47,14 @@ failures, change the pipeline safely, and what a future CD step would have to re
 
 ## 2. Current status
 
-| Item | State (2026-12-09) |
+| Item | State (2026-12-16) |
 | :--- | :--- |
 | Workflow | `CI` (`.github/workflows/ci.yml`) |
 | Triggers | `push` to `main`, `pull_request` into `main` |
-| Jobs | `studio-typecheck`, `python-tests` (run in parallel) |
-| Last result on `main` | ✅ success (156 passed, 3 skipped) |
-| Typical duration | ≈ 1.5–2 min per run |
+| Jobs | `python-lint`, `studio-typecheck`, `studio-smoke-render`, `python-tests` (run in parallel) |
+| Last result on GitHub | ✅ success on 2026-12-12 (`1a13334`); later commits are local on `main`, not pushed yet |
+| Local suite | 205 tests pass (`uv run pytest -q`), ruff clean |
+| Typical duration | ≈ 1.5 min per run |
 | Token permissions | `contents: read` (read-only) |
 | Concurrency | one run per branch/PR; a newer push cancels the older run |
 | CD | none |
@@ -62,9 +63,17 @@ failures, change the pipeline safely, and what a future CD step would have to re
 
 ## 3. The CI pipeline
 
-Both jobs run on `ubuntu-latest`, in parallel, on every push to `main` and every pull request into `main`.
+All jobs run on `ubuntu-latest`, in parallel, on every push to `main` and every pull request into `main`.
 The workflow token is read-only (`permissions: contents: read`), and a newer push to the same branch cancels
 the older run (`concurrency`).
+
+### 3.0 Job `python-lint`
+
+| Step | What it does |
+| :--- | :--- |
+| `astral-sh/setup-uv@v6` | Installs uv. |
+| `uv lock --check` | Fails if `uv.lock` does not match `pyproject.toml`. |
+| `uvx ruff@0.16.9 check .` | Real errors only (rules in `[tool.ruff.lint]` of `pyproject.toml`). |
 
 ### 3.1 Job `studio-typecheck` (Remotion studio)
 
@@ -75,8 +84,13 @@ the older run (`concurrency`).
 | `npm ci` (in `studio/`) | Installs the exact versions from `package-lock.json` (fails if the lock file and `package.json` disagree). |
 | `npm run typecheck` → `tsc --noEmit` | Type-checks every composition: `MedExplainer`, `DocFilm`, `ClinicCard`, `MedThumbnail`, FxKit, the viral templates. |
 
-It catches wrong props, renamed exports, missing imports and API changes after a Remotion upgrade. It does
-**not** render video (see §4).
+It catches wrong props, renamed exports, missing imports and API changes after a Remotion upgrade.
+
+### 3.1b Job `studio-smoke-render`
+
+`npx remotion browser ensure`, then `node scripts/ci-smoke.mjs out/ci-smoke`: one cover and one reel frame of every
+style in `studio/styles.json` (DocFilm `golden` and the 7 viral templates), so a style that no longer renders
+shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). No video is rendered (see §4).
 
 ### 3.2 Job `python-tests`
 
@@ -112,7 +126,7 @@ CI is kept **light, private and free of side effects**:
 
 | Not done on CI | Why |
 | :--- | :--- |
-| Render films, thumbnails or Remotion stills | Slow (minutes to hours at 4K), needs headless Chrome, fonts and the job's media. Rendering is local (or Remotion Lambda, run by hand). |
+| Render films or covers of real jobs | Slow (minutes to hours at 4K) and needs the job's media. Only the style smoke stills render on CI; real renders are local (or Remotion Lambda, run by hand). |
 | Call ElevenLabs, VoiceLab or any paid API | Costs credits and would need secrets in CI. Voicing always runs locally with the owner's keys. |
 | Download model weights (LaMa, CosyVoice2, Whisper, Real-ESRGAN, Demucs) | Gigabytes per run. These tests are excluded (§3.2). |
 | Touch footage, narration audio or finished media | The repository is public. Media are git-ignored and never exist on the runner. |
@@ -120,31 +134,26 @@ CI is kept **light, private and free of side effects**:
 
 ---
 
-## 5. Branch, pull request and merge flow
+## 5. Branch and push flow
 
-1. Create a branch from `main` (`git switch -c feat/<topic>`).
-2. Commit and push the branch; open a pull request into `main`.
-3. CI runs on the pull request. Both jobs must be ✅.
-4. Merge (`gh pr merge <n> --merge`), then `git switch main && git pull --ff-only` locally.
-5. CI runs once more on `main` after the merge.
+The owner keeps one branch, `main`; no feature branches.
 
-Commits and pushes are made only when the owner asks (project convention). Nothing is ever merged with a red
-check without the owner's explicit decision.
+1. `git fetch` and rebase onto `origin/main` before committing.
+2. Commit to `main` by path (only the files of the change).
+3. Push only when the owner asks; CI then runs on `main`.
+4. A red check is fixed on `main` right away. Nothing stays red without the owner's decision.
 
 ---
 
 ## 6. Reading results
 
 ```bash
-gh pr checks <pr-number>                      # both jobs, pass/fail, links
-gh run list --branch <branch> --limit 5       # recent runs
+gh run list --branch main --limit 5          # recent runs
 gh run watch <run-id> --exit-status           # wait for a run; non-zero exit on failure
 gh run view <run-id> --log-failed             # only the failing steps' logs
 ```
 
 In the browser: repository → **Actions** → workflow **CI** → the run → the red job → the failing step.
-
-A pull request shows `mergeStateStatus: UNSTABLE` while a check is failing and `CLEAN` when both are green.
 
 ---
 
@@ -158,8 +167,11 @@ uv run python -m pytest -q tests
 uv run python -m pytest -q \
   --ignore=tests/test_ai_inpaint.py --ignore=tests/test_navoiy_engine.py --ignore=tests/test_transcriber.py
 
-# Studio type-check (same as the studio-typecheck job)
-cd studio && npm ci && npm run typecheck
+# Lint (same as python-lint)
+uv lock --check && uvx ruff@0.16.9 check .
+
+# Studio type-check and style smoke stills (same as the studio jobs)
+cd studio && npm ci && npm run typecheck && node scripts/ci-smoke.mjs out/ci-smoke
 ```
 
 To reproduce a clean-machine failure, use a fresh virtual environment with only the CI packages:
@@ -201,7 +213,7 @@ pytest -q --ignore=tests/test_ai_inpaint.py --ignore=tests/test_navoiy_engine.py
 * **Hardening (enabled 2026-12-09):** the top-level `permissions: contents: read` makes the workflow's
   `GITHUB_TOKEN` read-only, and `concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }` cancels
   a still-running check when a newer commit is pushed to the same branch or pull request. Keep both.
-* Always open the change as a pull request: the workflow tests its own edit before it reaches `main`.
+* Run the same commands locally (§7) before committing a workflow change: it reaches `main` directly.
 
 ---
 
@@ -259,12 +271,12 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 
 ## 11. Security and privacy
 
-* **Public repository.** Everything committed is world-readable. Media are git-ignored (finished videos live outside the repo, in ~/Downloads/medialab),
+* **Public repository.** Everything committed is world-readable. Media are git-ignored (finished videos live outside the repo, in `~/Downloads/medialab`; style references in `references/` are ignored too),
   `data/jobs/*/*`, `studio/public/jobs/*/*.{m4a,wav,mp3,aac,mp4,mov}`, `studio/public/jobs/*/footage.*`,
   `studio/public/brand/`. CI never sees footage, voices or finished films.
 * **Read-only CI token.** `permissions: contents: read`: the workflow cannot push, tag, comment or change
   repository settings even if a step were compromised.
-* **No secrets in CI.** The workflow uses no repository secrets. API keys (`VOICELAB_API_KEY` in `.env`, the
+* **No secrets in CI.** The workflow uses no repository secrets. API keys (`VOICELAB_API_KEY` and `PINTEREST_ACCESS_TOKEN` in `.env`, the
   ElevenLabs credential in the macOS Keychain, AWS profile) stay on the Mac and are never committed or
   printed in logs.
 * **Third-party actions** are pinned to major versions from GitHub (`actions/checkout@v4`,
@@ -277,7 +289,7 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 ## 12. Cost and speed
 
 * Public repository → GitHub-hosted runner minutes are free.
-* A full run takes ≈ 1.5–2 minutes (`studio-typecheck` ≈ 20–30 s; `python-tests` ≈ 45–75 s including installs).
+* A full run takes ≈ 1.5 minutes; the jobs run in parallel.
 * The npm cache (`setup-node` with `cache: npm`) keeps `npm ci` fast; pip installs CPU wheels only.
 
 ---
@@ -286,5 +298,6 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-12 | `python-lint` (uv lock check + ruff) and `studio-smoke-render` (one cover and reel frame per style) added. |
 | 2026-12-09 | Hardening: `permissions: contents: read` and `concurrency` (cancel superseded runs); this document added. |
 | 2026-12-09 | `main` had been red for 3 commits (`c454fd2`, `808f4ba`, `aa6a8e6`): `torchaudio` and `yt-dlp` were not installed, `data/input` did not exist, and two tests needed `studio/node_modules`. Fixed in PR #1 (`2e9f1de`, `6153ac4`): install `torchaudio yt-dlp`, create the runtime folders, guard studio-dependent tests. CI green since (156 passed, 3 skipped). |

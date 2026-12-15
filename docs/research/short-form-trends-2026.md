@@ -1,114 +1,349 @@
-# Klinika Shorts'lari trendga mos, subtitr yetishmaydi
+# The clinic Shorts follow the trends; voice-synced captions were missing
 
-2025–2026-yillarda Reels, Shorts va TikTok'da yaxshi ishlaydigan videolar uchta narsada yutadi. Birinchisi, birinchi 1–3 soniyada aniq va oxirida bajariladigan va'da beriladi; platformalar endi aynan shu oraliqni o'lchaydi (Instagram'da "Skip Rate", YouTube'da "Viewed vs swiped away"). Ikkinchisi, ovoz bilan so'zma-so'z sinxron, toza subtitrlar bor. Uchinchisi, har bir sahna almashinuvi bezak emas, yangi ma'lumot olib keladi. medialab'ning Apple Keynote uslubi (qora sahna, Inter shrifti, vidjet kartalar, blur bilan chiqadigan matn, marker chizig'i, yirtilgan qog'oz) sohadagi "premium va ishonchli" deb sanaladigan yo'nalishga deyarli to'liq mos keladi. Eski "Hormozi" uslubi (katta sariq harflar, emoji, har kesimda whoosh) esa endi arzon va "sotuvchi" ko'rinadi. Eng katta bo'shliqlar to'rtta. Ovozga sinxron so'zma-so'z subtitr yo'q. Birinchi kadr ko'pincha qora fonda faqat matndan iborat. Klinika kartasi 6 soniya turadi. Ovoz effekti esa har bir animatsiyaga qo'yilgan, manbalar esa 3–5 ta ovozli lahzani tavsiya qiladi. O'zbekistonda asosiy maydon Instagram Reels (14,1 mln reklama auditoriyasi, taxminan 2/3 qismi erkak) va Telegram (aholining 86% i ishlatadi); TikTok esa rasman bloklangan. Eng arzon va eng foydali qadamlar quyidagilar: ovozga sinxron subtitr, xavfsiz zona tekshiruvi, "Otangizga yuboring" kabi yumshoq ulashish chaqiruvi, ishonch belgilari (urolog, manba, litsenziya), hamda boshqa real odamlardan klonlangan ovozlarni nashrda ishlatmaslik. Bitta muhim ogohlantirish: trendlar haqidagi aniq raqamlarning aksariyati vendor (servis sotuvchi) bloglaridan olingan. Platformalarning o'zi juda kam raqam e'lon qiladi. Keksa erkaklar auditoriyasi yoki o'zbek tilidagi kontent bo'yicha esa deyarli hech qanday ma'lumot topilmadi.
+> **Status, 2026-12-16.** This report was written on 2026-12-15. Since then the project has added voice-synced
+> word-by-word captions (item 1), the safe-zone check (3), the first-frame rule (4), the 3:4 cover check (5), the
+> share line and a 4.5 s clinic card (6), and has removed the emoji stickers (10) and the opening light leak and intro
+> hit. The clinic voices only with ElevenLabs (Farruh); local cloned voices are not used in published videos (2).
+> The rest of the list is still open. Detailed notes per topic are in `short-form-trends-2026/`.
 
-**Manba belgilari.** Hisobotda har bir da'vo yonida uning turi ko'rsatilgan. **[platforma]**: Instagram/Meta, YouTube, TikTok'ning rasmiy sahifalari yoki ularning e'lonlari (ba'zan texnik matbuot orqali). **[ma'lumot]**: o'z metodini ochiq yozgan katta mustaqil ma'lumotlar to'plami. **[ilmiy]**: ilmiy jurnal yoki tadqiqot. **[qonun]**: O'zbekiston qonun matni. **[blog/vendor]**: shu xizmatni sotadigan kompaniya yoki blogerning fikri; raqamlari ko'pincha tekshirilmagan. **[xulosa]**: manbaga emas, bizning mulohazamizga asoslangan tavsiya.
+In 2025–2026 the videos that do well on Reels, Shorts and TikTok win on three things. First, a clear promise in the
+first 1–3 seconds that the ending keeps; the platforms now measure exactly this window ("Skip Rate" on Instagram,
+"Viewed vs swiped away" on YouTube). Second, clean captions synced word by word with the voice. Third, every scene
+change brings new information rather than decoration. medialab's Apple Keynote look (black stage, Inter, widget
+cards, text that rises out of a blur, a marker line, torn paper) almost fully matches the direction the field calls
+"premium and trustworthy". The old "Hormozi" style (huge yellow letters, emoji, a whoosh on every cut) now looks
+cheap and "salesy". There were four big gaps: no word-by-word captions synced to the voice; the first frame was
+often text alone on black; the clinic card held for 6 seconds; and a sound effect sat on every animation, while
+the sources recommend 3–5 sound moments. In Uzbekistan the main fields are Instagram Reels (14.1 million ad
+audience, about two thirds men) and Telegram (used by 86% of the population); TikTok is officially blocked. The
+cheapest and most useful steps are: captions synced to the voice, a safe-zone check, a soft share call such as
+"Send this to your father", trust signals (urologist, source, licence), and not using voices cloned from other real
+people in published videos. One important warning: most exact numbers about trends come from vendor blogs
+(companies selling the service). The platforms themselves publish very few numbers, and almost nothing was found
+about an older male audience or about content in Uzbek.
 
-## Platformalar endi birinchi 3 soniyani alohida o'lchaydi
+**Source labels.** Every claim carries its type. **[platform]**: official pages or announcements of
+Instagram/Meta, YouTube, TikTok (sometimes via the tech press). **[data]**: a large independent dataset with a
+published method. **[science]**: a journal or study. **[law]**: the text of an Uzbek law. **[blog/vendor]**: the
+opinion of a company or blogger selling the service; its numbers are usually unverified. **[conclusion]**: a
+recommendation based on our own reasoning, not on a source.
 
-Hook (videoning boshidagi "ilmoq") nega muhimligi endi taxmin emas, platformalarning o'z o'lchovi bilan tasdiqlangan. Instagram rahbari Adam Mosseri 2025-yil yanvarida reytingdagi uchta asosiy signal **tomosha vaqti, layklar va "sends" (videoni birovga yuborish)** ekanini aytgan. Obuna bo'lmagan yangi odamlarga yetib borishda esa yuborish sal ko'proq og'irlik qiladi **[platforma]** ([Social Media Today](https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-2025/738034/)). Instagram har bir Reels uchun **Skip Rate** ko'rsatkichini ham beradi. Bu birinchi 3 soniyada o'tkazib yuborilgan ko'rishlar ulushi. Instagram'ning o'zi yozishicha, yuqori ko'rsatkich "videoning boshi qiziq bo'lmagan"ini bildiradi **[platforma]** ([Meta for Developers](https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/); [TechCrunch](https://techcrunch.com/2025/01/29/instagram-gives-creators-more-insight-into-their-reels-performance)). YouTube Studio'da bunga o'xshash **"Viewed (vs. swiped away)"** ko'rsatkichi bor **[platforma]** ([YouTube Help](https://support.google.com/youtube/answer/9314355?hl=en)). Platformalar "yaxshi" chegarani e'lon qilmaydi. Paddy Galloway'ning 2023-yildagi taxminan 3,3 mlrd ko'rish tahliliga ko'ra, bu ko'rsatkich **60% dan past bo'lgan Shorts kamdan-kam muvaffaqiyat qozongan** **[ma'lumot, eski]** ([Galloway](https://threadreaderapp.com/thread/1646898356419981315.html)). Hozirgi blogerlar 70–80% ni "kuchli" deb hisoblaydi **[blog/vendor]** ([ContentStudio](https://contentstudio.io/blog/youtube-shorts-analytics-guide)).
+## The platforms now measure the first 3 seconds separately
 
-Qaysi hook turi ishlaydi? Eng katta ochiq tahlil Virlo'niki: 2026-yil noyabrida chiqqan **1 365 774 ta TikTok** videosi. Unda eng ko'p ko'chiriladigan ikki ochilish, ya'ni "dadil da'vo" va "mana qanday qilinadi", barcha hook'larning **44%** ini tashkil qiladi, lekin o'rtachadan past natija beradi. Eng yaxshi natijani cliffhanger (33,5%), POV, ya'ni "siz shu holatdasiz" (32,9%) va sir/jumboq (31,9%) beradi. Birinchi kadr bo'yicha esa **kuchli tasvir 39,5%, harakat 34,4%, faqat matn esa atigi 24,2%** "kuchli natija" beradi **[ma'lumot]** ([Virlo](https://virlo.ai/blog/hook-inflation-why-the-most-copied-hooks-stop-working)). Virlo'ning o'zi ogohlantiradi: bu faqat TikTok ma'lumoti, Reels bo'yicha namuna kichik. Ko'chirilgan hook'lar tez "eskirishi" g'oyasi ham hali faraz. Shok hook'lar ham yuqori ball oladi (31,8%), lekin klinika brendi va "sokin kontent" qoidasiga zid. Buffer'ning qoidasi oddiy: clickbait ko'p va'da qilib kam beradi, yaxshi hook esa va'dani natijaga moslab ishonch quradi **[blog/vendor]** ([Buffer](https://buffer.com/resources/good-hooks/)).
+Why the hook matters is no longer a guess: the platforms' own metrics confirm it. In January 2025 Instagram head
+Adam Mosseri named the three main ranking signals: **watch time, likes and "sends" (sharing the video with
+someone)**; for reaching new people who do not follow you, sends weigh slightly more **[platform]**
+([Social Media Today](https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-2025/738034/)).
+Instagram also gives every Reel a **Skip Rate**: the share of views skipped within the first 3 seconds. Instagram
+itself writes that a high value means "the beginning of the video was not interesting" **[platform]**
+([Meta for Developers](https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/);
+[TechCrunch](https://techcrunch.com/2025/01/29/instagram-gives-creators-more-insight-into-their-reels-performance)).
+YouTube Studio has a similar **"Viewed (vs. swiped away)"** metric **[platform]**
+([YouTube Help](https://support.google.com/youtube/answer/9314355?hl=en)). The platforms publish no "good"
+threshold. In Paddy Galloway's 2023 analysis of about 3.3 billion views, **Shorts below 60% rarely succeeded**
+**[data, old]** ([Galloway](https://threadreaderapp.com/thread/1646898356419981315.html)). Today's bloggers call
+70–80% "strong" **[blog/vendor]** ([ContentStudio](https://contentstudio.io/blog/youtube-shorts-analytics-guide)).
 
-Klinika uchun bundan aniq xulosa chiqadi **[xulosa]**. Sokin ohangdagi jumboq ("Bitta belgi borki, ko'p erkaklar uni yoshga yo'yadi…") va POV ("Siz 55 yoshdasiz va kechasi 3 marta turasiz") ma'lumotda yaxshi ko'rinadi va brendga ham mos. Birinchi kadr bo'sh qora fon yoki faqat matn emas, harakatlanayotgan diagramma yoki ikonka bo'lishi kerak. "Kutib turing", "ishonmaysiz" kabi noaniq va'dalar hamda "kech bo'lmasdan" kabi soxta shoshilinchlik esa ishonchni buzadi.
+Which hook works? The largest open analysis is Virlo's: **1,365,774 TikTok videos**, published in November 2026. The
+two most copied openings, the "bold claim" and "here is how", make up **44%** of all hooks but perform below
+average. The best results come from the cliffhanger (33.5%), POV, i.e. "you are in this situation" (32.9%), and
+mystery/puzzle (31.9%). For the first frame, **a strong image gives a "strong result" in 39.5% of cases, motion in
+34.4%, and text alone in only 24.2%** **[data]**
+([Virlo](https://virlo.ai/blog/hook-inflation-why-the-most-copied-hooks-stop-working)). Virlo itself warns that
+this is TikTok data only, with a small Reels sample, and that copied hooks "wearing out" is still a hypothesis.
+Shock hooks also score high (31.8%), but they go against the clinic brand and the "calm content" rule. Buffer's
+rule is simple: clickbait promises much and delivers little; a good hook builds trust by matching the promise to
+the payoff **[blog/vendor]** ([Buffer](https://buffer.com/resources/good-hooks/)).
 
-## 45–60 soniya va har 8–10 soniyada yangi fikr
+A clear conclusion follows for the clinic **[conclusion]**. A calm puzzle ("There is one sign many men put down to
+age…") and POV ("You are 55 and you get up three times a night") look good in the data and fit the brand. The
+first frame should be a moving diagram or icon, not an empty black background or text alone. Vague promises such
+as "wait for it" or "you won't believe it", and false urgency such as "before it is too late", break trust.
 
-Uzunlik bo'yicha 2026-yilning eng katta Reels tahlili Socialinsider'niki: yanvar–iyun oralig'idagi taxminan **9,77 mln Reels**. Unda eng yuqori engagement **45–60 soniyalik** videolarda (0,35%). 30 soniyadan 3 daqiqagacha ko'rsatkich deyarli tekis, 3 daqiqadan uzun videolarda esa 0,15% gacha tushadi **[ma'lumot]** ([Socialinsider](https://www.socialinsider.io/blog/instagram-reels-length/)). Boshqa bir tahlil 60–90 soniyani eng yaxshi deb topgan **[blog/vendor]** ([Shortimize](https://www.shortimize.com/blog/video-length-sweet-spots-tiktok-reels-shorts)). Reels ham, Shorts ham endi 3 daqiqagacha uzun bo'lishi mumkin **[platforma]** ([YouTube Blog](https://blog.youtube/news-and-events/tall-updates-coming-to-shorts/); [Instagram Creators](https://creators.instagram.com/blog/the-latest-with-instagram)). medialab'ning 30–48 soniyalik videolari xavfsiz oraliqda. Har bir qadam yangi ma'lumot berganda, tushuntiruvchi videolarni 60 soniyagacha uzaytirishdan qo'rqmaslik kerak **[xulosa]**.
+## 45–60 seconds, and a new idea every 8–10 seconds
 
-Kesimlar chastotasi bo'yicha ilmiy yoki platforma ma'lumoti **umuman yo'q**. Tavsiyalar "har 2–4 soniyada" dan "har 10–20 soniyada" gacha tarqoq **[blog/vendor]** ([GoFaceless](https://www.gofaceless.ai/en/blog/optimize-video-engagement-pattern-breaks); [Revid](https://www.revid.ai/blog/youtube-video-editing)). Eng foydali fikr shu: "uzilish" bezak emas, dalil, qarama-qarshilik yoki yangi savol qo'shishi kerak. Ta'limiy kontentda ko'ngilochar kontentdagi "har 2–3 soniyada zarba" ritmi zarar qiladi, **har 8–10 soniyada** esa yaxshiroq ishlaydi. Bir xil effekt taxminan o'nta takrordan keyin ta'sirini yo'qotadi **[blog/vendor]** ([Creator Lane](https://creatorlanehq.com/blog/pattern-interrupts-when-they-backfire-2026)). medialab'ning "bitta gap = bitta sahna" tuzilmasi har 2,5–4 soniyada vizual o'zgarish beradi. Bu yetarli. Kuchli o'tishlarni (zoom, mask, qog'oz) esa faqat fikr chegaralarida, taxminan har 8–10 soniyada ishlatgan ma'qul **[xulosa]**.
+The largest 2026 Reels length analysis is Socialinsider's: about **9.77 million Reels** from January to June. The
+highest engagement is in **45–60 second** videos (0.35%). From 30 seconds to 3 minutes the curve is almost flat;
+above 3 minutes it falls to 0.15% **[data]** ([Socialinsider](https://www.socialinsider.io/blog/instagram-reels-length/)).
+Another analysis found 60–90 seconds best **[blog/vendor]**
+([Shortimize](https://www.shortimize.com/blog/video-length-sweet-spots-tiktok-reels-shorts)). Both Reels and Shorts
+may now run up to 3 minutes **[platform]**
+([YouTube Blog](https://blog.youtube/news-and-events/tall-updates-coming-to-shorts/);
+[Instagram Creators](https://creators.instagram.com/blog/the-latest-with-instagram)). medialab's 30–48 second
+videos are in the safe range. When every step adds information, explainers need not fear running to 60 seconds
+**[conclusion]**.
 
-Video oxiri ham reytingga ta'sir qiladi. Instagram'da yuborish eng kuchli tarqalish signali. YouTube'da esa 2025-yil 31-martdan beri Short'ning **har bir qayta ijrosi ham ko'rish sifatida sanaladi**, lekin daromad va tahlil "engaged views" bo'yicha qoladi **[platforma]** ([TechCrunch](https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted); [YouTube Blog](https://blog.youtube/inside-youtube/engaged-views-youtube-explained/)). Shundan uchta amaliy xulosa chiqadi **[xulosa]**. Birinchidan, video oxirida bitta yumshoq ulashish chaqiruvi kerak: "Otangizga yuboring". Keksa erkaklarga ko'pincha farzandlari orqali yetib boriladi. Ikkinchidan, klinika kartasi qisqa bo'lgani yaxshi. Hozir `timing.ts` da `cta` sahnasi 6 soniya. Uzun brend yakuni tugatish foizini pasaytiradi deb ishoniladi, lekin bu bo'yicha aniq ma'lumot topilmadi, shuning uchun 3 soniyani sinab ko'rish kerak. Uchinchidan, ixtiyoriy tarzda oxirgi gap birinchi kadrga qaytib ulanadigan "halqa" (loop) yasash mumkin. "Izohda YES deb yozing" kabi o'yinlar esa tibbiy brend uchun manipulyatsiya bo'lib ko'rinadi.
+There is **no** scientific or platform data on cut frequency at all. Advice ranges from "every 2–4 seconds" to
+"every 10–20 seconds" **[blog/vendor]**
+([GoFaceless](https://www.gofaceless.ai/en/blog/optimize-video-engagement-pattern-breaks);
+[Revid](https://www.revid.ai/blog/youtube-video-editing)). The most useful idea is that a "pattern break" must add
+evidence, a contrast or a new question, not decoration. In educational content the entertainment rhythm of "a hit
+every 2–3 seconds" hurts; **every 8–10 seconds** works better. The same effect loses its power after about ten
+repeats **[blog/vendor]** ([Creator Lane](https://creatorlanehq.com/blog/pattern-interrupts-when-they-backfire-2026)).
+medialab's "one sentence = one scene" structure gives a visual change every 2.5–4 seconds. That is enough. Strong
+transitions (zoom, mask, paper) are best kept to idea boundaries, about every 8–10 seconds **[conclusion]**.
 
-## Subtitrlar endi standart, "Hormozi" uslubi esa eskirgan
+The ending affects ranking too. On Instagram, sends are the strongest spread signal. On YouTube, since 31 March 2025
+**every replay of a Short counts as a view**, while revenue and analytics stay on "engaged views" **[platform]**
+([TechCrunch](https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted);
+[YouTube Blog](https://blog.youtube/inside-youtube/engaged-views-youtube-explained/)). Three practical conclusions
+follow **[conclusion]**. First, one soft share call belongs at the end: "Send this to your father". Older men are
+often reached through their children. Second, a short clinic card is better. The `cta` scene in `timing.ts` was
+6 seconds. A long brand ending is believed to lower completion, but no exact data was found, so 3 seconds is worth
+testing. Third, optionally, a "loop" where the last line connects back to the first frame. Games such as "write YES
+in the comments" look manipulative for a medical brand.
 
-So'zma-so'z (1–3 so'zlik) subtitrlar trend emas, endi **asosiy standart** hisoblanadi **[blog/vendor]** ([Blitzcut](https://blitzcutai.com/blog/tiktok-caption-trends-2026)). "Hormozi" to'plami (Impact shrifti, sariq yoki neon-yashil rang, emoji, har so'zga ovoz) **eng yuqori to'yinish nuqtasida**: 2026-yilda u "marketing gurusi" kabi ko'rinadi va odamlarni videoni o'tkazib yuborishga undaydi. Uning o'rnini egallagan **"Dynamic Minimalism"** uslubida toza sans-serif shrift, yumshoq soyali oq matn, bitta brend rangidagi kalit so'z va keskin "pop" o'rniga silliq paydo bo'lish bor. Bu uslub aynan ishonch talab qiladigan sohalar uchun tavsiya etiladi **[blog/vendor]** ([Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis)). Bu medialab'ning Keynote ko'rinishiga deyarli bir xil. Tinch, ta'limiy kontentda katta harflar emas, oddiy yozuv (sentence/Title case) va har doim soya yoki kontur tavsiya qilinadi. 1080 piksel kenglikda o'lcham taxminan 55–75 pt **[blog/vendor]** ([Blitzcut](https://blitzcutai.com/blog/best-caption-style-tiktok)). "Subtitrli videolar 80% uzoqroq ko'riladi" yoki "85% ovozsiz ko'riladi" kabi mashhur raqamlarning birlamchi manbasi topilmadi. Ular eski Facebook ma'lumotlari yoki vendor da'volari **[blog/vendor]** ([Storyblocks](https://www.storyblocks.com/resources/blog/video-captioning); [Digiday, 2016](https://digiday.com/media/silent-world-facebook-video/)). Shunga qaramay, xulosa bir xil: video ovozsiz ham tushunarli bo'lishi kerak.
+## Captions are now standard, and the "Hormozi" style is dated
 
-Texnik jihatdan Remotion buni allaqachon qo'llab-quvvatlaydi. `@remotion/captions` paketidagi `createTikTokStyleCaptions()` so'z vaqtlaridan "sahifalar" yasaydi, `breakOnSilenceAfterMilliseconds` esa pauzada yangi sahifa ochadi (v4.0.514+) **[platforma: Remotion hujjatlari]** ([Remotion](https://www.remotion.dev/docs/captions/create-tiktok-style-captions)). Loyihada bu paket (4.0.549) allaqachon o'rnatilgan, faqat hali ishlatilmayapti. Muhim nuqta **[xulosa]**: shablonlarda so'zlar allaqachon birma-bir blur bilan chiqadi. Shuning uchun ikkinchi subtitr qatlamini qo'shish shart emas. Ovoz qo'yilgandan keyin bu animatsiyani ovozning haqiqiy so'z vaqtlariga bog'lash kifoya. Ekranda yozilmagan gaplar uchun esa pastki-o'rta qismda kichik "pill" subtitr qo'shiladi. O'zbekcha so'zlar uzun, shuning uchun `@remotion/layout-utils` dagi `fitText` qatorning ekrandan chiqib ketishini to'xtatadi. Yana bir tasdiq: hozirgi o'qish vaqti formulasi (so'ziga 0,36 s, kamida 1,2 s) keksa tomoshabin uchun taklif qilingan me'yorga (so'ziga 0,3–0,4 s, kamida 1,2–1,5 s) mos keladi. Lekin bu me'yor ham manbadan emas, mulohazadan olingan.
+Word-by-word captions (1–3 words) are no longer a trend but **the basic standard** **[blog/vendor]**
+([Blitzcut](https://blitzcutai.com/blog/tiktok-caption-trends-2026)). The "Hormozi" kit (Impact font, yellow or
+neon-green, emoji, a sound on every word) is **at peak saturation**: in 2026 it looks like a "marketing guru" and
+makes people skip. It has been replaced by **"Dynamic Minimalism"**: a clean sans-serif, white text with a soft
+shadow, one key word in the brand colour, and a smooth entrance instead of a hard pop. This style is recommended
+precisely for fields that need trust **[blog/vendor]**
+([Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis)). It is almost identical to medialab's
+Keynote look. For calm educational content, sentence or title case is recommended over capitals, always with a
+shadow or outline; at 1080 px width the size is about 55–75 pt **[blog/vendor]**
+([Blitzcut](https://blitzcutai.com/blog/best-caption-style-tiktok)). No primary source was found for the popular
+figures "captioned videos are watched 80% longer" or "85% are watched without sound"; they are old Facebook data or
+vendor claims **[blog/vendor]** ([Storyblocks](https://www.storyblocks.com/resources/blog/video-captioning);
+[Digiday, 2016](https://digiday.com/media/silent-world-facebook-video/)). Still, the conclusion is the same: a video
+must make sense without sound.
 
-**Xavfsiz zonalar va muqova.** Hech bir platforma oddiy (reklama bo'lmagan) postlar uchun piksel aniqligida xavfsiz zona e'lon qilmaydi. Quyidagi raqamlarning barchasi uchinchi tomon o'lchovlari va ular asosan pastki chegarada bir-biriga zid **[blog/vendor]**.
+Technically, Remotion already supports this. `createTikTokStyleCaptions()` in `@remotion/captions` builds "pages"
+from word timings, and `breakOnSilenceAfterMilliseconds` opens a new page at a pause (v4.0.514+)
+**[platform: Remotion docs]** ([Remotion](https://www.remotion.dev/docs/captions/create-tiktok-style-captions)). The
+package (4.0.549) was already installed but unused. The key point **[conclusion]**: the templates already reveal
+words one by one out of a blur, so a second caption layer over on-screen text is not needed; tying that animation to
+the voice's real word timings is enough, plus a small "pill" caption at the lower middle for lines not written on
+screen. Uzbek words are long, so `fitText` from `@remotion/layout-utils` keeps a line from running off screen. One
+more confirmation: the current reading-time formula (0.36 s per word, at least 1.2 s) matches the norm suggested for
+older viewers (0.3–0.4 s per word, at least 1.2–1.5 s), though that norm also comes from reasoning, not a source.
 
-| Platforma | Yuqori | Pastki | Yon | Manba |
+**Safe zones and the cover.** No platform publishes pixel-exact safe zones for ordinary (non-ad) posts. All the
+numbers below are third-party measurements, and they disagree mostly on the bottom edge **[blog/vendor]**.
+
+| Platform | Top | Bottom | Side | Source |
 |---|---|---|---|---|
-| Instagram Reels | ~270 px | ~670 px (eng qattiq baho) | ~65 px | [Hopper](https://www.hopperhq.com/blog/instagram-reel-size/) |
-| YouTube Shorts | 180–288 px | 270–672 px | o'ng tugmalar | [vidIQ](https://vidiq.com/blog/post/youtube-shorts-vertical-video); [Socialync](https://www.socialync.io/tools/safe-zones/youtube-shorts) |
+| Instagram Reels | ~270 px | ~670 px (strictest estimate) | ~65 px | [Hopper](https://www.hopperhq.com/blog/instagram-reel-size/) |
+| YouTube Shorts | 180–288 px | 270–672 px | right-hand buttons | [vidIQ](https://vidiq.com/blog/post/youtube-shorts-vertical-video); [Socialync](https://www.socialync.io/tools/safe-zones/youtube-shorts) |
 | TikTok | ~240 px | ~660 px | 120 px | [manypixels](https://www.manypixels.co/blog/social-media-design/tiktok-ad-specs) |
 
-Uchala platforma uchun eng qattiq umumiy quti 1080x1920 kadrda **x 120–960, y 270–1250** **[xulosa]**. Muhim matn, ayniqsa telefon raqami va manzil shu qutidan pastga tushmasligi kerak. Remotion'da shu maqsad uchun tayyor "Social Safe Zones" overlay elementi bor ([Remotion Elements](https://www.remotion.dev/elements/overlays/social-safe-zones/)). Instagram 2025-yil yanvaridan profil to'rini **3:4 (1080x1440)** formatga o'tkazdi **[platforma]** ([Business Today](https://www.businesstoday.in/technology/news/story/instagram-head-announces-big-changes-3-minute-reels-and-new-look-for-profile-grid-461527-2025-01-21)). Shuning uchun muqova matni y≈240–1680 oralig'ida turishi shart. YouTube Shorts muqovasi mobil ilovada videodagi kadrlardan tanlanadi **[platforma]** ([YouTube Help](https://support.google.com/youtube/answer/10343433?hl=en)). Demak, video boshidagi toza sarlavha kadri bir vaqtning o'zida hook, Instagram muqovasi va YouTube muqovasi vazifasini bajaradi.
+The strictest box common to all three platforms in a 1080x1920 frame is **x 120–960, y 270–1250**
+**[conclusion]**. Key text, above all the phone number and address, must not fall below it. Remotion has a ready
+"Social Safe Zones" overlay element for this
+([Remotion Elements](https://www.remotion.dev/elements/overlays/social-safe-zones/)). Since January 2025 Instagram's
+profile grid is **3:4 (1080x1440)** **[platform]**
+([Business Today](https://www.businesstoday.in/technology/news/story/instagram-head-announces-big-changes-3-minute-reels-and-new-look-for-profile-grid-461527-2025-01-21)),
+so cover text must stay within y ≈ 240–1680. A YouTube Shorts cover is picked from the video's frames in the mobile
+app **[platform]** ([YouTube Help](https://support.google.com/youtube/answer/10343433?hl=en)). So a clean title
+frame at the start of the video serves as the hook, the Instagram cover and the YouTube cover at once.
 
-## O'tishlar va effektlar: premium tejamkorlikdan, arzonlik ortiqchalikdan
+## Transitions and effects: premium comes from restraint, cheapness from excess
 
-Montajchilar va qo'llanmalar bir fikrda **[blog/vendor]**: oddiy kesim (hard cut) asosiy usul. O'tishlar kam va qisqa bo'lishi kerak: kesim va surishlar uchun 0,2–0,5 s, mask uchun 0,5–1 s. "Sababli" o'tishlar esa premium ko'rinadi: shakl bo'yicha moslangan kesim, obyekt ichidan ochilish, silliq surilish ([VidPros](https://vidpros.com/best-transitions-for-short-form-videos/); [aicut](https://www.aicut.pro/blog/how-to-make-transitions)). Tez zoom faqat 0,3–0,5 s ichida bo'lsagina ta'sir qiladi. 1–2 soniyadan uzun o'tishlar esa "tomoshani yutib yuboradigan chuqur" deb ataladi ([Creator Lane](https://creatorlanehq.com/blog/pattern-interrupts-when-they-backfire-2026)). CapCut 2026-yilda ham glitch va "yuqori energiyali" o'tishlarni targ'ib qiladi ([CapCut](https://www.capcut.com/help/latest-capcut-editing-trends)). Lekin bu arzon segment, va egasi ularni allaqachon rad etgan.
+Editors and guides agree **[blog/vendor]**: the hard cut is the main tool. Transitions should be few and short:
+0.2–0.5 s for cuts and pushes, 0.5–1 s for masks. "Motivated" transitions look premium: a match cut on shape, an
+opening from inside an object, a smooth push
+([VidPros](https://vidpros.com/best-transitions-for-short-form-videos/);
+[aicut](https://www.aicut.pro/blog/how-to-make-transitions)). A fast zoom works only within 0.3–0.5 s. Transitions
+longer than 1–2 seconds are called "holes that swallow the watch"
+([Creator Lane](https://creatorlanehq.com/blog/pattern-interrupts-when-they-backfire-2026)). CapCut still promotes
+glitch and "high-energy" transitions in 2026 ([CapCut](https://www.capcut.com/help/latest-capcut-editing-trends)),
+but that is the cheap segment, and the owner has already rejected them.
 
-| O'tish | Holati | Klinikaga mosligi |
+| Transition | Status | Fit for the clinic |
 |---|---|---|
-| Gap chegarasida oddiy kesim | doimiy standart | Mos |
-| Push/slide (Keynote "Move In"), sakrashsiz | premium | Mos |
-| "Magic Move": vidjet karta keyingi sahnaga o'sib kiradi | eng "Apple" usuli, o'sib bormoqda | Mos, imzo harakat bo'la oladi |
-| Yumaloq burchakli mask/iris ochilish | sababli bo'lsa premium | Mos |
-| Yirtilgan qog'oz, past kadr tezligi | 2026 shablon trendi ([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026)) | Mos (yumshoq shaklda) |
-| Tez zoom/punch-in | ortiqcha ishlatilgan | Faqat sekin push-in (1,00→1,05) |
-| Whip/swipe, motion blur | sababsiz bo'lsa arzon | Kamaytirish kerak |
-| Light leak | kuchsiz bo'lsa premium, kuchli bo'lsa arzon | Juda xira bo'lsagina |
-| Glitch, oq flash, silkinish | arzon | Yo'q (rad etilgan) |
+| Hard cut at a sentence boundary | the lasting standard | Yes |
+| Push/slide (Keynote "Move In"), no bounce | premium | Yes |
+| "Magic Move": a widget card grows into the next scene | the most "Apple" move, growing | Yes, could be the signature move |
+| Rounded mask/iris opening | premium when motivated | Yes |
+| Torn paper, low frame rate | 2026 template trend ([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026)) | Yes (in a soft form) |
+| Fast zoom/punch-in | overused | Only a slow push-in (1.00→1.05) |
+| Whip/swipe, motion blur | cheap when unmotivated | Reduce |
+| Light leak | premium when faint, cheap when strong | Only when very faint |
+| Glitch, white flash, shake | cheap | No (rejected) |
 
-Moushn-grafikada 2026-yilda ikki yo'nalish bor **[blog/vendor]**. Biri "taktil": qo'lda chizilgan chiziqlar, qog'oz, don (grain), kollaj. Ikkinchisi "Apple uslubidagi UI": telefon maketlari, chat pufakchalari, bildirishnomalar, vidjetlar ([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026); [Adobe Express](https://adobe.com/express/learn/blog/design-trends-2026)). Apple uslubining aniq parametrlari: kirish taxminan 7 kadr, keskin ease-out egri chizig'i bilan; elementlar orasida 3 kadrlik kechikish (stagger); ikkinchi darajali matn 30–70% shaffoflikda ([SozAI transkripti](https://sozai.app/transcript/create-viral-apple-style-ui-animations-after-effects-masterclass/index.md)). Shablon bozoridagi chat/iMessage va bildirishnoma animatsiyalari (Envato, Framer, Fiverr) "Bemor so'raydi" formati aynan talabgir janr ekanini ko'rsatadi ([Envato](https://elements.envato.com/reels-message-bubble-chat-7CV9QP3)). Ali Abdaal (vazmin, qo'lyozma uslubidagi subtitr) va Iman Gadzhi (minimal UI animatsiyalari) kabi mualliflarning "toza" yo'nalishi klinikaga mos keladi. Ammo bu xulosalar uchinchi tomon "uslub nusxalash" servislaridan olingan ([SendShort](https://sendshort.ai/guides/iman-gadzhi-style/); [Choppity](https://www.choppity.com/tools/recreate-video-editing-style/ali-abdaal/)). Vox uslubidagi ta'limiy videolarda har 8–10 soniyada grafik yoki xarita chiqadi ([OpusClip](https://www.opus.pro/blog/editing-aesthetics-dominating-short-form-2026)). Klinika uchun bu "1/2 erkak" kabi sanoqchilar (counter), progress halqalari va Navoiy xaritasida klinika belgisi ko'rinishida qo'llanadi **[xulosa]**. Emoji stikerlar esa "Hormozi" to'plamining bir qismi bo'lib, aynan voz kechilayotgan "shovqin"ga kiradi ([Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis)). Loyihada ular `stickers` vfx bayrog'i orqali yoqiladi.
+Motion graphics in 2026 go two ways **[blog/vendor]**. One is "tactile": hand-drawn lines, paper, grain, collage.
+The other is "Apple-style UI": phone mock-ups, chat bubbles, notifications, widgets
+([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026);
+[Adobe Express](https://adobe.com/express/learn/blog/design-trends-2026)). Concrete Apple-style parameters: an
+entrance of about 7 frames on a sharp ease-out curve; a 3-frame stagger between elements; secondary text at 30–70%
+opacity ([SozAI transcript](https://sozai.app/transcript/create-viral-apple-style-ui-animations-after-effects-masterclass/index.md)).
+The chat/iMessage and notification animations on template markets (Envato, Framer, Fiverr) show that the "The
+patient asks" format is a genre in demand ([Envato](https://elements.envato.com/reels-message-bubble-chat-7CV9QP3)).
+The "clean" direction of creators such as Ali Abdaal (calm, handwritten-style captions) and Iman Gadzhi (minimal UI
+animations) suits the clinic, though these conclusions come from third-party "style copy" services
+([SendShort](https://sendshort.ai/guides/iman-gadzhi-style/);
+[Choppity](https://www.choppity.com/tools/recreate-video-editing-style/ali-abdaal/)). Vox-style explainers bring a
+graphic or map every 8–10 seconds ([OpusClip](https://www.opus.pro/blog/editing-aesthetics-dominating-short-form-2026)).
+For the clinic this means counters such as "1 in 2 men", progress rings, and the clinic marked on a map of Navoiy
+**[conclusion]**. Emoji stickers are part of the "Hormozi" kit, exactly the "noise" being abandoned
+([Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis)); in the project they were switched on by the
+`stickers` vfx flag (since removed).
 
-## Ovoz: kamroq effekt, -14 LUFS va litsenziyasi aniq musiqa
+## Sound: fewer effects, −14 LUFS and clearly licensed music
 
-2025–2026-yillardagi amaliy maslahatlar "har kesimga whoosh" dan voz kechmoqda. Endi bitta qisqa videoda **3–5 ta o'ylangan ovozli lahza** tavsiya etiladi, har biri ekrandagi aniq harakatga mos bo'ladi. Shovqinli montajni tuzatishning odatiy usuli effektlarning **30–50% ini o'chirish**. Bir xil whoosh'ni har bir o'tishda takrorlash "2019-yilgi shablon to'plami" belgisi deyiladi. Ovoz kadrdan 1–2 kadr oldinroq tushsa, tabiiyroq eshitiladi **[blog/vendor]** ([NemoVideo](https://www.nemovideo.com/blog/ai-sound-effect-generator-short-videos)). Bu bitta vendorning fikri, uni tasdiqlaydigan o'lchov yo'q. medialab hozir har bir animatsiya hodisasiga ovoz qo'yadi. Egasi tovushlarni quloq bilan tanlagan, shuning uchun to'g'ri yo'l effektlarni olib tashlash emas, "siyrak" rejimni egasiga eshittirib ko'rish **[xulosa]**.
+Practical advice in 2025–2026 is moving away from "a whoosh on every cut". A short video now gets **3–5 deliberate
+sound moments**, each matching a specific on-screen action. The usual fix for a noisy edit is to **delete 30–50% of
+the effects**. Repeating the same whoosh on every transition is called the mark of "a 2019 template pack". A sound
+landing 1–2 frames before the picture sounds more natural **[blog/vendor]**
+([NemoVideo](https://www.nemovideo.com/blog/ai-sound-effect-generator-short-videos)). This is one vendor's opinion
+with no measurement behind it. medialab puts a sound on every animation event. The owner picked the sounds by ear,
+so the right move is not to strip effects but to let the owner hear a "sparse" mode **[conclusion]**.
 
-Musiqa darajasi bo'yicha qo'llanmalar fon musiqasini nutqdan **18–24 dB past** ushlashni tavsiya qiladi ([Storyblocks](https://www.storyblocks.com/resources/tutorials/how-to-adjust-music-behind-a-voice-track-in-premiere-pro)). Ducking (nutq paytida musiqani pasaytirish) 6–12 dB bilan boshlanadi, har gapda 15–20 dB tushirish esa qo'pol eshitiladi **[blog/vendor]** ([NemoVideo](https://www.nemovideo.com/blog/ai-video-editing/how-to-balance-voiceover-and-background-music)). medialab nutq ostida 0,12 daraja ishlatadi. Bu taxminan −18 dB ga teng, ya'ni tavsiyaning yuqori chegarasida. Lekin bu faqat ikkala trek bir xil balandlikka normallashtirilgan bo'lsa to'g'ri. Shuning uchun aralashmada haqiqiy farqni bir marta o'lchab ko'rish kerak **[xulosa]**. Yakuniy balandlik uchun uchala platformada amaliy konsensus **−14 LUFS va −1 dBTP**. Rasmiy asos faqat YouTube'da bor. Instagram va TikTok raqam e'lon qilmaydi. Platformalar baland videoni pasaytiradi, past videoni esa ko'tarmaydi **[blog/vendor]** ([Forasoft](https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026); [OpenClip](https://openclip.app/learn/audio-normalization)). Loyihaning yakuniy aralashmasi allaqachon −14 LUFS va −1 dBTP ga keltiriladi (`AudioMixer`, ikki bosqichli `loudnorm`); bu yerda o'zgartirish kerak emas. Nutq tezligi bo'yicha tavsiya daqiqasiga 140–160 so'z; 160 dan yuqorisi shoshqaloq eshitiladi **[blog/vendor]** ([Typecast](https://typecast.ai/learn/words-per-minute-voice-over-script-length/)).
+Guides recommend keeping background music **18–24 dB below** speech
+([Storyblocks](https://www.storyblocks.com/resources/tutorials/how-to-adjust-music-behind-a-voice-track-in-premiere-pro)).
+Ducking (lowering the music under speech) starts at 6–12 dB; dropping it 15–20 dB on every sentence sounds crude
+**[blog/vendor]** ([NemoVideo](https://www.nemovideo.com/blog/ai-video-editing/how-to-balance-voiceover-and-background-music)).
+medialab uses a level of 0.12 under speech, about −18 dB, the top of the recommended range, but only if both
+tracks are normalised to the same loudness, so the real difference in the mix is worth measuring once
+**[conclusion]**. For final loudness the practical consensus on all three platforms is **−14 LUFS and −1 dBTP**.
+Only YouTube has an official basis; Instagram and TikTok publish no number. Platforms turn loud videos down but do
+not turn quiet ones up **[blog/vendor]**
+([Forasoft](https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026);
+[OpenClip](https://openclip.app/learn/audio-normalization)). The project's final mix is already brought to −14 LUFS
+and −1 dBTP (`AudioMixer`, two-pass `loudnorm`); nothing to change here. The recommended speech rate is 140–160
+words per minute; above 160 sounds rushed **[blog/vendor]**
+([Typecast](https://typecast.ai/learn/words-per-minute-voice-over-script-length/)).
 
-Litsenziya bo'yicha vaziyat bunday. TikTok biznes akkauntlari ilova ichidagi musiqadan faqat Commercial Music Library orqali foydalana oladi **[platforma]** ([TikTok Ads Help](https://ads.tiktok.com/help/article/commercial-music-library)). Instagram'da esa bu Sound Collection **[platforma]** ([Instagram Help](https://help.instagram.com/402084904469945)). Videoning ichiga "pishirilgan" o'z litsenziyali musiqasi esa ruxsat etiladi **[blog/vendor]** ([Soundstripe](https://www.soundstripe.com/blogs/tiktok-music-licensing-rules)). Mixkit shu toifaga kiradi. Biroq bepul kutubxona musiqasi ham YouTube'da Content ID **da'vosini** olishi mumkin. Bu "strike" (jarima) emas, lekin videoning ovozi o'chirilishi yoki u bloklanishi mumkin **[platforma]** ([YouTube Help](https://support.google.com/youtube/answer/6364458)). Faqat YouTube Audio Library'ning o'zi da'vo olmasligi kafolatlangan **[platforma]** ([YouTube Help](https://support.google.com/youtube/answer/3376882)). Mixkit litsenziyasining to'liq matni tekshirilmagan. Uni reklamada ishlatishdan oldin [mixkit.co/license](https://mixkit.co/license/) sahifasida o'qib chiqish zarur.
+On licensing: TikTok business accounts may use in-app music only from the Commercial Music Library **[platform]**
+([TikTok Ads Help](https://ads.tiktok.com/help/article/commercial-music-library)); on Instagram it is the Sound
+Collection **[platform]** ([Instagram Help](https://help.instagram.com/402084904469945)). Licensed music of your own
+"baked" into the video is allowed **[blog/vendor]**
+([Soundstripe](https://www.soundstripe.com/blogs/tiktok-music-licensing-rules)); Mixkit falls into this category.
+But free library music can still get a Content ID **claim** on YouTube. A claim is not a strike, but the video may be
+muted or blocked **[platform]** ([YouTube Help](https://support.google.com/youtube/answer/6364458)). Only YouTube's
+own Audio Library is guaranteed claim-free **[platform]** ([YouTube Help](https://support.google.com/youtube/answer/3376882)).
+The full Mixkit licence text was not checked; read [mixkit.co/license](https://mixkit.co/license/) before using it
+in ads.
 
-Eng nozik masala sun'iy intellekt (AI) ovozlari. YouTube real odamni u aytmagan gapni aytayotgandek ko'rsatishni oshkor qilishni talab qiladi. Ayniqsa "birov bermagan maslahatni bergandek ko'rsatish" misol sifatida keltirilgan. **O'z ovozini klonlash esa istisno** **[platforma]** ([YouTube Help](https://support.google.com/youtube/answer/14328491)). Instagram 2026-yil 2-dekabrdan boshlab real deb adashtirish mumkin bo'lgan, lekin belgilanmagan AI kontentni yangi auditoriyaga tavsiya qilmaydi **[platforma]** ([TechCrunch](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/)). Meta "real eshitiladigan audio" uchun "AI info" belgisini talab qilishi mumkin **[platforma]** ([Meta Help](https://www.meta.com/help/artificial-intelligence/1783222608822690/)). Animatsiyali Keynote vizuallar "aniq stilizatsiya qilingan" hisoblanadi va belgi talab qilmaydi. Oddiy (hech kimning kloni bo'lmagan) TTS diktor esa kulrang zonada. Faqat Hootsuite'ning talqiniga ko'ra uni belgilash shart emas **[blog/vendor]** ([Hootsuite](https://blog.hootsuite.com/ai-disclosure-policy-for-tiktok/)). Ammo YouTube kliplaridan olingan va real, taniladigan odamlarga tegishli **mahalliy klon ovozlar aniq xavf**. Ular uchun egasining roziligi va AI belgisi kerak. Aks holda bu ovozlarni nashr qilinadigan videolarda ishlatmaslik kerak **[xulosa]**.
+The most delicate issue is AI voices. YouTube requires disclosure when a real person is shown saying something they
+did not say, with "giving advice someone did not give" as an example; **cloning your own voice is an exception**
+**[platform]** ([YouTube Help](https://support.google.com/youtube/answer/14328491)). From 2 December 2026 Instagram
+does not recommend unlabelled AI content that could be mistaken for real to new audiences **[platform]**
+([TechCrunch](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/)).
+Meta may require an "AI info" label for "realistic-sounding audio" **[platform]**
+([Meta Help](https://www.meta.com/help/artificial-intelligence/1783222608822690/)). Animated Keynote visuals count as
+"clearly stylised" and need no label. A plain TTS narrator (no one's clone) is a grey zone; only Hootsuite's reading
+says it need not be labelled **[blog/vendor]** ([Hootsuite](https://blog.hootsuite.com/ai-disclosure-policy-for-tiktok/)).
+But **local cloned voices** taken from YouTube clips of real, recognisable people **are a clear risk**: they need the
+person's consent and an AI label, or they must not be used in published videos **[conclusion]**.
 
-## Klinika va O'zbekiston: ishonch belgilari reach'dan muhimroq
+## The clinic and Uzbekistan: trust signals matter more than reach
 
-Tibbiyotda eng yaxshi hujjatlashtirilgan muvaffaqiyatli format bu **afsona va fakt**. NHS jarrohi Karan Raj 7 mln dan ortiq obunachini virusli yolg'on da'volarni "60 soniyada rad etish" orqali, trend quvmasdan, bitta izchil format bilan to'plagan **[blog/vendor, profil]** ([Podcastle](https://podcastle.ai/blog/karan-rajan-tiktok-doctor)). medialab'ning paper (afsona/fakt) va messenger (bemor so'raydi) shablonlari aynan shu modelning yuzsiz (faceless) varianti. Shablonlar bo'yicha formatlarni bir-biri bilan solishtiradigan ishonchli ma'lumot topilmadi. Ishonch masalasida VCU tadqiqoti (330 ta TikTok videosi) muhim narsani ko'rsatadi: tomoshabinlar shifokorning malakasini tekshirmaydi, tez vizual belgilarga tayanadi. Tibbiy kiyim va klinika foni ko'proq izoh oladi **[ilmiy]** ([Phys.org](https://phys.org/news/2026-10-popular-tiktok-docs-big-gen.html)). JAMA Network Open (2026) ma'lumotiga ko'ra, sog'liqni saqlash mutaxassislarining YouTube videolarining taxminan uchdan ikki qismida dalil zaif. Eng zaif dalilli videolar esa **taxminan 35% ko'proq ko'rilgan** **[ilmiy]** ([JAMA Netw Open](https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2844044)). TikTok'da aksincha, aniq kontent ko'proq ko'ringan **[ilmiy, konferensiya]** ([AMA](https://www.ama-assn.org/medical-students/succeed-medical-school/tiktok-solid-health-information-outperforms-misleading)). Klinika uchun xulosa **[xulosa]**: sensatsiya qisqa muddatda ko'rish olib kelishi mumkin. Lekin yuzsiz kanalda ishonchni grafika ichiga joylashtirish kerak: "Urolog shifokor, Yangi Zamon klinikasi" yozuvi, raqamlar yonida "Manba: EAU/WHO", end card'da real klinika surati va litsenziya raqami.
+In medicine the best-documented successful format is **myth and fact**. NHS surgeon Karan Raj gathered over 7
+million followers by "debunking viral false claims in 60 seconds", with one consistent format rather than chasing
+trends **[blog/vendor, profile]** ([Podcastle](https://podcastle.ai/blog/karan-rajan-tiktok-doctor)). medialab's
+paper (myth/fact) and messenger (the patient asks) templates are the faceless version of exactly this model. No
+reliable data comparing formats with each other was found. On trust, a VCU study (330 TikTok videos) shows
+something important: viewers do not check a doctor's credentials, they rely on quick visual cues; scrubs and a clinic
+background draw more comments **[science]** ([Phys.org](https://phys.org/news/2026-10-popular-tiktok-docs-big-gen.html)).
+According to JAMA Network Open (2026), about two thirds of health professionals' YouTube videos have weak evidence,
+and the weakest-evidence videos were **watched about 35% more** **[science]**
+([JAMA Netw Open](https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2844044)). On TikTok, by contrast,
+accurate content was seen more **[science, conference]**
+([AMA](https://www.ama-assn.org/medical-students/succeed-medical-school/tiktok-solid-health-information-outperforms-misleading)).
+The conclusion for the clinic **[conclusion]**: sensation can bring views in the short term, but a faceless channel
+has to build trust into the graphics: "Urologist, Yangi Zamon clinic", "Source: EAU/WHO" beside numbers, and a real
+photo of the clinic and its licence number on the end card.
 
-Platforma qoidalari bo'yicha ta'limiy kontent uchala platformada ham ruxsat etilgan. Xavf uch joyda: sog'liqni saqlash organlariga zid ma'lumot **[platforma]** ([YouTube](https://support.google.com/youtube/answer/13813322)), tibbiy emas, jinsiy ko'rinishdagi kontent, va reklamada "oldin/keyin" tasvirlari. Meta reklamalarida jinsiy salomatlik faqat tibbiy samaradorlik nuqtai nazaridan va 18+ auditoriyaga ko'rsatilishi mumkin. Kosmetik "oldin/keyin" tasvirlari esa taqiqlangan **[platforma]** ([Meta Ad Standards](https://transparency.meta.com/policies/ad-standards/restricted-goods-services/health-wellness)). YouTube'ning "sog'liq manbasi" belgilari tijorat klinikalariga va ko'p mamlakatlarga hali berilmaydi **[platforma]** ([YouTube Help](https://support.google.com/youtube/answer/12796915)). Shuning uchun ularga reja qurmaslik kerak. Arena shablonidagi oldin/keyin slayderi faqat diagramma va holatlarni solishtirishi kerak, bemor tanasini emas.
+Under platform rules, educational content is allowed on all three. The risks are in three places: information that
+contradicts health authorities **[platform]** ([YouTube](https://support.google.com/youtube/answer/13813322)),
+content that looks sexual rather than medical, and "before/after" images in ads. In Meta ads, sexual health may be
+shown only in terms of medical effectiveness and to an 18+ audience; cosmetic "before/after" images are banned
+**[platform]** ([Meta Ad Standards](https://transparency.meta.com/policies/ad-standards/restricted-goods-services/health-wellness)).
+YouTube's "health source" labels are not yet given to commercial clinics or in many countries **[platform]**
+([YouTube Help](https://support.google.com/youtube/answer/12796915)), so do not plan on them. The before/after slider
+in the arena template must compare diagrams and conditions only, never a patient's body.
 
-O'zbekiston bo'yicha DataReportal 2026 ma'lumoti: **Instagram reklama auditoriyasi 14,1 mln** (kattalarning 53,7% i, yillik +41,7%, taxminan 65,5% erkak), **TikTok atigi 2,59 mln** **[ma'lumot]** ([DataReportal](https://datareportal.com/reports/digital-2026-uzbekistan)). TikTok 2021-yil iyulidan rasman bloklangan va faqat VPN orqali ishlatiladi ([Kun.uz](https://kun.uz/en/news/2025/10/31/banned-but-paying-taxes-tiktok-listed-among-uzbekistans-major-e-service-taxpayers)). 2026-yil sentabridagi milliy so'rovda (n=1411) **Telegram'ni 86,1%** ishlatadi va u yangiliklarning birinchi manbasi. Biroq ishonch bo'yicha televizor oldinda: 44,3% ga qarshi 11,3% **[ma'lumot]** ([UzDaily](https://www.uzdaily.uz/en/telegram-and-television-lead-media-consumption-in-uzbekistan/)). Yozuv masalasida keksa avlod kirill yozuvini qulayroq o'qiydi, yoshlar esa lotinni afzal ko'radi ([The Diplomat, 2023](https://thediplomat.com/2023/01/uzbekistans-drawn-out-journey-from-cyrillic-to-latin-script)). Ammo bu eski va o'z-o'zidan tanlangan so'rovga asoslanadi. Shunday ekan, kirill yozuvini standart sifatida qoldirib, lotinni test qilish oqilona **[xulosa]**. "Reklama to'g'risida"gi qonunga ko'ra reklama davlat tilida bo'ladi, pullik materiallar "Reklama" sarlavhasi bilan beriladi, va litsenziyalanadigan faoliyat uchun litsenziya taqdim etiladi. Dori reklamasida shifokor obrazi, minnatdorchilik va "muvaffaqiyatli holat" misollari taqiqlangan **[qonun]** ([lex.uz](https://lex.uz/acts/6052633)). Bu taqiqlar klinika xizmatlariga to'g'ridan-to'g'ri yozilmagan, lekin ularning ruhiga amal qilish xavfsiz. Rus va o'zbek agentliklari tavsiya qiladigan voronka: Reels, keyin Telegram kanal yoki bot, keyin yozilish. Har bir postga sotuv chaqiruvi qo'yilmaydi **[blog/vendor]** ([Sostav.ru](https://www.sostav.ru/blogs/281669/59561); [101digital](https://101digital.uz/en/blog/social-media-strategy-uzbekistan-telegram-instagram-facebook/)). Har bir video uchun alohida bot havolasi (`t.me/bot?start=video_slug`) qaysi Short mijoz olib kelganini sanash imkonini beradi **[xulosa]**.
+DataReportal 2026 for Uzbekistan: **Instagram ad audience 14.1 million** (53.7% of adults, +41.7% a year, about
+65.5% men), **TikTok only 2.59 million** **[data]** ([DataReportal](https://datareportal.com/reports/digital-2026-uzbekistan)).
+TikTok has been officially blocked since July 2021 and is used only through VPNs
+([Kun.uz](https://kun.uz/en/news/2025/10/31/banned-but-paying-taxes-tiktok-listed-among-uzbekistans-major-e-service-taxpayers)).
+In a September 2026 national survey (n=1411), **86.1% use Telegram**, and it is the first source of news, though
+television leads on trust: 44.3% against 11.3% **[data]**
+([UzDaily](https://www.uzdaily.uz/en/telegram-and-television-lead-media-consumption-in-uzbekistan/)). On script,
+the older generation reads Cyrillic more easily and the young prefer Latin
+([The Diplomat, 2023](https://thediplomat.com/2023/01/uzbekistans-drawn-out-journey-from-cyrillic-to-latin-script)),
+but that rests on an old, self-selected survey. So keeping Cyrillic as the default and testing Latin is sensible
+**[conclusion]**. Under the Law "On Advertising", advertising is in the state language, paid material carries the
+heading "Reklama", and a licence is shown for licensed activities. Medicine ads may not use the image of a doctor,
+thank-you messages or "successful case" examples **[law]** ([lex.uz](https://lex.uz/acts/6052633)). These bans are
+not written for clinic services directly, but following their spirit is safe. The funnel Russian and Uzbek agencies
+recommend: Reels, then a Telegram channel or bot, then a booking; not every post carries a sales call
+**[blog/vendor]** ([Sostav.ru](https://www.sostav.ru/blogs/281669/59561);
+[101digital](https://101digital.uz/en/blog/social-media-strategy-uzbekistan-telegram-instagram-facebook/)). A
+separate bot link per video (`t.me/bot?start=video_slug`) counts which Short brought a client **[conclusion]**.
 
-## Ustuvor takomillashtirish ro'yxati
+## Prioritised improvements
 
-Mehnat hajmi: **kichik** (bir kun ichida), **o'rta** (bir necha kun), **katta** (bir haftadan ortiq yoki tashqi ish).
+Effort: **small** (within a day), **medium** (a few days), **large** (over a week, or outside work).
 
-| # | Nima qo'shish yoki o'zgartirish | Nega | Mehnat | Manba |
+| # | What to add or change | Why | Effort | Source |
 |---|---|---|---|---|
-| 1 | **Ovozga sinxron so'zma-so'z subtitr.** Hozirgi blur-rise so'zlarini ovozning so'z vaqtlariga bog'lash, ekranda yo'q gaplar uchun pastda kichik "pill" subtitr. Inter 600–700, oq rang, yumshoq soya, bitta aksent so'z, `fitText` | Ovozsiz ko'rish, so'zma-so'z subtitr endi standart; paket allaqachon o'rnatilgan | O'rta | [Remotion](https://www.remotion.dev/docs/captions/create-tiktok-style-captions) [platforma]; [Blitzcut](https://blitzcutai.com/blog/tiktok-caption-trends-2026), [Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis) [blog/vendor] |
-| 2 | **Klonlangan ovozlar qoidasi.** Real odamlardan olingan mahalliy klonlar faqat rozilik va AI belgisi bilan; nashrda standart sifatida Farruh kabi stok ovoz; YouTube/Instagram'da AI oshkor qilish katakchasi | Instagram 2-dekabr 2026 dan belgilanmagan real AI'ni tavsiyadan chiqaradi; YouTube "birov bermagan maslahat"ni misol qilib keltiradi | Kichik | [YouTube Help](https://support.google.com/youtube/answer/14328491), [TechCrunch](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/) [platforma] |
-| 3 | **Xavfsiz zona QC.** Kalit matn va telefon raqami x 120–960, y 270–1250 ichida; Social Safe Zones overlay'ni kadrma-kadr tekshiruvga qo'shish | UI tugmalari va izohlar raqam yoki manzilni yopib qo'ymasligi uchun | Kichik | [Remotion Elements](https://www.remotion.dev/elements/overlays/social-safe-zones/) [platforma]; [Hopper](https://www.hopperhq.com/blog/instagram-reel-size/), [manypixels](https://www.manypixels.co/blog/social-media-design/tiktok-ad-specs) [blog/vendor] |
-| 4 | **Birinchi kadr qoidasi.** Kadr 0 qora yoki bo'sh emas: harakatlanuvchi diagramma yoki ikonka va 0,5 s ichida to'liq sarlavha; hook turi jumboq yoki POV, aniq raqam yoki yosh bilan | Skip Rate va Viewed-vs-swiped faqat birinchi 3 s ni o'lchaydi; "faqat matn" birinchi kadr eng past natija beradi | Kichik | [Meta](https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/), [YouTube Help](https://support.google.com/youtube/answer/9314355?hl=en) [platforma]; [Virlo](https://virlo.ai/blog/hook-inflation-why-the-most-copied-hooks-stop-working) [ma'lumot] |
-| 5 | **Muqova 3:4 ga mos.** ViralCover matni y 240–1680 ichida, 2–5 so'z, seriya raqami; xuddi shu kadr video boshida (YouTube kadr tanlashi uchun) | Instagram to'ri 3:4 ga o'tdi; Shorts muqovasi videodagi kadrdan tanlanadi | Kichik | [Business Today](https://www.businesstoday.in/technology/news/story/instagram-head-announces-big-changes-3-minute-reels-and-new-look-for-profile-grid-461527-2025-01-21), [YouTube Help](https://support.google.com/youtube/answer/10343433?hl=en) [platforma] |
-| 6 | **Yakunni qayta qurish.** Natijadan keyin 1 qator ulashish chaqiruvi ("Otangizga yuboring"), CTA karta 6 s dan ~3 s gacha (test), raqam xavfsiz zonada | "Sends" yangi auditoriyaga yetishda eng kuchli signal | Kichik | [Social Media Today](https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-2025/738034/) [platforma]; karta uzunligi bo'yicha ma'lumot yo'q [xulosa] |
-| 7 | **Ishonch qatlami.** "Urolog shifokor" yozuvi, statistika yonida "Manba: …" qatori, end card'da litsenziya raqami va real klinika surati | Yuzsiz kanalda ishonch vizual belgilar orqali quriladi; qonun litsenziyani talab qiladi | Kichik | [Phys.org/VCU](https://phys.org/news/2026-10-popular-tiktok-docs-big-gen.html) [ilmiy]; [lex.uz](https://lex.uz/acts/6052633) [qonun] |
-| 8 | **Ovoz effektlari "siyrak" rejimi.** Videoga 3–5 ta asosiy ovozli lahza, bir xil whoosh'ni takrorlamaslik, hit'lar 1–2 kadr oldin; egasiga eshittirib solishtirish | Har hodisaga ovoz qo'yish "shablon" kabi eshitiladi | O'rta | [NemoVideo](https://www.nemovideo.com/blog/ai-sound-effect-generator-short-videos) [blog/vendor] |
-| 9 | **Audio o'lchovlari.** Nutq ostidagi musiqa va nutq orasidagi haqiqiy farqni o'lchash (maqsad 18–24 dB); har bir video uchun Mixkit trek ID va litsenziya havolasini loyiha reyestriga yozish | Konsensus maqsad; Content ID da'vosini tez rad etish uchun | Kichik | [Forasoft](https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026), [Storyblocks](https://www.storyblocks.com/resources/tutorials/how-to-adjust-music-behind-a-voice-track-in-premiere-pro) [blog/vendor]; [YouTube Help](https://support.google.com/youtube/answer/6364458) [platforma] |
-| 10 | **Emoji stikerlarni o'chirish.** Klinika videolarida `stickers: false` qilib, o'rniga chiziqli ikonka (`evolvePath`) ishlatish | Emoji "Hormozi" to'plamidagi voz kechilayotgan shovqin | Kichik | [Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis) [blog/vendor] |
-| 11 | **Whip o'tishlarni almashtirish.** Ularni push/slide yoki mask bilan almashtirish; kuchli o'tishlar faqat fikr chegarasida (~har 8–10 s) | Sababsiz whip arzon ko'rinadi; ta'limiy ritm 8–10 s | O'rta | [VidPros](https://vidpros.com/best-transitions-for-short-form-videos/), [Creator Lane](https://creatorlanehq.com/blog/pattern-interrupts-when-they-backfire-2026) [blog/vendor] |
-| 12 | **Yumshoq qayta-hook va progress.** "1/3, 2/3" hisoblagich, "eng muhimi oxirgisi" kabi ochiq savol | Tugatish foizini qo'llaydi; ta'sir bo'yicha ma'lumot yo'q | Kichik | [xulosa]; [GoFaceless](https://www.gofaceless.ai/en/blog/optimize-video-engagement-pattern-breaks) [blog/vendor] |
-| 13 | **Post matni va hashtag.** Birinchi qatorda kasallik nomi o'zbek va rus tilida, 5 tadan ortiq hashtag yo'q, "AI ovoz" eslatmasi | Instagram 5 hashtag cheklovi; postlar Google'da indekslanadi | Kichik | [Social Media Today](https://www.socialmediatoday.com/news/instagram-implements-new-limits-on-hashtag-use/808309/) [platforma]; [Birdeye](https://birdeye.com/blog/instagram-search-indexing-update/) [blog/vendor] |
-| 14 | **Telegram tarqatish va lead hisobi.** Har Short Telegram kanalga native video sifatida; videoga xos bot deep-link yoki promo so'z | Telegram 86% qamrov; qaysi video mijoz olib kelishini bilish | O'rta | [UzDaily](https://www.uzdaily.uz/en/telegram-and-television-lead-media-consumption-in-uzbekistan/) [ma'lumot]; [Sostav.ru](https://www.sostav.ru/blogs/281669/59561) [blog/vendor] |
-| 15 | **Hook A/B testi.** Bitta videoning ikki xil boshlanishini Trial Reels orqali obunachi bo'lmaganlarga sinash; Skip Rate'ni qayd etish | Instagram'ning rasmiy test vositasi; Shorts'da A/B rasman yo'q | Kichik (har video uchun) | [Meta Newsroom](https://about.fb.com/news/2024/12/trial-reels-try-content-non-followers-first/), [YouTube Help](https://support.google.com/youtube/answer/16391400) [platforma] |
-| 16 | **Platformaga qarab eksport.** Instagram/Telegram uchun 1080p fayl, 4K faqat YouTube uchun (35–45 Mbps); har platformaga suv belgisiz original fayl | Instagram 4K ni 1080p ga tushiradi; Meta suv belgili repostlarni pasaytiradi | Kichik | [YouTube Help](https://support.google.com/youtube/answer/1722171?hl=en), [Engadget](https://www.engadget.com/instagrams-algorithm-overhaul-will-reward-original-content-and-penalize-aggregators-130018977.html) [platforma]; [Hootsuite](https://blog.hootsuite.com/instagram-video-size/) [blog/vendor] |
-| 17 | **"Magic Move" imzo o'tishi.** Vidjet karta yoki raqam bitta kompozitsiya ichida keyingi sahnaga o'sib kiradi (15–24 kadr) | Eng "Apple" va premium o'tish; whip o'rnini bosadi | O'rta–katta | [SozAI](https://sozai.app/transcript/create-viral-apple-style-ui-animations-after-effects-masterclass/index.md) [blog/vendor]; [xulosa] |
-| 18 | **Seriyalar.** YouTube Shorts seriyalari ("Afsonalar", "Bemor so'raydi") va bir xil muqova uslubi | Izchil format strategiyasi (Karan Raj); YouTube 2026-yil sentabridan seriyalarni qo'llaydi | Kichik | [9to5Google](https://9to5google.com/2026/09/23/made-on-youtube-2026/) [platforma, matbuot orqali]; [Podcastle](https://podcastle.ai/blog/karan-rajan-tiktok-doctor) [blog/vendor] |
-| 19 | **Kirill va lotin yozuvi testi.** Bir xil videoni ikki yozuvda chiqarib, natijani solishtirish | Keksalar kirillni, yoshlar va rasmiy standart lotinni afzal ko'radi; ma'lumot eski | O'rta | [The Diplomat](https://thediplomat.com/2023/01/uzbekistans-drawn-out-journey-from-cyrillic-to-latin-script) [ma'lumot, eski] |
-| 20 | **Uzunlikni 60 s gacha ochish.** Har bir qadam yangi fakt bersa, tushuntiruvchi videolar 45–60 s bo'lishi mumkin | Reels'da eng yuqori engagement shu oraliqda | Kichik | [Socialinsider](https://www.socialinsider.io/blog/instagram-reels-length/) [ma'lumot] |
+| 1 | **Word-by-word captions synced to the voice.** Tie the blur-rise words to the voice's word timings; a small "pill" caption at the bottom for lines not on screen. Inter 600–700, white, soft shadow, one accent word, `fitText` | Silent viewing; word-by-word captions are now standard; the package is already installed | Medium | [Remotion](https://www.remotion.dev/docs/captions/create-tiktok-style-captions) [platform]; [Blitzcut](https://blitzcutai.com/blog/tiktok-caption-trends-2026), [Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis) [blog/vendor] |
+| 2 | **A rule for cloned voices.** Local clones of real people only with consent and an AI label; a stock voice such as Farruh as the published default; the AI disclosure box on YouTube/Instagram | From 2 Dec 2026 Instagram drops unlabelled realistic AI from recommendations; YouTube cites "advice someone did not give" | Small | [YouTube Help](https://support.google.com/youtube/answer/14328491), [TechCrunch](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/) [platform] |
+| 3 | **Safe-zone QC.** Key text and the phone inside x 120–960, y 270–1250; add the Social Safe Zones overlay to the frame-by-frame check | So app buttons and comments never cover the number or address | Small | [Remotion Elements](https://www.remotion.dev/elements/overlays/social-safe-zones/) [platform]; [Hopper](https://www.hopperhq.com/blog/instagram-reel-size/), [manypixels](https://www.manypixels.co/blog/social-media-design/tiktok-ad-specs) [blog/vendor] |
+| 4 | **First-frame rule.** Frame 0 is never black or empty: a moving diagram or icon and the full title within 0.5 s; a puzzle or POV hook with a concrete number or age | Skip Rate and Viewed-vs-swiped measure only the first 3 s; a text-only first frame does worst | Small | [Meta](https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/), [YouTube Help](https://support.google.com/youtube/answer/9314355?hl=en) [platform]; [Virlo](https://virlo.ai/blog/hook-inflation-why-the-most-copied-hooks-stop-working) [data] |
+| 5 | **A cover that fits 3:4.** ViralCover text inside y 240–1680, 2–5 words, a series number; the same frame at the start of the video (for YouTube's frame pick) | Instagram's grid moved to 3:4; the Shorts cover is picked from a video frame | Small | [Business Today](https://www.businesstoday.in/technology/news/story/instagram-head-announces-big-changes-3-minute-reels-and-new-look-for-profile-grid-461527-2025-01-21), [YouTube Help](https://support.google.com/youtube/answer/10343433?hl=en) [platform] |
+| 6 | **Rebuild the ending.** One share line after the result ("Send this to your father"), the CTA card from 6 s to ~3 s (test), the number in the safe zone | "Sends" are the strongest signal for reaching new people | Small | [Social Media Today](https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-2025/738034/) [platform]; no data on card length [conclusion] |
+| 7 | **A trust layer.** "Urologist" label, a "Source: …" line beside statistics, the licence number and a real clinic photo on the end card | On a faceless channel trust is built with visual cues; the law requires the licence | Small | [Phys.org/VCU](https://phys.org/news/2026-10-popular-tiktok-docs-big-gen.html) [science]; [lex.uz](https://lex.uz/acts/6052633) [law] |
+| 8 | **A "sparse" sound mode.** 3–5 key sound moments per video, no repeated whoosh, hits 1–2 frames early; let the owner compare by ear | A sound on every event sounds like a template | Medium | [NemoVideo](https://www.nemovideo.com/blog/ai-sound-effect-generator-short-videos) [blog/vendor] |
+| 9 | **Audio measurements.** Measure the real gap between music and speech (target 18–24 dB); record each video's Mixkit track id and licence link in the project registry | The consensus target; to dispute a Content ID claim quickly | Small | [Forasoft](https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026), [Storyblocks](https://www.storyblocks.com/resources/tutorials/how-to-adjust-music-behind-a-voice-track-in-premiere-pro) [blog/vendor]; [YouTube Help](https://support.google.com/youtube/answer/6364458) [platform] |
+| 10 | **Drop the emoji stickers.** `stickers: false` in clinic videos, with a line icon (`evolvePath`) instead | Emoji are the "Hormozi" noise being abandoned | Small | [Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis) [blog/vendor] |
+| 11 | **Replace whip transitions.** Use push/slide or mask instead; strong transitions only at idea boundaries (~every 8–10 s) | An unmotivated whip looks cheap; the educational rhythm is 8–10 s | Medium | [VidPros](https://vidpros.com/best-transitions-for-short-form-videos/), [Creator Lane](https://creatorlanehq.com/blog/pattern-interrupts-when-they-backfire-2026) [blog/vendor] |
+| 12 | **Soft re-hooks and progress.** A "1/3, 2/3" counter, an open question such as "the most important one is last" | Supports completion; no data on the effect | Small | [conclusion]; [GoFaceless](https://www.gofaceless.ai/en/blog/optimize-video-engagement-pattern-breaks) [blog/vendor] |
+| 13 | **Post text and hashtags.** The condition's name in Uzbek and Russian in the first line, no more than 5 hashtags, an "AI voice" note | Instagram's 5-hashtag limit; posts are indexed by Google | Small | [Social Media Today](https://www.socialmediatoday.com/news/instagram-implements-new-limits-on-hashtag-use/808309/) [platform]; [Birdeye](https://birdeye.com/blog/instagram-search-indexing-update/) [blog/vendor] |
+| 14 | **Telegram distribution and lead counting.** Every Short to the Telegram channel as a native video; a per-video bot deep link or promo word | Telegram reaches 86%; know which video brings clients | Medium | [UzDaily](https://www.uzdaily.uz/en/telegram-and-television-lead-media-consumption-in-uzbekistan/) [data]; [Sostav.ru](https://www.sostav.ru/blogs/281669/59561) [blog/vendor] |
+| 15 | **Hook A/B test.** Try two openings of one video on non-followers with Trial Reels; record the Skip Rate | Instagram's official test tool; Shorts has no official A/B | Small (per video) | [Meta Newsroom](https://about.fb.com/news/2024/12/trial-reels-try-content-non-followers-first/), [YouTube Help](https://support.google.com/youtube/answer/16391400) [platform] |
+| 16 | **Export per platform.** A 1080p file for Instagram/Telegram, 4K only for YouTube (35–45 Mbps); an original file without watermarks for each platform | Instagram turns 4K into 1080p; Meta demotes watermarked reposts | Small | [YouTube Help](https://support.google.com/youtube/answer/1722171?hl=en), [Engadget](https://www.engadget.com/instagrams-algorithm-overhaul-will-reward-original-content-and-penalize-aggregators-130018977.html) [platform]; [Hootsuite](https://blog.hootsuite.com/instagram-video-size/) [blog/vendor] |
+| 17 | **A "Magic Move" signature transition.** A widget card or number grows into the next scene within one composition (15–24 frames) | The most "Apple" and premium transition; replaces the whip | Medium–large | [SozAI](https://sozai.app/transcript/create-viral-apple-style-ui-animations-after-effects-masterclass/index.md) [blog/vendor]; [conclusion] |
+| 18 | **Series.** YouTube Shorts series ("Myths", "The patient asks") with one cover style | The consistent-format strategy (Karan Raj); YouTube supports series since September 2026 | Small | [9to5Google](https://9to5google.com/2026/09/23/made-on-youtube-2026/) [platform, via press]; [Podcastle](https://podcastle.ai/blog/karan-rajan-tiktok-doctor) [blog/vendor] |
+| 19 | **Cyrillic vs Latin test.** Publish the same video in both scripts and compare | Older people prefer Cyrillic, the young and the official standard Latin; the data is old | Medium | [The Diplomat](https://thediplomat.com/2023/01/uzbekistans-drawn-out-journey-from-cyrillic-to-latin-script) [data, old] |
+| 20 | **Open the length up to 60 s.** Explainers may run 45–60 s when every step adds a new fact | Reels engagement peaks in this range | Small | [Socialinsider](https://www.socialinsider.io/blog/instagram-reels-length/) [data] |
 
-## Biz allaqachon yaxshi qiladigan ishlar
+## What we already do well
 
-medialab bir qancha narsalarni manbalar tavsiya qilgandan oldinroq qilib bo'lgan. Toza Keynote ko'rinishi (qora sahna, bitta sans-serif shrift, oq va kulrang ierarxiya, bitta aksent rang) ishonch talab qiladigan sohalar uchun aynan "premium" yo'nalish ([Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis)). Blur bilan chiqadigan matn Apple uslubining asosi. Marker chizig'i, qo'lda chizilgan halqa va yirtilgan qog'oz o'tishi 2026-yilning "qo'l mehnati" trendiga mos ([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026)). Messenger (iMessage chat) va afsona/fakt formatlari tibbiyotda eng isbotlangan format modeliga mos keladi. Neon, 3D, silkinish, glitch va flash'dan voz kechish manbalarning "arzon" ro'yxatiga to'liq to'g'ri keladi. Remotion'da o'zimiz yaratgan videolar Meta'ning yangi originallik qoidalaridan bemalol o'tadi ([TechCrunch](https://techcrunch.com/2026/04/30/instagram-restricts-reach-of-content-aggregators-in-new-crackdown/)). Videoning ichiga pishirilgan Mixkit musiqasi biznes akkauntlarining ilova ichidagi musiqa cheklovlarini chetlab o'tadi. −14 LUFS normalizatsiyasi, 1080p uchun 20 Mbps va 4K uchun 40 Mbps sozlamalari YouTube tavsiyalariga mos ([YouTube Help](https://support.google.com/youtube/answer/1722171?hl=en)). O'qish vaqti formulasi (so'ziga 0,36 s) keksa tomoshabin uchun maqbul oraliqda. "Avval ovozsiz montaj, keyin ovoz" tartibi esa video ovozsiz ham tushunarli bo'lishini ta'minlaydi. Har renderni kadrma-kadr tekshirish ham kam montajchilar qiladigan sifat intizomi.
+medialab already did several things before the sources recommended them. The clean Keynote look (black stage, one
+sans-serif, a white and grey hierarchy, one accent colour) is exactly the "premium" direction for fields that need
+trust ([Joyspace](https://joyspace.ai/hormozi-editing-style-2026-analysis)). Text rising out of a blur is the core
+of the Apple style. The marker line, the hand-drawn ring and the torn-paper transition fit 2026's "handmade" trend
+([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026)). The messenger (iMessage chat) and
+myth/fact formats fit the best-proven format model in medicine. Dropping neon, 3D, shake, glitch and flash matches
+the sources' "cheap" list in full. Videos we make ourselves in Remotion pass Meta's new originality rules easily
+([TechCrunch](https://techcrunch.com/2026/04/30/instagram-restricts-reach-of-content-aggregators-in-new-crackdown/)).
+Mixkit music baked into the video avoids business accounts' in-app music limits. The −14 LUFS normalisation and the
+20 Mbps (1080p) and 40 Mbps (4K) settings match YouTube's recommendations
+([YouTube Help](https://support.google.com/youtube/answer/1722171?hl=en)). The reading-time formula (0.36 s per
+word) is in the right range for older viewers. The "silent cut first, voice last" order makes sure a video makes
+sense without sound. Checking every render frame by frame is a quality discipline few editors keep.
 
-## Nima qilmaslik kerak
+## What not to do
 
-"Hormozi" uslubidagi subtitrlardan voz kechish kerak: katta harflar, sariq yoki neon-yashil rang, qalin kontur, har so'zga ovoz va emoji. Bitta whoosh'ni har bir kesimga qo'ymaslik, 1 soniyadan uzun o'tishlar ishlatmaslik ham shu qatorga kiradi. Qo'rqituvchi hook ishlatmang ("bu sizni o'ldirishi mumkin"). Soxta shoshilinchlik, noaniq "kutib turing", "izohda HA deb yozing" kabi o'yinlar va haqiqatda mavjud bo'lmagan "2-qism" va'dasi ham mumkin emas. Bemorlarning real "oldin/keyin" suratlari, minnatdorchilik guvohnomalari, "kafolatlangan davo", "eng yaxshi/yagona klinika" iboralari, dori nomlari, jinsiy ishora va "kuchaytirish" va'dalaridan saqlaning ([Meta](https://transparency.meta.com/policies/ad-standards/restricted-goods-services/health-wellness); [lex.uz](https://lex.uz/acts/6052633)). Trenddagi label musiqasini, boshqalarning kliplarini va boshqa ilova suv belgisi bor fayllarni ishlatmang. Real, taniladigan odamning klonlangan ovozini rozilik va belgisiz qo'llamang, shifokor aytmagan gapni uning ovozi bilan aytdirmang. Anatomiya yoki tibbiy da'volar uchun AI yaratgan B-roll ishlatmang ([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026)). TikTok'ni asosiy kanal qilmang, chunki u O'zbekistonda bloklangan. Instagram uchun 4K ga harakat qilish ham befoyda.
+Drop "Hormozi"-style captions: capitals, yellow or neon-green, heavy outlines, a sound on every word, emoji. Do not
+put one whoosh on every cut or use transitions longer than 1 second. Do not use frightening hooks ("this could kill
+you"), false urgency, vague "wait for it", games such as "write YES in the comments", or a promised "part 2" that does
+not exist. Avoid real patient before/after photos, testimonials, "guaranteed cure", "the best/only clinic", drug
+names, sexual innuendo and "enhancement" promises
+([Meta](https://transparency.meta.com/policies/ad-standards/restricted-goods-services/health-wellness);
+[lex.uz](https://lex.uz/acts/6052633)). Do not use trending label music, other people's clips or files carrying
+another app's watermark. Do not use the cloned voice of a real, recognisable person without consent and a label,
+and never make a doctor say something they did not say. Do not use AI-generated B-roll for anatomy or medical claims
+([Videobolt](https://blog.videobolt.net/post/top-motion-graphics-trends-2026)). Do not make TikTok the main channel:
+it is blocked in Uzbekistan. Aiming for 4K on Instagram is pointless too.
 
-## Xulosa
+## Conclusion
 
-Asosiy xulosa shu: medialab trendlarni "quvishi" shart emas. 2026-yilda bozorning o'zi loyiha allaqachon tanlagan yo'nalishga qarab siljimoqda, ya'ni shovqinli shablonlardan toza, sokin va ma'lumotga boy montajga. Shuning uchun keyingi qadam yangi effekt qo'shish emas. Ikki narsa muhimroq. Birinchisi, mavjud harakatlarni ovozga va platforma o'lchovlariga bog'lash: sinxron subtitrlar, birinchi kadr, xavfsiz zona, ulashish chaqiruvi. Ikkinchisi, ba'zi effektlarni kamaytirish: emoji, whip, har hodisaga qo'yilgan ovoz. Ro'yxatdagi 20 banddan 14 tasi kichik mehnat talab qiladi. Eng katta qiymatni 1–7 bandlar beradi, ular asosan rasmiy platforma qoidalari va o'lchovlariga tayanadi.
+The main conclusion: medialab does not need to "chase" trends. In 2026 the market itself is moving towards the
+direction the project had already chosen: from noisy templates to clean, calm, information-rich editing. So the next
+step is not a new effect. Two things matter more. First, tying the existing motion to the voice and to the
+platforms' metrics: synced captions, the first frame, the safe zone, the share call. Second, toning some effects
+down: emoji, whips, a sound on every event. 14 of the 20 items take small effort. Items 1–7 give the most value, and
+they rest mostly on official platform rules and metrics.
 
-Ikkinchi xulosa noaniqlik haqida. Keksa o'zbek erkaklari uchun qaysi hook, qaysi yozuv va qanday uzunlik ishlashini hech bir manba aytmaydi. Bu bilimni faqat klinikaning o'z ma'lumotlari beradi. Shuning uchun har bir videoda Skip Rate, Viewed-vs-swiped va Telegram bot orqali kelgan murojaatlarni yozib borish, Trial Reels orqali hook'larni sinash kerak. Bu bir necha oy ichida har qanday vendor blogidan ishonchliroq qo'llanma yaratadi. Shu yo'lda klinika uchun eng qimmatli boylik reach emas, ishonch bo'lib qoladi: ma'lumot zaif lekin shov-shuvli sog'liq videolari ko'proq ko'rilishi mumkin, ammo bemorni klinikaga olib keladigan narsa aniqlik, manba va sokin ohang.
+The second conclusion is about uncertainty. No source says which hook, which script or which length works for older
+Uzbek men. Only the clinic's own data can tell. So record the Skip Rate, Viewed-vs-swiped and the requests that come
+through the Telegram bot for every video, and test hooks with Trial Reels. Within a few months this builds a guide
+more reliable than any vendor blog. On the way, the clinic's most valuable asset stays trust, not reach:
+sensational health videos with weak evidence may be watched more, but what brings a patient to the clinic is
+accuracy, sources and a calm tone.

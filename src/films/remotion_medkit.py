@@ -18,7 +18,7 @@ draft renders live in data/jobs/remotion/<name>/ (never in the Downloads folder,
 Templates (studio/src/medkit/scenes): illustrated, grid, flowchart, comparison, timeline,
 stat_chart, outro. A scene type without a template fails the export instead of rendering blank.
 The picture always renders muted; the narration is muxed back with stream copy (bit-identical).
-Recipe: docs/CLI_AND_WORKFLOWS.md Recipe 20.
+Recipe: docs/CLI_AND_WORKFLOWS.md Recipe 14.
 """
 
 from __future__ import annotations

@@ -45,7 +45,7 @@ Use when a Python-rendered film should be rebuilt "in Remotion". Do not write ne
 Polish fields per scene (`visual`): `emphasis` (heading key word to highlight; set it, the auto pick can land on a verb), `lottie` (one meaningful Lottie by the badge), `transition` (push/rise/split/iris). New Lottie objects: build with creator-mcp (`creator_exec` → `export(file,"lottie")` → `creator_download_file` → `curl -L` into `studio/public/lottie/`).
 Motion identity lives in `ui/kit.tsx` (`EASE`, `QUICK/STANDARD/SLOW`, `useReveal`, `useFocus`, `FocusTitle`): change it there, never per template.
 
-Map: `studio/src/medkit/` = `theme.ts` (palette, fonts), `util.ts` (easing, shapes), `ui/kit.tsx` (useScene/useReveal/usePop, Backdrop, Header, Card, Pictogram, Tag), `art/heroes.tsx` (SVG art), `scenes/templates.tsx` (7 templates), `MedExplainer.tsx` (composition, timing, transitions, audio). Python side: `src/films/remotion_medkit.py`. Recipe: docs/CLI_AND_WORKFLOWS.md Recipe 22.
+Map: `studio/src/medkit/` = `theme.ts` (palette, fonts), `util.ts` (easing, shapes), `ui/kit.tsx` (useScene/useReveal/usePop, Backdrop, Header, Card, Pictogram, Tag), `art/heroes.tsx` (SVG art), `scenes/templates.tsx` (7 templates), `MedExplainer.tsx` (composition, timing, transitions, audio). Python side: `src/films/remotion_medkit.py`. Recipe: docs/CLI_AND_WORKFLOWS.md Recipe 14.
 
 ## 2c. Cover and clinic end card
 **Clinic end card**: every film ends with `ClinicCard` in the film's own theme, fully voiced by the same ElevenLabs voice (`src/films/clinic_card.py`), 6 s reading hold, the film's own music continuing (no new music) (on by default in `MedExplainer`/`DocFilm`; contact data only from `studio/src/medkit/brand.ts`).
@@ -54,7 +54,7 @@ Film cover with the MedKit template: `./medialab remotion thumbnail --variant <l
 
 ## 2c½. Finished videos land in Downloads
 Every pipeline writes its finals straight to `~/Downloads/medialab/<project>/` (`OUTPUT_DIR`, src/core/config.py),
-every file named by the title only; there is no ~/Downloads/medialab. Drafts, pending and rejected renders stay in data/jobs.
+every file named by the title only; there is no data/output. Drafts, pending and rejected renders stay in data/jobs.
 Never clean, tidy or delete anything in the Downloads folder from code: the owner moves and deletes files there.
 
 ## 2d. Register every finished video

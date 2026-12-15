@@ -1,19 +1,20 @@
-# 📑 Dubbing: Video Localization Job Manifests
+# Dubbing foreign videos into Uzbek
 
-This directory contains standardized JSON schemas, presets, and templates for translating and localizing **any video** with medialab.
+How to dub any video into Uzbek with medialab: the three steps, the job manifest and the voices. The manifest
+template is [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/job_manifest.template.json).
 
 ---
 
 ## 1. Quick Workflow for Translating Any New Video
 
-### Step 1: Initialize Project & Auto-Transcribe
-Run the initialization command on your new video:
+### Step 1: Create the job and transcribe
+From YouTube (downloads up to 4K into `data/input/` and creates the job):
 ```bash
-python -m src.cli init data/input/my_video.mp4 --transcribe --speaker donolik_sari
+./medialab download "<youtube url>" --quality 4k --init --speaker donolik_sari
 ```
-Or:
+Or from a local file:
 ```bash
-python src/dubbing/pipeline.py init data/input/my_video.mp4 --transcribe
+./medialab init data/input/my_video.mp4 --speaker donolik_sari     # --no-transcribe to skip Whisper
 ```
 
 This single step automatically:
@@ -26,7 +27,9 @@ This single step automatically:
 ---
 
 ### Step 2: Edit / Translate the Uzbek Text
-Open `data/jobs/my_video/manifest.json` and fill in or refine the Uzbek translation in the `"text"` field of each segment:
+Open `data/jobs/my_video/manifest.json` and write the Uzbek in the `"text"` field of each segment. Write natural,
+short sentences that fit the scene at a normal pace; do not translate word for word, and do not rely on speeding
+the voice up:
 
 ```json
 {
@@ -43,23 +46,21 @@ Open `data/jobs/my_video/manifest.json` and fill in or refine the Uzbek translat
 > [!TIP]
 > Subtitle cards can be automatically re-generated from your updated text at any time:
 > ```bash
-> python -m src.cli auto-subtitles data/jobs/my_video/manifest.json
+> ./medialab auto-subtitles data/jobs/my_video/manifest.json
 > ```
 
 ---
 
 ### Step 3: Run Full Localization & Dubbing
-Execute the pipeline targeting your manifest:
 ```bash
-python -m src.cli run data/jobs/my_video/manifest.json --speaker donolik_sari
-```
-Or:
-```bash
-python src/dubbing/pipeline.py run data/jobs/my_video/manifest.json
+./medialab run data/jobs/my_video/manifest.json [--speaker donolik_sari] [--resolution 4k] [--burn-subtitles]
+./medialab cover data/input/my_video.mp4 --platform all      # optional: covers for every platform
 ```
 
-Output (master single-output guarantee):
-`~/Downloads/medialab/video.mp4` + `~/Downloads/medialab/thumbnail.jpg` (or pass `--output <path>`).
+The pipeline separates the stems (Demucs), voices every segment, checks each take with the Uzbek ASR, locks each
+segment to its scene time, masters to -14 LUFS over the original music and writes the master to
+`~/Downloads/medialab/video.mp4` with `thumbnail.jpg` beside it (or `--output <path>`). Without
+`--burn-subtitles` there are no subtitles on the picture.
 
 ---
 
@@ -89,5 +90,6 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 * **`najot_nur`:** Clear, resonant, modern conversational narrator.
 * **`nurli_media`:** Wise, measured, reflective narration.
 * **`afzal_rafiqov`:** Calm, solemn, measured reading.
-* **Custom Voices:** Register new voices with `python -m src.cli voices add --name "X" --audio sample.wav`.
+* **Custom Voices:** Register new voices with `./medialab voices add --name "X" --audio sample.wav`.
+* The four voices are clones of real people's voices; use them for dubbing, not in published clinic videos without consent.
 * **Cloud catalogue voices** (when `tts_engine` is `elevenlabs` / `voicelab`): `./medialab models voices <engine>`; listen first with `./medialab models test --engine <engine> --voice <alias>`.

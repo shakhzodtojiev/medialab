@@ -565,23 +565,23 @@ def main():
     add_parser = subparsers.add_parser("add", help="Register a new speaker voice")
     add_parser.add_argument("--name", required=True, help="Speaker's full name (e.g. 'Donolik Sari')")
     add_parser.add_argument("--audio", required=True, type=Path, help="Voice sample (WAV or MP3)")
-    add_parser.add_argument("--id", default=None, help="Ixtiyoriy qisqa ID (agar berilmasa, ismdan olinadi)")
+    add_parser.add_argument("--id", default=None, help="Optional short ID (default: made from the name)")
     add_parser.add_argument("--emotion", default="calm", help="Default emotion (calm, happy, warm, etc.)")
     add_parser.add_argument("--description", default="", help="Short description of the speaker")
     add_parser.add_argument("--prompt-text", default="", help="Transcript of the sample audio (for zero-shot cloning)")
-    add_parser.add_argument("--transcribe", action="store_true", help="Whisper orqali prompt_text avtomatik aniqlash")
+    add_parser.add_argument("--transcribe", action="store_true", help="Transcribe prompt_text automatically with Whisper")
 
     # from-video
     video_parser = subparsers.add_parser("from-video", help="Extract a speaker voice from a video and register it")
     video_parser.add_argument("--video", required=True, type=Path, help="Video file path")
     video_parser.add_argument("--name", required=True, help="Speaker's full name")
-    video_parser.add_argument("--id", default=None, help="Ixtiyoriy qisqa ID")
+    video_parser.add_argument("--id", default=None, help="Optional short ID")
     video_parser.add_argument("--start", type=float, default=0.0, help="Voice start time (seconds)")
     video_parser.add_argument("--duration", type=float, default=6.0, help="Voice sample length (seconds)")
     video_parser.add_argument("--emotion", default="calm", help="Default emotion")
     video_parser.add_argument("--description", default="", help="Speaker description")
     video_parser.add_argument("--prompt-text", default="", help="Transcript of the sample audio (for zero-shot cloning)")
-    video_parser.add_argument("--transcribe", action="store_true", help="Whisper orqali prompt_text avtomatik aniqlash")
+    video_parser.add_argument("--transcribe", action="store_true", help="Transcribe prompt_text automatically with Whisper")
 
     # default
     def_parser = subparsers.add_parser("default", help="Set the default speaker")
