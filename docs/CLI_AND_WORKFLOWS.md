@@ -32,6 +32,7 @@ The primary command-line tool is the root executable [`medialab`](file:///Users/
 | **`models`** | Choose the TTS engine/voice/model and every other model slot. | `list \| use \| voices \| add-voice \| test \| slots \| set \| reset` |
 | **`remotion`** | Remotion MedKit: render a resolved storyboard with React templates, original narration kept, QA-gated 4K (local or Remotion Lambda). | `icons \| export \| render \| lambda-deploy \| publish \| thumbnail` (Recipe 20) |
 | **`formats`** | YouTube / Instagram size presets. | - |
+| **`deliver`** | Copy every finished project from `data/output/` to `~/Downloads/Medialab/` (also runs after every command, `docfilm` and `viral_voice` included). | *(none)* |
 
 Pictures (viral templates, DocFilm, MedKit) are rendered with Remotion in `studio/`; see Recipes 15-16 and 19-20.
 

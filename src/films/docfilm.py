@@ -669,6 +669,9 @@ def main() -> None:
         cover(job, a.title)
     else:
         render(job, a.final, a.title)
+    from src.core.delivery import sync_quietly
+
+    sync_quietly()  # finished films, covers, texts and reels also go to ~/Downloads/Medialab/
 
 
 if __name__ == "__main__":

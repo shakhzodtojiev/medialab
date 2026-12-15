@@ -25,6 +25,9 @@ def main():
     # Command: status
     subparsers.add_parser("status", help="Inspect system health, neural models, voices, and active jobs")
 
+    # Command: deliver (finished projects -> ~/Downloads/Medialab/, also after every command)
+    subparsers.add_parser("deliver", help="Copy every finished project from data/output to ~/Downloads/Medialab/")
+
     # Command: formats
     subparsers.add_parser("formats", help="Show supported YouTube & Instagram video/thumbnail presets")
 
@@ -394,8 +397,16 @@ def main():
         "article": cmd_article,
     }
 
+    from src.core import delivery
+
+    if args.subcommand == "deliver":
+        done = delivery.sync()
+        if not done:
+            print(f"[deliver] nothing new; finished projects are in {delivery.delivery_dir()}")
+        return
     handler = dispatch.get(args.subcommand)
     if handler:
         handler(args)
+        delivery.sync_quietly()  # whatever this command finished is also in ~/Downloads/Medialab/
     else:
         parser.print_help()

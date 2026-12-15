@@ -18,6 +18,12 @@ the result. It never draws a frame.
 | **MedKit**: an explainer storyboard rebuilt in Remotion with its original voice kept bit-exact | `src/films/remotion_medkit.py` + `studio/src/medkit/` | 4K film, clinic end card, thumbnail |
 | **Dubbing**: a foreign video translated and voiced in Uzbek | `src/dubbing/` ([docs/DUBBING.md](docs/DUBBING.md)) | Dubbed master with original music and effects kept |
 
+**Where finished videos go:** every finished project is kept in `data/output/<project>/` and, after every
+command, also copied to **`~/Downloads/Medialab/<project>/`**: one folder in Downloads for all finished
+videos (film, cover, YouTube text, Instagram reel; a Shorts series in `shorts/`). Only new or changed files
+are copied; a file moved or deleted there is not copied back. `./medialab deliver` does it by hand
+(`src/core/delivery.py`; `MEDIALAB_DELIVERY_DIR` for another folder, `MEDIALAB_DELIVERY=off` to stop it).
+
 ## Project structure
 
 ```text

@@ -52,6 +52,11 @@ Map: `studio/src/medkit/` = `theme.ts` (palette, fonts), `util.ts` (easing, shap
 
 Film cover with the MedKit template: `./medialab remotion thumbnail --variant <layout> --video <film>` → `<film>.jpg` in the film's folder (each film its own cover, named after it), embedded into that film automatically (`studio/src/medkit/Thumbnail.tsx`, default layout `question`). No A/B sets, no PIL covers, no footage frames. Topic first, claims only from the storyboard, own art only. Audience: older men; huge Cyrillic type; text + art in one centred row with even margins. HoLEP channel brand: pill `ПРОСТАТА БЕЗИ АДЕНОМАСИ`, no logo, ribbon `HoLEP АМАЛИЁТИ`.
 
+## 2c½. Finished videos land in Downloads
+Everything finished in `data/output/<project>/` is copied to `~/Downloads/Medialab/<project>/` after every command
+(`./medialab …`, `docfilm`, `viral_voice`; by hand: `./medialab deliver`). Keep finals in data/output folders named
+after the title; drafts stay in data/jobs.
+
 ## 2d. Register every finished video
 When a video is finished (any workflow), add it to the project registry `projects/`: a folder named exactly
 the video's Cyrillic title with `PROJECT.md` (all in Cyrillic) and the files it was made from, plus its row in
