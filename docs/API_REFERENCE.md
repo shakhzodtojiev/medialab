@@ -12,7 +12,7 @@ The central configuration repository containing directory structures, subtitle l
 * **`ROOT_DIR`** (`Path`): Project root directory.
 * **`DATA_DIR`** (`Path`): Storage directory for inputs, outputs, and intermediate stems.
 * **`INPUT_DIR`** (`Path`): Location of raw foreign videos (`data/input/`).
-* **`OUTPUT_DIR`** (`Path`): Location of processed output videos (`data/output/`).
+* **`OUTPUT_DIR`** (`Path`): Where finished videos go: `~/Downloads/medialab/` (`MEDIALAB_OUTPUT_DIR` overrides). `shown(path)` prints a path relative to the repo or as `~/…`.
 * **`STEMS_DIR`** (`Path`): Demucs isolated audio stems (`data/audio/stems/`).
 * **`NAVOIY_DIR`** (`Path`): Synthesized Navoiy-TTS speech segments (`data/audio/navoiy/`).
 * **`MIXED_DIR`** (`Path`): Master vocal and background mix tracks (`data/audio/mixed/`).
@@ -552,9 +552,8 @@ reusing an existing narration bit-for-bit. Constants: `STUDIO_DIR`, `PUBLIC_DIR`
 * `render_job_lambda(name, output, scale=2.0, frames_per_lambda=None, region=LAMBDA_REGION, site=LAMBDA_SITE, max_lambdas=9) -> Path`: same on Remotion Lambda; props go up with `audio: null`, the audio is muxed locally.
 * `deploy_lambda_site(region=LAMBDA_REGION, site=LAMBDA_SITE)`: uploads the studio bundle without `public/jobs/`.
 * `work_dir(name) -> Path`: `data/jobs/remotion/<name>/`, home of pending/REJECTED/draft renders and temp stills.
-* `default_video_output(name, title=None, output_dir=OUTPUT_DIR) -> Path`: `data/output/<title>.mp4`, or `<title> (new).mp4` if taken.
-* `clean_output_dir(output_dir=OUTPUT_DIR) -> list[Path]`: removes folders, hidden, non-media and transient files (`TRANSIENT_MARKERS`) from `data/output/`.
-* `finished_films(output_dir=OUTPUT_DIR) -> list[Path]`: MP4s in `data/output/` that have sound; `has_audio(path) -> bool`.
+* `default_video_output(name, title=None, output_dir=OUTPUT_DIR) -> Path`: `~/Downloads/medialab/<title>/<title>.mp4`, or `<title> (new).mp4` if taken.
+* `finished_films(output_dir=OUTPUT_DIR) -> list[Path]`: MP4s in `~/Downloads/medialab/` that have sound; `has_audio(path) -> bool`.
 * `embed_cover(cover, videos=None) -> list[Path]`: embeds the cover (stream copy) into the given films or the one finished film; raises if the audio packets change.
 * `render_thumbnail(output=OUTPUT_DIR / "thumbnail.jpg", variant="question", scale=2.0, brand_name=None, tag=None, quality=92) -> Path`: the film's one cover. Renders the `MedThumbnail` still at frame `THUMB_FRAME` (59), saves a 3840x2160 JPG and lowers quality until it is ≤ `THUMB_MAX_BYTES` (2 MB). `variant` ∈ `THUMB_VARIANTS = ("question", "solution", "recovery")` (kept equal to the TS list by a test); raises `ValueError` otherwise.
 * `mux_audio(picture, audio, output) -> Path`: `-c:v copy -c:a copy` (AAC/M4A), no `-shortest`.

@@ -15,8 +15,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from src.media.frames import VIDEO_EXTENSIONS, Frames
 from src.remotion import bridge
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-OUTPUT_DIR = ROOT_DIR / "data" / "output"
+from src.core.config import OUTPUT_DIR, ROOT_DIR  # OUTPUT_DIR = ~/Downloads/medialab
 COMPOSITION = "DubCover"
 PLATFORMS = ("youtube", "instagram", "reels", "feed")
 ALIASES = {

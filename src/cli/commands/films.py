@@ -56,7 +56,6 @@ def cmd_remotion(args):
         else:
             mk.render_job(args.name, pending, scale=args.scale, concurrency=args.concurrency, composition=args.composition)
         report = mk.publish(pending, final, audio_source=args.audio_source, cover=cover)
-        mk.clean_output_dir()
         if not report["passed"]:
             sys.exit(1)
     elif sub == "lambda-deploy":

@@ -1,16 +1,30 @@
+import os
 from pathlib import Path
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data"
 INPUT_DIR = DATA_DIR / "input"
-OUTPUT_DIR = DATA_DIR / "output"
+# Finished videos go straight to ONE folder in Downloads, one sub-folder per project (owner, 2026-12-16);
+# MEDIALAB_OUTPUT_DIR points it elsewhere (the tests use a temp folder).
+OUTPUT_DIR = Path(os.environ.get("MEDIALAB_OUTPUT_DIR") or Path.home() / "Downloads" / "medialab").expanduser()
 AUDIO_DIR = DATA_DIR / "audio"
 STEMS_DIR = AUDIO_DIR / "stems"
 NAVOIY_DIR = AUDIO_DIR / "navoiy"
 MIXED_DIR = AUDIO_DIR / "mixed"
 SUBTITLES_DIR = DATA_DIR / "subtitle_cards"
 VOICES_DIR = DATA_DIR / "voices"
+
+
+
+def shown(path: Path) -> str:
+    """a path as printed: relative to the repo, or ~/… for the Downloads folder"""
+    p = Path(path)
+    for base, label in ((ROOT_DIR, ""), (Path.home(), "~/")):
+        if p.is_relative_to(base):
+            return label + str(p.relative_to(base))
+    return str(p)
+
 
 # Default File Paths
 DEFAULT_INPUT_VIDEO = INPUT_DIR / "why_algorithms.mp4"

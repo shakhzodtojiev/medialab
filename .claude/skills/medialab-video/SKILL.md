@@ -37,7 +37,7 @@ Never instantiate an engine class; respect the active model (`./medialab models`
 Use when a Python-rendered film should be rebuilt "in Remotion". Do not write new TSX per film: the templates exist.
 1. `./medialab remotion export <job>/storyboard.json --audio <finished video.mp4> --name <job>` → props + audio stream-copied. **Never re-voice**.
 2. Stills check: render one frame per scene at 75% (`npx remotion still src/index.ts MedExplainer f.png --frame=N --scale=0.5`), tile them, look at layout and ў қ ғ ҳ.
-3. Full 1080p `--draft` (≈3 min) → `detect_video_flicker` + `remotion_medkit.freeze_spans`; fix, then once: `./medialab remotion render <job> --title "<publish title>" --concurrency 7 --audio-source <finished video>` (background, 12-15 min for 220 s at 4K) → `data/output/<title>/<title>.mp4` (one folder per film; ` (new)` if taken), cover `<title>.jpg` beside it. Drafts/pending/REJECTED stay in `data/jobs/remotion/<job>/`.
+3. Full 1080p `--draft` (≈3 min) → `detect_video_flicker` + `remotion_medkit.freeze_spans`; fix, then once: `./medialab remotion render <job> --title "<publish title>" --concurrency 7 --audio-source <finished video>` (background, 12-15 min for 220 s at 4K) → `~/Downloads/medialab/<title>/<title>.mp4` (one folder per film; ` (new)` if taken), cover `<title>.jpg` beside it. Drafts/pending/REJECTED stay in `data/jobs/remotion/<job>/`.
    Cloud option: add `--lambda` (run `./medialab remotion lambda-deploy` after template changes; check `aws lambda get-account-settings` first, a 10-Lambda limit is not faster than the Mac).
 4. If QA rejects: flicker → soften motion in that transition/scene; freeze ≥ 4 s → add idle motion (float, shine) to that template. Check the fix with `--frames A-B` + `VideoBuilder.detect_video_flicker` before a full re-render.
 5. Only touch templates when a storyboard needs a scene type/art the kit lacks: add it to `studio/src/medkit/` **and** `SUPPORTED_SCENES`, then `uv run python -m pytest tests/test_remotion_medkit.py`.
@@ -53,9 +53,9 @@ Map: `studio/src/medkit/` = `theme.ts` (palette, fonts), `util.ts` (easing, shap
 Film cover with the MedKit template: `./medialab remotion thumbnail --variant <layout> --video <film>` → `<film>.jpg` in the film's folder (each film its own cover, named after it), embedded into that film automatically (`studio/src/medkit/Thumbnail.tsx`, default layout `question`). No A/B sets, no PIL covers, no footage frames. Topic first, claims only from the storyboard, own art only. Audience: older men; huge Cyrillic type; text + art in one centred row with even margins. HoLEP channel brand: pill `ПРОСТАТА БЕЗИ АДЕНОМАСИ`, no logo, ribbon `HoLEP АМАЛИЁТИ`.
 
 ## 2c½. Finished videos land in Downloads
-Everything finished in `data/output/<project>/` is copied to `~/Downloads/medialab/<project>/` after every command
-(`./medialab …`, `docfilm`, `viral_voice`; by hand: `./medialab deliver`). Keep finals in data/output folders named
-after the title; drafts stay in data/jobs.
+Every pipeline writes its finals straight to `~/Downloads/medialab/<project>/` (`OUTPUT_DIR`, src/core/config.py),
+every file named by the title only; there is no ~/Downloads/medialab. Drafts, pending and rejected renders stay in data/jobs.
+Never clean, tidy or delete anything in the Downloads folder from code: the owner moves and deletes files there.
 
 ## 2d. Register every finished video
 When a video is finished (any workflow), add it to the project registry `projects/`: a folder named exactly

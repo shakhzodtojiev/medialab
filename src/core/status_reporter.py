@@ -12,6 +12,7 @@ from pathlib import Path
 
 import torch
 
+from src.core.config import OUTPUT_DIR, shown
 from src.core.media_utils import detect_h264_encoder, resolve_realesrgan_binary
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -132,9 +133,9 @@ class StatusReporter:
             print("  (Jobs directory empty)")
 
         # 5. Output Video
-        out_master = ROOT_DIR / "data" / "output" / "video.mp4"
-        out_thumb = ROOT_DIR / "data" / "output" / "thumbnail.jpg"
-        print("\n🎬 Final Outputs (data/output/):")
+        out_master = OUTPUT_DIR / "video.mp4"
+        out_thumb = OUTPUT_DIR / "thumbnail.jpg"
+        print(f"\n🎬 Final Outputs ({shown(OUTPUT_DIR)}/):")
         if out_master.exists():
             mb = out_master.stat().st_size / (1024 * 1024)
             print(f"  • Master Video:    ✅ video.mp4 ({mb:.1f} MB)")

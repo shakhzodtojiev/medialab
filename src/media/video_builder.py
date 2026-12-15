@@ -281,31 +281,6 @@ class VideoBuilder:
         return out
 
     @staticmethod
-    def enforce_single_output_dir(
-        output_dir: Path,
-        keep_video: Path,
-        keep_thumb: Optional[Path] = None,
-    ) -> None:
-        """Keeps output_dir clean: only the master MP4 and thumbnail may lie loose in output_dir.
-        Sub-folders are finished films (data/output/<title>/) and are never touched."""
-        resolved_dir = Path(output_dir).resolve()
-        if not resolved_dir.exists() or Path(keep_video).resolve().parent != resolved_dir:
-            return
-        keep_paths = {Path(keep_video).resolve()}
-        if keep_thumb is not None:
-            keep_paths.add(Path(keep_thumb).resolve())
-        for item in resolved_dir.iterdir():
-            resolved_item = item.resolve()
-            if resolved_item in keep_paths:
-                continue
-            if item.is_dir():
-                continue
-            try:
-                item.unlink()
-            except OSError:
-                pass
-
-    @staticmethod
     def find_frame_flickers(
         frames: np.ndarray,
         fps: float = 30.0,

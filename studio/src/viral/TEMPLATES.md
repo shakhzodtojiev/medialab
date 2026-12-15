@@ -72,7 +72,7 @@ Sounds under `vfx`: the **keynote pack**, real recorded sounds from Mixkit (free
 one per role, placed on the event they belong to: paper rip on paper cuts, a whoosh per cut kind (zoom / whip / mask),
 pop on key words, marker stroke, tap on timers and rows, impact on numbers / VS, slider swipe, chat pops,
 phone ring, sparkle on the clinic call. Build it with `uv run python -m src.audio.keynote_sfx` (`--audition` writes a
-page with every candidate to data/output/sfx_audition/); the first id per role in `CANDIDATES` is the one used.
+page with every candidate to data/jobs/sfx_audition/); the first id per role in `CANDIDATES` is the one used.
 
 Rules from the 2026-12-15 research (`docs/research/short-form-trends-2026.md`):
 - **First frame**: the opening beat stands complete on frame 0 (title, pill and object); only its key word pops and
@@ -103,7 +103,7 @@ uv run python -m src.films.viral_voice render  <name> [--final]    # -14 LUFS / 
 ```
 The source spec (`studio/public/viral/<name>.json`) is never changed: the voiced or preview spec and the voice
 track go to `studio/public/jobs/viral_<name>/`, the takes and drafts to `data/jobs/viral_<name>/`, the final to
-`data/output/<title>/<title>.mp4` (a series: `--folder "<series>"` puts every Short in one folder, file name = title).
+`~/Downloads/medialab/<title>/<title>.mp4` (a series: `--folder "<series>"` puts every Short in one folder, file name = title).
 
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.

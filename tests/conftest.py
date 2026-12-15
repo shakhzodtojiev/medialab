@@ -1,7 +1,8 @@
-"""Tests never copy anything into the owner's Downloads (src/core/delivery.py)."""
-import pytest
+"""Tests never write into the owner's Downloads: finished files go to a temp folder (src/core/config.py OUTPUT_DIR).
 
+Set at import, before any test module imports src, because OUTPUT_DIR is read once."""
+import os
+import tempfile
 
-@pytest.fixture(autouse=True)
-def _no_delivery(monkeypatch):
-    monkeypatch.setenv("MEDIALAB_DELIVERY", "off")
+os.environ["MEDIALAB_OUTPUT_DIR"] = tempfile.mkdtemp(prefix="medialab-output-")
+

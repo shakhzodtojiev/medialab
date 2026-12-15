@@ -11,9 +11,9 @@ into `studio/public/jobs/<name>/`, then drives `npx remotion render`. Pictograms
     ./medialab remotion render <name> [--title T | --output out.mp4] [--draft] [--frames A-B] [--scale 2] [--lambda]
                        [--audio-source <video>] [--cover thumbnail.jpg]   # master: QA-gated via publish()
     ./medialab remotion lambda-deploy               # Remotion Lambda bundle (never uploads public/jobs/)
-    ./medialab remotion thumbnail [--variant question]   # the one cover -> data/output/thumbnail.jpg, embedded in the film
-Finished files go to data/output/ only (render default: data/output/<title>.mp4); pending, rejected and
-draft renders live in data/jobs/remotion/<name>/, and data/output is cleaned of anything that is not finished media.
+    ./medialab remotion thumbnail [--variant question]   # the one cover -> ~/Downloads/medialab/thumbnail.jpg, embedded in the film
+Finished files go to ~/Downloads/medialab/ only (render default: ~/Downloads/medialab/<title>/<title>.mp4); pending, rejected and
+draft renders live in data/jobs/remotion/<name>/ (never in the Downloads folder, which is never cleaned or tidied).
 
 Templates (studio/src/medkit/scenes): illustrated, grid, flowchart, comparison, timeline,
 stat_chart, outro. A scene type without a template fails the export instead of rendering blank.
@@ -28,7 +28,6 @@ import json
 import re
 import shutil
 import subprocess
-import unicodedata
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -37,15 +36,12 @@ STUDIO_DIR = ROOT_DIR / "studio"
 PUBLIC_DIR = STUDIO_DIR / "public"
 ICONS_TSX = STUDIO_DIR / "src" / "medkit" / "art" / "icons.tsx"
 COMPOSITION_ID = "MedExplainer"
-OUTPUT_DIR = ROOT_DIR / "data" / "output"        # finished media only
+from src.core.config import OUTPUT_DIR  # noqa: E402  finished media only: ~/Downloads/medialab
 WORK_ROOT = ROOT_DIR / "data" / "jobs" / "remotion"  # pending/rejected/draft renders, temp stills
 MEDIA_EXTS = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".m4a", ".mp3", ".wav"}
-# every film lives in its own folder named after it: data/output/<title>/<title>.mp4 (+ .jpg, <title>.txt YouTube
-# text, Инстаграм/ reel); every file is named by the title only (owner, 2026-12-16)
-# names written before 2026-12-16: still recognised so old folders tidy up correctly
-LEGACY_COMPANION_SUFFIXES = (" — YouTube.txt", " — Ютуб.txt", " — текшириш.txt", " — tekshirish.txt", " — review.txt")
+# every film lives in its own folder named after it: <title>/<title>.mp4 (+ <title>.jpg cover, <title>.txt
+# YouTube text, Инстаграм/ reel): every file is named by the title only (owner, 2026-12-16)
 NEW_MARK = " (new)"  # beside an owner file that must not be overwritten
-LEGACY_NEW_MARKS = (" (yangi)",)
 TRANSIENT_MARKERS = (".qa_pending", ".picture", ".REJECTED", ".cover_temp", ".render", ".tmp", ".part")
 
 SUPPORTED_SCENES = ("illustrated", "grid", "flowchart", "comparison", "timeline", "stat_chart", "outro")
@@ -263,31 +259,19 @@ def render_job(name: str, output: str | Path, scale: float = 2.0, draft: bool = 
 
 # ───────────────────────────── where files go ─────────────────────────────
 def work_dir(name: str) -> Path:
-    """Scratch folder of a MedKit job: pending/rejected/draft renders and temp stills (never data/output)."""
+    """Scratch folder of a MedKit job: pending/rejected/draft renders and temp stills (never ~/Downloads/medialab)."""
     d = WORK_ROOT / name
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
-def film_stem(name: str) -> str:
-    """The film a data/output file belongs to: "<title>.txt", "<title>.jpg", "<title> (new).mp4" -> "<title>"."""
-    for suf in LEGACY_COMPANION_SUFFIXES:
-        if name.endswith(suf):
-            return name[: -len(suf)]
-    stem = Path(name).stem
-    for mark in (NEW_MARK,) + LEGACY_NEW_MARKS:
-        if stem.endswith(mark):
-            return stem[: -len(mark)]
-    return stem
-
-
 def film_dir(title: str, output_dir: Path = OUTPUT_DIR) -> Path:
-    """data/output/<title>/: the film, its cover and its texts together."""
+    """~/Downloads/medialab/<title>/: the film, its cover and its texts together."""
     return Path(output_dir) / title.strip().replace("/", "-")
 
 
 def default_video_output(name: str, title: Optional[str] = None, output_dir: Path = OUTPUT_DIR) -> Path:
-    """Finished film path: data/output/<title>/<title>.mp4. An existing owner file is never overwritten: the new
+    """Finished film path: ~/Downloads/medialab/<title>/<title>.mp4. An existing owner file is never overwritten: the new
     render is written beside it as `<title> (new).mp4` until the owner picks."""
     stem = (title or name).strip().replace("/", "-")
     folder = film_dir(stem, output_dir)
@@ -298,70 +282,9 @@ def default_video_output(name: str, title: Optional[str] = None, output_dir: Pat
 
 
 def in_output_dir(path: str | Path, output_dir: Path = OUTPUT_DIR) -> bool:
-    """True for data/output itself and its film folders."""
+    """True for ~/Downloads/medialab itself and its film folders."""
     p, d = Path(path).resolve(), Path(output_dir).resolve()
     return p == d or d in p.parents
-
-
-def _junk(item: Path, top: bool = False) -> bool:
-    """hidden, transient or not a finished file. A text is the film's own YouTube text: `<title>.txt` in the film's
-    folder (or loose beside its film, before it moves in)."""
-    if item.name.startswith(".") or any(m in item.name for m in TRANSIENT_MARKERS):
-        return True
-    if item.suffix.lower() in MEDIA_EXTS or item.name.endswith(LEGACY_COMPANION_SUFFIXES):
-        return False
-    if item.suffix.lower() != ".txt":
-        return True
-    if top:
-        return not ((item.parent / item.stem).is_dir()
-                    or any((item.parent / f"{item.stem}{e}").exists() for e in MEDIA_EXTS))
-    film = item.parent.parent.name if item.parent.name == "Инстаграм" else item.parent.name
-    return _nfc(item.stem) != _nfc(film)  # macOS may keep a name decomposed (й = и + ˘)
-
-
-def _nfc(name: str) -> str:
-    return unicodedata.normalize("NFC", name)
-
-
-def _clean_folder(folder: Path, removed: List[Path]) -> None:
-    """drop junk in a film folder and its sub-folders (Инстаграм/), then the folders left empty"""
-    for sub in sorted(folder.iterdir()):
-        if sub.is_dir():
-            _clean_folder(sub, removed)
-        elif _junk(sub):
-            sub.unlink(missing_ok=True)
-            removed.append(sub)
-    if not any(folder.iterdir()):
-        folder.rmdir()
-        removed.append(folder)
-
-
-def clean_output_dir(output_dir: Path = OUTPUT_DIR) -> List[Path]:
-    """Keep data/output as one folder per film: a loose finished file moves into
-    data/output/<title>/ (its cover and "<title>.txt" with it). Drops hidden files (.DS_Store), other non-media
-    files, empty folders and transient renders (*.qa_pending, *.picture, *.REJECTED, *.cover_temp, *.render,
-    *.tmp). Sub-folders with finished files (Инстаграм/) stay. Never deletes a finished film."""
-    removed: List[Path] = []
-    d = Path(output_dir)
-    if not d.is_dir():
-        return removed
-    for item in sorted(d.iterdir()):
-        if item.is_dir():
-            _clean_folder(item, removed)
-        elif _junk(item, top=True):
-            item.unlink(missing_ok=True)
-            removed.append(item)
-    for item in sorted(d.iterdir()):
-        if item.is_file():
-            folder = film_dir(film_stem(item.name), d)
-            folder.mkdir(exist_ok=True)
-            dst = folder / item.name
-            if dst.exists():
-                dst = folder / f"{Path(item.name).stem}{NEW_MARK}{item.suffix}"
-            item.replace(dst)
-    if removed:
-        print(f"[MedKit] data/output cleaned: {[r.name for r in removed]}")
-    return removed
 
 
 def has_audio(path: str | Path) -> bool:
@@ -371,7 +294,7 @@ def has_audio(path: str | Path) -> bool:
 
 
 def finished_films(output_dir: Path = OUTPUT_DIR) -> List[Path]:
-    """Finished films in data/output and its film folders: MP4s with sound (silent picture tracks are not films)."""
+    """Finished films in ~/Downloads/medialab and its film folders: MP4s with sound (silent picture tracks are not films)."""
     return sorted(p for p in [*Path(output_dir).glob("*.mp4"), *Path(output_dir).glob("*/*.mp4")]
                   if not any(m in p.name for m in TRANSIENT_MARKERS) and has_audio(p))
 
@@ -413,20 +336,18 @@ def render_thumbnail(output: str | Path = OUTPUT_DIR / "thumbnail.jpg", variant:
             break
         q -= 4
     png.unlink()
-    if in_output_dir(jpg.parent):
-        clean_output_dir()
     print(f"[MedKit] cover {jpg}: {im.size[0]}x{im.size[1]}, {jpg.stat().st_size / 1e6:.2f} MB")
     return jpg
 
 
 def embed_cover(cover: str | Path, videos: Optional[Sequence[str | Path]] = None) -> List[Path]:
     """Embed the cover into the film(s), stream copy only. Default target: the one finished film
-    in data/output; with several films, name them explicitly (returns [] and prints a hint)."""
+    in ~/Downloads/medialab; with several films, name them explicitly (returns [] and prints a hint)."""
     from src.media.video_builder import VideoBuilder
 
     targets = [Path(v) for v in videos] if videos else finished_films()
     if not videos and len(targets) != 1:
-        print(f"[MedKit] cover not embedded: {len(targets)} films in data/output, pass --video")
+        print(f"[MedKit] cover not embedded: {len(targets)} films in ~/Downloads/medialab, pass --video")
         return []
     for v in targets:
         before = audio_packets_md5(v) if has_audio(v) else None
@@ -434,12 +355,11 @@ def embed_cover(cover: str | Path, videos: Optional[Sequence[str | Path]] = None
         if before is not None and audio_packets_md5(v) != before:
             raise RuntimeError(f"audio changed while embedding the cover into {v}")
         print(f"[MedKit] cover embedded -> {v.name}")
-    clean_output_dir()
     return targets
 
 
 def cover_path(film: str | Path) -> Path:
-    """Each film's cover sits beside it with the same name (`<film>.jpg`), so several films in data/output
+    """Each film's cover sits beside it with the same name (`<film>.jpg`), so several films in ~/Downloads/medialab
     never share or overwrite one `thumbnail.jpg`."""
     return Path(film).with_suffix(".jpg")
 

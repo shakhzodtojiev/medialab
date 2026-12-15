@@ -59,7 +59,7 @@ python src/dubbing/pipeline.py run data/jobs/my_video/manifest.json
 ```
 
 Output (master single-output guarantee):
-`data/output/video.mp4` + `data/output/thumbnail.jpg` (or pass `--output <path>`).
+`~/Downloads/medialab/video.mp4` + `~/Downloads/medialab/thumbnail.jpg` (or pass `--output <path>`).
 
 ---
 

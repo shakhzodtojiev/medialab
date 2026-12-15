@@ -11,7 +11,7 @@ Python never draws: it checks, times, voices, mixes and QA-gates; Remotion rende
     uv run python -m src.films.docfilm mix    <job>            # vocals + clinic card -> audio.m4a, real timing
     uv run python -m src.films.docfilm render <job> [--final --title "<publish title>"]
     uv run python -m src.films.docfilm description <job>       # YouTube text: chapters, sources, clinic
-    uv run python -m src.films.docfilm cover  <job>            # the ONE cover -> data/output/<title>.jpg (+ embed)
+    uv run python -m src.films.docfilm cover  <job>            # the ONE cover -> ~/Downloads/medialab/<title>.jpg (+ embed)
 
 `<job>` is the folder name under data/jobs/. shots.json keys: name, title, fps, chapters, timeline, shots
 and optionally `public` (studio/public/jobs/<public>/, default = name) and `voice` (ElevenLabs voice id).
@@ -38,7 +38,7 @@ if str(ROOT) not in sys.path:
 STUDIO = ROOT / "studio"
 KIT = STUDIO / "src" / "docfilm"
 WORK = ROOT / "data" / "jobs" / "remotion"
-OUTPUT = ROOT / "data" / "output"
+from src.core.config import OUTPUT_DIR as OUTPUT, shown  # noqa: E402  ~/Downloads/medialab
 
 SYL_RATE = 5.75      # the films' even tempo
 LEAD = 0.35          # picture settles before the voice starts
@@ -332,15 +332,15 @@ def render(job: Job, final: bool, title: str | None) -> Path:
         return out
     from src.films.remotion_medkit import default_video_output
 
-    dst = default_video_output(job.data["name"], title or job.data.get("title"), OUTPUT)  # data/output/<title>/<title>.mp4
+    dst = default_video_output(job.data["name"], title or job.data.get("title"), OUTPUT)  # ~/Downloads/medialab/<title>/<title>.mp4
     dst.parent.mkdir(parents=True, exist_ok=True)
     out.replace(dst)
-    print(f"[render] final -> {dst.relative_to(ROOT)}")
+    print(f"[render] final -> {shown(dst)}")
     return dst
 
 
 def cover(job: Job, title: str | None) -> Path:
-    """The film's ONE cover from `cover` in shots.json -> data/output/<title>.jpg, embedded if the film exists."""
+    """The film's ONE cover from `cover` in shots.json -> ~/Downloads/medialab/<title>.jpg, embedded if the film exists."""
     from src.media.video_builder import VideoBuilder
 
     if not job.data.get("cover"):
@@ -362,7 +362,7 @@ def cover(job: Job, title: str | None) -> Path:
     film = folder / f"{name}.mp4"
     if film.exists():
         VideoBuilder.embed_cover_art(film, jpg)
-    print(f"[cover] {jpg.relative_to(ROOT)} ({jpg.stat().st_size / 1e6:.2f} MB){' embedded in ' + film.name if film.exists() else ''}")
+    print(f"[cover] {shown(jpg)} ({jpg.stat().st_size / 1e6:.2f} MB){' embedded in ' + film.name if film.exists() else ''}")
     # the reel's own vertical cover, same spec laid out 2160x3840, embedded into the reel if it exists
     vpng = job.work / "reel_cover.png"
     subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocReelCover", str(vpng), f"--frame={round(k * 99)}", "--scale=2",
@@ -373,7 +373,7 @@ def cover(job: Job, title: str | None) -> Path:
     reel_mp4 = folder / REEL_DIR / f"{name}.mp4"
     if reel_mp4.exists():
         VideoBuilder.embed_cover_art(reel_mp4, vjpg)
-    print(f"[cover] {vjpg.relative_to(ROOT)}{' embedded in ' + reel_mp4.name if reel_mp4.exists() else ''}")
+    print(f"[cover] {shown(vjpg)}{' embedded in ' + reel_mp4.name if reel_mp4.exists() else ''}")
     return jpg
 
 
@@ -410,7 +410,7 @@ def to_cyr(text: str) -> str:
 
 
 def description(job: Job) -> Path:
-    """YouTube description -> data/jobs/<job>/YOUTUBE.txt and data/output/<title>/<title>.txt.
+    """YouTube description -> data/jobs/<job>/YOUTUBE.txt and ~/Downloads/medialab/<title>/<title>.txt.
 
     Intro = `description` in shots.json (Latin). Chapter names = `yt` of each chapter, else its label in Latin
     (hook -> "Sizda ham shundaymi?", first unlabelled chapter -> "Kirish"). Sources = last column of RESEARCH.md's
@@ -463,7 +463,7 @@ def description(job: Job) -> Path:
     (folder / f"{title}{YT_SUFFIX}").write_text(
         f"САРЛАВҲА:\n{to_cyr(job.data.get('ytTitle', title))}\n\nТАВСИФ:\n{text}\n"
         + (f"\nТЕГЛАР:\n{tags}\n" if tags else ""), encoding="utf-8")
-    print(f"[description] {len(marks)} chapters, {len(sources)} sources -> {out.relative_to(ROOT)} + data/output/{title}/ "
+    print(f"[description] {len(marks)} chapters, {len(sources)} sources -> {out.relative_to(ROOT)} + {shown(folder)}/ "
           f"({title}.txt)")
     return out
 
@@ -504,7 +504,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> P
     """Instagram reel (1080 x 1920) from the film's own voiced lines: `reel.shots` in shots.json picks the sentences,
     the takes are reused (no new voice credits), the channel score runs under them, Cyrillic captions follow the
     voice, and a vertical clinic card closes it (the clinicCall line). Draft -> data/jobs/remotion/<name>/reel.mp4;
-    --final -> 4K (2160 x 3840) data/output/<title>/Инстаграм/<title>.mp4 (QA-gated).
+    --final -> 4K (2160 x 3840) ~/Downloads/medialab/<title>/Инстаграм/<title>.mp4 (QA-gated).
 
     `silent` (also the default while the job has no takes yet): the speech length of every line is estimated from
     its syllables at the films' tempo, there is no audio, and the draft is for reviewing the picture before any
@@ -620,7 +620,7 @@ def _reel_render(job: Job, props: dict, final: bool, stills: bool, silent: bool)
     if vjpg.exists():
         from src.media.video_builder import VideoBuilder
         VideoBuilder.embed_cover_art(dst, vjpg)
-    print(f"[reel] final -> {dst.relative_to(ROOT)}{' (cover embedded)' if vjpg.exists() else ''}")
+    print(f"[reel] final -> {shown(dst)}{' (cover embedded)' if vjpg.exists() else ''}")
     return dst
 
 
@@ -645,7 +645,7 @@ def main() -> None:
     ap.add_argument("--redo", default="", help="voice: comma-separated line ids to re-voice (better take kept)")
     ap.add_argument("--k", default="0.5,0.9", help="stills: shot progress points")
     ap.add_argument("--only", default=None, help="stills: comma-separated shot ids")
-    ap.add_argument("--final", action="store_true", help="render: 4K master to data/output after QA")
+    ap.add_argument("--final", action="store_true", help="render: 4K master to ~/Downloads/medialab after QA")
     ap.add_argument("--stills", action="store_true", help="reel: props + audio + one still per line, no render")
     ap.add_argument("--silent", action="store_true", help="reel: estimated timing, no audio (review before voicing)")
     ap.add_argument("--title", default=None, help="render --final: publish title (file name)")
@@ -669,9 +669,6 @@ def main() -> None:
         cover(job, a.title)
     else:
         render(job, a.final, a.title)
-    from src.core.delivery import sync_quietly
-
-    sync_quietly()  # finished films, covers, texts and reels also go to ~/Downloads/medialab/
 
 
 if __name__ == "__main__":

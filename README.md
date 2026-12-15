@@ -18,11 +18,11 @@ the result. It never draws a frame.
 | **MedKit**: an explainer storyboard rebuilt in Remotion with its original voice kept bit-exact | `src/films/remotion_medkit.py` + `studio/src/medkit/` | 4K film, clinic end card, thumbnail |
 | **Dubbing**: a foreign video translated and voiced in Uzbek | `src/dubbing/` ([docs/DUBBING.md](docs/DUBBING.md)) | Dubbed master with original music and effects kept |
 
-**Where finished videos go:** every finished project is kept in `data/output/<project>/` and, after every
-command, also copied to **`~/Downloads/medialab/<project>/`**: one folder in Downloads for all finished
-videos (film, cover, YouTube text, Instagram reel; a Shorts series in `shorts/`). Only new or changed files
-are copied; a file moved or deleted there is not copied back. `./medialab deliver` does it by hand
-(`src/core/delivery.py`; `MEDIALAB_DELIVERY_DIR` for another folder, `MEDIALAB_DELIVERY=off` to stop it).
+**Where finished videos go:** straight into **`~/Downloads/medialab/<project>/`**, one folder in Downloads
+for all finished videos (film, cover, YouTube text, Instagram reel; a Shorts series in `shorts/`), every file
+named by the video's title only. There is no `~/Downloads/medialab` copy. Drafts, pending and rejected renders stay in
+`data/jobs/`; the Downloads folder is never cleaned or tidied by the code (`OUTPUT_DIR` in `src/core/config.py`,
+`MEDIALAB_OUTPUT_DIR` for another folder).
 
 ## Project structure
 
@@ -101,9 +101,9 @@ uv run python -m src.films.docfilm cover  <job>
 ### MedKit
 
 ```bash
-./medialab remotion export <job>/storyboard.json --audio "data/output/<finished>.mp4" --name <job>
+./medialab remotion export <job>/storyboard.json --audio "~/Downloads/medialab/<finished>.mp4" --name <job>
 ./medialab remotion render <job> --output /tmp/draft.mp4 --draft
-./medialab remotion render <job> --output "data/output/<title>.mp4" --audio-source "data/output/<finished>.mp4"
+./medialab remotion render <job> --output "~/Downloads/medialab/<title>.mp4" --audio-source "~/Downloads/medialab/<finished>.mp4"
 ```
 
 ### Dubbing

@@ -25,8 +25,6 @@ def main():
     # Command: status
     subparsers.add_parser("status", help="Inspect system health, neural models, voices, and active jobs")
 
-    # Command: deliver (finished projects -> ~/Downloads/medialab/, also after every command)
-    subparsers.add_parser("deliver", help="Copy every finished project from data/output to ~/Downloads/medialab/")
 
     # Command: formats
     subparsers.add_parser("formats", help="Show supported YouTube & Instagram video/thumbnail presets")
@@ -75,7 +73,7 @@ def main():
     p_run.add_argument("--emotion", default=None, help="Override emotion preset (calm, warm, happy, etc.)")
     p_run.add_argument("--speed", type=float, default=1.0, help="Speech tempo multiplier")
     p_run.add_argument("--resolution", default=None, choices=["1080p", "4k", "2160p"], help="Target video output resolution")
-    p_run.add_argument("--output", default=None, help="Custom output MP4 path (default: data/output/video.mp4)")
+    p_run.add_argument("--output", default=None, help="Custom output MP4 path (default: ~/Downloads/medialab/video.mp4)")
     p_run.add_argument("--clean-watermark", action="store_true", default=None, help="Enable Big-LaMa watermark removal")
     p_run.add_argument("--force-tts", action="store_true", help="Force re-synthesis of speech segments")
     p_run.add_argument("--no-qc", action="store_true", help="Skip automated Whisper QC loop (not recommended)")
@@ -309,24 +307,24 @@ def main():
     rm_exp.add_argument("--name", default=None, help="Job name (default: storyboard folder name)")
     rm_ren = rm_subs.add_parser("render", help="Render an exported job; master = 4K, QA-gated, original audio muxed bit-exact")
     rm_ren.add_argument("name", help="Job name used at export")
-    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: data/output/<title>.mp4, ' (new)' if taken)")
+    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: ~/Downloads/medialab/<title>.mp4, ' (new)' if taken)")
     rm_ren.add_argument("--composition", default="MedExplainer",
                         help="Remotion composition id (default MedExplainer, the storyboard film)")
-    rm_ren.add_argument("--title", default=None, help="Publish title = file name in data/output (default: job name)")
+    rm_ren.add_argument("--title", default=None, help="Publish title = file name in ~/Downloads/medialab (default: job name)")
     rm_ren.add_argument("--scale", type=float, default=2.0, help="2 = 3840x2160 (default), 1 = 1080p")
     rm_ren.add_argument("--concurrency", type=int, default=None)
     rm_ren.add_argument("--draft", action="store_true", help="Fast 1080p preview, no QA gate")
     rm_ren.add_argument("--frames", default=None, help="Frame range preview, e.g. 3440-3475")
     rm_ren.add_argument("--audio-source", default=None, help="Video whose audio must match bit-for-bit")
-    rm_ren.add_argument("--cover", default=None, help="Cover art JPG to embed (default: data/output/thumbnail.jpg if present)")
+    rm_ren.add_argument("--cover", default=None, help="Cover art JPG to embed (default: ~/Downloads/medialab/thumbnail.jpg if present)")
     rm_ren.add_argument("--lambda", dest="use_lambda", action="store_true",
                         help="Render on Remotion Lambda (AWS); audio stays local and is muxed after")
     rm_ren.add_argument("--frames-per-lambda", type=int, default=None)
     rm_ren.add_argument("--max-lambdas", type=int, default=9, help="Stay under the AWS concurrency limit (new accounts: 10)")
     rm_subs.add_parser("lambda-deploy", help="Upload the studio bundle to S3 (run after any template change); job audio is never uploaded")
     rm_th = rm_subs.add_parser("thumbnail", help="Render the film's one cover in Remotion: 3840x2160 JPG under 2 MB")
-    rm_th.add_argument("--output", default=None, help="Default: data/output/<film>.jpg with one --video, else data/output/thumbnail.jpg")
-    rm_th.add_argument("--video", nargs="*", default=None, help="Film(s) to embed the cover into (default: the one film in data/output)")
+    rm_th.add_argument("--output", default=None, help="Default: ~/Downloads/medialab/<film>.jpg with one --video, else ~/Downloads/medialab/thumbnail.jpg")
+    rm_th.add_argument("--video", nargs="*", default=None, help="Film(s) to embed the cover into (default: the one film in ~/Downloads/medialab)")
     rm_th.add_argument("--no-embed", action="store_true", help="Only write the JPG")
     rm_th.add_argument("--variant", default="question", choices=["question", "solution", "recovery", "process"],
                        help="Layout: question = symptom question (default), solution = before/after, recovery = recovery numbers, "
@@ -397,16 +395,8 @@ def main():
         "article": cmd_article,
     }
 
-    from src.core import delivery
-
-    if args.subcommand == "deliver":
-        done = delivery.sync()
-        if not done:
-            print(f"[deliver] nothing new; finished projects are in {delivery.delivery_dir()}")
-        return
     handler = dispatch.get(args.subcommand)
     if handler:
         handler(args)
-        delivery.sync_quietly()  # whatever this command finished is also in ~/Downloads/medialab/
     else:
         parser.print_help()

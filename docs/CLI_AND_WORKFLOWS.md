@@ -32,7 +32,6 @@ The primary command-line tool is the root executable [`medialab`](file:///Users/
 | **`models`** | Choose the TTS engine/voice/model and every other model slot. | `list \| use \| voices \| add-voice \| test \| slots \| set \| reset` |
 | **`remotion`** | Remotion MedKit: render a resolved storyboard with React templates, original narration kept, QA-gated 4K (local or Remotion Lambda). | `icons \| export \| render \| lambda-deploy \| publish \| thumbnail` (Recipe 20) |
 | **`formats`** | YouTube / Instagram size presets. | - |
-| **`deliver`** | Copy every finished project from `data/output/` to `~/Downloads/medialab/` (also runs after every command, `docfilm` and `viral_voice` included). | *(none)* |
 
 Pictures (viral templates, DocFilm, MedKit) are rendered with Remotion in `studio/`; see Recipes 15-16 and 19-20.
 
@@ -51,7 +50,7 @@ Without flags the persisted choice in `data/config/models.json` is used (default
   ```
 * **Instant stream trimming (zero re-encoding):**
   ```bash
-  ./medialab video trim data/input/video.mp4 --start 10.0 --duration 30.0 --output data/output/clip.mp4
+  ./medialab video trim data/input/video.mp4 --start 10.0 --duration 30.0 --output ~/Downloads/medialab/clip.mp4
   ```
 * **Extract audio to WAV or MP3:**
   ```bash
@@ -59,11 +58,11 @@ Without flags the persisted choice in `data/config/models.json` is used (default
   ```
 * **Apple Silicon VideoToolbox compression:**
   ```bash
-  ./medialab video compress data/input/video.mp4 --quality high --resolution 1080p --output data/output/compressed.mp4
+  ./medialab video compress data/input/video.mp4 --quality high --resolution 1080p --output ~/Downloads/medialab/compressed.mp4
   ```
 * **AI Super-Resolution 4K upscaler via Real-ESRGAN (Apple Silicon GPU):**
   ```bash
-  ./medialab video upscale-ai data/input/why_algorithms.mp4 --scale 2 --model realesr-animevideov3 --bitrate 35000k --output data/output/video_4k.mp4
+  ./medialab video upscale-ai data/input/why_algorithms.mp4 --scale 2 --model realesr-animevideov3 --bitrate 35000k --output ~/Downloads/medialab/video_4k.mp4
   ```
 
 ### B. `medialab audio` (Audio Engine)
@@ -104,17 +103,17 @@ Without flags the persisted choice in `data/config/models.json` is used (default
   ```
 * **AI Super-Resolution upscaling via Real-ESRGAN (720p/1080p -> 4K Ultra HD):**
   ```bash
-  ./medialab image upscale-ai data/output/thumbnail.jpg --scale 3 --model realesr-animevideov3 --output data/output/thumbnail_4k.jpg
+  ./medialab image upscale-ai ~/Downloads/medialab/thumbnail.jpg --scale 3 --model realesr-animevideov3 --output ~/Downloads/medialab/thumbnail_4k.jpg
   ```
 
 ### D. `medialab subtitles` (Subtitles Engine)
 * **Export job manifest to standard SRT:**
   ```bash
-  ./medialab subtitles export-srt data/jobs/why_algorithms/manifest.json --output data/output/subtitles.srt
+  ./medialab subtitles export-srt data/jobs/why_algorithms/manifest.json --output ~/Downloads/medialab/subtitles.srt
   ```
 * **Export job manifest to WebVTT:**
   ```bash
-  ./medialab subtitles export-vtt data/jobs/why_algorithms/manifest.json --output data/output/subtitles.vtt
+  ./medialab subtitles export-vtt data/jobs/why_algorithms/manifest.json --output ~/Downloads/medialab/subtitles.vtt
   ```
 
 ### E. `medialab remotion` (Remotion MedKit)
@@ -137,7 +136,7 @@ python src/dubbing/pipeline.py
 # Or explicitly by name:
 python src/dubbing/pipeline.py --speaker donolik_sari --emotion clone
 ```
-* **Output:** `data/output/video.mp4`
+* **Output:** `~/Downloads/medialab/video.mp4`
 
 ---
 
@@ -175,7 +174,7 @@ python src/dubbing/pipeline.py --speaker afzal_rafiqov --emotion clone
 python src/dubbing/pipeline.py --speaker donolik_sari --speed 1.05
 ```
 * **Hardware Target:** Apple Silicon Mac (MPS/CPU) or Linux servers with NVIDIA CUDA GPUs (`fp16`).
-* **Output:** `data/output/video.mp4`
+* **Output:** `~/Downloads/medialab/video.mp4`
 
 ---
 
@@ -306,7 +305,7 @@ For pure dubbed videos (such as YouTube documentaries, BBC Ideas, etc.) where ze
   2. Assembles vocal track with silence trimming (`AudioMixer.trim_silence`) and visual anchor locks.
   3. Mixes with clean Demucs background stems (`no_vocals.wav`) mastered at `-14 LUFS` EBU R128.
   4. Muxes into clean H.264 1080p 25fps video with zero burned-in subtitles.
-  5. Enforces single output guarantee: `data/output/video.mp4`.
+  5. Writes the master: `~/Downloads/medialab/video.mp4` (other files there are never touched).
 
 ---
 
@@ -358,7 +357,7 @@ speech_wav = ml.audio.synthesize(tts_text, speaker="donolik_sari")
 
 # 6. Master broadcast audio and mux final video
 master_wav = ml.audio.master(no_vocals, speech_wav, "data/jobs/my_video/master.wav")
-final_video = ml.video.dub("data/input/my_video.mp4", master_wav, "data/output/video.mp4")
+final_video = ml.video.dub("data/input/my_video.mp4", master_wav, "~/Downloads/medialab/video.mp4")
 
 # 7. Render localized thumbnails directly from video for all platforms!
 ml.image.generate_multiplatform_pack("data/input/my_video.mp4", variant="1")
@@ -375,7 +374,7 @@ To extract video keyframes or browse candidates without running the full dubbing
 ./medialab video extract-frame data/input/my_video.mp4
 
 # Extract frame at exact timestamp
-./medialab video extract-frame data/input/my_video.mp4 --timestamp 14.5 --output data/output/frame_14s.jpg
+./medialab video extract-frame data/input/my_video.mp4 --timestamp 14.5 --output ~/Downloads/medialab/frame_14s.jpg
 
 # Extract 6 candidate frames across timeline for selection
 ./medialab video extract-candidates data/input/my_video.mp4 --count 6
@@ -392,7 +391,7 @@ Uses Apple Silicon VideoToolbox hardware encoder with mathematical Lanczos sinc-
 # Python SDK:
 python -c "
 from src import sdk as ml
-ml.video.dub('data/input/why_algorithms.mp4', 'data/jobs/why_algorithms/audio/master.wav', 'data/output/video.mp4', resolution='4k', video_bitrate='40000k')
+ml.video.dub('data/input/why_algorithms.mp4', 'data/jobs/why_algorithms/audio/master.wav', '~/Downloads/medialab/video.mp4', resolution='4k', video_bitrate='40000k')
 "
 ```
 
@@ -405,13 +404,13 @@ Processes every single frame using Tencent ARC Lab's Real-ESRGAN neural network 
     --scale 2 \
     --model realesr-animevideov3 \
     --bitrate 35000k \
-    --output data/output/video.mp4
+    --output ~/Downloads/medialab/video.mp4
 
 # Image AI upscale (Thumbnail 1280x720 -> 3840x2160 in ~3 seconds):
-./medialab image upscale-ai data/output/thumbnail.jpg \
+./medialab image upscale-ai ~/Downloads/medialab/thumbnail.jpg \
     --scale 3 \
     --model realesr-animevideov3 \
-    --output data/output/thumbnail.jpg
+    --output ~/Downloads/medialab/thumbnail.jpg
 ```
 
 ---
@@ -465,7 +464,7 @@ Voice and word-synced captions (after the silent cut is approved; ask which voic
 uv run python -m src.films.viral_voice preview <name> --render   # silent check: estimated timing + captions
 uv run python -m src.films.viral_voice voice   <name>            # ElevenLabs takes, free reuse of identical lines
 uv run python -m src.films.viral_voice mix     <name>            # timing from the takes, forced-aligned captions
-uv run python -m src.films.viral_voice render  <name> --final    # 4K, -14 LUFS, QA -> data/output/<title>/
+uv run python -m src.films.viral_voice render  <name> --final    # 4K, -14 LUFS, QA -> ~/Downloads/medialab/<title>/
 ```
 
 ---
@@ -482,7 +481,7 @@ uv run python -m src.films.docfilm voice  <job> [--redo id,id]   # one take per 
 uv run python -m src.films.docfilm mix    <job>                  # vocals + clinic card -> audio.m4a, real timing
 uv run python -m src.films.docfilm render <job> --final --title "<publish title>"
 uv run python -m src.films.docfilm reel   <job>                  # Instagram reel from the same film
-uv run python -m src.films.docfilm cover  <job>                  # the one cover -> data/output/<title>.jpg (+ embed)
+uv run python -m src.films.docfilm cover  <job>                  # the one cover -> ~/Downloads/medialab/<title>.jpg (+ embed)
 uv run python -m src.films.docfilm description <job>             # YouTube text: chapters, sources, clinic
 ```
 
@@ -603,13 +602,13 @@ timing. The narration of an existing video is reused bit-for-bit, so nothing is 
 # 3. preview: Studio (composition "MedExplainer"), a 1080p draft, or one frame range
 cd studio && npx remotion studio && cd ..
 ./medialab remotion render <job> --draft                 # -> data/jobs/remotion/<job>/draft.mp4
-./medialab remotion render <job> --frames 3440-3475      # -> …/frames_3440-3475.mp4 (previews never go to data/output)
+./medialab remotion render <job> --frames 3440-3475      # -> …/frames_3440-3475.mp4 (previews never go to ~/Downloads/medialab)
 
 # 4. 4K master: muted render -> audio muxed with -c:a copy -> QA gate (flicker, freezes >= 4 s,
-#    audio MD5 == source) -> cover art (data/output/<title>.jpg) -> data/output/<title>.mp4
+#    audio MD5 == source) -> cover art (~/Downloads/medialab/<title>.jpg) -> ~/Downloads/medialab/<title>.mp4
 #    (" (new)" if the name is taken). Pending/REJECTED files stay in data/jobs/remotion/<name>/.
 ./medialab remotion render <job> --title "<publish title>" \
-    --concurrency 7 --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
+    --concurrency 7 --audio-source "~/Downloads/medialab/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
 ```
 
 | Scene type | Template | What moves |
@@ -659,7 +658,7 @@ Every time:
 ```bash
 ./medialab remotion lambda-deploy                      # after any template/icon change (uploads bundle, never public/jobs)
 ./medialab remotion render <job> --lambda --title "<publish title>" \
-    --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
+    --audio-source "~/Downloads/medialab/Prostata adenomasini lazer bilan davolash — HoLEP.mp4"
 ```
 
 Lambda renders the picture only (props sent with `audio: null`); the narration is muxed locally with
@@ -687,10 +686,10 @@ in props.json turns it off. The same text in Latin (`CLINIC_DESCRIPTION`) goes u
 ```bash
 ./medialab remotion thumbnail [--variant question|solution|recovery|process] [--video <film.mp4>] [--no-embed] \
     [--brand-name "ПРОСТАТА БЕЗИ АДЕНОМАСИ"] [--tag "HoLEP АМАЛИЁТИ"]
-# → data/output/<film>.jpg (3840x2160 JPG < 2 MB, named after the film given with --video), embedded into that
+# → ~/Downloads/medialab/<film>.jpg (3840x2160 JPG < 2 MB, named after the film given with --video), embedded into that
 #   film (stream copy, audio verified unchanged). Default layout question: symptom question + "ЛАЗЕР БИЛАН ДАВОЛАШ";
 #   process: "HoLEP АМАЛИЁТИ ҚАНДАЙ ЎТАДИ?" for step-by-step films.
 ```
 
-Finished files always land in `data/output/`; everything temporary stays in `data/jobs/remotion/<name>/`.
+Finished files always land in `~/Downloads/medialab/`; everything temporary stays in `data/jobs/remotion/<name>/`.
 Edit the look in `studio/src/medkit/Thumbnail.tsx` (preview: Remotion Studio, composition `MedThumbnail`).

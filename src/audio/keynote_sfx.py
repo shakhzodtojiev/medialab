@@ -4,7 +4,7 @@ Keynote sound pack for the viral Shorts (studio/src/viral, look "keynote" + vfx)
 trimmed, faded and levelled to a -3 dBFS peak. Remotion places every role on its animation event (fx.tsx).
 
     uv run python -m src.audio.keynote_sfx              # pack -> studio/public/sfx/viral/keynote/<role>.wav
-    uv run python -m src.audio.keynote_sfx --audition   # every candidate -> data/output/sfx_audition/index.html
+    uv run python -m src.audio.keynote_sfx --audition   # every candidate -> data/jobs/sfx_audition/index.html
     uv run python -m src.audio.keynote_sfx --music 175   # a background track -> studio/public/music/mixkit_175.mp3
 
 Background music comes from Mixkit too (Stock Music Free License: YouTube, social media and ads, no attribution);
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "cache" / "mixkit"
 OUT = ROOT / "studio" / "public" / "sfx" / "viral" / "keynote"
-AUDITION = ROOT / "data" / "output" / "sfx_audition"
+AUDITION = ROOT / "data" / "jobs" / "sfx_audition"
 URL = "https://assets.mixkit.co/active_storage/sfx/{id}/{id}.wav"
 MUSIC_URL = "https://assets.mixkit.co/music/{id}/{id}.mp3"
 MUSIC_DIR = ROOT / "studio" / "public" / "music"

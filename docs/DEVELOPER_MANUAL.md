@@ -122,7 +122,7 @@ medialab/
 * **Voice:** speech comes from `create_tts_engine()` (`src/voice/tts/registry.py`): local Navoiy-TTS, ElevenLabs or VoiceLab, switchable with `./medialab models use` or `--tts-engine`. Every take is scored by the Uzbek ASR (`navai-uz/whisper-small-uzbek`) and the best one wins (`.qc.json`).
 * **Timing:** each dubbed segment starts at its scene timestamp (`seg.start`); `trim_silence` removes leading and trailing silence.
 * **Subtitles:** a dubbing run burns none unless `--burn-subtitles` is passed.
-* **Output:** `data/output/` gets the finished files (one folder per film); temporary and rejected files are pruned. The cover is embedded into the MP4 (`attached_pic`).
+* **Output:** `~/Downloads/medialab/` gets the finished files (one folder per film); temporary and rejected files stay in `data/jobs/`. The cover is embedded into the MP4 (`attached_pic`).
 * **Films:** DocFilm and MedKit films end with the `ClinicCard` contact card (data in `studio/src/medkit/brand.ts`).
 
 ---
@@ -182,16 +182,16 @@ graph TD
 ./medialab video probe data/input/video.mp4
 
 # 4. Instant stream trimming (zero re-encoding)
-./medialab video trim data/input/video.mp4 --start 10.0 --duration 25.0 --output data/output/clip.mp4
+./medialab video trim data/input/video.mp4 --start 10.0 --duration 25.0 --output ~/Downloads/medialab/clip.mp4
 
 # 5. Extract pristine audio stream (WAV/MP3)
 ./medialab video extract-audio data/input/video.mp4 --output data/audio/soundtrack.wav
 
 # 6. Compress video for web/social via Apple Silicon VideoToolbox
-./medialab video compress data/input/video.mp4 --quality high --output data/output/compressed.mp4
+./medialab video compress data/input/video.mp4 --quality high --output ~/Downloads/medialab/compressed.mp4
 
 # 7. AI Super-Resolution 4K Video Upscale (Real-ESRGAN Vulkan GPU)
-./medialab video upscale-ai data/input/why_algorithms.mp4 --scale 2 --model realesr-animevideov3 --bitrate 35000k --output data/output/video_4k.mp4
+./medialab video upscale-ai data/input/why_algorithms.mp4 --scale 2 --model realesr-animevideov3 --bitrate 35000k --output ~/Downloads/medialab/video_4k.mp4
 
 # 8. Separate instrumental background and vocal stems (Meta Demucs)
 ./medialab audio separate data/input/video.mp4 --output-dir data/audio/stems/
@@ -217,8 +217,8 @@ graph TD
 ./medialab image crop banner.jpg --ratio 9:16 --output reels_story.jpg
 
 # 14. Export subtitles to standard SRT / WebVTT
-./medialab subtitles export-srt data/jobs/why_algorithms/manifest.json --output data/output/subtitles.srt
-./medialab subtitles export-vtt data/jobs/why_algorithms/manifest.json --output data/output/subtitles.vtt
+./medialab subtitles export-srt data/jobs/why_algorithms/manifest.json --output ~/Downloads/medialab/subtitles.srt
+./medialab subtitles export-vtt data/jobs/why_algorithms/manifest.json --output ~/Downloads/medialab/subtitles.vtt
 
 # 15. Inspect canonical YouTube & Instagram format presets
 ./medialab formats
@@ -250,8 +250,8 @@ uv run python -m src.films.docfilm check <job>
 ./medialab remotion export data/jobs/<job>/storyboard.json \
     --audio "<finished film>.mp4" --name <job>
 ./medialab remotion render <job> --output /tmp/draft.mp4 --draft
-./medialab remotion render <job> --output "data/output/<title> (new).mp4" --concurrency 7 \
-    --audio-source "data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --cover data/output/thumbnail.jpg
+./medialab remotion render <job> --output "~/Downloads/medialab/<title> (new).mp4" --concurrency 7 \
+    --audio-source "~/Downloads/medialab/Prostata adenomasini lazer bilan davolash — HoLEP.mp4" --cover ~/Downloads/medialab/thumbnail.jpg
 ```
 
 ### Python SDK (`from src import sdk as ml`)
@@ -287,11 +287,11 @@ print([e.name for e in ml.models.list_engines()])            # navoiy, elevenlab
 master_wav = ml.audio.master(no_vocals, speech_wav, "data/jobs/demo/master.wav")
 
 # 7. Hardware 4K master video multiplexing
-final_mp4 = ml.video.dub("data/input/video.mp4", master_wav, "data/output/video.mp4", resolution="4k", video_bitrate="40000k")
+final_mp4 = ml.video.dub("data/input/video.mp4", master_wav, "~/Downloads/medialab/video.mp4", resolution="4k", video_bitrate="40000k")
 
 # 8. Render YouTube thumbnail & AI 4K upscale
-ml.image.thumbnail("data/input/thumbnail_maxres.jpg", "data/output/thumbnail.jpg", variant="1")
-ml.image.upscale_ai("data/output/thumbnail.jpg", "data/output/thumbnail.jpg", scale=3)  # model: slot "upscaler"
+ml.image.thumbnail("data/input/thumbnail_maxres.jpg", "~/Downloads/medialab/thumbnail.jpg", variant="1")
+ml.image.upscale_ai("~/Downloads/medialab/thumbnail.jpg", "~/Downloads/medialab/thumbnail.jpg", scale=3)  # model: slot "upscaler"
 
 # 9. One-line dubbing with any TTS engine
 ml.dub("data/input/video.mp4", tts_engine="elevenlabs", tts_voice="farruh")
@@ -505,7 +505,7 @@ To execute near real-time 3-minute 4K AI upscaling:
 ### 12.6 Master Thumbnail 4K AI & MP4 Container Cover Art
 
 * The master thumbnail is upscaled to **`3840x2160` (4K UHD)** via Real-ESRGAN neural super-resolution in ~3 seconds.
-* Embedded directly into `data/output/video.mp4` as `attached_pic` cover art.
+* Embedded directly into `~/Downloads/medialab/video.mp4` as `attached_pic` cover art.
 * Enables native high-res poster frames in macOS Finder, Windows Explorer, Telegram, and mobile devices.
 
 ---

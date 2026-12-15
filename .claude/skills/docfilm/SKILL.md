@@ -18,13 +18,12 @@ Spend tokens on the story, not on code:
 5. `check: true` claims approved → `voice <job>` (one take per line) → re-voice only real slips with
    `voice <job> --redo id,id` (names/abbreviations flagged by the ASR are usually ASR limits, not voice errors).
 6. `mix <job>` (vocals + clinic card + the channel's procedural score, −14 LUFS) → `render <job>` (1080p draft +
-   flicker/freeze QA) → OK → `render <job> --final` (4K, QA-gated, data/output/<title>/<title>.mp4: one folder per film) →
+   flicker/freeze QA) → OK → `render <job> --final` (4K, QA-gated, ~/Downloads/medialab/<title>/<title>.mp4: one folder per film) →
    `cover <job>` (the ONE cover from the `cover` block: question lines, answer chip, tag, art = any catalogue kind;
    embedded into the film) → `description <job>` (YOUTUBE.txt: `description` intro, chapter timestamps from `yt`
-   names, sources from RESEARCH.md, clinic text; also writes data/output/<title>/<title>.txt with `ytTitle`,
+   names, sources from RESEARCH.md, clinic text; also writes ~/Downloads/medialab/<title>/<title>.txt with `ytTitle`,
    description and `tags`).
    Publish title: no ":" (macOS file names), use " — ".
-   Every finished file is also copied to `~/Downloads/medialab/<title>/` after each command (`src/core/delivery.py`).
    **All in Cyrillic:** `title` (= folder/file names) and `ytTitle` in Cyrillic, HoLEP/MiLEP as
    ХОЛЕП/МИЛЕП; `description` turns the description, chapters and tags into Cyrillic (`to_cyr`); only
    the sources (authors, journals, PMIDs, URLs) stay Latin.
@@ -54,7 +53,7 @@ before voicing; unchanged lines are reused for free.
 One reel per film, 45-60 s, 1080 x 1920, Cyrillic captions (2-3 words, spoken word in gold): `reel` block in shots.json
 `{"shots": [ids], "endPill": "…", "override": {"id": {"zoom": 0.7, "dx": 0, "dy": 0}}}` → `docfilm reel <job> --stills`
 (one still per line, data/jobs/remotion/<name>/reel_sheet.png) → `reel <job>` (draft + QA) → OK → `reel <job> --final`
-(4K vertical 2160×3840, data/output/<title>/Инстаграм/<title>.mp4, file names = title only). Takes are reused (no voice credits). Pick a hook question first,
+(4K vertical 2160×3840, ~/Downloads/medialab/<title>/Инстаграм/<title>.mp4, file names = title only). Takes are reused (no voice credits). Pick a hook question first,
 the solution, "Navoiyning o'zida", then the clinicCall line (it becomes the vertical clinic card). Wide objects need a
 smaller `zoom` (default 1.1, travel 0.78); keep the object clear of the captions with `dy`. No logo coin in reels
 (Instagram shows the profile picture); the logo appears only on the closing clinic card; check every still for clipped labels. Composition: studio/src/docfilm/DocReel.tsx.

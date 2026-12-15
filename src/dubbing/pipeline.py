@@ -372,9 +372,6 @@ def run_pipeline(
     except Exception as e:
         print(f"[Warning] Automated thumbnail generation notice: {e}")
 
-    # Step 7: Single Output Guarantee
-    VideoBuilder.enforce_single_output_dir(OUTPUT_DIR, out_master, master_thumb)
-
     print("\n" + "=" * 65)
     print("✅ Localization Pipeline Completed Successfully!")
     print(f"📁 Master Output Video:     {out_master}")

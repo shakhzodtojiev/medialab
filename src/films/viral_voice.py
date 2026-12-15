@@ -16,8 +16,8 @@ being said in the video's key colour (studio/src/viral/captions.tsx).
 
 Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .qc.json); the voiced or preview
 spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
-data/output/<title>/<title>.mp4, or with --folder all Shorts of a series in one folder,
-data/output/<series>/<title>.mp4 (title = the spec's Cyrillic `title`; the file name is the title only). The final
+~/Downloads/medialab/<title>/<title>.mp4, or with --folder all Shorts of a series in one folder,
+~/Downloads/medialab/<series>/<title>.mp4 (title = the spec's Cyrillic `title`; the file name is the title only). The final
 also copies the spec to the registry, projects/<series or title>/<title>.json.
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ from pathlib import Path
 
 from src.films.docfilm import FARRUH, ROOT, STUDIO, SYL_RATE, _flag, _reuse_takes, qa, to_cyr
 
-OUTPUT = ROOT / "data" / "output"
+from src.core.config import OUTPUT_DIR as OUTPUT, shown  # noqa: E402  ~/Downloads/medialab
 FIRST_LEAD = 0.1   # the hook speaks at once: the first second decides
 LEAD = 0.3         # the next beat's picture lands, then the voice
 GAP = 0.3          # breath after a line
@@ -305,7 +305,7 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     reg = ROOT / "projects" / (folder or title)  # the registry keeps the spec, named by the video's title
     reg.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(sh.src, reg / f"{title}.json")
-    print(f"[render] final -> {dst.relative_to(ROOT)}  (spec -> {(reg / f'{title}.json').relative_to(ROOT)})")
+    print(f"[render] final -> {shown(dst)}  (spec -> {shown(reg / f'{title}.json')})")
     return dst
 
 
@@ -315,8 +315,8 @@ def main() -> None:
     ap.add_argument("name", help="spec name: studio/public/viral/<name>.json")
     ap.add_argument("--redo", default="", help="voice: comma-separated beat numbers to re-voice (better take kept)")
     ap.add_argument("--render", action="store_true", help="preview: also render the silent cut")
-    ap.add_argument("--final", action="store_true", help="render: 4K to data/output/<title>/ after QA")
-    ap.add_argument("--folder", default=None, help="render --final: one folder under data/output for a series (file = title only)")
+    ap.add_argument("--final", action="store_true", help="render: 4K to ~/Downloads/medialab/<title>/ after QA")
+    ap.add_argument("--folder", default=None, help="render --final: one folder under ~/Downloads/medialab for a series (file = title only)")
     a = ap.parse_args()
     sh = Short(a.name)
     if a.cmd == "preview":
@@ -329,9 +329,6 @@ def main() -> None:
         build(sh, silent=False)
     else:
         render(sh, a.final, a.folder)
-    from src.core.delivery import sync_quietly
-
-    sync_quietly()  # finished Shorts also go to ~/Downloads/medialab/
 
 
 if __name__ == "__main__":

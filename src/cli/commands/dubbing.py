@@ -9,7 +9,7 @@ from src.core.manifest import JobManifest
 from src.voice.speaker_manager import SpeakerManager
 from src.dubbing.transcriber import AudioTranscriber
 from src.media.video_analyzer import VideoAnalyzer
-from src.core.config import ROOT_DIR
+from src.core.config import OUTPUT_DIR, ROOT_DIR
 
 
 def cmd_transcribe(args):
@@ -126,7 +126,7 @@ def cmd_cover(args):
     from src.media.frames import VIDEO_EXTENSIONS, Frames
     from src.remotion import covers
 
-    master_file = ROOT_DIR / "data" / "output" / "thumbnail.jpg"
+    master_file = OUTPUT_DIR / "thumbnail.jpg"
     source: Path | None = None
     if args.target:
         t_path = Path(args.target)

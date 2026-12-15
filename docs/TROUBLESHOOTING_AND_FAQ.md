@@ -48,10 +48,10 @@ This guide documents resolutions for common runtime issues, environment errors, 
 
 ---
 
-### Q2: Why is there only one video in `data/output/`?
-The pipeline strictly enforces a **single master localized output** policy:
-* Target: `data/output/video.mp4` (+ `thumbnail.jpg`) for a dubbing run. Finished films the owner chose to keep stay under the owner's names (2026-12-06: only `Prostata adenomasini lazer bilan davolash — HoLEP.mp4` + `thumbnail.jpg`). A render that would replace an owner-named file is written beside it as `… (new).mp4` until the owner picks one.
-* At the conclusion of every pipeline execution, any intermediate or redundant `.mp4` files are automatically pruned to prevent confusion and save disk space.
+### Q2: Where are the finished videos?
+* In `~/Downloads/medialab/<project>/`, one folder per film (a Shorts series in `shorts/`), every file named by the title only; a dubbing run writes `~/Downloads/medialab/video.mp4` (+ `thumbnail.jpg`). There is no `~/Downloads/medialab` any more (2026-12-16).
+* A render that would replace an existing file is written beside it as `… (new).mp4` until the owner picks one.
+* Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the Downloads folder.
 
 ---
 
@@ -165,7 +165,7 @@ The pipeline strictly enforces a **single master localized output** policy:
 * Long narrated scenes with nothing moving fail `freeze_spans`. The ambient layer (backdrop drift, 2.5 % push-in, shine, pictogram float) covers it; a new template must keep one of these running.
 
 ### Issue 21: `remotion export` failed and the job audio is gone
-* Fixed: export now writes the new `audio.m4a` before deleting the old one and errors if the source is missing. If a source video was renamed, point `--audio` at its new name (today: `data/output/Prostata adenomasini lazer bilan davolash — HoLEP.mp4`).
+* Fixed: export now writes the new `audio.m4a` before deleting the old one and errors if the source is missing. If a source video was renamed, point `--audio` at its new name (today: `~/Downloads/medialab/Prostata adenomasini lazer bilan davolash — HoLEP.mp4`).
 
 ### Issue 22: Remotion Lambda says `AWS_ACCESS_KEY_ID` is not set after `aws login`
 * Its pre-check only looks for keys or `~/.aws/credentials`. Run with `AWS_PROFILE=default` (the MedKit bridge does this automatically).
