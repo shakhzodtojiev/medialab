@@ -91,7 +91,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
         <Camera cues={fx ? cues : []}>
           {beats.map(({ b, from, dur }, i) => (
             <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
-              <VCtx.Provider value={{ st, font, V, dur, still: false, night, vx }}>
+              <VCtx.Provider value={{ st, font, V, dur, still: false, night, vx, open: i === 0 && vx.words }}>
                 <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} calm={calm} kind={moving ? cutOf(i, vx) : undefined}>
                   <BeatView b={b} />
                 </BeatFrame>
@@ -113,10 +113,31 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
           </>
         ) : null}
       </VCtx.Provider>
+      {spec.safeZones ? <SafeZones /> : null}
       {spec.audio ? <Audio src={staticFile(spec.audio)} /> : null}
       {spec.sfx !== false ? <SfxTrack cues={cues} tpl={sfxPack(base, vx)} volume={sfxVol} /> : null}
       {spec.music ? <Audio src={staticFile(spec.music)} loop
         volume={(f) => musicVol * interpolate(f, [0, 15, durationInFrames - 45, durationInFrames - 1], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+/** QC overlay (spec `safeZones: true`, never in a published render): red where the apps draw their buttons,
+ *  captions and header on a 1080x1920 reel (one box for Instagram, Shorts and TikTok: x 120-960, y 270-1250),
+ *  the yellow line is the lowest a card may reach; on a reel cover the band that survives Instagram's 3:4 grid */
+const SafeZones: React.FC<{ cover?: boolean }> = ({ cover }) => {
+  const { width, height } = useVideoConfig();
+  if (height <= width) return null;
+  const k = width / 1080;
+  const [x0, x1, y0, y1] = cover ? [0, 1080, 240, 1680] : [120, 960, 270, 1250];
+  const red = "rgba(255,40,40,0.28)";
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", zIndex: 50 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: y0 * k, background: red }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: y1 * k, bottom: 0, background: red }} />
+      <div style={{ position: "absolute", left: 0, width: x0 * k, top: y0 * k, height: (y1 - y0) * k, background: red }} />
+      <div style={{ position: "absolute", left: x1 * k, right: 0, top: y0 * k, height: (y1 - y0) * k, background: red }} />
+      {cover ? null : <div style={{ position: "absolute", left: 0, right: 0, top: 1450 * k, height: 4 * k, background: "#ffd60a" }} />}
     </AbsoluteFill>
   );
 };
@@ -211,6 +232,7 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
         </AbsoluteFill>
         {spec.brand ? <BrandPill text={spec.brand} /> : null}
       </VCtx.Provider>
+      {spec.safeZones ? <SafeZones cover /> : null}
     </AbsoluteFill>
   );
 };

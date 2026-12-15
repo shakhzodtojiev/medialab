@@ -56,12 +56,13 @@ is fine if it is pleasant and modern):
 - **words**: blur-rise word-by-word reveal, the key word lands with a small pop
 - **marker**: one continuous marker bar under each run of key words, a hand-drawn ring around stat numbers (not on struck myths)
 - **paper**: a torn-paper sheet in the key colours sweeps over every other cut
-- **moves**: the other cuts take turns: zoom-through, whip, circle mask
+- **moves**: the other cuts take turns: zoom-through, a calm push (short slide), circle mask
 - **parallax**: the object inside its card pushes in slowly (no 3D tilt: it made fine lines shimmer)
 - **light**: a light leak tinted to the key colour over the hook and the clinic call
 - **punch**: zoom pulse + light bloom on numbers, VS and the phone (cues in fx.tsx `FX_KEY`; works with `fx: false`);
   no shake and no full-frame CSS filters
-- **stickers**: `"sticker": "🤔"` on a beat pops a die-cut emoji sticker (top right)
+- **stickers**: `"sticker": "🤔"` on a beat pops a die-cut emoji sticker (top right); the clinic's videos do not use
+  them (emoji read as the dated loud style, research 2026-12-15)
 
 Render lessons (owner saw flicker, 2026-12-15): the paper sheet is pure SVG, because a CSS `clip-path: path()` +
 `filter` layer stayed stale in one of the parallel render tabs and flashed back every 7th frame; underlines are
@@ -74,6 +75,17 @@ one per role, placed on the event they belong to: paper rip on paper cuts, a who
 pop on key words, marker stroke, sticker pop, tap on timers and rows, impact on numbers / VS, slider swipe, chat pops,
 phone ring, sparkle on the clinic call. Build it with `uv run python -m src.audio.keynote_sfx` (`--audition` writes a
 page with every candidate to data/output/sfx_audition/); the first id per role in `CANDIDATES` is the one used.
+
+Rules from the 2026-12-15 research (`docs/research/short-form-trends-2026.md`):
+- **First frame**: the opening beat stands complete on frame 0 (title, pill and object); only its key word pops and
+  gets its marker in the first half second. Give every hook an `art` object: a striking first frame keeps more
+  viewers than text alone.
+- **Safe zones**: key text and the phone stay inside x 120-960, y 270-1250 of 1080x1920 (the apps' header, caption
+  and buttons cover the rest); cards may reach y 1450. Check with `node scripts/viral-stills.mjs --safe <dir> <spec>`
+  (red = covered, yellow line = lowest card edge; on the reel cover: the band Instagram's 3:4 grid keeps).
+- **Ending**: the clinic card is 4.5 s and carries one soft share line (`"share": "Бу видеони отангизга юборинг"`).
+- **Sound**: in the modern look two different sounds less than 0.4 s apart do not both play (the weightier one
+  stays: cut > landing > beat event > accent), one key-word pop per beat, hits one frame early.
 
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.

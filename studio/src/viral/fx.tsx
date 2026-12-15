@@ -25,7 +25,7 @@ export type Cue = { f: number; role: Role; vol: number; fx: Fx[] };
 const VOL: Record<Role, number> = {
   intro: 0.9, cut: 0.45, hi: 0.45, num: 0.9, count: 0.22, land: 0.9, stamp: 1, good: 0.7, bad: 0.6, msg: 0.6,
   typing: 0.22, tick: 0.3, split: 0.7, vs: 1, row: 0.6, result: 0.9, phone: 0.5, sparkle: 0.35, night: 0.5,
-  paper: 0.75, zoom: 0.6, whip: 0.6, mask: 0.5, marker: 0.35, sticker: 0.6,
+  paper: 0.75, zoom: 0.6, whip: 0.45, mask: 0.5, marker: 0.35, sticker: 0.6,
 };
 
 /** default visual effect per role, then per-template overrides */
@@ -66,12 +66,12 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[]
     else {
       const kind = cutOf(i, vx);
       if (kind === "paper") add(from - PAPER_HALF + 1, "paper");
-      else if (kind !== "fade") add(from - 3, kind);
+      else if (kind !== "fade") add(from - 3, kind === "push" ? "whip" : kind);
       else add(from - 3, "cut");
     }
     if (key && vx?.stickers && b.sticker) add(from + 10, "sticker");
     if (key && vx?.light && i === beats.length - 1 && i > 0) add(from + 2, "sparkle", 0.8);
-    // highlighted words land (max 3 per beat, 5 frames apart)
+    // highlighted words land (max 3 per beat, 5 frames apart; one in the modern look)
     const text = b.type === "chat" ? "" : b.text ?? "";
     if (text) {
       const w0 = words(b, dur, st.anim === "type");
@@ -80,7 +80,7 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[]
       let last = -99, n = 0, drawn = false;
       parseWords(text).forEach((wd, j) => {
         const f = from + w.at + j * w.per + 3;
-        if (wd.hi && f - last >= 5 && n < 3) { add(f, "hi"); last = f; n++; }
+        if (wd.hi && f - last >= 5 && n < (key ? 1 : 3)) { add(f, "hi"); last = f; n++; }
         if (wd.hi && !drawn && key && vx?.marker && b.type !== "myth") { add(f + 6, "marker"); drawn = true; }
       });
     }
@@ -115,7 +115,28 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[]
     }
     wasNight = !!b.night;
   });
-  return out.sort((a, b) => a.f - b.f);
+  return (key ? sparse(out) : out).sort((a, b) => a.f - b.f);
+}
+
+/** sound weight in the modern look: a cut or a landing beats a beat's own event, which beats a small accent */
+const RANK: Partial<Record<Role, number>> = {
+  intro: 3, cut: 3, paper: 3, zoom: 3, whip: 3, mask: 3, num: 3, land: 3, vs: 3, stamp: 3, result: 3, good: 3, bad: 3,
+  split: 2, msg: 2, row: 2, phone: 2, night: 2, hi: 1, marker: 1, sparkle: 1, sticker: 1,
+};
+/** roles that come as a run (counter, typing, timer): never thinned */
+const RUN: Role[] = ["count", "typing", "tick"];
+
+/** fewer, clearer sounds (research 2026-12-15: a few sound moments read as designed, one on every event as a
+ *  template pack): of two different sounds less than 0.4 s apart only the weightier one plays, and hits land
+ *  one frame before their picture */
+function sparse(cues: Cue[]): Cue[] {
+  const kept: Cue[] = [];
+  const rank = (c: Cue) => RANK[c.role] ?? 2;
+  for (const c of [...cues].sort((a, b) => rank(b) - rank(a) || a.f - b.f)) {
+    if (!RUN.includes(c.role) && kept.some((k) => !RUN.includes(k.role) && k.role !== c.role && Math.abs(k.f - c.f) < 12 && rank(k) >= rank(c))) continue;
+    kept.push(["num", "land", "vs", "stamp"].includes(c.role) ? { ...c, f: Math.max(0, c.f - 1) } : c);
+  }
+  return kept;
 }
 
 /* ------------------------------------------------------------------ sound */

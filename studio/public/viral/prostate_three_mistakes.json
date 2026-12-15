@@ -22,7 +22,12 @@
       "type": "hook",
       "text": "Простата аденомасида *3 та катта* хато",
       "say": "Prostata adenomasida eng ko'p qilinadigan uchta katta xato.",
-      "sticker": "⚠️"
+      "art": {
+        "kind": "patient",
+        "p": {
+          "time": "03:00"
+        }
+      }
     },
     {
       "type": "point",
@@ -99,7 +104,7 @@
       "type": "cta",
       "text": "Кечиктирманг — *қўнғироқ қилинг*",
       "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
-      "sticker": "📞"
+      "share": "Бу видеони отангизга юборинг"
     }
   ],
   "fx": false,

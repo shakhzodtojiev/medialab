@@ -15,7 +15,8 @@ export const beatSec = (b: Beat): number => {
     case "slider": return Math.max(7, 1.2 + words(b.say ?? b.text) * 0.36);
     case "quiz": return 4.5;
     case "result": return 5;
-    case "cta": return 6;
+    // a short end card (long outros lose viewers); voiced, the voice sets it
+    case "cta": return 4.5;
     case "stat": return 5;
     default: return Math.max(2.8, 1.2 + words(b.say ?? b.text) * 0.36);
   }

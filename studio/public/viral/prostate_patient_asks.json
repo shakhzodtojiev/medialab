@@ -26,8 +26,7 @@
       "say": "Prostata operatsiyasidan keyin erkaklik kuchi saqlanadimi?",
       "art": {
         "kind": "doctor"
-      },
-      "sticker": "🙋‍♂️"
+      }
     },
     {
       "type": "chat",
@@ -104,7 +103,7 @@
       "type": "cta",
       "text": "Саволингиз борми? *Қўнғироқ қилинг*",
       "say": "Savolingiz bormi? Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
-      "sticker": "📞"
+      "share": "Саволи бор дўстингизга юборинг"
     }
   ],
   "fx": false,

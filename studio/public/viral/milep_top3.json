@@ -23,7 +23,12 @@
       "sub": "Топ-3",
       "text": "Простата аденомасида *МИЛЕП* усулининг 3 афзаллиги",
       "say": "Prostata adenomasini davolashda Milep usulining uchta afzalligi.",
-      "sticker": "🏆"
+      "art": {
+        "kind": "crossSection",
+        "p": {
+          "mode": "tools"
+        }
+      }
     },
     {
       "type": "point",
@@ -107,7 +112,7 @@
       "type": "cta",
       "text": "МИЛЕП — *Навоийнинг ўзида*",
       "say": "Milep Navoiyning o'zida, Yangi Zamon urologiya markazida bajariladi. Qo'ng'iroq qiling.",
-      "sticker": "📞"
+      "share": "Отангизга ёки акангизга юборинг"
     }
   ],
   "fx": false,

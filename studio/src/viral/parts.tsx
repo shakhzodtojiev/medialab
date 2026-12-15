@@ -15,7 +15,9 @@ import { BrushUnderline, VX_NONE, type Vx } from "./vfx";
 export const EASE = Easing.bezier(0.2, 0, 0, 1);
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 
-type Ctx = { st: Style; font: string; V: boolean; dur: number; still: boolean; night: number; vx?: Vx };
+/** open: the video's first beat in the modern look, fully composed on frame 0 (the first frame is what a
+ *  viewer judges before swiping, and what the apps show before playback) */
+type Ctx = { st: Style; font: string; V: boolean; dur: number; still: boolean; night: number; vx?: Vx; open?: boolean };
 export const VCtx = createContext<Ctx>(null as any);
 export const useV = () => {
   const c = useContext(VCtx);
@@ -266,9 +268,11 @@ export const fit = (text: string, width: number, max: number, lines: number, st:
 export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: number; align?: "center" | "left"; color?: string; maxWidth?: number; upper?: boolean; lineHeight?: number }> = ({
   text, size, at = 0, per = 3, align = "center", color, maxWidth, upper, lineHeight = 1.08,
 }) => {
-  const { st, frame, fps, still, ink, vx } = useV();
+  const { st, frame, fps, still, ink, vx, open } = useV();
   const words = parseWords(text);
   const modern = st.clean && vx.words;
+  // the opening title is readable on frame 0; only its key word pops and gets its marker in the first half second
+  const opening = modern && open && at <= 10;
   const up = upper ?? st.upper;
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.26, rowGap: size * 0.08, maxWidth,
@@ -277,7 +281,8 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
       textShadow: st.clean ? `0 0 ${Math.round(size * 0.28)}px rgba(255,255,255,0.14)` : color ? extrude("rgba(0,0,0,0.13)", size, 4) : extrude(st.edge, size) }}>
       {words.map((wd, i) => {
         // modern: words start right after the cut and come a little quicker, so a new beat is never empty
-        const t = still ? 999 : modern && at <= 10 ? frame - 1 - i * Math.min(per, 2) : frame - at - i * per;
+        const t = still ? 999 : opening ? 99 : modern && at <= 10 ? frame - 1 - i * Math.min(per, 2) : frame - at - i * per;
+        const tk = still ? 999 : opening ? frame + 2 : t;
         const s = clamp(spring({ frame: t, fps, config: { damping: 11, stiffness: 180, mass: 0.6 } }), 0, 1.25);
         const lin = clamp(t / 6);
         let tr = "", op = clamp(t / 3), shadow: string | undefined;
@@ -295,13 +300,13 @@ export const Kinetic: React.FC<{ text: string; size: number; at?: number; per?: 
         if (modern) {
           // blur-rise: each word sharpens as it rises; the key word lands with a small pop
           const e = EASE(lin);
-          const hs = wd.hi ? clamp(spring({ frame: t - 2, fps, config: { damping: 8, stiffness: 200, mass: 0.6 } }), 0, 1.3) : 1;
-          tr = `translateY(${(1 - e) * size * 0.35}px) scale(${(0.92 + 0.08 * e) * (wd.hi ? 0.82 + 0.18 * hs : 1)})`;
+          const hs = wd.hi ? clamp(spring({ frame: tk - 2, fps, config: { damping: 8, stiffness: 200, mass: 0.6 } }), 0, 1.3) : 1;
+          tr = `translateY(${(1 - e) * size * 0.35}px) scale(${(0.92 + 0.08 * e) * (wd.hi ? (opening ? 0.95 + 0.05 * hs : 0.82 + 0.18 * hs) : 1)})`;
           op = clamp(t / 5);
           blur = (1 - e) * size * 0.07;
         }
-        const hk = still ? 1 : EASE(clamp((t - 4) / 8));
-        const mk = still ? 1 : EASE(clamp((t - 9) / 12));
+        const hk = still ? 1 : EASE(clamp((tk - 4) / 8));
+        const mk = still ? 1 : EASE(clamp((tk - 9) / 12));
         return (
           <span key={i} style={{ display: "inline-block", position: "relative", transform: tr, opacity: op, textShadow: shadow ? `${shadow}, ${extrude(st.edge, size)}` : undefined, whiteSpace: "nowrap",
             filter: blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : undefined }}>
@@ -358,9 +363,11 @@ export const Hi: React.FC<{ k: number; m?: number; size: number; first?: boolean
 const GLOSS = "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 32%)";
 
 export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: number; dark?: boolean; frame?: boolean; gray?: number }> = ({ art, w, h, radius = 36, dark, frame = true, gray = 0 }) => {
-  const { st, dur, still, vx } = useV();
+  const { st, dur, still, vx, open } = useV();
   const cur = useCurrentFrame();
   const Obj = (OBJECTS as Record<string, React.FC<{ p: Record<string, any> }>>)[art.kind];
+  // in the opening beat the object is already drawing on frame 0 (a blank card would be the first frame)
+  const lead = open && !still ? 24 : 0;
   if (!Obj) return null;
   const isDark = dark ?? st.dark;
   const sc = Math.min(w / 1600, h / 700) * (art.zoom ?? 1);
@@ -368,7 +375,7 @@ export const ArtPanel: React.FC<{ art: Art; w: number; h: number; radius?: numbe
   const inner = (
     <div style={{ position: "absolute", left: w / 2 - 800 * sc + (art.x ?? 0) * sc, top: h / 2 - 350 * sc + (art.y ?? 0) * sc, width: 1600, height: 700, transform: `scale(${sc})`, transformOrigin: "0 0" }}>
       <ShotClock.Provider value={{ durFrames, from: 0, eraAt: () => (isDark ? 0 : 1), timeline: [] }}>
-        <Obj p={art.p ?? {}} />
+        {lead ? <Sequence from={-lead} layout="none"><Obj p={art.p ?? {}} /></Sequence> : <Obj p={art.p ?? {}} />}
       </ShotClock.Provider>
     </div>
   );
@@ -452,7 +459,7 @@ export const PeopleGrid: React.FC<{ total: number; mark: number; k: number; size
 export const BrandPill: React.FC<{ text: string }> = ({ text }) => {
   const { st, V, font } = useV();
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: V ? 218 : 44, display: "flex", justifyContent: "center", zIndex: 5 }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: V ? 272 : 44, display: "flex", justifyContent: "center", zIndex: 5 }}>
       <div style={st.clean ? { padding: "10px 26px", borderRadius: 999, background: "rgba(255,255,255,0.08)", color: "rgba(235,235,245,0.78)", fontFamily: font, fontWeight: 600, fontSize: V ? 28 : 24, letterSpacing: 1.5 }
         : { padding: "10px 26px", borderRadius: 999, background: "rgba(0,0,0,0.45)", border: `3px solid ${st.accent}`, color: "#ffffff", fontFamily: font, fontWeight: 800, fontSize: V ? 30 : 26, letterSpacing: 2 }}>
         {text}

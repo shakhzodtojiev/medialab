@@ -32,13 +32,13 @@ const cl = (x: number) => Math.max(0, Math.min(1, x));
 
 /* ------------------------------------------------------------------ cuts */
 
-export type CutKind = "fade" | "paper" | "zoom" | "whip" | "mask";
+export type CutKind = "fade" | "paper" | "zoom" | "push" | "mask";
 /** the cut into beat i: the hook fades in; later cuts take turns (paper every other cut when on) */
 export const cutOf = (i: number, vx: Vx): CutKind => {
   if (i === 0 || (!vx.moves && !vx.paper)) return "fade";
   if (vx.paper && !vx.moves) return i % 2 ? "paper" : "fade";
-  if (!vx.paper) return (["zoom", "whip", "mask"] as const)[(i - 1) % 3];
-  return (["paper", "zoom", "paper", "whip", "paper", "mask"] as const)[(i - 1) % 6];
+  if (!vx.paper) return (["zoom", "push", "mask"] as const)[(i - 1) % 3];
+  return (["paper", "zoom", "paper", "push", "paper", "mask"] as const)[(i - 1) % 6];
 };
 
 /** frames the paper sheet runs before and after its cut */
@@ -51,9 +51,10 @@ export const enterStyle = (kind: CutKind, t: number, width: number): React.CSSPr
       const e = E(cl(t / 12));
       return { transform: `scale(${1.16 - 0.16 * e})`, filter: e < 1 ? `blur(${(1 - e) * 10}px)` : undefined, opacity: 0.45 + 0.55 * cl(t / 4) };
     }
-    case "whip": {
-      const e = E(cl(t / 11));
-      return { transform: `translateX(${(1 - e) * width * 0.4}px)`, filter: e < 1 ? `blur(${(1 - e) * 14}px)` : undefined };
+    case "push": {
+      // a calm Keynote push (the whip pan read as cheap, research 2026-12-15): a short slide, a touch of blur
+      const e = E(cl(t / 12));
+      return { transform: `translateX(${(1 - e) * width * 0.2}px)`, filter: e < 1 ? `blur(${(1 - e) * 6}px)` : undefined, opacity: 0.55 + 0.45 * cl(t / 5) };
     }
     case "mask": {
       const e = E(cl(t / 14));

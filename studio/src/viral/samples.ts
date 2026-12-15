@@ -5,7 +5,7 @@
 import type { ViralSpec } from "./types";
 
 const BRAND = "ЯНГИ ЗАМОН · НАВОИЙ";
-const CTA = { type: "cta" as const, text: "Кечиктирманг — *қўнғироқ қилинг*" };
+const CTA = { type: "cta" as const, text: "Кечиктирманг — *қўнғироқ қилинг*", share: "Бу видеони отангизга юборинг" };
 
 export const SAMPLES: Record<string, ViralSpec> = {
   neon: {
@@ -79,7 +79,7 @@ export const SAMPLES: Record<string, ViralSpec> = {
     style: "arena", title: "Электр ҳалқа ёки лазер", brand: BRAND,
     cover: { lines: ["ЭЛЕКТР ҲАЛҚА", "ЁКИ ЛАЗЕР?"], mark: "VS", art: { kind: "endoscope", p: { stage: "laser" }, zoom: 1.4 } },
     beats: [
-      { type: "hook", text: "Электр ҳалқа ёки *лазер*?", sticker: "🔬" },
+      { type: "hook", text: "Электр ҳалқа ёки *лазер*?", art: { kind: "endoscope", p: { stage: "laser" } } },
       { type: "versus", text: "8 синов, 855 бемор", left: { label: "ТУР" }, right: { label: "ХОЛЕП" }, rows: [
         { label: "Қон қуйиш", l: "Кўпроқ", r: "6 баробар кам", win: "r" },
         { label: "Найча билан", l: "Узоқроқ", r: "20 соат кам", win: "r" },

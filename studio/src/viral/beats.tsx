@@ -13,7 +13,8 @@ import { T, words } from "./timing";
 /** content box */
 const useBox = () => {
   const v = useV();
-  return v.V ? { ...v, x: 70, y: 300, w: 940, h: 1170 } : { ...v, x: 110, y: 130, w: 1700, h: 830 };
+  // vertical: the content stays clear of the apps' header (pill at y 272) and their caption and buttons below
+  return v.V ? { ...v, x: 70, y: 340, w: 940, h: 1100 } : { ...v, x: 110, y: 130, w: 1700, h: 830 };
 };
 
 const Box: React.FC<{ children: React.ReactNode; row?: boolean; gap?: number }> = ({ children, row, gap = 40 }) => {
@@ -41,18 +42,20 @@ const Hook: React.FC<{ b: Beat }> = ({ b }) => {
   const text = b.text ?? "";
   const q = plain(text).trim().endsWith("?");
   const size = fit(text, v.w, v.V ? 130 : 120, v.V ? 4 : 2.6, v.st);
+  // the opening beat stands complete on frame 0: pill and object are there at once, the object animates in place
+  const sp = (a: number, z: number) => (v.open && v.st.clean ? 1 : span(v.k, a, z));
   return (
     <>
       {q ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: v.V ? 240 : 0, textAlign: "center", fontSize: v.V ? 1100 : 900, lineHeight: 1, fontWeight: 900, color: v.st.accent,
-          opacity: (v.st.clean ? 0.05 : 0.1) * span(v.k, 0, 0.15), transform: v.st.clean ? `scale(${1 + v.k * 0.04})` : `rotate(${Math.sin(v.frame / 25) * 6}deg) scale(${1 + v.k * 0.08})` }}>?</div>
+          opacity: (v.st.clean ? 0.05 : 0.1) * sp(0, 0.15), transform: v.st.clean ? `scale(${1 + v.k * 0.04})` : `rotate(${Math.sin(v.frame / 25) * 6}deg) scale(${1 + v.k * 0.08})` }}>?</div>
       ) : null}
-      <Box gap={v.V ? 50 : 40} row={!!b.art}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: b.art && !v.V ? "flex-start" : "center", gap: 30, flex: b.art && !v.V ? 1 : undefined }}>
-          {b.sub ? <Pill text={b.sub} bg={v.st.accent} color={v.st.accentInk} o={span(v.k, 0, 0.08)} /> : null}
-          <Kinetic text={text} size={b.art ? Math.min(size, v.V ? 112 : 96) : size} {...words(b, v.dur, v.st.anim === "type")} align={b.art && !v.V ? "left" : "center"} />
+      <Box gap={v.V ? (b.art ? 36 : 50) : 40} row={!!b.art}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: b.art && !v.V ? "flex-start" : "center", gap: b.art ? 22 : 30, flex: b.art && !v.V ? 1 : undefined }}>
+          {b.sub ? <Pill text={b.sub} bg={v.st.accent} color={v.st.accentInk} o={sp(0, 0.08)} /> : null}
+          <Kinetic text={text} size={b.art ? Math.min(size, v.V ? (b.sub ? 96 : 104) : 96) : size} {...words(b, v.dur, v.st.anim === "type")} align={b.art && !v.V ? "left" : "center"} />
         </div>
-        {b.art ? <div style={{ opacity: span(v.k, 0.1, 0.25), transform: `translateY(${(1 - span(v.k, 0.1, 0.3)) * 60}px)` }}><ArtPanel art={b.art} w={v.V ? 900 : 820} h={v.V ? 460 : 600} /></div> : null}
+        {b.art ? <div style={{ opacity: sp(0.1, 0.25), transform: `translateY(${(1 - sp(0.1, 0.3)) * 60}px)` }}><ArtPanel art={b.art} w={v.V ? 900 : 820} h={v.V ? 420 : 600} /></div> : null}
       </Box>
     </>
   );
@@ -501,6 +504,15 @@ const Cta: React.FC<{ b: Beat }> = ({ b }) => {
         {b.address ?? CLINIC.address.join(" ")}
       </div>
       {b.sub ? <div style={{ fontSize: v.V ? 40 : 38, fontWeight: 800, color: st.accent, opacity: span(v.k, 0.4, 0.55) }}>{b.sub}</div> : null}
+      {b.share ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 30px", borderRadius: 999, background: "rgba(255,255,255,0.08)", color: v.ink,
+          fontSize: v.V ? 38 : 36, fontWeight: 600, opacity: span(v.k, 0.42, 0.56), transform: `translateY(${(1 - EASE(span(v.k, 0.42, 0.6))) * 16}px)` }}>
+          <svg width={v.V ? 40 : 38} height={v.V ? 40 : 38} viewBox="0 0 24 24" fill="none" stroke={st.accent} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" />
+          </svg>
+          {b.share}
+        </div>
+      ) : null}
     </Box>
   );
 };

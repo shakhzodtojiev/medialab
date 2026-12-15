@@ -50,6 +50,8 @@ export type Beat = {
   of?: number; yes?: boolean; score?: number;
   /** cta */
   phone?: string; name?: string; address?: string;
+  /** cta: one soft line asking to pass the video on ("Бу видеони отангизга юборинг"): sends reach new viewers */
+  share?: string;
   /** a die-cut emoji sticker on the beat (vfx "stickers") */
   sticker?: string;
   /** research source for the description; never shown */
@@ -84,6 +86,8 @@ export type ViralSpec = {
   audio?: string | null;
   music?: string | null;
   musicVolume?: number;
+  /** QC only: tint the areas the apps cover (reel) or Instagram's grid crops (reel cover) */
+  safeZones?: boolean;
   /** sound effects on animation events (default on; quieter under a voice) and their level */
   sfx?: boolean;
   sfxVolume?: number;

@@ -23,7 +23,12 @@
       "sub": "ТУР ва ХОЛЕП",
       "text": "Простата аденомаси: электр ҳалқа ёки *лазер*?",
       "say": "Prostata adenomasi: elektr halqa bilan kesish kerakmi yoki lazer?",
-      "sticker": "🔬"
+      "art": {
+        "kind": "endoscope",
+        "p": {
+          "stage": "laser"
+        }
+      }
     },
     {
       "type": "slider",
@@ -94,7 +99,7 @@
       "type": "cta",
       "text": "Кечиктирманг — *қўнғироқ қилинг*",
       "say": "Kechiktirmang: Navoiydagi Yangi Zamon urologiya markaziga qo'ng'iroq qiling.",
-      "sticker": "📞"
+      "share": "Отангизга ёки акангизга юборинг"
     }
   ],
   "fx": false,
