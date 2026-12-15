@@ -56,6 +56,6 @@ def test_pages_never_split_the_clinic_name_or_leave_a_word_alone():
 
 
 def test_dash_stays_with_the_word_before_it():
-    words = [Word("Ellik", 0, 0.3), Word("bir", 0.3, 0.5), Word("oltmish", 0.7, 1.1)]
-    out = _keep_dashes("Ellik bir — oltmish", words)
+    words = [Word("Ellik", 0, 0.3), Word("bir", 0.3, 0.5), Word("—", 0.5, 0.6), Word("oltmish", 0.7, 1.1)]
+    out = _keep_dashes(words)
     assert [w.text for w in out] == ["Ellik", "bir —", "oltmish"]

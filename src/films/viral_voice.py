@@ -10,8 +10,8 @@ The voice comes LAST (silent first, credits): review the silent cut, then voice,
 
 `voice` reuses any QC'd take of the very same sentence in the same voice from other jobs (0 credits) and stops
 before it would overdraw the account. `mix` times every beat from its take (picture first, voice after LEAD,
-then GAP), finds each word's own start and end in the take by forced alignment of the known text
-(src/voice/forced_align.py) and writes the voiced spec with the captions: Cyrillic, 2-3 words a page, the word
+then GAP), finds each word's own start and end in the take by ElevenLabs forced alignment of the known text
+(src/voice/forced_align.py, a few credits a video, cached beside the take) and writes the voiced spec with the captions: Cyrillic, 2-3 words a page, the word
 being said in the video's key colour (studio/src/viral/captions.tsx).
 
 Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .qc.json); the voiced or preview

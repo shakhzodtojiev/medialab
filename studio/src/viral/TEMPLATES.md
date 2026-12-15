@@ -92,7 +92,8 @@ The voice comes last (silent first): `uv run python -m src.films.viral_voice` vo
 (ElevenLabs, one take each, the same Farruh voice and tempo as the films; a take of the very same sentence from any
 job is reused for free), times the beats from the takes (the hook speaks at once, then LEAD 0.3 s after each cut and
 a 0.3 s breath; a beat never runs shorter than its picture needs) and finds every word's own start and end in its
-take by forced alignment of the known text (`src/voice/forced_align.py`, the multilingual MMS aligner). The voiced
+take by ElevenLabs forced alignment of the known text (`src/voice/forced_align.py`; a few credits a video, kept
+beside the take so mixing again is free). The voiced
 spec gets `captions`: Cyrillic, 2-3 words a page (a clause end closes a page; no lone words; "Янги Замон" is never
 split), on a soft dark pill in the band y 1335-1435, x 120-960; the word being said lights up in the key colour.
 With captions the beats are scaled to 0.9 from the top so they end above the band (`captions.tsx`).

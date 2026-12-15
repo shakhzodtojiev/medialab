@@ -1,15 +1,18 @@
 """
-Exact word timing of a voiced take: forced alignment of the known Uzbek (Latin) text to the audio with the
-multilingual MMS aligner (torchaudio `MMS_FA`, wav2vec2 CTC, CC-BY-NC 4.0 weights downloaded once, ~1.2 GB).
+Exact word timing of a voiced take: ElevenLabs forced alignment of the known text to the audio
+(`elevenlabs forced-alignment create`, the signed-in CLI; the clinic uses ElevenLabs only).
 
 The text is known (we wrote it), so this is alignment, not recognition: every word gets the moment the voice
-says it, within a frame or two (20 ms), even names and numbers the Uzbek ASR mishears. Used for captions that
-follow the voice word by word (src/films/viral_voice.py).
+says it, within a frame or two, even names and numbers the Uzbek ASR mishears. The answer is kept beside the take
+(`<take>.align.json`, tied to the text), so mixing again costs nothing. Used for captions that follow the voice
+word by word (src/films/viral_voice.py).
 """
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,52 +27,42 @@ class Word:
 
 
 def _letters(word: str) -> str:
-    """the aligner's alphabet: a-z and the apostrophe (o' g' ' of Uzbek Latin)"""
-    w = _APOS.sub("'", word.lower())
-    return re.sub(r"[^a-z']", "", w).strip("'") or ""
+    return re.sub(r"[^\w']", "", _APOS.sub("'", word.lower())).strip("'")
 
 
-_bundle = None
-
-
-def _model():
-    global _bundle
-    if _bundle is None:
-        import torchaudio
-
-        b = torchaudio.pipelines.MMS_FA
-        _bundle = (b, b.get_model(with_star=False).eval(), b.get_tokenizer(), b.get_aligner())
-    return _bundle
+def _request(wav: Path, text: str) -> list[dict]:
+    res = subprocess.run(["elevenlabs", "forced-alignment", "create", "--file", str(wav), "--text", text, "--format", "json"],
+                         capture_output=True, text=True, timeout=180)
+    if res.returncode != 0:
+        raise RuntimeError(f"ElevenLabs forced alignment failed: {res.stderr[:400]}")
+    return [w for w in json.loads(res.stdout)["words"] if w["text"].strip()]
 
 
 def align(wav: str | Path, text: str) -> list[Word]:
     """Words of `text` with their start/end (s) in `wav`; a dash joins the word before it."""
-    import soundfile as sf
-    import torch
-    import torchaudio
-
-    bundle, model, tokenizer, aligner = _model()
-    audio, sr = sf.read(str(wav), dtype="float32", always_2d=True)
-    x = torch.from_numpy(audio.mean(axis=1)).unsqueeze(0)
-    if sr != bundle.sample_rate:
-        x = torchaudio.functional.resample(x, sr, bundle.sample_rate)
-    tokens = [t for t in text.split() if _letters(t)]
-    with torch.inference_mode():
-        emission, _ = model(x)
-        spans = aligner(emission[0], tokenizer([_letters(t) for t in tokens]))
-    sec = x.shape[1] / emission.shape[1] / bundle.sample_rate  # seconds per emission frame
-    words = [Word(t, round(s[0].start * sec, 3), round(s[-1].end * sec, 3)) for t, s in zip(tokens, spans)]
-    return _keep_dashes(text, words)
+    wav = Path(wav)
+    cache = wav.with_suffix(".align.json")
+    words = None
+    if cache.exists() and cache.stat().st_mtime >= wav.stat().st_mtime:
+        d = json.loads(cache.read_text(encoding="utf-8"))
+        words = d["words"] if d.get("text") == text else None
+    if words is None:
+        words = _request(wav, text)
+        cache.write_text(json.dumps({"text": text, "words": words}, ensure_ascii=False, indent=1), encoding="utf-8")
+    tokens = text.split()  # the caption shows our own spelling, one aligned word per written word
+    if len(words) != len(tokens):
+        raise RuntimeError(f"alignment words do not match the text of {wav.name}: {[w['text'] for w in words]}")
+    return _keep_dashes([Word(t, round(float(w["start"]), 3), round(float(w["end"]), 3)) for t, w in zip(tokens, words)])
 
 
-def _keep_dashes(text: str, words: list[Word]) -> list[Word]:
+def _keep_dashes(words: list[Word]) -> list[Word]:
     """a dash between words ("ellik bir — oltmish") stays in the caption, after the word before it"""
-    out, it = [], iter(words)
-    for t in text.split():
-        if _letters(t):
-            out.append(next(it))
-        elif out:
-            out[-1] = Word(f"{out[-1].text} {t}", out[-1].start, out[-1].end)
+    out: list[Word] = []
+    for w in words:
+        if _letters(w.text) or not out:
+            out.append(w)
+        else:
+            out[-1] = Word(f"{out[-1].text} {w.text}", out[-1].start, out[-1].end)
     return out
 
 
