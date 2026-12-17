@@ -7,6 +7,7 @@ The voice comes LAST (silent first, credits): review the silent cut, then voice,
     uv run python -m src.films.viral_voice voice   <name> [--redo 2,5] # ElevenLabs, one take per beat
     uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
     uv run python -m src.films.viral_voice render  <name> [--final [--folder "<series>"]]  # 1080p / 4K, -14 LUFS, QA
+    uv run python -m src.films.viral_voice deliver <name> [--folder "<series>"]  # texts + Instagram 1080p beside the final
 
 `voice` reuses any QC'd take of the very same sentence in the same voice from other jobs (0 credits) and stops
 before it would overdraw the account. `mix` times every beat from its take (picture first, voice after LEAD,
@@ -16,9 +17,11 @@ being said in the video's key colour (studio/src/viral/captions.tsx).
 
 Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .qc.json); the voiced or preview
 spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
-~/Downloads/medialab/<title>/<title>.mp4, or with --folder all Shorts of a series in one folder,
-~/Downloads/medialab/<series>/<title>.mp4 (title = the spec's Cyrillic `title`; the file name is the title only). The final
-also copies the spec to the registry, projects/<series or title>/<title>.json.
+~/Downloads/medialab/<title>/<title>.mp4, or with --folder a series folder holding one folder per Short,
+~/Downloads/medialab/<series>/<title>/<title>.mp4 (title = the spec's Cyrillic `title`; every file is named by the
+title only). Beside it go the YouTube text <title>.txt and Инстаграм/<title>.mp4 (1080x1920) + Инстаграм/<title>.txt,
+the texts copied from the registry, projects/<series or title>/<title>.txt and Инстаграм/<title>.txt (written by hand).
+The final also copies the spec to the registry, projects/<series or title>/<title>.json.
 """
 from __future__ import annotations
 
@@ -297,7 +300,7 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
         print(f"[render] {'silent preview' if silent else 'draft'} OK -> {out.relative_to(ROOT)}")
         return out
     title = spec["title"]
-    dst = OUTPUT / (folder or title) / f"{title}.mp4"  # a series keeps its Shorts in one folder
+    dst = short_folder(title, folder) / f"{title}.mp4"  # a series keeps one folder per Short
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists():
         dst = dst.with_name(f"{title} (янги).mp4")
@@ -306,17 +309,51 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     reg.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(sh.src, reg / f"{title}.json")
     print(f"[render] final -> {shown(dst)}  (spec -> {shown(reg / f'{title}.json')})")
+    if dst.stem == title:
+        deliver(title, folder)
     return dst
+
+
+IG_DIR = "Инстаграм"  # the folder says the kind, the file carries the title only (as for the DocFilm reels)
+
+
+def short_folder(title: str, folder: str | None = None) -> Path:
+    """~/Downloads/medialab/<title>/, or <series>/<title>/ for a Short of a series."""
+    return OUTPUT / folder / title if folder else OUTPUT / title
+
+
+def deliver(title: str, folder: str | None = None) -> Path:
+    """Puts the upload set beside a finished Short: the YouTube text <title>.txt, and in Инстаграм/ the video at
+    1080x1920 (Instagram plays 1080p) with its caption <title>.txt. Texts come from the registry
+    (projects/<series or title>/<title>.txt and Инстаграм/<title>.txt); a missing text is reported, not invented."""
+    out = short_folder(title, folder)
+    mp4, reg = out / f"{title}.mp4", ROOT / "projects" / (folder or title)
+    if not mp4.exists():
+        raise SystemExit(f"[deliver] no final at {shown(mp4)}")
+    ig = out / IG_DIR
+    ig.mkdir(exist_ok=True)
+    ig_mp4 = ig / f"{title}.mp4"
+    if not ig_mp4.exists():
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp4), "-map", "0:v:0", "-map", "0:a:0",
+                        "-vf", "scale=1080:1920:flags=lanczos", "-c:v", "libx264", "-crf", "17", "-preset", "slow",
+                        "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(ig_mp4)], check=True)
+    for src, dst in [(reg / f"{title}.txt", out / f"{title}.txt"), (reg / IG_DIR / f"{title}.txt", ig / f"{title}.txt")]:
+        if src.exists():
+            shutil.copyfile(src, dst)
+        else:
+            print(f"[deliver] no text yet: {src.relative_to(ROOT)}")
+    print(f"[deliver] {shown(out)}/: {title}.mp4, {title}.txt, {IG_DIR}/{title}.mp4 + .txt")
+    return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["preview", "voice", "mix", "render"])
+    ap.add_argument("cmd", choices=["preview", "voice", "mix", "render", "deliver"])
     ap.add_argument("name", help="spec name: studio/public/viral/<name>.json")
     ap.add_argument("--redo", default="", help="voice: comma-separated beat numbers to re-voice (better take kept)")
     ap.add_argument("--render", action="store_true", help="preview: also render the silent cut")
     ap.add_argument("--final", action="store_true", help="render: 4K to ~/Downloads/medialab/<title>/ after QA")
-    ap.add_argument("--folder", default=None, help="render --final: one folder under ~/Downloads/medialab for a series (file = title only)")
+    ap.add_argument("--folder", default=None, help="render --final / deliver: a series folder under ~/Downloads/medialab, one folder per Short in it")
     a = ap.parse_args()
     sh = Short(a.name)
     if a.cmd == "preview":
@@ -327,6 +364,8 @@ def main() -> None:
         voice(sh, {x.strip() for x in a.redo.split(",") if x.strip()})
     elif a.cmd == "mix":
         build(sh, silent=False)
+    elif a.cmd == "deliver":  # texts changed or a final rendered before: refresh the upload set
+        deliver(json.loads(sh.src.read_text(encoding="utf-8"))["title"], a.folder)
     else:
         render(sh, a.final, a.folder)
 

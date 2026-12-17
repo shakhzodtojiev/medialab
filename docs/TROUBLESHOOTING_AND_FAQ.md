@@ -50,7 +50,7 @@ models, Remotion, Shorts and style references.
 ---
 
 ### Q2: Where are the finished videos?
-* In `~/Downloads/medialab/<project>/`, one folder per film (a Shorts series in `shorts/`), every file named by the title only; a dubbing run writes `~/Downloads/medialab/video.mp4` (+ `thumbnail.jpg`). There is no `data/output` any more (2026-12-16).
+* In `~/Downloads/medialab/<project>/`, one folder per film (a Shorts series in `shorts/`, one folder per Short), every file named by the title only; a dubbing run writes `~/Downloads/medialab/video.mp4` (+ `thumbnail.jpg`). There is no `data/output` any more (2026-12-16).
 * A render that would replace an existing file is written beside it as `… (new).mp4` until the owner picks one.
 * Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the Downloads folder.
 
