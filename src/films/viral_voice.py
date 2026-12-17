@@ -7,7 +7,7 @@ The voice comes LAST (silent first, credits): review the silent cut, then voice,
     uv run python -m src.films.viral_voice voice   <name> [--redo 2,5] # ElevenLabs, one take per beat
     uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
     uv run python -m src.films.viral_voice render  <name> [--final [--folder "<series>"]]  # 1080p / 4K, -14 LUFS, QA
-    uv run python -m src.films.viral_voice deliver <name> [--folder "<series>"]  # texts + Instagram 1080p beside the final
+    uv run python -m src.films.viral_voice deliver <name> [--folder "<series>"]  # the description beside the final
 
 `voice` reuses any QC'd take of the very same sentence in the same voice from other jobs (0 credits) and stops
 before it would overdraw the account. `mix` times every beat from its take (picture first, voice after LEAD,
@@ -19,8 +19,8 @@ Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .q
 spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
 ~/Downloads/medialab/<title>/<title>.mp4, or with --folder a series folder holding one folder per Short,
 ~/Downloads/medialab/<series>/<title>/<title>.mp4 (title = the spec's Cyrillic `title`; every file is named by the
-title only). Beside it go the YouTube text <title>.txt and Инстаграм/<title>.mp4 (1080x1920) + Инстаграм/<title>.txt,
-the texts copied from the registry, projects/<series or title>/<title>.txt and Инстаграм/<title>.txt (written by hand).
+title only). Beside it goes its one description <title>.txt (for YouTube and Instagram alike, no hashtags), copied
+from the registry, projects/<series or title>/<title>.txt (written by hand).
 The final also copies the spec to the registry, projects/<series or title>/<title>.json.
 """
 from __future__ import annotations
@@ -314,35 +314,24 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     return dst
 
 
-IG_DIR = "Инстаграм"  # the folder says the kind, the file carries the title only (as for the DocFilm reels)
-
-
 def short_folder(title: str, folder: str | None = None) -> Path:
     """~/Downloads/medialab/<title>/, or <series>/<title>/ for a Short of a series."""
     return OUTPUT / folder / title if folder else OUTPUT / title
 
 
 def deliver(title: str, folder: str | None = None) -> Path:
-    """Puts the upload set beside a finished Short: the YouTube text <title>.txt, and in Инстаграм/ the video at
-    1080x1920 (Instagram plays 1080p) with its caption <title>.txt. Texts come from the registry
-    (projects/<series or title>/<title>.txt and Инстаграм/<title>.txt); a missing text is reported, not invented."""
+    """Puts the Short's one description, <title>.txt (title, description, tags; the same text for YouTube and
+    Instagram, no hashtags), beside the final. The text is written by hand in the registry,
+    projects/<series or title>/<title>.txt; a missing text is reported, not invented."""
     out = short_folder(title, folder)
-    mp4, reg = out / f"{title}.mp4", ROOT / "projects" / (folder or title)
-    if not mp4.exists():
-        raise SystemExit(f"[deliver] no final at {shown(mp4)}")
-    ig = out / IG_DIR
-    ig.mkdir(exist_ok=True)
-    ig_mp4 = ig / f"{title}.mp4"
-    if not ig_mp4.exists():
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp4), "-map", "0:v:0", "-map", "0:a:0",
-                        "-vf", "scale=1080:1920:flags=lanczos", "-c:v", "libx264", "-crf", "17", "-preset", "slow",
-                        "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(ig_mp4)], check=True)
-    for src, dst in [(reg / f"{title}.txt", out / f"{title}.txt"), (reg / IG_DIR / f"{title}.txt", ig / f"{title}.txt")]:
-        if src.exists():
-            shutil.copyfile(src, dst)
-        else:
-            print(f"[deliver] no text yet: {src.relative_to(ROOT)}")
-    print(f"[deliver] {shown(out)}/: {title}.mp4, {title}.txt, {IG_DIR}/{title}.mp4 + .txt")
+    if not (out / f"{title}.mp4").exists():
+        raise SystemExit(f"[deliver] no final at {shown(out / f'{title}.mp4')}")
+    src = ROOT / "projects" / (folder or title) / f"{title}.txt"
+    if src.exists():
+        shutil.copyfile(src, out / f"{title}.txt")
+        print(f"[deliver] {shown(out)}/: {title}.mp4 + {title}.txt")
+    else:
+        print(f"[deliver] no text yet: {src.relative_to(ROOT)}")
     return out
 
 
@@ -364,7 +353,7 @@ def main() -> None:
         voice(sh, {x.strip() for x in a.redo.split(",") if x.strip()})
     elif a.cmd == "mix":
         build(sh, silent=False)
-    elif a.cmd == "deliver":  # texts changed or a final rendered before: refresh the upload set
+    elif a.cmd == "deliver":  # the text changed: copy it beside the final again
         deliver(json.loads(sh.src.read_text(encoding="utf-8"))["title"], a.folder)
     else:
         render(sh, a.final, a.folder)

@@ -156,7 +156,7 @@ uv run python -m src.films.viral_voice render  <name> [--final --folder shorts]
   beats are scaled to 0.9 above the band.
 * **Files:** takes in `data/jobs/viral_<name>/audio/elevenlabs_farruh/` (+ `.qc.json`, `.align.json`); the voiced spec
   and voice in `studio/public/jobs/viral_<name>/`; finals in `~/Downloads/medialab/shorts/<title>/<title>.mp4` (4K,
-  2160×3840), with `<title>.txt` (YouTube) and `Инстаграм/<title>.mp4` (1080×1920) + `.txt` beside it (`deliver`). A final
+  2160×3840), with its one description `<title>.txt` beside it (`deliver`). A final
   also copies the spec to `projects/shorts/<title>.json`.
 * **Safe zones:** key text and the phone inside x 120-960, y 270-1250 of 1080×1920; check with
   `node scripts/viral-stills.mjs --safe <dir> public/viral/<name>.json`.

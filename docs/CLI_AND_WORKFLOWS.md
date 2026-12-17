@@ -108,9 +108,8 @@ uv run python -m src.films.viral_voice render <name> --final --folder shorts
 ```
 
 The final is `~/Downloads/medialab/shorts/<title>/<title>.mp4` (2160×3840, -14 LUFS, QA-gated) and its spec is copied to
-`projects/shorts/<title>.json`. Beside the final go the YouTube text `<title>.txt` and `Инстаграм/<title>.mp4` (1080×1920)
-with its caption `Инстаграм/<title>.txt`; the texts are written by hand in `projects/shorts/<title>.txt` and
-`projects/shorts/Инстаграм/<title>.txt`. After editing a text: `uv run python -m src.films.viral_voice deliver <name> --folder shorts`. Sounds: the keynote pack comes from Mixkit
+`projects/shorts/<title>.json`. Beside the final goes its one description `<title>.txt` (title, description, tags; the same for YouTube and
+Instagram, no hashtags), written by hand in `projects/shorts/<title>.txt`. After editing a text: `uv run python -m src.films.viral_voice deliver <name> --folder shorts`. Sounds: the keynote pack comes from Mixkit
 (`uv run python -m src.audio.keynote_sfx`, cached in `data/cache/mixkit/`); the classic look uses synthesised packs
 (`uv run python -m src.audio.viral_sfx`).
 
