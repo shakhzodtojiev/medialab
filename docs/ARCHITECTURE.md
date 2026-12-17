@@ -296,7 +296,7 @@ medialab/
 │   ├── cache/                             # Mixkit sound and music downloads
 │   └── audio/, subtitle_cards/            # Legacy workspace of the built-in demo job (git-ignored, created on demand)
 │                                          # (finished videos are not here: ~/Downloads/medialab/<project>/)
-├── projects/                          # Registry of every finished video (Cyrillic title folders; shorts/<title>.json)
+├── projects/                          # Registry of every finished video (Cyrillic title folders; shorts/<title>.json + .txt)
 ├── references/                        # Style references (git-ignored except README.md)
 ├── examples/dubbing/job_manifest.template.json   # Universal dubbing manifest schema
 ├── studio/                            # Remotion: every picture of the project
@@ -328,6 +328,6 @@ medialab/
 │   │                                      #   styles (style catalogue from studio/styles.json)
 │   ├── dubbing/                           # pipeline (multi-video orchestrator), transcriber (Whisper)
 │   └── qa/visual_qa.py                    # Flicker and freeze audit
-├── tests/                                 # pytest suite (31 files, 205 tests, 2026-12-16)
+├── tests/                                 # pytest suite (31 files, 213 tests, 2026-12-18)
 └── docs/                                  # Technical documentation suite
 ```

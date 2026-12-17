@@ -23,13 +23,14 @@ The clinic's voice is ElevenLabs (voice Farruh) for narration and caption timing
 voiced last, to save credits.
 
 **Where finished videos go:** straight into **`~/Downloads/medialab/<project>/`**: one folder per film (film, cover,
-YouTube text, `Инстаграм/` reel) and one folder per Shorts series (`shorts/`, inside it one folder per Short: the video and its description), every file named by the video's title
-only. Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the
+YouTube text, `Инстаграм/` reel) and one folder per Shorts series (`shorts/`), inside it one folder per Short with the
+video and its one description (`<title>.mp4` + `<title>.txt`, the same text for YouTube and Instagram). Every file is
+named by the video's title only. Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the
 Downloads folder (`OUTPUT_DIR` in `src/core/config.py`; `MEDIALAB_OUTPUT_DIR` points it elsewhere).
 
 **Every finished video is registered** in [projects/](projects/README.md): one folder per film (named by its Cyrillic
 title, with `PROJECT.md`, `shots.json`, `SCRIPT.md`, `RESEARCH.md`) and `projects/shorts/` for the Shorts (each spec
-named by its title). `data/` is not committed, so `projects/` is the lasting record.
+and description named by its title: `<title>.json`, `<title>.txt`). `data/` is not committed, so `projects/` is the lasting record.
 
 ## Project structure
 
@@ -108,6 +109,7 @@ uv run python -m src.films.viral_voice preview <name> --render   # silent draft:
 uv run python -m src.films.viral_voice voice   <name>            # ElevenLabs, one take per beat
 uv run python -m src.films.viral_voice mix     <name>            # real timing + word-synced captions
 uv run python -m src.films.viral_voice render  <name> --final --folder shorts   # 4K, -14 LUFS, QA
+uv run python -m src.films.viral_voice deliver <name> --folder shorts   # copy an edited description beside the video
 cd studio && node scripts/viral-stills.mjs --safe out/<name> public/viral/<name>.json   # safe-zone check
 ```
 

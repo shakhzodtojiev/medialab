@@ -53,7 +53,7 @@ failures, change the pipeline safely, and what a future CD step would have to re
 | Triggers | `push` to `main`, `pull_request` into `main` |
 | Jobs | `python-lint`, `studio-typecheck`, `studio-smoke-render`, `python-tests` (run in parallel) |
 | Last result on GitHub | ✅ success on 2026-12-12 (`1a13334`); later commits are local on `main`, not pushed yet |
-| Local suite | 205 tests pass (`uv run pytest -q`), ruff clean |
+| Local suite | 213 tests pass (`uv run pytest -q`), ruff clean |
 | Typical duration | ≈ 1.5 min per run |
 | Token permissions | `contents: read` (read-only) |
 | Concurrency | one run per branch/PR; a newer push cancels the older run |

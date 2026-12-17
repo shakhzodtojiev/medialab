@@ -59,3 +59,29 @@ def test_dash_stays_with_the_word_before_it():
     words = [Word("Ellik", 0, 0.3), Word("bir", 0.3, 0.5), Word("—", 0.5, 0.6), Word("oltmish", 0.7, 1.1)]
     out = _keep_dashes(words)
     assert [w.text for w in out] == ["Ellik", "bir —", "oltmish"]
+
+
+def test_deliver_puts_one_description_beside_the_short(tmp_path, monkeypatch):
+    """A Short of a series: <series>/<title>/<title>.mp4 + <title>.txt from the registry, nothing else."""
+    out, root = tmp_path / "out", tmp_path / "repo"
+    monkeypatch.setattr(vv, "OUTPUT", out)
+    monkeypatch.setattr(vv, "ROOT", root)
+    title = "Буйрак тоши ҳақида 4 савол"
+    (out / "shorts" / title).mkdir(parents=True)
+    (out / "shorts" / title / f"{title}.mp4").write_bytes(b"mp4")
+    (root / "projects" / "shorts").mkdir(parents=True)
+    (root / "projects" / "shorts" / f"{title}.txt").write_text("САРЛАВҲА:\nx\n", encoding="utf-8")
+    folder = vv.deliver(title, "shorts")
+    assert folder == out / "shorts" / title
+    assert sorted(p.name for p in folder.iterdir()) == [f"{title}.mp4", f"{title}.txt"]
+    assert (folder / f"{title}.txt").read_text(encoding="utf-8") == "САРЛАВҲА:\nx\n"
+
+
+@pytest.mark.parametrize("name", SPECS)
+def test_every_short_has_a_description_without_hashtags(name):
+    title = json.loads(vv.Short(name).src.read_text(encoding="utf-8"))["title"]
+    txt = Path(__file__).resolve().parents[1] / "projects" / "shorts" / f"{title}.txt"
+    text = txt.read_text(encoding="utf-8")
+    assert text.startswith("САРЛАВҲА:\n") and "\nТАВСИФ:\n" in text and "\nТЕГЛАР:\n" in text
+    assert len(text.split("\n")[1]) <= 100, "YouTube titles stop at 100 characters"
+    assert "#" not in text, "no hashtags (owner, 2026-12-18)"
