@@ -20,7 +20,8 @@ Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .q
 spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
 ~/Downloads/medialab/<title>/<title>.mp4, or with --folder a series folder holding one folder per Short,
 ~/Downloads/medialab/<series>/<title>/<title>.mp4 (title = the spec's Cyrillic `title`; every file is named by the
-title only). Beside it go its thumbnail <title>.jpg (also embedded in the MP4) and its one description <title>.txt (for YouTube and Instagram alike, no hashtags), copied
+title only). Beside it go its thumbnail <title>.jpg (also the video's first
+0.5 s and its embedded cover art) and its one description <title>.txt (for YouTube and Instagram alike, no hashtags), copied
 from the registry, projects/<series or title>/<title>.txt (written by hand).
 The final also copies the spec to the registry, projects/<series or title>/<title>.json.
 """
@@ -305,7 +306,7 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists():
         dst = dst.with_name(f"{title} (янги).mp4")
-    out.replace(dst)
+    shutil.copyfile(out, dst)  # the master stays in data/jobs: `cover` builds the delivered file from it
     reg = ROOT / "projects" / (folder or title)  # the registry keeps the spec, named by the video's title
     reg.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(sh.src, reg / f"{title}.json")
@@ -337,22 +338,50 @@ def deliver(title: str, folder: str | None = None) -> Path:
     return out
 
 
+COVER_SEC = 0.5  # the thumbnail opens the Short for this long, so it can be picked as a frame of the video
+
+
 def cover(sh: Short, folder: str | None = None) -> Path:
     """The Short's thumbnail: its style's `<style>-reelcover` still (spec `cover`) at 4K, 2160x3840, saved beside the
-    final as <title>.jpg and embedded into <title>.mp4 as its cover art (no re-encode; an older cover is replaced).
-    Upload the same JPG as the cover on Instagram and YouTube: both take the picture from the upload, not the file."""
+    final as <title>.jpg. The delivered <title>.mp4 is rebuilt from the master (data/jobs/viral_<name>/final.mp4) with
+    the thumbnail as its first COVER_SEC seconds (silent; the voice follows), so YouTube's "select a frame" and
+    Instagram's first-frame cover can show it, and the JPG is embedded as cover art too. Re-running never stacks two
+    covers: the master stays clean."""
     from src.media.video_builder import VideoBuilder
 
     title = sh.spec["title"]
     out = short_folder(title, folder)
     out.mkdir(parents=True, exist_ok=True)
-    jpg, mp4 = out / f"{title}.jpg", out / f"{title}.mp4"
+    jpg, mp4, master = out / f"{title}.jpg", out / f"{title}.mp4", sh.dir / "final.mp4"
     subprocess.run(["npx", "remotion", "still", "src/index.ts", f"{sh.spec['style']}-reelcover", str(jpg),
                     f"--props={sh.src}", "--scale=2", "--jpeg-quality=95", "--log=error"], cwd=STUDIO, check=True)
+    if master.exists():
+        tmp = sh.dir / "final.cover.mp4"
+        prepend_cover(master, jpg, tmp, sh.fps)
+        tmp.replace(mp4)
+    elif mp4.exists():
+        print(f"[cover] no master {master.relative_to(ROOT)}: thumbnail embedded only, not opening the video")
     if mp4.exists():
         VideoBuilder.embed_cover_art(mp4, jpg)
-    print(f"[cover] {shown(jpg)}{' embedded in ' + mp4.name if mp4.exists() else ''}")
+    print(f"[cover] {shown(jpg)}{' -> ' + mp4.name if mp4.exists() else ''}")
     return jpg
+
+
+def prepend_cover(src: Path, jpg: Path, dst: Path, fps: int, sec: float = COVER_SEC) -> Path:
+    """`sec` s of the cover still, then the video; the audio is delayed by the same `sec` (silence first), so voice and
+    picture stay in sync. One re-encode at the source's size and frame rate (CRF 18)."""
+    w, h = (int(x) for x in subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+         str(src)], capture_output=True, text=True, check=True).stdout.strip().split(","))
+    ms = round(sec * 1000)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(fps), "-t", str(sec), "-i", str(jpg),
+                    "-i", str(src), "-filter_complex",
+                    f"[0:v]scale={w}:{h}:flags=lanczos,format=yuv420p,setsar=1,fps={fps}[c];[1:v:0]setsar=1,fps={fps}[m];"
+                    f"[c][m]concat=n=2:v=1:a=0[v];[1:a:0]adelay={ms}:all=1[a]",
+                    "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-profile:v", "high", "-preset", "medium",
+                    "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(fps), "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+                    "-movflags", "+faststart", str(dst)], check=True)
+    return dst
 
 
 def main() -> None:

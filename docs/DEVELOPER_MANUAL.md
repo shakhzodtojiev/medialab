@@ -148,7 +148,7 @@ uv run python -m src.films.viral_voice voice   <name> [--redo 2,5]
 uv run python -m src.films.viral_voice mix     <name>            # real timing + word-synced captions
 uv run python -m src.films.viral_voice render  <name> [--final --folder shorts]
 uv run python -m src.films.viral_voice deliver <name> --folder shorts   # the description beside the final
-uv run python -m src.films.viral_voice cover   <name> --folder shorts   # 4K thumbnail beside it, embedded in the MP4
+uv run python -m src.films.viral_voice cover   <name> --folder shorts   # 4K thumbnail beside it, as the first 0.5 s, embedded
 ```
 
 * **Timing:** the hook speaks at once (0.1 s); later beats wait 0.3 s after the cut, then a 0.3 s breath; a beat
@@ -158,7 +158,8 @@ uv run python -m src.films.viral_voice cover   <name> --folder shorts   # 4K thu
   beats are scaled to 0.9 above the band.
 * **Files:** takes in `data/jobs/viral_<name>/audio/elevenlabs_farruh/` (+ `.qc.json`, `.align.json`); the voiced spec
   and voice in `studio/public/jobs/viral_<name>/`; finals in `~/Downloads/medialab/shorts/<title>/<title>.mp4` (4K,
-  2160×3840), with its thumbnail `<title>.jpg` (`cover`, also embedded) and one description `<title>.txt` beside it (`deliver`, from
+  2160×3840), with its thumbnail `<title>.jpg` (`cover`: also the first 0.5 s and the embedded cover art; the clean
+  master stays in `data/jobs/viral_<name>/final.mp4`) and one description `<title>.txt` beside it (`deliver`, from
   `projects/shorts/<title>.txt`). A
   final also copies the spec to `projects/shorts/<title>.json`.
 * **Safe zones:** key text and the phone inside x 120-960, y 270-1250 of 1080×1920; check with
