@@ -197,10 +197,12 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
   const acc = c.accent ?? c.lines.length - 1;
   const size = fit(c.lines.reduce((a, l) => (l.length > a.length ? l : a), ""), V ? 940 : 960, V ? 160 : 150, 1, st, true);
   const ink = st.ink;
+  // the brand pill already names the topic at the top: a kicker saying the same is not repeated
+  const kicker = c.kicker && c.kicker.toUpperCase() !== (spec.brand ?? "").toUpperCase() ? c.kicker : null;
   const text = (
     <div style={{ display: "flex", flexDirection: "column", alignItems: V ? "center" : "flex-start", gap: 26 }}>
-      {c.kicker ? (
-        <div style={{ padding: "10px 28px", borderRadius: 999, background: st.accent, color: st.accentInk, fontSize: V ? 40 : 36, fontWeight: st.weight, letterSpacing: 2, textTransform: "uppercase" }}>{c.kicker}</div>
+      {kicker ? (
+        <div style={{ padding: "10px 28px", borderRadius: 999, background: st.accent, color: st.accentInk, fontSize: V ? 40 : 36, fontWeight: st.weight, letterSpacing: 2, textTransform: "uppercase" }}>{kicker}</div>
       ) : null}
       <div style={{ fontSize: size, fontWeight: st.weight, fontStyle: st.italic ? "italic" : undefined, lineHeight: 1.02, textTransform: "uppercase", color: ink, textAlign: V ? "center" : "left",
         textShadow: st.clean ? undefined : extrude(st.edge, size, 9), letterSpacing: st.clean ? "-0.03em" : undefined, whiteSpace: "nowrap" }}>
@@ -225,7 +227,7 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
               {c.badge ? (
                 <div style={{ position: "absolute", left: "50%", bottom: -34, transform: "translateX(-50%)", padding: "12px 34px", borderRadius: 16, background: st.panel === "#ffffff" ? st.accent : "#0b0b0d", border: `4px solid ${st.accent}`, color: st.panel === "#ffffff" ? st.accentInk : st.accent, fontSize: 44, fontWeight: st.weight, whiteSpace: "nowrap" }}>{c.badge}</div>
               ) : null}
-              <div style={{ position: "absolute", ...(V ? { right: -30, bottom: -150 } : { left: -150, bottom: -50 }) }}>
+              <div style={{ position: "absolute", ...(V ? { right: -30, bottom: -90 } : { left: -150, bottom: -50 }) }}>
                 <Mark st={st} mark={c.mark} size={V ? 260 : 340} />
               </div>
             </div>

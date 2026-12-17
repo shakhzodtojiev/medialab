@@ -24,7 +24,8 @@ voiced last, to save credits.
 
 **Where finished videos go:** straight into **`~/Downloads/medialab/<project>/`**: one folder per film (film, cover,
 YouTube text, `Инстаграм/` reel) and one folder per Shorts series (`shorts/`), inside it one folder per Short with the
-video and its one description (`<title>.mp4` + `<title>.txt`, the same text for YouTube and Instagram). Every file is
+video, its thumbnail (also embedded in the video) and its one description (`<title>.mp4`, `<title>.jpg`,
+`<title>.txt`; the same text for YouTube and Instagram). Every file is
 named by the video's title only. Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the
 Downloads folder (`OUTPUT_DIR` in `src/core/config.py`; `MEDIALAB_OUTPUT_DIR` points it elsewhere).
 
@@ -110,6 +111,7 @@ uv run python -m src.films.viral_voice voice   <name>            # ElevenLabs, o
 uv run python -m src.films.viral_voice mix     <name>            # real timing + word-synced captions
 uv run python -m src.films.viral_voice render  <name> --final --folder shorts   # 4K, -14 LUFS, QA
 uv run python -m src.films.viral_voice deliver <name> --folder shorts   # copy an edited description beside the video
+uv run python -m src.films.viral_voice cover   <name> --folder shorts   # 4K thumbnail beside the video + embedded
 cd studio && node scripts/viral-stills.mjs --safe out/<name> public/viral/<name>.json   # safe-zone check
 ```
 

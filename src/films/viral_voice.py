@@ -8,6 +8,7 @@ The voice comes LAST (silent first, credits): review the silent cut, then voice,
     uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
     uv run python -m src.films.viral_voice render  <name> [--final [--folder "<series>"]]  # 1080p / 4K, -14 LUFS, QA
     uv run python -m src.films.viral_voice deliver <name> [--folder "<series>"]  # the description beside the final
+    uv run python -m src.films.viral_voice cover   <name> [--folder "<series>"]  # 4K thumbnail beside it + embedded
 
 `voice` reuses any QC'd take of the very same sentence in the same voice from other jobs (0 credits) and stops
 before it would overdraw the account. `mix` times every beat from its take (picture first, voice after LEAD,
@@ -19,7 +20,7 @@ Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .q
 spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
 ~/Downloads/medialab/<title>/<title>.mp4, or with --folder a series folder holding one folder per Short,
 ~/Downloads/medialab/<series>/<title>/<title>.mp4 (title = the spec's Cyrillic `title`; every file is named by the
-title only). Beside it goes its one description <title>.txt (for YouTube and Instagram alike, no hashtags), copied
+title only). Beside it go its thumbnail <title>.jpg (also embedded in the MP4) and its one description <title>.txt (for YouTube and Instagram alike, no hashtags), copied
 from the registry, projects/<series or title>/<title>.txt (written by hand).
 The final also copies the spec to the registry, projects/<series or title>/<title>.json.
 """
@@ -311,6 +312,7 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     print(f"[render] final -> {shown(dst)}  (spec -> {shown(reg / f'{title}.json')})")
     if dst.stem == title:
         deliver(title, folder)
+        cover(sh, folder)
     return dst
 
 
@@ -335,9 +337,27 @@ def deliver(title: str, folder: str | None = None) -> Path:
     return out
 
 
+def cover(sh: Short, folder: str | None = None) -> Path:
+    """The Short's thumbnail: its style's `<style>-reelcover` still (spec `cover`) at 4K, 2160x3840, saved beside the
+    final as <title>.jpg and embedded into <title>.mp4 as its cover art (no re-encode; an older cover is replaced).
+    Upload the same JPG as the cover on Instagram and YouTube: both take the picture from the upload, not the file."""
+    from src.media.video_builder import VideoBuilder
+
+    title = sh.spec["title"]
+    out = short_folder(title, folder)
+    out.mkdir(parents=True, exist_ok=True)
+    jpg, mp4 = out / f"{title}.jpg", out / f"{title}.mp4"
+    subprocess.run(["npx", "remotion", "still", "src/index.ts", f"{sh.spec['style']}-reelcover", str(jpg),
+                    f"--props={sh.src}", "--scale=2", "--jpeg-quality=95", "--log=error"], cwd=STUDIO, check=True)
+    if mp4.exists():
+        VideoBuilder.embed_cover_art(mp4, jpg)
+    print(f"[cover] {shown(jpg)}{' embedded in ' + mp4.name if mp4.exists() else ''}")
+    return jpg
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["preview", "voice", "mix", "render", "deliver"])
+    ap.add_argument("cmd", choices=["preview", "voice", "mix", "render", "deliver", "cover"])
     ap.add_argument("name", help="spec name: studio/public/viral/<name>.json")
     ap.add_argument("--redo", default="", help="voice: comma-separated beat numbers to re-voice (better take kept)")
     ap.add_argument("--render", action="store_true", help="preview: also render the silent cut")
@@ -353,6 +373,8 @@ def main() -> None:
         voice(sh, {x.strip() for x in a.redo.split(",") if x.strip()})
     elif a.cmd == "mix":
         build(sh, silent=False)
+    elif a.cmd == "cover":  # thumbnail beside the final, embedded in it
+        cover(sh, a.folder)
     elif a.cmd == "deliver":  # the text changed: copy it beside the final again
         deliver(json.loads(sh.src.read_text(encoding="utf-8"))["title"], a.folder)
     else:
