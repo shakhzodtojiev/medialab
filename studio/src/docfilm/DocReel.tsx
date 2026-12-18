@@ -8,9 +8,10 @@
  * A clinicCall line becomes the vertical clinic card (logo, name, phone, address from medkit/brand.ts).
  */
 import { Audio } from "@remotion/media";
-import React from "react";
+import React, { useContext } from "react";
 import { AbsoluteFill, CalculateMetadataFunction, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { CLINIC } from "../medkit/brand";
+import { CLINIC, CLINIC_LATIN } from "../medkit/brand";
+import { ScriptCtx, useTx } from "./script";
 import { OBJECTS, ShotFrame, makeEraAt } from "./DocFilm";
 import { DocProps, EraBackdrop, GoldDefs, Shot, ShotClock, clamp, glowFilter, useShot } from "./kit";
 import { F, headFont } from "./theme";
@@ -92,16 +93,21 @@ const Captions: React.FC<{ chunks: Chunk[]; shotStart: number }> = ({ chunks, sh
 };
 
 /** Clinic pill, centred at the top of the safe area. */
-const ClinicPill: React.FC = () => (
+const ClinicPill: React.FC = () => {
+  const tx = useTx();
+  return (
   <div style={{ position: "absolute", top: 210, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
     <div style={{ padding: "10px 24px", borderRadius: 999, border: "2px solid #ffc94a", background: "rgba(10,8,5,0.45)", boxShadow: "0 0 18px rgba(255,190,60,0.35)", fontFamily: F.head, fontWeight: 900, fontSize: 30, letterSpacing: 2, color: "#ffc94a" }}>
-    ЯНГИ ЗАМОН · НАВОИЙ
+    {tx("ЯНГИ ЗАМОН · НАВОИЙ")}
     </div>
   </div>
-);
+  );
+};
 
 /** Vertical clinic card for the closing clinic* line. */
 const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕП — НАВОИЙНИНГ ЎЗИДА" }) => {
+  const tx = useTx();
+  const clinic = useContext(ScriptCtx) === "latin" ? CLINIC_LATIN : CLINIC;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const pop = (d: number) => clamp(spring({ frame: frame - d, fps, config: { damping: 14, stiffness: 150 } }));
@@ -111,20 +117,20 @@ const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕ
       <div style={{ width: 330, height: 330, borderRadius: "50%", overflow: "hidden", border: "8px solid #ffc94a", boxShadow: "0 0 60px rgba(255,190,60,0.55)", background: "#fff", scale: String(0.6 + 0.4 * pop(0)), opacity: pop(0), translate: `0 ${float}px` }}>
         <Img src={staticFile("brand/logo_cyrillic.png")} style={{ width: "100%", height: "100%" }} />
       </div>
-      <div style={{ marginTop: 46, fontFamily: F.head, fontWeight: 900, fontSize: 92, lineHeight: 1, color: "#ffffff", opacity: pop(6), translate: `0 ${(1 - pop(6)) * 30}px` }}>ЯНГИ ЗАМОН</div>
-      <div style={{ marginTop: 14, fontFamily: F.head, fontWeight: 800, fontSize: 40, letterSpacing: 3, ...GOLD_TEXT, opacity: pop(9) }}>УРОЛОГИЯ ТИББИЁТ МАРКАЗИ</div>
+      <div style={{ marginTop: 46, fontFamily: F.head, fontWeight: 900, fontSize: 92, lineHeight: 1, color: "#ffffff", opacity: pop(6), translate: `0 ${(1 - pop(6)) * 30}px` }}>{tx("ЯНГИ ЗАМОН")}</div>
+      <div style={{ marginTop: 14, fontFamily: F.head, fontWeight: 800, fontSize: 40, letterSpacing: 3, ...GOLD_TEXT, opacity: pop(9) }}>{tx("УРОЛОГИЯ ТИББИЁТ МАРКАЗИ")}</div>
       <div style={{ marginTop: 44, padding: "12px 30px", borderRadius: 999, border: "3px solid #ffc94a", fontFamily: F.head, fontWeight: 900, fontSize: 36, color: "#ffc94a", opacity: pop(14), textAlign: "center", maxWidth: 940 }}>
-        {pill}
+        {tx(pill)}
       </div>
       <div style={{ marginTop: 40, display: "flex", alignItems: "center", gap: 20, padding: "22px 44px", borderRadius: 24, background: "linear-gradient(100deg, #f0ad1f, #ffd35c 50%, #e09a12)", boxShadow: "0 0 44px rgba(255,190,60,0.6)", fontFamily: F.head, fontWeight: 900, fontSize: 76, color: "#15110a", scale: String(0.85 + 0.15 * pop(18)), opacity: pop(18) }}>
         <svg width={44} height={70} viewBox="0 0 40 62">
           <rect x={3} y={3} width={34} height={56} rx={7} fill="none" stroke="#15110a" strokeWidth={5} />
           <circle cx={20} cy={50} r={3.5} fill="#15110a" />
         </svg>
-        {CLINIC.phone}
+        {clinic.phone}
       </div>
       <div style={{ marginTop: 34, fontFamily: F.head, fontWeight: 700, fontSize: 34, lineHeight: 1.35, color: "#f3ead8", textAlign: "center", opacity: pop(24) }}>
-        {CLINIC.address.map((l) => (
+        {clinic.address.map((l) => (
           <div key={l}>{l}</div>
         ))}
       </div>
@@ -132,7 +138,7 @@ const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕ
   );
 };
 
-export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], timeline = [], audio, endPill }) => {
+export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], timeline = [], audio, endPill, script = "cyrillic" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const trans = Math.round(0.3 * fps);
@@ -140,6 +146,7 @@ export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], ti
   const m = eraAt(frame);
   const endAt = shots.find((s) => s.kind === "clinicCall")?.start ?? 1e9;
   return (
+    <ScriptCtx.Provider value={script}>
     <AbsoluteFill style={{ background: "#060403" }}>
       <GoldDefs />
       <EraBackdrop m={m} />
@@ -176,5 +183,6 @@ export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], ti
       </Sequence>
       {audio ? <Audio src={staticFile(audio)} /> : null}
     </AbsoluteFill>
+    </ScriptCtx.Provider>
   );
 };

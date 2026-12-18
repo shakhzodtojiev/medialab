@@ -11,6 +11,7 @@ import { clamp, usePopAt, useShot, useSpan } from "./kit";
 import { H, Obj, Svg, T, W } from "./objects";
 import { F, headFont } from "./theme";
 import { ICON } from "./care";
+import { useTx } from "./script";
 
 const LOGO = "brand/logo_cyrillic.png";
 
@@ -42,7 +43,8 @@ const ClinicCall: Obj = ({ p }) => {
   const phone: string = p.phone ?? CLINIC.phone;
   const shown = Math.round(phone.length * span(0.3, 0.55));
   const ring = span(0.3, 1) > 0 && span(0.3, 1) < 1 ? Math.sin(ts * 38) * 14 * (Math.sin(ts * 3) > 0.3 ? 1 : 0) : 0;
-  const name: string[] = p.name ?? ["ЯНГИ ЗАМОН", "УРОЛОГИЯ ТИББИЁТ МАРКАЗИ"];
+  const tx = useTx();
+  const name: string[] = (p.name ?? ["ЯНГИ ЗАМОН", "УРОЛОГИЯ ТИББИЁТ МАРКАЗИ"]).map(tx);
   return (
     <div style={{ position: "relative", width: W, height: H, display: "flex", alignItems: "center", justifyContent: "center", gap: 80 }}>
       <LogoDisc size={400} pop={clamp(pop)} ts={ts} />

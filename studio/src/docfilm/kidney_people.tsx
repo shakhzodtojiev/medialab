@@ -13,6 +13,7 @@
  */
 import React from "react";
 import { useShot, useSpan, usePopAt } from "./kit";
+import { Tx } from "./script";
 import { Obj, Svg, T, Text3D, dec } from "./objects";
 import { Stone } from "./stone";
 import { headFont } from "./theme";
@@ -424,7 +425,7 @@ const Consult: Obj = ({ p }) => {
               <path d="M 0 18 L -12 60 L 32 60 L 20 18 Z" fill="#000" opacity={0.6} />
             </g>
           ) : null}
-          <text x={-150} y={-96} fontSize={18} fill="#9aa3ad" fontFamily="monospace">УЗИ</text>
+          <text x={-150} y={-96} fontSize={18} fill="#9aa3ad" fontFamily="monospace"><Tx>УЗИ</Tx></text>
         </g>
         <Bubble x={150} y={30} w={430} text={p.q ?? "ТОШИМ ЎЗИ|ТУШАДИМИ?"} tail="left" o={span(0.12, 0.28)} />
         <Bubble x={1010} y={70} w={440} text={p.a ?? "ЎЛЧАМИГА ВА|ЖОЙИГА ҚАРАБ"} tail="right" o={span(0.5, 0.66)} tone={p.tone} />

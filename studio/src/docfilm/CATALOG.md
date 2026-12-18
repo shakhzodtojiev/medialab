@@ -2,11 +2,12 @@
 
 Read this, not the TSX, when writing a new film's `shots.json`. One shot = one narrated sentence = one `kind`.
 Stage 1600 × 700 under the headline. Labels default to the first film (prostate, old vs modern surgery); pass params to change them.
-Text: Cyrillic on screen, Latin narration. Motion comes from shot progress (draws in while the voice speaks).
+Text: on screen in the film's script (`"script"`: Cyrillic by default, `"latin"` for the Yangi Zamon channel; Cyrillic
+default labels turn Latin by themselves via `T`/`Text3D`, raw `<text>` uses `<Tx>`), Latin narration. Motion comes from shot progress (draws in while the voice speaks).
 
 ## Shot fields
 `id` (unique, any string) · `chapter` (an id from `chapters`) · `era`: `archive` (premium black) | `modern` (warm ivory)
-· `narration` (Latin, numbers as words) · `kind` · `title` (Cyrillic headline, ≤ 34 chars; skipped for chapter,
+· `narration` (Latin, numbers as words) · `kind` · `title` (headline in the film's script, ≤ 34 chars; skipped for chapter,
 titleTimeline, laserWrite, calendar) · `p` (params below) · optional `lottie` (file in studio/public/lottie, max one,
 only when it means something) + `lottiePos: "left"` · `src` (source, goes to the YouTube description, never on screen)
 · `check: true` (the claim must be approved).

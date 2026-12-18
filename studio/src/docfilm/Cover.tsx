@@ -7,6 +7,7 @@
  * Audience-first (older men): one question they recognise, one answer, art from the film itself. No logo.
  * Render: uv run python -m src.films.docfilm cover <job>
  */
+import { ScriptCtx } from "./script";
 import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, staticFile, useVideoConfig } from "remotion";
 import { DocProps, EraBackdrop, GoldDefs, ShotClock } from "./kit";
@@ -53,7 +54,7 @@ const GOLD_TEXT: React.CSSProperties = {
   filter: "drop-shadow(0 0 18px rgba(255,190,60,0.55))",
 };
 
-export const DocCover: React.FC<Props> = ({ cover: spec, title }) => {
+export const DocCover: React.FC<Props> = ({ cover: spec, title, script = "cyrillic" }) => {
   // the film title from props.json is the cover header unless the spec sets its own
   const cover = spec ? { ...spec, title: spec.title ?? title } : spec;
   // Vertical (Instagram reel cover, 1080x1920): question on top, art below, answer under it, all inside the
@@ -86,6 +87,7 @@ export const DocCover: React.FC<Props> = ({ cover: spec, title }) => {
     </div>
   ) : null;
   return (
+    <ScriptCtx.Provider value={script}>
     <AbsoluteFill>
       <GoldDefs />
       {titleEl && !vert ? (
@@ -154,6 +156,7 @@ export const DocCover: React.FC<Props> = ({ cover: spec, title }) => {
         ) : null}
       </AbsoluteFill>
     </AbsoluteFill>
+    </ScriptCtx.Provider>
   );
 };
 

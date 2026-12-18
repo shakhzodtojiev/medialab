@@ -24,11 +24,15 @@ Spend tokens on the story, not on code:
    names, sources from RESEARCH.md, clinic text; also writes ~/Downloads/medialab/<title>/<title>.txt with `ytTitle`,
    description and `tags`).
    Publish title: no ":" (macOS file names), use " — ".
-   **All in Cyrillic:** `title` (= folder/file names) and `ytTitle` in Cyrillic, HoLEP/MiLEP as
-   ХОЛЕП/МИЛЕП; `description` turns the description, chapters and tags into Cyrillic (`to_cyr`); only
-   the sources (authors, journals, PMIDs, URLs) stay Latin.
+   **Script = channel.** Prostatanoma channel (default): all in Cyrillic: `title` (= folder/file names) and `ytTitle`
+   in Cyrillic, HoLEP/MiLEP as ХОЛЕП/МИЛЕП; `description` turns the description, chapters and tags into Cyrillic
+   (`to_cyr`); only the sources (authors, journals, PMIDs, URLs) stay Latin.
+   Yangi Zamon urologiya channel: `"script": "latin"` in shots.json and everything in Uzbek Latin: on-screen texts
+   (o‘ g‘ with U+2018, ’ for the tutuq), `title`, `ytTitle`, description, tags, reel captions, the clinic end card
+   (`CLINIC_LATIN`), the reel folder `Instagram/`. Cyrillic default labels of kinds turn Latin by themselves
+   (studio/src/docfilm/script.ts). Ask which channel a new film is for.
 7. **Register the project** (required, last step): add the film to `projects/` — a folder named exactly the
-   Cyrillic `title`, holding `PROJECT.md` (all in Cyrillic: type, topic, dates, voice, status, YouTube title,
+   `title` (in the film's script), holding `PROJECT.md` (in the film's script: type, topic, dates, voice, status, YouTube title,
    description and tags via `to_cyr`, chapters, cover, reel, sources, lessons), `shots.json`, `SCRIPT.md` and `RESEARCH.md`,
    plus its row in the table of `projects/README.md`. Copy the layout of an existing project.
 Renders take 10–20 min: run them in the background.
@@ -50,7 +54,7 @@ sentences word for word when a new film repeats a fact. ≈ 1 credit per charact
 before voicing; unchanged lines are reused for free.
 
 ## Instagram reel
-One reel per film, 45-60 s, 1080 x 1920, Cyrillic captions (2-3 words, spoken word in gold): `reel` block in shots.json
+One reel per film, 45-60 s, 1080 x 1920, captions in the film's script (2-3 words, spoken word in gold): `reel` block in shots.json
 `{"shots": [ids], "endPill": "…", "override": {"id": {"zoom": 0.7, "dx": 0, "dy": 0}}}` → `docfilm reel <job> --stills`
 (one still per line, data/jobs/remotion/<name>/reel_sheet.png) → `reel <job>` (draft + QA) → OK → `reel <job> --final`
 (4K vertical 2160×3840, ~/Downloads/medialab/<title>/Инстаграм/<title>.mp4, file names = title only). Takes are reused (no voice credits). Pick a hook question first,

@@ -313,13 +313,13 @@ export const clinicCalculateMetadata: CalculateMetadataFunction<ClinicCardProps>
 };
 
 /** Drop-in for any film composition: the clinic card at the end of a film of `filmSec` seconds. */
-export const ClinicEndCard: React.FC<{ filmSec: number; clinic?: boolean; timing?: ClinicTiming; theme: ClinicTheme }> = ({ filmSec, clinic, timing, theme }) => {
+export const ClinicEndCard: React.FC<{ filmSec: number; clinic?: boolean; timing?: ClinicTiming; theme: ClinicTheme; data?: Clinic }> = ({ filmSec, clinic, timing, theme, data = CLINIC }) => {
   const { fps } = useVideoConfig();
   if (clinic === false) return null;
   const tm = timing ?? FALLBACK;
   return (
     <Sequence name="clinic end card" from={Math.round((filmSec - CLINIC_OVERLAP_SEC) * fps)} durationInFrames={Math.ceil(tm.durationSec * fps)}>
-      <ClinicCard theme={theme} timing={tm} />
+      <ClinicCard clinic={data} theme={theme} timing={tm} />
     </Sequence>
   );
 };

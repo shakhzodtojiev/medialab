@@ -2,6 +2,7 @@
  * DocFilm shared frame: shot clock, era backdrop (warm black / warm ivory, both with moving gold light),
  * gold paint servers, glow, shining headline and chapter pill. No subtitles. All motion is frame-driven (useCurrentFrame/interpolate/spring).
  */
+import type { Script } from "./script";
 import { noise2D } from "@remotion/noise";
 import React, { createContext, useContext } from "react";
 import { AbsoluteFill, Easing, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
@@ -20,6 +21,8 @@ export type DocProps = {
   audio?: string | null; estimated?: boolean; shots?: Shot[]; clinic?: boolean;
   /** clinic logo file in studio/public (3D coin, top right); null = none */
   logo?: string | null;
+  /** on-screen script: "cyrillic" (Prostatanoma channel, default) or "latin" (Yangi Zamon channel); see script.ts */
+  script?: Script;
 };
 
 type Clock = { durFrames: number; from: number; eraAt: (globalFrame: number) => number; timeline: { year: string; label: string }[] };

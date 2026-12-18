@@ -58,6 +58,9 @@ class Job:
         self.public = STUDIO / "public" / "jobs" / self.public_name
         self.props = self.public / "props.json"
         self.props_rel = f"jobs/{self.public_name}/props.json"
+        # on-screen script = the channel: "cyrillic" (Prostatanoma, default) or "latin" (Yangi Zamon urologiya)
+        self.latin = self.data.get("script", "cyrillic") == "latin"
+        self.reel_dir = "Instagram" if self.latin else REEL_DIR
         self.engine = self.data.get("engine", "elevenlabs")
         self.voice_id = self.data.get("voice", FARRUH if self.engine == "elevenlabs" else None)
         if not self.voice_id:
@@ -150,6 +153,7 @@ def timing(job: Job, takes: dict | None = None) -> dict:
     props = {"name": job.data["name"], "title": job.data.get("title"), "cover": job.data.get("cover"), "fps": job.data["fps"], "width": 1920, "height": 1080, "durationSec": round(t, 3),
              "chapters": job.data["chapters"], "timeline": job.data.get("timeline", []),
              "logo": job.data.get("logo", "brand/logo_cyrillic.png"),  # clinic logo, 3D coin top right
+             "script": job.data.get("script", "cyrillic"),
              "audio": old.get("audio") if takes else None, "estimated": takes is None, "shots": shots}
     if takes and old.get("clinicTiming"):
         props["clinicTiming"] = old["clinicTiming"]
@@ -373,10 +377,10 @@ def cover(job: Job, title: str | None) -> Path:
     vpng = job.work / "reel_cover.png"
     subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocReelCover", str(vpng), f"--frame={round(k * 99)}", "--scale=2",
                     f"--props={json.dumps({'propsFile': job.props_rel})}", "--timeout=90000"], cwd=STUDIO, check=True)
-    (folder / REEL_DIR).mkdir(parents=True, exist_ok=True)
-    vjpg = folder / REEL_DIR / f"{name}.jpg"
+    (folder / job.reel_dir).mkdir(parents=True, exist_ok=True)
+    vjpg = folder / job.reel_dir / f"{name}.jpg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(vpng), "-q:v", "3", str(vjpg)], check=True)
-    reel_mp4 = folder / REEL_DIR / f"{name}.mp4"
+    reel_mp4 = folder / job.reel_dir / f"{name}.mp4"
     if reel_mp4.exists():
         VideoBuilder.embed_cover_art(reel_mp4, vjpg)
     print(f"[cover] {shown(vjpg)}{' embedded in ' + reel_mp4.name if reel_mp4.exists() else ''}")
@@ -452,23 +456,25 @@ def description(job: Job) -> Path:
                 sources.append(src)
     brand = (STUDIO / "src" / "medkit" / "brand.ts").read_text(encoding="utf-8")
     clinic = re.search(r"CLINIC_DESCRIPTION = `(.*?)`", brand, re.S).group(1)
-    # sources stay as published (author, journal, PMID, URL); everything else in Cyrillic
+    # sources stay as published (author, journal, PMID, URL); everything else in the channel's script
+    conv = (lambda x: x) if job.latin else to_cyr
+    head = ("Mundarija", "Manbalar", "SARLAVHA", "TAVSIF", "TEGLAR") if job.latin else ("Мундарижа", "Манбалар", "САРЛАВҲА", "ТАВСИФ", "ТЕГЛАР")
     text = "\n\n".join(x for x in [
-        to_cyr(job.data.get("description", job.data.get("title", ""))),
-        "Мундарижа:\n" + to_cyr(chapters),
-        to_cyr(clinic),
-        "Манбалар:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sources, 1)) if sources else "",
-        to_cyr("Video umumiy ma'lumot uchun. Sizga qaysi davolash usuli mos ekanini urolog shifokor tekshiruvdan so'ng aytadi."),
+        conv(job.data.get("description", job.data.get("title", ""))),
+        f"{head[0]}:\n" + conv(chapters),
+        conv(clinic),
+        f"{head[1]}:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sources, 1)) if sources else "",
+        conv("Video umumiy ma'lumot uchun. Sizga qaysi davolash usuli mos ekanini urolog shifokor tekshiruvdan so'ng aytadi."),
     ] if x)
     out = job.dir / "YOUTUBE.txt"
     out.write_text(text + "\n", encoding="utf-8")
     title = job.data.get("title", job.data["name"])
-    tags = ", ".join(dict.fromkeys(to_cyr(t) for t in job.data.get("tags", [])))
+    tags = ", ".join(dict.fromkeys(conv(t) for t in job.data.get("tags", [])))
     folder = OUTPUT / title
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{title}{YT_SUFFIX}").write_text(
-        f"САРЛАВҲА:\n{to_cyr(job.data.get('ytTitle', title))}\n\nТАВСИФ:\n{text}\n"
-        + (f"\nТЕГЛАР:\n{tags}\n" if tags else ""), encoding="utf-8")
+        f"{head[2]}:\n{conv(job.data.get('ytTitle', title))}\n\n{head[3]}:\n{text}\n"
+        + (f"\n{head[4]}:\n{tags}\n" if tags else ""), encoding="utf-8")
     print(f"[description] {len(marks)} chapters, {len(sources)} sources -> {out.relative_to(ROOT)} + {shown(folder)}/ "
           f"({title}.txt)")
     return out
@@ -481,10 +487,15 @@ REEL_TAIL = 2.6   # the end card holds after the last line
 REEL_DIR = "Инстаграм"
 
 
-def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_chars: int = 20) -> list:
+def latin_screen(text: str) -> str:
+    """Narration Latin -> on-screen Latin: o‘ g‘ with U+2018, the tutuq belgisi as ’."""
+    return re.sub(r"(?<=[oOgG])'", "‘", text).replace("'", "’")
+
+
+def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_chars: int = 20, latin: bool = False) -> list:
     """Cyrillic caption chunks for one take: words timed in proportion to their length inside the speech span
     [t0, t1] (the takes are one even tempo, so this stays within a syllable or two)."""
-    words = to_cyr(text).replace("—", " — ").split()
+    words = (latin_screen(text) if latin else to_cyr(text)).replace("—", " — ").split()
     words = [w for w in words if w != "—"]
     weights = [max(2, len(re.sub(r"[^\w]", "", w))) + 1 for w in words]
     total, acc, timed = sum(weights), 0.0, []
@@ -508,7 +519,7 @@ def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_cha
 
 def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> Path:
     """Instagram reel (1080 x 1920) from the film's own voiced lines: `reel.shots` in shots.json picks the sentences,
-    the takes are reused (no new voice credits), the channel score runs under them, Cyrillic captions follow the
+    the takes are reused (no new voice credits), the channel score runs under them, captions (in the film's script) follow the
     voice, and a vertical clinic card closes it (the clinicCall line). Draft -> data/jobs/remotion/<name>/reel.mp4;
     --final -> 4K (2160 x 3840) ~/Downloads/medialab/<title>/Инстаграм/<title>.mp4 (QA-gated).
 
@@ -537,7 +548,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> P
         shot.update(s.get("reelOverride", {}))
         shot.update(spec.get("override", {}).get(sid, {}))
         shot.update({"start": round(t, 3), "end": round(t + dur, 3), "speech": [round(LEAD / dur, 4), round((LEAD + speech) / dur, 4)],
-                     "captions": [] if clinic else _caption_chunks(s["narration"], t + LEAD, t + LEAD + speech)})
+                     "captions": [] if clinic else _caption_chunks(s["narration"], t + LEAD, t + LEAD + speech, latin=job.latin)})
         shots.append(shot)
         segs.append((t + LEAD, job.audio / f"{sid}.wav"))
         t += dur
@@ -547,6 +558,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> P
         rel = _reel_audio(job, segs, t)
     props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
              "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", "brand/logo_cyrillic.png"),
+             "script": job.data.get("script", "cyrillic"),
              "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
     job.public.mkdir(parents=True, exist_ok=True)
     rprops = job.public / "reel_props.json"
@@ -612,11 +624,11 @@ def _reel_render(job: Job, props: dict, final: bool, stills: bool, silent: bool)
         print(f"[reel] draft OK -> {out.relative_to(ROOT)}")
         return out
     title = job.data.get("title", job.data["name"])
-    dst = OUTPUT / title / REEL_DIR / f"{title}.mp4"
+    dst = OUTPUT / title / job.reel_dir / f"{title}.mp4"
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists():
-        dst = dst.with_name(f"{title} (янги).mp4")
-    vpng, vjpg = job.work / "reel_cover.png", OUTPUT / title / REEL_DIR / f"{title}.jpg"  # made by `cover` (run it first)
+        dst = dst.with_name(f"{title} ({'yangi' if job.latin else 'янги'}).mp4")
+    vpng, vjpg = job.work / "reel_cover.png", OUTPUT / title / job.reel_dir / f"{title}.jpg"  # made by `cover` (run it first)
     if vpng.exists():
         prepend_cover(out, vpng, dst)  # Instagram picks the first frame as the cover
         out.unlink()

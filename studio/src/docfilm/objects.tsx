@@ -15,6 +15,7 @@ import { clamp, usePopAt, useShot, useSpan } from "./kit";
 /** getPointAtLength that never returns null (paths here are static and non-empty). */
 export const ptAt = (d: string, len: number) => getPointAtLength(d, len) ?? { x: 0, y: 0 };
 import { F, Pal, headFont } from "./theme";
+import { txChildren, useTx } from "./script";
 
 export type P = Record<string, any>;
 export type Obj = React.FC<{ p: P }>;
@@ -78,11 +79,12 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
  *  Text on a filled chip (white/card/bg1 ink) or with halo={false} is drawn plain. */
 export const T: React.FC<{ x: number; y: number; s: number; c: string; w?: number; a?: "start" | "middle" | "end"; f?: string; o?: number; ls?: number; halo?: boolean; children: React.ReactNode }> = ({ x, y, s, c, w = 700, a = "middle", f, o = 1, ls = 0, halo, children }) => {
   const { P } = useShot();
+  const tx = useTx();
   const onChip = c === "#fff" || c === "#ffffff" || c === P.card || c === P.bg1 || c === "none";
   const h = halo ?? !onChip;
   return (
     <text x={x} y={y} fontSize={s} fill={c} fontWeight={w} textAnchor={a} fontFamily={f} opacity={o} letterSpacing={ls} {...(h ? { stroke: P.bg0, strokeWidth: Math.min(12, Math.max(5, s * 0.16)), strokeLinejoin: "round" as const, strokeOpacity: 0.92, paintOrder: "stroke" } : {})}>
-      {children}
+      {txChildren(children, tx)}
     </text>
   );
 };
@@ -90,16 +92,17 @@ export const T: React.FC<{ x: number; y: number; s: number; c: string; w?: numbe
 /** Extruded 3D number/word in SVG: darker gold layers stepped down-right, a polished-gold face on top. */
 export const Text3D: React.FC<{ x: number; y: number; s: number; f?: string; w?: number; depth?: number; children: React.ReactNode }> = ({ x, y, s, f, w = 900, depth = 12, children }) => {
   const { m, P } = useShot();
+  const text = txChildren(children, useTx());
   const side = m < 0.5 ? ["#5a3a00", "#8a5c00"] : ["#7a5200", "#a87400"];
   return (
     <g>
       {Array.from({ length: depth }, (_, i) => (
         <text key={i} x={x + (depth - i) * 1.1} y={y + (depth - i) * 1.5} fontSize={s} fontWeight={w} textAnchor="middle" fontFamily={f} fill={i < depth / 2 ? side[0] : side[1]}>
-          {children}
+          {text}
         </text>
       ))}
       <text x={x} y={y} fontSize={s} fontWeight={w} textAnchor="middle" fontFamily={f} fill={P.shine} stroke={m < 0.5 ? "#fff3c4" : "#ffe08a"} strokeWidth={1.2} strokeOpacity={0.6}>
-        {children}
+        {text}
       </text>
     </g>
   );

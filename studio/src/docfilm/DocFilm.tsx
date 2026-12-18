@@ -11,6 +11,8 @@ import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, Easing, Sequence, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { LottieAsset } from "../shared/FxKit";
 import { ClinicEndCard, loadClinicTiming, withClinicSec } from "../medkit/ClinicCard";
+import { CLINIC, CLINIC_LATIN } from "../medkit/brand";
+import { ScriptCtx } from "./script";
 import { BrandLogo } from "./BrandLogo";
 import type { ClinicTiming } from "../medkit/ClinicCard";
 import { ChapterPill, DocProps, EraBackdrop, GoldDefs, Headline, Shot, ShotClock, Stage, clamp } from "./kit";
@@ -122,7 +124,7 @@ const Badge: React.FC<{ file: string; left?: boolean }> = ({ file, left }) => {
 
 const NO_HEADLINE = new Set(["chapter", "titleTimeline", "laserWrite", "calendar", "clinicCall"]);
 
-export const DocFilm: React.FC<Props> = ({ shots = [], chapters = [], timeline = [], audio, durationSec = 10, clinic, clinicTiming, logo }) => {
+export const DocFilm: React.FC<Props> = ({ shots = [], chapters = [], timeline = [], audio, durationSec = 10, clinic, clinicTiming, logo, script = "cyrillic" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const trans = Math.round(0.5 * fps);
@@ -132,6 +134,7 @@ export const DocFilm: React.FC<Props> = ({ shots = [], chapters = [], timeline =
   const m = eraAt(frame);
 
   return (
+    <ScriptCtx.Provider value={script}>
     <AbsoluteFill>
       <GoldDefs />
       <EraBackdrop m={m} />
@@ -172,8 +175,9 @@ export const DocFilm: React.FC<Props> = ({ shots = [], chapters = [], timeline =
           ]}
         />
       ) : null}
-      <ClinicEndCard filmSec={durationSec} clinic={clinic} timing={clinicTiming} theme="premium" />
+      <ClinicEndCard filmSec={durationSec} clinic={clinic} timing={clinicTiming} theme="premium" data={script === "latin" ? CLINIC_LATIN : CLINIC} />
       {audio ? <Audio src={staticFile(audio)} /> : null}
     </AbsoluteFill>
+    </ScriptCtx.Provider>
   );
 };

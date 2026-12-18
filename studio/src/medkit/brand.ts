@@ -16,6 +16,17 @@ export const CLINIC = {
   wish: "Кунингиз хайрли ўтсин!",
 };
 
+/** The same card in Latin, for films of the Yangi Zamon urologiya channel (Latin only); words from CLINIC_DESCRIPTION. */
+export const CLINIC_LATIN: Clinic = {
+  ...CLINIC,
+  name: "YANGI ZAMON UROLOGIYA TIBBIYOT MARKAZI",
+  call: "Qo‘ng‘iroq qiling va",
+  callAccent: "konsultatsiyaga yoziling",
+  address: ["Navoiy viloyati, Karmana tumani,", "Islom Karimov prospekt, Beshtut ko‘chasi, 7A"],
+  qrCaption: "Saytga o‘tish",
+  wish: "Kuningiz xayrli o‘tsin!",
+};
+
 /** Same text, Latin, for the YouTube description / pinned comment (written under every video). */
 export const CLINIC_DESCRIPTION = `Qo'ng'iroq qiling va konsultatsiyaga yoziling.
 📱 +99899 504 03 03
