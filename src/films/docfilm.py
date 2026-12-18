@@ -61,6 +61,7 @@ class Job:
         # on-screen script = the channel: "cyrillic" (Prostatanoma, default) or "latin" (Yangi Zamon urologiya)
         self.latin = self.data.get("script", "cyrillic") == "latin"
         self.reel_dir = "Instagram" if self.latin else REEL_DIR
+        self.logo = "brand/logo_latin.png" if self.latin else "brand/logo_cyrillic.png"
         self.engine = self.data.get("engine", "elevenlabs")
         self.voice_id = self.data.get("voice", FARRUH if self.engine == "elevenlabs" else None)
         if not self.voice_id:
@@ -152,7 +153,7 @@ def timing(job: Job, takes: dict | None = None) -> dict:
     old = json.loads(job.props.read_text(encoding="utf-8")) if job.props.exists() else {}
     props = {"name": job.data["name"], "title": job.data.get("title"), "cover": job.data.get("cover"), "fps": job.data["fps"], "width": 1920, "height": 1080, "durationSec": round(t, 3),
              "chapters": job.data["chapters"], "timeline": job.data.get("timeline", []),
-             "logo": job.data.get("logo", "brand/logo_cyrillic.png"),  # clinic logo, 3D coin top right
+             "logo": job.data.get("logo", job.logo),  # clinic logo, 3D coin top right
              "script": job.data.get("script", "cyrillic"),
              "audio": old.get("audio") if takes else None, "estimated": takes is None, "shots": shots}
     if takes and old.get("clinicTiming"):
@@ -557,7 +558,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> P
     else:
         rel = _reel_audio(job, segs, t)
     props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
-             "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", "brand/logo_cyrillic.png"),
+             "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", job.logo),
              "script": job.data.get("script", "cyrillic"),
              "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
     job.public.mkdir(parents=True, exist_ok=True)

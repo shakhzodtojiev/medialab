@@ -3,6 +3,7 @@
  * stoneBelt contents crystals kidneyZoom risks recur stoneLab sizeRuler diagnosis milestones evidence bodyRoutes
  * noIncision laserUnit durations years stentDays homeTime waterDay waterJars checkup sizeGuide clinicPlace
  */
+import { useLogo } from "./script";
 import React from "react";
 import { Img, random, staticFile } from "remotion";
 import { clamp, useShot, useSpan, usePopAt } from "./kit";
@@ -11,7 +12,6 @@ import { Stone } from "./stone";
 import { Human, who } from "./kidney_people";
 import { headFont } from "./theme";
 
-const LOGO = "brand/logo_cyrillic.png";
 
 /* ------------------------------------------------------------------ shared bits */
 
@@ -1005,6 +1005,7 @@ const SizeGuide: Obj = ({ p }) => {
 
 /** The clinic building in Navoiy with its logo; p.city, p.items [{label}] around (services) */
 const ClinicPlace: Obj = ({ p }) => {
+  const logo = useLogo();
   const { P, m, ts } = useShot();
   const span = useSpan();
   const card = useCard();
@@ -1023,7 +1024,7 @@ const ClinicPlace: Obj = ({ p }) => {
       </g>
       <foreignObject x={710} y={70} width={180} height={180} style={{ opacity: span(0.1, 0.25) }}>
         <div style={{ width: 180, height: 180, transform: `scale(${0.6 + 0.4 * Math.min(1.05, pop)})` }}>
-          <Img src={staticFile(LOGO)} style={{ width: "100%", height: "100%" }} />
+          <Img src={staticFile(logo)} style={{ width: "100%", height: "100%" }} />
         </div>
       </foreignObject>
       <g opacity={span(0.25, 0.4)}>

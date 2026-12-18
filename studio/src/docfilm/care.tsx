@@ -5,6 +5,7 @@
  * surgeryBed – patient asleep on the operating table under the lamp, monitor heartbeat, "no pain"
  * Icons live in ICON (24 line icons on a ±40 box) and are shared with clinic.tsx.
  */
+import { useLogo } from "./script";
 import React from "react";
 import { staticFile } from "remotion";
 import { clamp, useShot, useSpan } from "./kit";
@@ -205,6 +206,7 @@ const SurgeryBed: Obj = ({ p }) => {
 /** Map-like road scene: Navoiy pin and roads to far cities with km. p.mode "away" (roads draw, a car travels,
  *  worry), "home" (roads fade, Navoiy glows with the clinic logo). p.home {label, sub}, p.to [{label, km, x, y}] */
 const Travel: Obj = ({ p }) => {
+  const logo = useLogo();
   const { P, m, ts } = useShot();
   const span = useSpan();
   const home = p.mode === "home";
@@ -251,7 +253,7 @@ const Travel: Obj = ({ p }) => {
         {home ? (
           <g opacity={span(0.35, 0.55)} transform={`scale(${0.6 + 0.4 * span(0.35, 0.55)})`}>
             <circle r={98} fill="#ffffff" stroke={P.shine} strokeWidth={10} />
-            <image href={staticFile("brand/logo_cyrillic.png")} x={-90} y={-90} width={180} height={180} />
+            <image href={staticFile(logo)} x={-90} y={-90} width={180} height={180} />
           </g>
         ) : (
           <g>

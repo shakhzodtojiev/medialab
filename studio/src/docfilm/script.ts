@@ -76,3 +76,9 @@ export function txChildren(children: React.ReactNode, tx: (s: string) => string)
 
 /** Inline label in the film's script, for raw <text>/<div> that do not go through T: <Tx>УЗИ</Tx>. */
 export const Tx: React.FC<{ children: string }> = ({ children }) => React.createElement(React.Fragment, null, useTx()(children));
+
+/** The clinic logo in the film's script (studio/public/brand). */
+export const LOGO_FILE: Record<Script, string> = { cyrillic: "brand/logo_cyrillic.png", latin: "brand/logo_latin.png" };
+export function useLogo(): string {
+  return LOGO_FILE[useContext(ScriptCtx)];
+}

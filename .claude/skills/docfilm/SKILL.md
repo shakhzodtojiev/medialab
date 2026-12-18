@@ -39,7 +39,7 @@ Renders take 10–20 min: run them in the background.
 
 ## Clinic logo
 Every DocFilm shows the clinic logo as a 3D coin top right (`BrandLogo.tsx`, props `logo`, default
-`brand/logo_cyrillic.png`; `"logo": null` in shots.json turns it off). Keep the top-right 160x160 px of every shot free. It stays on chapter cards;
+`brand/logo_cyrillic.png`, `brand/logo_latin.png` for `"script": "latin"`; `"logo": null` in shots.json turns it off). Keep the top-right 160x160 px of every shot free. It stays on chapter cards;
 it hides only on clinic* shots and the end card.
 
 ## Look (built into the kit)

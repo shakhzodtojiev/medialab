@@ -11,19 +11,19 @@ import { clamp, usePopAt, useShot, useSpan } from "./kit";
 import { H, Obj, Svg, T, W } from "./objects";
 import { F, headFont } from "./theme";
 import { ICON } from "./care";
-import { useTx } from "./script";
+import { useLogo, useTx } from "./script";
 
-const LOGO = "brand/logo_cyrillic.png";
 
 /** Logo disc with a gold rim and a slow light sweep. */
 const LogoDisc: React.FC<{ size: number; pop: number; ts: number }> = ({ size, pop, ts }) => {
+  const logo = useLogo();
   const g = ((ts * 0.35) % 1) * 2.4 - 1.2;
   return (
     <div style={{ width: size, height: size, position: "relative", scale: String(0.6 + 0.4 * pop), opacity: clamp(pop * 1.4), rotate: `${(1 - pop) * -25}deg` }}>
       <div style={{ position: "absolute", inset: -size * 0.09, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(255,200,70,0.55), transparent)" }} />
       <div style={{ position: "absolute", inset: -8, borderRadius: "50%", background: "linear-gradient(160deg,#ffe27a,#c98a00 55%,#8a5a00)", boxShadow: "0 18px 40px rgba(0,0,0,0.35)" }} />
       <div style={{ position: "absolute", inset: 0, borderRadius: "50%", overflow: "hidden" }}>
-        <Img src={staticFile(LOGO)} style={{ width: "100%", height: "100%" }} />
+        <Img src={staticFile(logo)} style={{ width: "100%", height: "100%" }} />
         <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen", background: `linear-gradient(115deg, transparent ${42 + g * 50}%, rgba(255,255,255,0.8) ${50 + g * 50}%, transparent ${58 + g * 50}%)` }} />
       </div>
     </div>
