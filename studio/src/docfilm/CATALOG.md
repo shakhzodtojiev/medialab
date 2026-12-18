@@ -94,6 +94,12 @@ Write it in `life.tsx` (or a new file) with the helpers exported from `objects.t
 `useShot().P` (gold = `P.shine`). Register it in the file's `*_OBJECTS` map, add a row here. Rules: no line may
 cross text (`T` draws a halo), keep the top-left/right corners free for the Lottie badge, fades only.
 
+## Kidney stones (stone.tsx, 2026-12-18)
+| kind | shows | params |
+|---|---|---|
+| urinaryTract | both kidneys, ureters, bladder (labels on the right side); the left side carries the story | `stone` "kidney" (lower calyx) / "ureter" / "none", `pain` (flank glow + colic arrow to the groin), `flow` (urine drops; stopped above a ureter stone), `swell` (blocked, swollen kidney), `tool` "rigid" / "flexible" / "pcnl" (route draws in, laser breaks the stone at the tip; `laser: false` = route only), `stent` (double-J stent draws in), `passing` (stone travels into the bladder), `labels` (default true), `chips[]` (right side), `tone` |
+| stoneLaser | OR monitor, camera view of a stone | `stage` find (approach) / laser (fiber, flashes, cracks, fragments) / dust (stone turns to dust and washes away) / basket (wire basket draws a fragment out) / clear (free flow), `chips[]`, `tone` |
+
 ## Clinic (name, phone and experienced doctors mentioned mid-film where it fits)
 | kind | shows | params |
 |---|---|---|

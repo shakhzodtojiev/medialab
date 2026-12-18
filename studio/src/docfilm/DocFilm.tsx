@@ -18,9 +18,10 @@ import { LIFE_OBJECTS } from "./life";
 import { CLINIC_OBJECTS } from "./clinic";
 import { CARE_OBJECTS } from "./care";
 import { STORY_OBJECTS } from "./story";
+import { STONE_OBJECTS } from "./stone";
 import { OBJECTS as BASE_OBJECTS } from "./objects";
 
-export const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...CLINIC_OBJECTS, ...CARE_OBJECTS, ...STORY_OBJECTS };
+export const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...CLINIC_OBJECTS, ...CARE_OBJECTS, ...STORY_OBJECTS, ...STONE_OBJECTS };
 
 type Props = DocProps & { clinicTiming?: ClinicTiming };
 

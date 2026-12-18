@@ -11,10 +11,11 @@ import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, staticFile, useVideoConfig } from "remotion";
 import { DocProps, EraBackdrop, GoldDefs, ShotClock } from "./kit";
 import { LIFE_OBJECTS } from "./life";
+import { STONE_OBJECTS } from "./stone";
 import { OBJECTS as BASE_OBJECTS } from "./objects";
 import { F } from "./theme";
 
-const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS };
+const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...STONE_OBJECTS };
 const ART_FRAMES = 100;
 const POP_UP = 260; // room above the disc for a pop-out head
 
