@@ -40,7 +40,7 @@ const partial = (pts: Pt[], t: number): { pts: Pt[]; tip: Pt } => {
 };
 
 /** An irregular stone (seeded polygon) at (x, y), radius r. */
-const Stone: React.FC<{ x: number; y: number; r: number; seed?: string; o?: number; rot?: number }> = ({ x, y, r, seed = "s", o = 1, rot = 0 }) => {
+export const Stone: React.FC<{ x: number; y: number; r: number; seed?: string; o?: number; rot?: number }> = ({ x, y, r, seed = "s", o = 1, rot = 0 }) => {
   if (r <= 0.5) return null;
   const n = 9;
   const pts = Array.from({ length: n }, (_, i) => {

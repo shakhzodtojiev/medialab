@@ -12,10 +12,12 @@ import { AbsoluteFill, CalculateMetadataFunction, staticFile, useVideoConfig } f
 import { DocProps, EraBackdrop, GoldDefs, ShotClock } from "./kit";
 import { LIFE_OBJECTS } from "./life";
 import { STONE_OBJECTS } from "./stone";
+import { KIDNEY_OBJECTS } from "./kidney";
+import { KIDNEY_PEOPLE_OBJECTS } from "./kidney_people";
 import { OBJECTS as BASE_OBJECTS } from "./objects";
 import { F } from "./theme";
 
-const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...STONE_OBJECTS };
+const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...STONE_OBJECTS, ...KIDNEY_OBJECTS, ...KIDNEY_PEOPLE_OBJECTS };
 const ART_FRAMES = 100;
 const POP_UP = 260; // room above the disc for a pop-out head
 

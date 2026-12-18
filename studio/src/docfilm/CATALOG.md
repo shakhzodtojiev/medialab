@@ -100,6 +100,43 @@ cross text (`T` draws a halo), keep the top-left/right corners free for the Lott
 | urinaryTract | both kidneys, ureters, bladder (labels on the right side); the left side carries the story | `stone` "kidney" (lower calyx) / "ureter" / "none", `pain` (flank glow + colic arrow to the groin), `flow` (urine drops; stopped above a ureter stone), `swell` (blocked, swollen kidney), `tool` "rigid" / "flexible" / "pcnl" (route draws in, laser breaks the stone at the tip; `laser: false` = route only), `stent` (double-J stent draws in), `passing` (stone travels into the bladder), `labels` (default true), `chips[]` (right side), `tone` |
 | stoneLaser | OR monitor, camera view of a stone | `stage` find (approach) / laser (fiber, flashes, cracks, fragments) / dust (stone turns to dust and washes away) / basket (wire basket draws a fragment out) / clear (free flow), `chips[]`, `tone` |
 
+## Kidney stones: own cast and scenes (kidney_people.tsx + kidney.tsx, 2026-12-19)
+Made for this disease only: a new disease gets its own objects, not the older films' scenes (owner, 2026-12-19).
+Cast (`who`): aziza (young woman), malika (woman, headscarf), rano (older woman), dilnoza (young woman), javlon (young man),
+bahrom (heavy man, beard), said (older man, glasses), timur (man), doctor, doctorF (woman doctor, white headscarf).
+| kind | shows | params |
+|---|---|---|
+| colic | night room: person bent with a hand on the flank, pain pulsing, window, bed, bedside clock | `who`, `time`, `chips[]` |
+| crowd | eleven different people, one lights up with a stone badge | `n`, `mark`, `label` |
+| menWomen | a man and a woman, their shares count up | `items[{who, v, label}]`, `note` |
+| heat | sun, thermometer to 30 °C, person wiping sweat, "+N%" | `temp`, `plus`, `label`, `who` |
+| consult | patient and urologist at a desk, ultrasound screen, question/answer bubbles | `patient`, `doctor`, `q`, `a`, `tone`, `mood`, `screen` |
+| redFlags | person with three red call-outs (head, bladder, flank) | `who`, `items[3]` |
+| spinal | patient lying calm, spine drawn, lower body numb (blue), chip | `who`, `chip` |
+| stoneBelt | globe curve with a warm belt of stones, pins | `pins[{label, x 0..1}]`, `band` |
+| contents | stepping stones with chapter numerals | `items[{num, label}]` |
+| crystals | beaker: water falls, urine darkens, grains clump into crystals; numbered steps | `chips[3]` |
+| kidneyZoom | cut kidney, crystals stick in the lower calyx, stone grows, months bar | `label` |
+| risks | risk cards with drawn art | `items[{k: water/heat/weight/sugar, label}]` |
+| recur | years axis, stones return with % | `points[{at, v}]`, `note` |
+| stoneLab | stone -> lab analyser -> composition report | `labels[3]` |
+| sizeRuler | stones by size on a ruler, pass-rate rings | `items[{mm, label, v}]`, `hi[]`, `hiColor`, `note` |
+| diagnosis | numbered cards: complaint, ultrasound, lab, CT | `items[{k: talk/us/lab/ct, label}]` |
+| milestones | three history medallions, one active | `items[{year, place, k: skin/wave/laser}]`, `active` |
+| evidence | 31 papers, patients counter, outcome bars | `trials`, `patients`, `bars[{label, v, hi}]`, `note` |
+| bodyRoutes | body outline: route up the urinary tract vs small opening | `items[2]` |
+| noIncision | person with a green check over the flank + chips | `who`, `chips[]` |
+| laserUnit | laser console (power readouts) + fibre breaking a stone | `power[]`, `name` |
+| durations | stopwatch(es) with a small or staghorn stone | `items[{t, label, size: small/coral}]` |
+| years | year chips light up, people gather, optional counter | `from`, `to`, `label`, `counter`, `total`, `unit` |
+| stentDays | 30 day cells, stent days fill, 7 and 30 marked; `out` adds removal + home | `stage` in/out, `from`, `to`, `band`, `end` |
+| homeTime | hospital -> home, person walks, clock + label | `label`, `who` |
+| waterDay | glasses fill through the day (+ extra in the heat) | `hot`, `label`, `hotLabel` |
+| waterJars | two jars, stones fall in, % above | `items[{label, v, tone}]`, `note` |
+| checkup | 12-month dial (6-month marks) + what is checked | `items[{k: urine/us/water, label}]` |
+| sizeGuide | summary rows: size -> method -> skin | `rows[{size, r, coral, method, skin, tone}]` |
+| clinicPlace | clinic building with the logo, city pin, service chips | `city`, `items[]` |
+
 ## Clinic (name, phone and experienced doctors mentioned mid-film where it fits)
 | kind | shows | params |
 |---|---|---|
