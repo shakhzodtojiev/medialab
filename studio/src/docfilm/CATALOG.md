@@ -138,6 +138,19 @@ bahrom (heavy man, beard), said (older man, glasses), timur (man), doctor, docto
 | sizeGuide | summary rows: size -> method -> skin | `rows[{size, r, coral, method, skin, tone}]` |
 | clinicPlace | clinic building with the logo, city pin, service chips | `city`, `items[]` |
 
+## Kidney stones: more scenes (kidney_more.tsx, 2026-12-19)
+| kind | what | params |
+|---|---|---|
+| sizeTease | hook: small stone ✓, big stone ✗, glowing "yours?" stone between | `items[2]` {mm, chip}, `ask` |
+| ageSex | women vs men split bars per age group, a woman and a man at the sides | `groups[]` {age, f (women %)}, `labels[2]`, `note` |
+| colicPressure | why colic hurts: stone blocks the ureter, pelvis fills, kidney swells, squeeze rings, pressure gauge | `chips[2]` |
+| stoneTypes | donut of stone types + rows with each type's own-looking stone | `items[]` {k: oxalate/phosphate/uric/struvite, label, v}, `total`, `unit` |
+| mythCard | myth card → "wrong" stamp → fact card; number badge | `n`, `myth`, `truth` ("\|" = new line), `icons[2]` (milk/calm/soda/us/tea/plate), `tags[3]` |
+| dietPlate | plate in the middle, four foods with verdict chips, optional big stat | `items[]` {k: salt/meat/milk/veg, label, tone red/green}, `stat`, `statLabel` |
+| drinks | risk change per drink: red bars up, green bars down | `items[]` {k: soda/cola/tea, label, v (%)}, `note` |
+| urineColor | six cups pale → dark amber, drop marker slides to pale, "enough"/"drink more" brackets | `labels[2]` |
+`milestones` also takes `sweep: true`: the items light one after another across one shot (whole history in one sentence).
+
 ## Clinic (name, phone and experienced doctors mentioned mid-film where it fits)
 | kind | shows | params |
 |---|---|---|

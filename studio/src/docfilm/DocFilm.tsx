@@ -23,9 +23,10 @@ import { STORY_OBJECTS } from "./story";
 import { STONE_OBJECTS } from "./stone";
 import { KIDNEY_OBJECTS } from "./kidney";
 import { KIDNEY_PEOPLE_OBJECTS } from "./kidney_people";
+import { KIDNEY_MORE_OBJECTS } from "./kidney_more";
 import { OBJECTS as BASE_OBJECTS } from "./objects";
 
-export const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...CLINIC_OBJECTS, ...CARE_OBJECTS, ...STORY_OBJECTS, ...STONE_OBJECTS, ...KIDNEY_OBJECTS, ...KIDNEY_PEOPLE_OBJECTS };
+export const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...CLINIC_OBJECTS, ...CARE_OBJECTS, ...STORY_OBJECTS, ...STONE_OBJECTS, ...KIDNEY_OBJECTS, ...KIDNEY_PEOPLE_OBJECTS, ...KIDNEY_MORE_OBJECTS };
 
 type Props = DocProps & { clinicTiming?: ClinicTiming };
 

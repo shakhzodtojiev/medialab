@@ -15,12 +15,12 @@ const LOGO = "brand/logo_cyrillic.png";
 
 /* ------------------------------------------------------------------ shared bits */
 
-const useCard = () => {
+export const useCard = () => {
   const { m, P } = useShot();
   return { fill: m < 0.5 ? "#17120b" : "#ffffff", stroke: P.shine, ink: P.ink };
 };
 
-const Lines: React.FC<{ x: number; y: number; text: string; s: number; c: string; lh?: number; a?: "start" | "middle" | "end"; w?: number; o?: number }> = ({ x, y, text, s, c, lh = 1.18, a = "middle", w = 800, o = 1 }) => {
+export const Lines: React.FC<{ x: number; y: number; text: string; s: number; c: string; lh?: number; a?: "start" | "middle" | "end"; w?: number; o?: number }> = ({ x, y, text, s, c, lh = 1.18, a = "middle", w = 800, o = 1 }) => {
   const { m } = useShot();
   return (
     <g opacity={o}>
@@ -31,7 +31,7 @@ const Lines: React.FC<{ x: number; y: number; text: string; s: number; c: string
   );
 };
 
-const Chip: React.FC<{ x: number; y: number; text: string; tone?: string; o?: number; s?: number; w?: number }> = ({ x, y, text, tone, o = 1, s = 28, w }) => {
+export const Chip: React.FC<{ x: number; y: number; text: string; tone?: string; o?: number; s?: number; w?: number }> = ({ x, y, text, tone, o = 1, s = 28, w }) => {
   const { P, m } = useShot();
   const width = w ?? Math.max(200, text.length * s * 0.68 + 70);
   const fill = tone === "red" ? P.red : tone === "green" ? P.green : "#111";
@@ -44,7 +44,7 @@ const Chip: React.FC<{ x: number; y: number; text: string; tone?: string; o?: nu
 };
 
 /** Kidney bean outline (left kidney shape, hilum on the right) centred at (x, y), half-size (rx, ry). */
-const beanPath = (x: number, y: number, rx: number, ry: number) =>
+export const beanPath = (x: number, y: number, rx: number, ry: number) =>
   `M ${x + rx * 0.35} ${y - ry * 0.55} C ${x + rx * 0.1} ${y - ry * 1.15} ${x - rx * 1.05} ${y - ry * 1.05} ${x - rx} ${y} ` +
   `C ${x - rx * 1.05} ${y + ry * 1.05} ${x + rx * 0.1} ${y + ry * 1.15} ${x + rx * 0.35} ${y + ry * 0.55} ` +
   `C ${x + rx * 0.62} ${y + ry * 0.25} ${x + rx * 0.62} ${y - ry * 0.25} ${x + rx * 0.35} ${y - ry * 0.55} Z`;
@@ -531,14 +531,20 @@ const MileArt: React.FC<{ k: string; t: number }> = ({ k, t }) => {
   );
 };
 
-/** p.items [{year, place, k: skin | wave | laser}], p.active (index lit now) */
+/** p.items [{year, place, k: skin | wave | laser}], p.active (index lit now); p.sweep: each item lights in turn
+ *  across the shot (one shot for the whole history) */
 const Milestones: Obj = ({ p }) => {
-  const { P, m } = useShot();
+  const { P, m, k } = useShot();
   const span = useSpan();
   const card = useCard();
   const items: { year: string; place: string; k: string }[] = p.items ?? [];
-  const act: number = p.active ?? items.length - 1;
-  const pop = usePopAt(0.08);
+  const n = items.length;
+  const seg = (kk: number) => Math.min(n - 1, Math.max(0, Math.floor(((kk - 0.06) / 0.84) * n)));
+  const act: number = p.sweep ? seg(k) : p.active ?? n - 1;
+  const t0 = p.sweep ? 0.06 + (0.84 * act) / n : 0.08;
+  const popSweep = usePopAt(t0);
+  const popFixed = usePopAt(0.08);
+  const pop = p.sweep ? popSweep : popFixed;
   return (
     <Svg>
       <path d="M 200 330 L 1400 330" stroke={P.line} strokeWidth={6} strokeDasharray="2 16" strokeLinecap="round" />
@@ -551,7 +557,7 @@ const Milestones: Obj = ({ p }) => {
           <g key={i} opacity={o}>
             <g transform={`translate(${x} 300) scale(${sc})`}>
               <circle r={160} fill={card.fill} stroke={on ? P.shine : P.line} strokeWidth={on ? 8 : 4} />
-              <g opacity={on || past ? 1 : 0.4}><MileArt k={it.k} t={on ? span(0.2, 0.8) : past ? 1 : 0} /></g>
+              <g opacity={on || past ? 1 : 0.4}><MileArt k={it.k} t={on ? (p.sweep ? span(t0 + 0.02, t0 + 0.84 / n - 0.02) : span(0.2, 0.8)) : past ? 1 : 0} /></g>
             </g>
             <T x={x} y={545} s={on ? 64 : 48} c={on ? P.gold : P.ink} w={900} f={headFont(m)}>{it.year}</T>
             <T x={x} y={600} s={30} c={P.muted} w={800} ls={2} f={headFont(m)}>{it.place}</T>
