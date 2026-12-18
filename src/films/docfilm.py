@@ -14,7 +14,8 @@ Python never draws: it checks, times, voices, mixes and QA-gates; Remotion rende
     uv run python -m src.films.docfilm cover  <job>            # the ONE cover -> ~/Downloads/medialab/<title>.jpg (+ embed)
 
 `<job>` is the folder name under data/jobs/. shots.json keys: name, title, fps, chapters, timeline, shots
-and optionally `public` (studio/public/jobs/<public>/, default = name) and `voice` (ElevenLabs voice id).
+and optionally `public` (studio/public/jobs/<public>/, default = name), `engine` ("elevenlabs" default, or
+"voicelab") and `voice` (that engine's voice id; default ElevenLabs Farruh).
 Each shot: id, chapter, era ("archive" | "modern"), narration (Latin, numbers in words), kind, title
 (Cyrillic headline), p (object params), optional lottie / lottiePos / src / check.
 Credit saving: every line is voiced once; unchanged lines are reused free; only lines the
@@ -57,8 +58,12 @@ class Job:
         self.public = STUDIO / "public" / "jobs" / self.public_name
         self.props = self.public / "props.json"
         self.props_rel = f"jobs/{self.public_name}/props.json"
-        self.voice_id = self.data.get("voice", FARRUH)
-        self.audio = self.dir / "audio" / ("elevenlabs_farruh" if self.voice_id == FARRUH else f"elevenlabs_{self.voice_id[:8]}")
+        self.engine = self.data.get("engine", "elevenlabs")
+        self.voice_id = self.data.get("voice", FARRUH if self.engine == "elevenlabs" else None)
+        if not self.voice_id:
+            raise SystemExit(f"[docfilm] engine {self.engine} needs a `voice` id in shots.json")
+        slug = "farruh" if self.voice_id == FARRUH else self.voice_id.removeprefix("voice_")[:8]
+        self.audio = self.dir / "audio" / f"{self.engine}_{slug}"
         # clinic end card in the film's own voice, shared by every film in that voice (no re-voicing)
         self.card = ROOT / "data" / "jobs" / "clinic_card" / "audio" / self.audio.name
         self.takes = self.dir / "takes.json"
@@ -204,7 +209,7 @@ def _reuse_takes(job: Job, missing: list) -> list[str]:
     done = []
     for k, txt, out in missing:
         qc = index.get(txt.strip())
-        if qc and qc != out.with_suffix(".qc.json") and take_matches(qc, txt, "elevenlabs", job.voice_id):
+        if qc and qc != out.with_suffix(".qc.json") and take_matches(qc, txt, job.engine, job.voice_id):
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(qc.with_name(qc.name.replace(".qc.json", ".wav")), out)
             shutil.copy(qc, out.with_suffix(".qc.json"))
@@ -220,16 +225,17 @@ def voice(job: Job, redo: set[str]) -> None:
     from src.voice.tts.registry import create_tts_engine
 
     os.environ.setdefault("MEDIALAB_TARGET_SYL_RATE", str(SYL_RATE))  # even tempo by atempo, no credits
-    left = ElevenLabsTTSEngine.credits_left()
-    eng = create_tts_engine("elevenlabs", voice=job.voice_id, max_takes=1, char_budget=(left - 300) if left else None)
+    credits_left = ElevenLabsTTSEngine.credits_left if job.engine == "elevenlabs" else (lambda: None)  # VoiceLab: no balance API
+    left = credits_left()
+    eng = create_tts_engine(job.engine, voice=job.voice_id, max_takes=1, char_budget=(left - 300) if left else None)
     items = _items(job)
-    ok = lambda out, txt: out.exists() and take_matches(out.with_suffix(".qc.json"), txt, "elevenlabs", job.voice_id)  # noqa: E731
+    ok = lambda out, txt: out.exists() and take_matches(out.with_suffix(".qc.json"), txt, job.engine, job.voice_id)  # noqa: E731
     reused = _reuse_takes(job, [(k, txt, out) for k, txt, out in items if k not in redo and not ok(out, txt)])
     if reused:
         print(f"[voice] reused {len(reused)} QC'd takes of the same text from other jobs (0 credits): {', '.join(reused)}")
     todo = [i for i, (k, txt, out) in enumerate(items) if k in redo or not ok(out, txt)]
-    need = sum(len(items[i][1]) for i in todo)
-    print(f"[voice] {len(todo)}/{len(items)} lines to voice, {need} credits; account has {left}")
+    need = round(sum(len(items[i][1]) for i in todo) * getattr(eng, "credits_per_char", 1.0))
+    print(f"[voice] {job.engine}: {len(todo)}/{len(items)} lines to voice, ≈ {need} credits; account has {left if left is not None else '?'}")
     if left is not None and need > left - 300:
         raise SystemExit("[voice] not enough credits: nothing voiced")
     for i in todo:
@@ -258,7 +264,7 @@ def voice(job: Job, redo: set[str]) -> None:
     takes = {k: round(float(sf.info(str(out)).duration), 3) for k, _, out in items if not k.startswith("card_")}
     job.takes.write_text(json.dumps(takes, indent=1), encoding="utf-8")
     flagged = {k: f for k, _, out in items if (f := _flag(out.with_suffix(".qc.json")))}
-    print(f"[voice] credits used this run: {eng.chars_used}; left ≈ {ElevenLabsTTSEngine.credits_left()}")
+    print(f"[voice] characters voiced this run: {eng.chars_used}; left ≈ {credits_left() if credits_left() is not None else '?'}")
     print(f"[voice] flagged by Uzbek ASR ({len(flagged)}); names/abbreviations are usually ASR limits, "
           "re-voice only real slips:\n" + "\n".join(f"  {k}: {f}" for k, f in flagged.items()))
 
