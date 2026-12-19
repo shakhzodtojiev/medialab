@@ -1,4 +1,4 @@
-# Buyrak toshini lazer bilan maydalash — kesmasdan, Navoiyning o'zida
+# Buyrak toshini lazer bilan maydalash
 
 Ssenariy (ovoz va ekran: lotincha, Yangi Zamon urologiya kanali). Har qator = bitta sahna; obyektlar faqat shu film uchun (kidney.tsx, kidney_more.tsx, kidney_people.tsx, stone.tsx).
 
