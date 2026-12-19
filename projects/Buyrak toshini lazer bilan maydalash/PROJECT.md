@@ -1,4 +1,4 @@
-# Buyrak toshini lazer bilan maydalash — kesmasdan, Navoiyning o'zida
+# Buyrak toshini lazer bilan maydalash
 
 Yangi Zamon urologiya YouTube kanali uchun film: ekranda, sarlavhada, tavsifda hammasi lotin yozuvida.
 
@@ -38,7 +38,7 @@ Yangi Zamon urologiya YouTube kanali uchun film: ekranda, sarlavhada, tavsifda h
 
 ## YouTube
 
-**Sarlavha:** Buyrak toshi o'zi tushadimi? Toshni kesmasdan, lazer bilan maydalash — Navoiyda
+**Sarlavha:** Buyrak toshini lazer bilan maydalash
 
 **Tavsif:**
 
@@ -46,7 +46,7 @@ Kechasi to'satdan belingizda kuchli sanchiq turganmi? Bu ko'pincha buyrak toshi.
 
 **Teglar:** buyrak toshi, buyrakdagi tosh, buyrak toshini lazer bilan maydalash, tosh o'zi tushadimi, siydik nayi toshi, buyrak sanchig'i, lazer litotripsiya, ureteroskopiya, urolog, urologiya, Navoiy, Yangi Zamon, buyrak toshi belgilari, buyrak toshi oldini olish, buyrak toshi Navoiy
 
-To'liq tavsif (boblar vaqti, manbalar, klinika matni) videoning `.txt` faylida: ~/Downloads/medialab/Buyrak toshini lazer bilan maydalash — kesmasdan, Navoiyning o'zida/.
+To'liq tavsif (boblar vaqti, manbalar, klinika matni) videoning `.txt` faylida: ~/Downloads/medialab/Buyrak toshini lazer bilan maydalash/.
 
 ## Fayllar
 

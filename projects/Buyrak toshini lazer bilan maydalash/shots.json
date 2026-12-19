@@ -1,7 +1,7 @@
 {
  "name": "kidney_stones_laser",
- "title": "Buyrak toshini lazer bilan maydalash — kesmasdan, Navoiyning o'zida",
- "ytTitle": "Buyrak toshi o'zi tushadimi? Toshni kesmasdan, lazer bilan maydalash — Navoiyda",
+ "title": "Buyrak toshini lazer bilan maydalash",
+ "ytTitle": "Buyrak toshini lazer bilan maydalash",
  "script": "latin",
  "description": "Kechasi to'satdan belingizda kuchli sanchiq turganmi? Bu ko'pincha buyrak toshi. Bu videoda tosh qanday paydo bo'lishini, qaysi tosh o'zi tushishini, uni bugun tanani kesmasdan, siydik yo'li orqali lazer bilan qanday maydalashini, operatsiyadan keyin nima bo'lishini, buyrak toshi haqidagi uchta xato fikrni va tosh qaytalanmasligi uchun nima qilish kerakligini ko'rasiz. Lazer operatsiyalari Navoiydagi Yangi Zamon urologiya tibbiyot markazida bajariladi. Har bir raqam ilmiy tadqiqotlardan va markaz shifokorlarining javoblaridan olingan, manbalar pastda.",
  "tags": [
@@ -25,7 +25,7 @@
  "engine": "voicelab",
  "voice": "voice_nAjmViMRQm1qQxVuYSdHeuKk",
  "cover": {
-  "title": "Buyrak toshini lazer bilan maydalash — kesmasdan",
+  "title": "Buyrak toshini lazer bilan maydalash",
   "brand": "BUYRAK TOSHI",
   "lines": [
    "TOSH O‘ZI",
