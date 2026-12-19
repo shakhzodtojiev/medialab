@@ -1,0 +1,37 @@
+{
+ "name": "golden",
+ "kind": "YouTube film (long, horizontal)",
+ "system": "docfilm",
+ "label": "Golden documentary",
+ "use": "Long YouTube film: history, old vs modern methods, premium clinic story",
+ "look": "Premium black with polished gold for the old era, warm ivory with rich gold for the modern era; 3D numerals, laser writing, gold shine",
+ "bestFor": [
+  "old vs modern treatment",
+  "history of a method",
+  "flagship clinic films"
+ ],
+ "ask": "\"golden uslubida qilamiz\"",
+ "spec": "\"style\": \"golden\" in shots.json (DocFilm)",
+ "files": {
+  "video": "golden.mp4",
+  "cover": "golden.jpg",
+  "short": "shorts/golden.mp4"
+ },
+ "realVideos": [
+  "Buyrak toshini lazer bilan maydalash",
+  "Простата аденомаси — эски ва замонавий даволаш усуллари",
+  "Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП"
+ ],
+ "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)",
+ "video": {
+  "size": "1920x1080",
+  "fps": 25,
+  "durationSec": 107.6
+ },
+ "rendered": "2026-12-19",
+ "short": {
+  "size": "1080x1920",
+  "fps": 25,
+  "durationSec": 37.5
+ }
+}

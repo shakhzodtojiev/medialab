@@ -1,0 +1,27 @@
+{
+ "name": "paper",
+ "kind": "Short (vertical, 45-60 s)",
+ "system": "viral",
+ "label": "Афсона ва ҳақиқат",
+ "use": "Myth, then the fact",
+ "look": "Keynote (default): black stage, Inter, widget cards, purple key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Near-black with red and green neon light streaks and a dot matrix, Onest, neon marker, glowing АФСОНА stamp, green tick",
+ "bestFor": [
+  "myth, then fact"
+ ],
+ "ask": "\"paper uslubida qilamiz\"",
+ "spec": "\"style\": \"paper\" in the viral spec (studio/public/viral/<name>.json)",
+ "files": {
+  "video": "paper.mp4",
+  "cover": "paper.jpg"
+ },
+ "realVideos": [
+  "Простата аденомаси ҳақида 3 афсона"
+ ],
+ "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
+ "video": {
+  "size": "1080x1920",
+  "fps": 30,
+  "durationSec": 26.8
+ },
+ "rendered": "2026-12-19"
+}

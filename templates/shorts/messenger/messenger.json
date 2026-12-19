@@ -1,0 +1,27 @@
+{
+ "name": "messenger",
+ "kind": "Short (vertical, 45-60 s)",
+ "system": "viral",
+ "label": "Бемор сўрайди",
+ "use": "Patient asks, doctor answers",
+ "look": "Keynote (default): black stage, Inter, widget cards, blue key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark-mode messenger, neon blue/green light pools, Inter, glowing bubbles type in, typing dots",
+ "bestFor": [
+  "patient questions, doctor answers"
+ ],
+ "ask": "\"messenger uslubida qilamiz\"",
+ "spec": "\"style\": \"messenger\" in the viral spec (studio/public/viral/<name>.json)",
+ "files": {
+  "video": "messenger.mp4",
+  "cover": "messenger.jpg"
+ },
+ "realVideos": [
+  "Простата операциясидан кейин эркаклик кучи сақланадими"
+ ],
+ "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
+ "video": {
+  "size": "1080x1920",
+  "fps": 30,
+  "durationSec": 27.4
+ },
+ "rendered": "2026-12-19"
+}

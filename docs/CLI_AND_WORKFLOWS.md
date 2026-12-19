@@ -141,6 +141,7 @@ uv run python -m src.films.docfilm cover  <job>                  # <title>/<titl
 uv run python -m src.films.docfilm description <job>             # <title>/<title>.txt: YouTube title, text, chapters, tags
 uv run python -m src.films.docfilm reel   <job> --stills         # then reel <job>, then reel <job> --final
 uv run python -m src.films.docfilm clean  <job>                  # last: delete drafts, stills, mix wavs (takes stay)
+uv run python -m src.films.templates build [--only <style>]      # sample video of every style -> templates/ (README, metadata)
 ```
 
 Output: `~/Downloads/medialab/<title>/` holds `<title>.mp4`, `<title>.jpg`, `<title>.txt` and

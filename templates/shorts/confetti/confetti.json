@@ -1,0 +1,27 @@
+{
+ "name": "confetti",
+ "kind": "Short (vertical, 45-60 s)",
+ "system": "viral",
+ "label": "Ўзингизни текширинг",
+ "use": "Self-test quiz with a score",
+ "look": "Keynote (default): black stage, Inter, widget cards, cyan key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark violet with neon light pools and glowing confetti, Nunito, bounce cut, glass quiz card",
+ "bestFor": [
+  "self-test quizzes"
+ ],
+ "ask": "\"confetti uslubida qilamiz\"",
+ "spec": "\"style\": \"confetti\" in the viral spec (studio/public/viral/<name>.json)",
+ "files": {
+  "video": "confetti.mp4",
+  "cover": "confetti.jpg"
+ },
+ "realVideos": [
+  "Буйрак тоши ҳақида 4 савол"
+ ],
+ "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
+ "video": {
+  "size": "1080x1920",
+  "fps": 30,
+  "durationSec": 35.4
+ },
+ "rendered": "2026-12-19"
+}

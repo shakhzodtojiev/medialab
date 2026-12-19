@@ -1,11 +1,11 @@
 {
-  "about": "Every video style of medialab, each with a unique name. Pick a style by this name: `style` in a viral spec, the Studio composition ids below, `./medialab styles <name>`. Names are lowercase Latin, one word, used nowhere else as a style name.",
+  "about": "Every video style of medialab, each with a unique name. Pick a style by this name: `style` in a viral spec, the Studio composition ids below, `./medialab styles <name>`. Names are lowercase Latin, one word, used nowhere else as a style name. Sample videos of every style: templates/ (templates/README.md).",
   "styles": [
     {
       "name": "golden",
       "system": "docfilm",
       "label": "Golden documentary",
-      "use": "Long documentary film (history, old vs modern methods)",
+      "use": "Long YouTube film: history, old vs modern methods, premium clinic story",
       "look": "Premium black with polished gold for the old era, warm ivory with rich gold for the modern era; 3D numerals, laser writing, gold shine",
       "compositions": {
         "film": "DocFilm",
@@ -13,7 +13,88 @@
         "cover": "DocCover",
         "reelcover": "DocReelCover"
       },
-      "spec": "shots.json, objects in studio/src/docfilm/CATALOG.md"
+      "spec": "shots.json (\"style\": \"golden\" or no style), objects in studio/src/docfilm/CATALOG.md",
+      "bestFor": [
+        "old vs modern treatment",
+        "history of a method",
+        "flagship clinic films"
+      ]
+    },
+    {
+      "name": "lumen",
+      "system": "docfilm",
+      "label": "Lumen keynote",
+      "use": "Long YouTube film in a clean Apple keynote look",
+      "look": "Graphite (old era) to white (modern era), Inter, one blue accent, soft blue/teal/violet light pools, no glow or particles; accent bar under the headline, frosted chapter pill",
+      "bestFor": [
+        "how a treatment works",
+        "what happens in surgery",
+        "step-by-step explainers"
+      ],
+      "compositions": {
+        "film": "DocFilm",
+        "reel": "DocReel",
+        "cover": "DocCover",
+        "reelcover": "DocReelCover"
+      },
+      "spec": "shots.json: \"style\": \"lumen\", objects in studio/src/docfilm/CATALOG.md"
+    },
+    {
+      "name": "notebook",
+      "system": "docfilm",
+      "label": "Doctor's notebook",
+      "use": "Long YouTube film that feels like a doctor's notebook",
+      "look": "Aged paper (old era) to a clean page (modern era), handwritten Caveat headlines with a highlighter swipe, dot grid, red margin, binder holes, yellow tape chapter labels, teal ink",
+      "bestFor": [
+        "myths and facts",
+        "diet and prevention",
+        "patient advice"
+      ],
+      "compositions": {
+        "film": "DocFilm",
+        "reel": "DocReel",
+        "cover": "DocCover",
+        "reelcover": "DocReelCover"
+      },
+      "spec": "shots.json: \"style\": \"notebook\", objects in studio/src/docfilm/CATALOG.md"
+    },
+    {
+      "name": "atlas",
+      "system": "docfilm",
+      "label": "Medical atlas",
+      "use": "Long YouTube film styled as a medical atlas plate",
+      "look": "Deep navy (old era) to a pale plate (modern era), Manrope capitals, cyan accent, corner grid, ruler ticks, crop marks, a turning reticle, cyan motes, plate rule under the headline",
+      "bestFor": [
+        "anatomy: how an organ works",
+        "how a disease develops",
+        "diagnostics"
+      ],
+      "compositions": {
+        "film": "DocFilm",
+        "reel": "DocReel",
+        "cover": "DocCover",
+        "reelcover": "DocReelCover"
+      },
+      "spec": "shots.json: \"style\": \"atlas\", objects in studio/src/docfilm/CATALOG.md"
+    },
+    {
+      "name": "editorial",
+      "system": "docfilm",
+      "label": "Editorial magazine",
+      "use": "Long YouTube film styled as a magazine feature",
+      "look": "Black print (old era) to newsprint (modern era), Merriweather headlines, red press bar and red chapter tag, double rules top and bottom, halftone corners",
+      "bestFor": [
+        "research and numbers",
+        "history and stories",
+        "news-like reports"
+      ],
+      "compositions": {
+        "film": "DocFilm",
+        "reel": "DocReel",
+        "cover": "DocCover",
+        "reelcover": "DocReelCover"
+      },
+      "spec": "shots.json: \"style\": \"editorial\", objects in studio/src/docfilm/CATALOG.md"
     },
     {
       "name": "neon",
@@ -27,7 +108,11 @@
         "film": "neon-film",
         "cover": "neon-cover",
         "reelcover": "neon-reelcover"
-      }
+      },
+      "bestFor": [
+        "top-3 lists",
+        "signs and symptoms"
+      ]
     },
     {
       "name": "paper",
@@ -41,7 +126,10 @@
         "film": "paper-film",
         "cover": "paper-cover",
         "reelcover": "paper-reelcover"
-      }
+      },
+      "bestFor": [
+        "myth, then fact"
+      ]
     },
     {
       "name": "messenger",
@@ -55,7 +143,10 @@
         "film": "messenger-film",
         "cover": "messenger-cover",
         "reelcover": "messenger-reelcover"
-      }
+      },
+      "bestFor": [
+        "patient questions, doctor answers"
+      ]
     },
     {
       "name": "dusk",
@@ -69,7 +160,10 @@
         "film": "dusk-film",
         "cover": "dusk-cover",
         "reelcover": "dusk-reelcover"
-      }
+      },
+      "bestFor": [
+        "a day with a condition, hour by hour"
+      ]
     },
     {
       "name": "hazard",
@@ -83,7 +177,10 @@
         "film": "hazard-film",
         "cover": "hazard-cover",
         "reelcover": "hazard-reelcover"
-      }
+      },
+      "bestFor": [
+        "mistakes to avoid"
+      ]
     },
     {
       "name": "arena",
@@ -97,7 +194,10 @@
         "film": "arena-film",
         "cover": "arena-cover",
         "reelcover": "arena-reelcover"
-      }
+      },
+      "bestFor": [
+        "A versus B comparisons"
+      ]
     },
     {
       "name": "confetti",
@@ -111,7 +211,10 @@
         "film": "confetti-film",
         "cover": "confetti-cover",
         "reelcover": "confetti-reelcover"
-      }
+      },
+      "bestFor": [
+        "self-test quizzes"
+      ]
     }
   ]
 }

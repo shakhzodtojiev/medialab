@@ -33,6 +33,9 @@ Downloads folder (`OUTPUT_DIR` in `src/core/config.py`; `MEDIALAB_OUTPUT_DIR` po
 title, with `PROJECT.md`, `shots.json`, `SCRIPT.md`, `RESEARCH.md`) and `projects/shorts/` for the Shorts (each spec
 and description named by its title: `<title>.json`, `<title>.txt`). `data/` is not committed, so `projects/` is the lasting record.
 
+**Every style has a sample video** in [templates/](templates/README.md): the long YouTube film styles in `templates/youtube/`,
+the Shorts styles in `templates/shorts/`. Watch them and name the style for a new video by its unique name.
+
 ## Project structure
 
 ```text
@@ -58,10 +61,11 @@ medialab/
 │   ├── src/medkit/          # MedKit templates, SVG pictograms, clinic card, cover; brand.ts (clinic contacts)
 │   ├── src/dubbing/         # DubCover and SubtitleCard
 │   ├── src/shared/FxKit.tsx # shared effects: Lottie, light leak, draw-path, noise, annotations
-│   ├── styles.json          # every style by its unique name (golden, neon, paper, …)
+│   ├── styles.json          # every style by its unique name (golden, lumen, neon, paper, …); samples in templates/
 │   ├── public/              # brand, lottie, viral specs, sfx/music (generated), jobs/<name> (props, voice)
 │   └── scripts/             # stills and smoke renders (viral-preview, viral-stills, docfilm-stills, ci-smoke)
 ├── projects/                # the registry of every video project
+├── templates/               # one sample video of every style (youtube/, shorts/), metadata, README
 ├── references/              # style references (git-ignored except README)
 ├── examples/dubbing/        # dubbing job manifest template
 ├── docs/                    # guides (docs/INDEX.md)

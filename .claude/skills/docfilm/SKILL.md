@@ -46,7 +46,15 @@ Every DocFilm shows the clinic logo as a 3D coin top right (`BrandLogo.tsx`, pro
 `brand/logo_cyrillic.png`, `brand/logo_latin.png` for `"script": "latin"`; `"logo": null` in shots.json turns it off). Keep the top-right 160x160 px of every shot free. It stays on chapter cards;
 it hides only on clinic* shots and the end card.
 
-## Look (built into the kit)
+## Style (pick one per film)
+Five looks share every catalogue object: `"style"` in shots.json = `golden` (default, below) | `lumen` (clean Apple
+keynote, graphite -> white, blue) | `notebook` (doctor's notebook, paper, handwritten headlines, highlighter) | `atlas`
+(medical atlas plate, navy -> pale plate, cyan) | `editorial` (magazine, black -> newsprint, serif, red). Samples of
+each: templates/youtube/<style>/ (`uv run python -m src.films.templates build --only <style>`). Pick the style per
+video by topic and vary it across a channel's videos (never one style per channel); propose it, the owner decides.
+Code: studio/src/docfilm/theme.ts (`LOOKS`), backdrops.tsx; a new style = a `Look` + a backdrop + a styles.json entry + its template.
+
+## Look of golden (built into the kit)
 Premium black/ivory + bright glowing gold, gold particles/rim/gradient backdrop, fades only (no circle/scan reveals),
 no line ever crossing text, max one meaningful Lottie per shot, 3D numerals for big numbers, clinic end card
 `premium`, clinic logo coin top right, clinic objects (clinicCall / clinicTeam / clinicCare).

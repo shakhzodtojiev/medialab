@@ -1,0 +1,27 @@
+{
+ "name": "arena",
+ "kind": "Short (vertical, 45-60 s)",
+ "system": "viral",
+ "label": "А ёки Б",
+ "use": "A versus B comparison",
+ "look": "Keynote (default): black stage, Inter, widget cards, indigo key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark arena with a red neon side and a blue neon side split by a light line, Exo 2 italic, 3D VS badge",
+ "bestFor": [
+  "A versus B comparisons"
+ ],
+ "ask": "\"arena uslubida qilamiz\"",
+ "spec": "\"style\": \"arena\" in the viral spec (studio/public/viral/<name>.json)",
+ "files": {
+  "video": "arena.mp4",
+  "cover": "arena.jpg"
+ },
+ "realVideos": [
+  "Простата аденомаси — электр ҳалқа ёки лазер"
+ ],
+ "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
+ "video": {
+  "size": "1080x1920",
+  "fps": 30,
+  "durationSec": 19.1
+ },
+ "rendered": "2026-12-19"
+}

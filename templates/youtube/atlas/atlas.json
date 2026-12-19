@@ -1,0 +1,33 @@
+{
+ "name": "atlas",
+ "kind": "YouTube film (long, horizontal)",
+ "system": "docfilm",
+ "label": "Medical atlas",
+ "use": "Long YouTube film styled as a medical atlas plate",
+ "look": "Deep navy (old era) to a pale plate (modern era), Manrope capitals, cyan accent, corner grid, ruler ticks, crop marks, a turning reticle, cyan motes, plate rule under the headline",
+ "bestFor": [
+  "anatomy: how an organ works",
+  "how a disease develops",
+  "diagnostics"
+ ],
+ "ask": "\"atlas uslubida qilamiz\"",
+ "spec": "\"style\": \"atlas\" in shots.json (DocFilm)",
+ "files": {
+  "video": "atlas.mp4",
+  "cover": "atlas.jpg",
+  "short": "shorts/atlas.mp4"
+ },
+ "realVideos": [],
+ "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)",
+ "video": {
+  "size": "1920x1080",
+  "fps": 25,
+  "durationSec": 107.6
+ },
+ "rendered": "2026-12-19",
+ "short": {
+  "size": "1080x1920",
+  "fps": 25,
+  "durationSec": 37.5
+ }
+}

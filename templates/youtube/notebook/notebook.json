@@ -1,0 +1,33 @@
+{
+ "name": "notebook",
+ "kind": "YouTube film (long, horizontal)",
+ "system": "docfilm",
+ "label": "Doctor's notebook",
+ "use": "Long YouTube film that feels like a doctor's notebook",
+ "look": "Aged paper (old era) to a clean page (modern era), handwritten Caveat headlines with a highlighter swipe, dot grid, red margin, binder holes, yellow tape chapter labels, teal ink",
+ "bestFor": [
+  "myths and facts",
+  "diet and prevention",
+  "patient advice"
+ ],
+ "ask": "\"notebook uslubida qilamiz\"",
+ "spec": "\"style\": \"notebook\" in shots.json (DocFilm)",
+ "files": {
+  "video": "notebook.mp4",
+  "cover": "notebook.jpg",
+  "short": "shorts/notebook.mp4"
+ },
+ "realVideos": [],
+ "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)",
+ "video": {
+  "size": "1920x1080",
+  "fps": 25,
+  "durationSec": 107.6
+ },
+ "rendered": "2026-12-19",
+ "short": {
+  "size": "1080x1920",
+  "fps": 25,
+  "durationSec": 37.5
+ }
+}

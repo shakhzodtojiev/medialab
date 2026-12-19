@@ -51,6 +51,16 @@ FARRUH = "9TwIsobDB8LwfbmaVTlt"  # ElevenLabs "Farruh - Confident", the document
 RENDER_FLAGS = ["--concurrency=7", "--timeout=90000", "--gl=angle", "--disable-shared-memory-capture"]
 
 
+def docfilm_style(name: str) -> str:
+    """A DocFilm style name from studio/styles.json (system "docfilm"); anything else stops with the list."""
+    from src.remotion.styles import load_styles
+
+    names = [st["name"] for st in load_styles() if st["system"] == "docfilm"]
+    if name not in names:
+        raise SystemExit(f"[docfilm] unknown style {name!r}. DocFilm styles: {', '.join(names)}")
+    return name
+
+
 class Job:
     def __init__(self, name: str):
         self.dir = ROOT / "data" / "jobs" / name
@@ -63,6 +73,8 @@ class Job:
         self.latin = self.data.get("script", "cyrillic") == "latin"
         self.reel_dir = REEL_DIR
         self.logo = "brand/logo_latin.png" if self.latin else "brand/logo_cyrillic.png"
+        # look: golden (default) | lumen | notebook | atlas | editorial (studio/styles.json, templates/youtube/)
+        self.style = docfilm_style(self.data.get("style", "golden"))
         self.engine = self.data.get("engine", "elevenlabs")
         self.voice_id = self.data.get("voice", FARRUH if self.engine == "elevenlabs" else None)
         if not self.voice_id:
@@ -155,7 +167,7 @@ def timing(job: Job, takes: dict | None = None) -> dict:
     props = {"name": job.data["name"], "title": job.data.get("title"), "cover": job.data.get("cover"), "fps": job.data["fps"], "width": 1920, "height": 1080, "durationSec": round(t, 3),
              "chapters": job.data["chapters"], "timeline": job.data.get("timeline", []),
              "logo": job.data.get("logo", job.logo),  # clinic logo, 3D coin top right
-             "script": job.data.get("script", "cyrillic"),
+             "script": job.data.get("script", "cyrillic"), "style": job.style,
              "audio": old.get("audio") if takes else None, "estimated": takes is None, "shots": shots}
     if takes and old.get("clinicTiming"):
         props["clinicTiming"] = old["clinicTiming"]
@@ -561,7 +573,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> P
         rel = _reel_audio(job, segs, t)
     props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
              "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", job.logo),
-             "script": job.data.get("script", "cyrillic"),
+             "script": job.data.get("script", "cyrillic"), "style": job.style,
              "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
     job.public.mkdir(parents=True, exist_ok=True)
     rprops = job.public / "reel_props.json"

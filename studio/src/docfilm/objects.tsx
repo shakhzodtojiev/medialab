@@ -14,7 +14,7 @@ import { clamp, usePopAt, useShot, useSpan } from "./kit";
 
 /** getPointAtLength that never returns null (paths here are static and non-empty). */
 export const ptAt = (d: string, len: number) => getPointAtLength(d, len) ?? { x: 0, y: 0 };
-import { F, Pal, headFont } from "./theme";
+import { F, Pal, headFont, look } from "./theme";
 import { txChildren, useTx } from "./script";
 
 export type P = Record<string, any>;
@@ -93,7 +93,8 @@ export const T: React.FC<{ x: number; y: number; s: number; c: string; w?: numbe
 export const Text3D: React.FC<{ x: number; y: number; s: number; f?: string; w?: number; depth?: number; children: React.ReactNode }> = ({ x, y, s, f, w = 900, depth = 12, children }) => {
   const { m, P } = useShot();
   const text = txChildren(children, useTx());
-  const side = m < 0.5 ? ["#5a3a00", "#8a5c00"] : ["#7a5200", "#a87400"];
+  const L = look();
+  const side = m < 0.5 ? L.side3d.dark : L.side3d.light;
   return (
     <g>
       {Array.from({ length: depth }, (_, i) => (
@@ -101,7 +102,7 @@ export const Text3D: React.FC<{ x: number; y: number; s: number; f?: string; w?:
           {text}
         </text>
       ))}
-      <text x={x} y={y} fontSize={s} fontWeight={w} textAnchor="middle" fontFamily={f} fill={P.shine} stroke={m < 0.5 ? "#fff3c4" : "#ffe08a"} strokeWidth={1.2} strokeOpacity={0.6}>
+      <text x={x} y={y} fontSize={s} fontWeight={w} textAnchor="middle" fontFamily={f} fill={P.shine} stroke={m < 0.5 ? L.rim3d.dark : L.rim3d.light} strokeWidth={1.2} strokeOpacity={0.6}>
         {text}
       </text>
     </g>
@@ -304,13 +305,13 @@ const Numeral3D: React.FC<{ text: string; pop: number }> = ({ text, pop }) => {
   const ry = -28 + 56 * (0.5 + 0.5 * Math.sin(ts * 0.9 - 1.2));
   const rx = 8 * Math.sin(ts * 0.6);
   const layers = 18;
-  const face = m < 0.5 ? ["#f0ad1f", "#ffd35c", "#fff8dc"] : ["#b97c00", "#e0a100", "#ffd54a"];
+  const face = m < 0.5 ? look().face3d.dark : look().face3d.light;
   const sweep = ((ts * 30) % 140) - 20;
   return (
     <div style={{ width: W, height: 300, perspective: 1100, display: "flex", justifyContent: "center", alignItems: "center", opacity: pop }}>
-      <div style={{ position: "relative", transformStyle: "preserve-3d", transform: `rotateY(${ry}deg) rotateX(${rx}deg) scale(${0.7 + 0.3 * pop})`, fontFamily: F.serif, fontWeight: 700, fontSize: 250, lineHeight: 1 }}>
+      <div style={{ position: "relative", transformStyle: "preserve-3d", transform: `rotateY(${ry}deg) rotateX(${rx}deg) scale(${0.7 + 0.3 * pop})`, fontFamily: look().titleFont(0), fontWeight: look().titleWeight(0), fontSize: 250, lineHeight: 1 }}>
         {Array.from({ length: layers }, (_, i) => (
-          <div key={i} style={{ position: "absolute", inset: 0, transform: `translateZ(${-i * 2.2}px)`, color: i === layers - 1 ? "rgba(0,0,0,0.35)" : `hsl(40, 90%, ${(m < 0.5 ? 34 : 30) - i * 0.9}%)` }}>
+          <div key={i} style={{ position: "absolute", inset: 0, transform: `translateZ(${-i * 2.2}px)`, color: i === layers - 1 ? "rgba(0,0,0,0.35)" : look().name === "golden" ? `hsl(40, 90%, ${(m < 0.5 ? 34 : 30) - i * 0.9}%)` : (m < 0.5 ? look().side3d.dark : look().side3d.light)[i < layers / 2 ? 1 : 0] }}>
             {text}
           </div>
         ))}

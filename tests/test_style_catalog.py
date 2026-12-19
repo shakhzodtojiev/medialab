@@ -65,7 +65,18 @@ class StyleCatalogTest(unittest.TestCase):
     def test_render_commands_use_the_name(self):
         cmds = render_commands(get_style("arena"))
         self.assertTrue(all("arena-" in c for c in cmds))
-        self.assertIn("src.films.docfilm", render_commands(get_style("golden"))[0])
+        self.assertIn('"style": "golden"', render_commands(get_style("golden"))[0])
+        self.assertIn("src.films.docfilm", render_commands(get_style("golden"))[1])
+
+    def test_docfilm_styles_match_theme_ts(self):
+        """The long-film looks: one entry per DocFilm style in styles.json and in studio/src/docfilm/theme.ts."""
+        ts = (ROOT / "studio" / "src" / "docfilm" / "theme.ts").read_text(encoding="utf-8")
+        in_ts = re.search(r"DOC_STYLES: DocStyle\[\] = \[([^\]]+)\]", ts).group(1)
+        docfilm = [s["name"] for s in self.styles if s["system"] == "docfilm"]
+        self.assertEqual(docfilm, re.findall(r'"(\w+)"', in_ts))
+        self.assertEqual(docfilm, ["golden", "lumen", "notebook", "atlas", "editorial"])
+        for s in self.styles:
+            self.assertTrue(s.get("bestFor"), s["name"])
 
     def test_no_old_composition_ids_left(self):
         for path in [ROOT / "README.md", ROOT / "studio" / "package.json", VIRAL / "TEMPLATES.md",

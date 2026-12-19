@@ -131,6 +131,7 @@ uv run python -m src.films.docfilm cover  <job>                 # the one cover,
 uv run python -m src.films.docfilm description <job>            # <title>.txt: YouTube title, text, chapters, tags
 uv run python -m src.films.docfilm reel   <job> [--stills | --final]   # Instagram reel, 45-60 s
 uv run python -m src.films.docfilm clean  <job>                 # last step: delete drafts, stills, mix wavs (takes stay)
+uv run python -m src.films.templates build [--only <style>]     # one sample video per style -> templates/<youtube|shorts>/<style>/
 ```
 
 Output: `~/Downloads/medialab/<title>/<title>.mp4`, `<title>.jpg`, `<title>.txt`, and

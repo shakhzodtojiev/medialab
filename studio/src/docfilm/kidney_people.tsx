@@ -16,7 +16,7 @@ import { useShot, useSpan, usePopAt } from "./kit";
 import { Tx } from "./script";
 import { Obj, Svg, T, Text3D, dec } from "./objects";
 import { Stone } from "./stone";
-import { headFont } from "./theme";
+import { headFont, pal } from "./theme";
 
 /* ------------------------------------------------------------------ the cast */
 
@@ -287,7 +287,7 @@ const Crowd: Obj = ({ p }) => {
       })}
       {lit > 0 ? (
         <g transform={`translate(${80 + gap * (mark + 0.5)} 245) scale(${0.4 + 0.6 * Math.min(1.1, pop)})`} opacity={lit}>
-          <circle r={44} fill={m < 0.5 ? "#17120b" : "#ffffff"} stroke={P.shine} strokeWidth={5} />
+          <circle r={44} fill={pal(m).card} stroke={P.shine} strokeWidth={5} />
           <Stone x={0} y={0} r={24} seed="crowd" />
         </g>
       ) : null}
@@ -349,7 +349,7 @@ const Heat: Obj = ({ p }) => {
       </g>
       {/* thermometer */}
       <g opacity={span(0.05, 0.2)}>
-        <rect x={tx - 28} y={ty1 - 30} width={56} height={ty0 - ty1 + 40} rx={28} fill={m < 0.5 ? "#17120b" : "#ffffff"} stroke={P.shine} strokeWidth={5} />
+        <rect x={tx - 28} y={ty1 - 30} width={56} height={ty0 - ty1 + 40} rx={28} fill={pal(m).card} stroke={P.shine} strokeWidth={5} />
         <circle cx={tx} cy={ty0 + 30} r={48} fill={P.red} />
         <rect x={tx - 14} y={level} width={28} height={ty0 + 30 - level} rx={14} fill={P.red} />
         {[10, 20, 30, 40].map((v) => {
@@ -385,9 +385,9 @@ const Bubble: React.FC<{ x: number; y: number; w: number; text: string; tail: "l
   const tx = tail === "left" ? x + 60 : x + w - 60;
   return (
     <g opacity={o} transform={`translate(0 ${(1 - o) * 16})`}>
-      <path d={`M ${tx - 18} ${y + h - 2} L ${tx + (tail === "left" ? -10 : 10)} ${y + h + 34} L ${tx + 18} ${y + h - 2} Z`} fill={m < 0.5 ? "#17120b" : "#ffffff"} stroke={border} strokeWidth={4} />
-      <rect x={x} y={y} width={w} height={h} rx={26} fill={m < 0.5 ? "#17120b" : "#ffffff"} stroke={border} strokeWidth={4} />
-      <rect x={tx - 16} y={y + h - 6} width={32} height={10} fill={m < 0.5 ? "#17120b" : "#ffffff"} />
+      <path d={`M ${tx - 18} ${y + h - 2} L ${tx + (tail === "left" ? -10 : 10)} ${y + h + 34} L ${tx + 18} ${y + h - 2} Z`} fill={pal(m).card} stroke={border} strokeWidth={4} />
+      <rect x={x} y={y} width={w} height={h} rx={26} fill={pal(m).card} stroke={border} strokeWidth={4} />
+      <rect x={tx - 16} y={y + h - 6} width={32} height={10} fill={pal(m).card} />
       {lines.map((ln, i) => (
         <T key={i} x={x + w / 2} y={y + 56 + i * 44} s={34} c={P.ink} f={headFont(m)} w={800}>{ln}</T>
       ))}
@@ -462,7 +462,7 @@ const RedFlags: Obj = ({ p }) => {
             <circle cx={pts[i].x} cy={pts[i].y} r={22 + 8 * pulse} fill={P.red} opacity={0.35} />
             <circle cx={pts[i].x} cy={pts[i].y} r={9} fill={P.red} />
             <path d={`M ${pts[i].x} ${pts[i].y} L ${toX} ${c.y}`} stroke={P.red} strokeWidth={4} strokeDasharray="10 8" />
-            <rect x={c.x - 230} y={c.y - 46} width={460} height={92} rx={22} fill={m < 0.5 ? "#17120b" : "#ffffff"} stroke={P.red} strokeWidth={5} />
+            <rect x={c.x - 230} y={c.y - 46} width={460} height={92} rx={22} fill={pal(m).card} stroke={P.red} strokeWidth={5} />
             <circle cx={c.x - 180} cy={c.y} r={24} fill={P.red} />
             <T x={c.x - 180} y={c.y + 11} s={32} c="#ffffff" w={900} f={headFont(m)}>!</T>
             <T x={c.x - 140} y={c.y + 12} s={32} c={P.ink} a="start" w={900} f={headFont(m)}>{t}</T>

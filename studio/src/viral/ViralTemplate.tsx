@@ -6,6 +6,7 @@ import { Audio } from "@remotion/media";
 import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { GoldDefs } from "../docfilm/kit";
+import { setDocStyle } from "../docfilm/theme";
 import { BeatView } from "./beats";
 import { ArtPanel, Backdrop, BrandPill, Hi, Sparkles, VCtx, clamp, extrude, fit, pop } from "./parts";
 import { fontOf, keynoteOf, styleOf, type Style } from "./styles";
@@ -64,6 +65,7 @@ const lookOf = (spec: ViralSpec): { base: Style; st: Style } => {
 };
 
 export const ViralVideo: React.FC<ViralSpec> = (spec) => {
+  setDocStyle("golden"); // DocFilm objects used as beat art keep their golden palette
   const { base, st } = lookOf(spec);
   const font = fontOf(st.id);
   const frame = useCurrentFrame();
@@ -189,6 +191,7 @@ const Mark: React.FC<{ st: Style; mark?: string; size: number }> = ({ st, mark, 
 };
 
 export const ViralCover: React.FC<ViralSpec> = (spec) => {
+  setDocStyle("golden");
   const { st } = lookOf(spec);
   const font = fontOf(st.id);
   const { width, height } = useVideoConfig();

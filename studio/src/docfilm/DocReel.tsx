@@ -14,7 +14,7 @@ import { CLINIC, CLINIC_LATIN } from "../medkit/brand";
 import { ScriptCtx, useLogo, useTx } from "./script";
 import { OBJECTS, ShotFrame, makeEraAt } from "./DocFilm";
 import { DocProps, EraBackdrop, GoldDefs, Shot, ShotClock, clamp, glowFilter, useShot } from "./kit";
-import { F, headFont } from "./theme";
+import { F, look, setDocStyle } from "./theme";
 
 type Word = { w: string; s: number; e: number };
 type Chunk = { start: number; end: number; words: Word[] };
@@ -35,22 +35,25 @@ const W = 1080;
 const STAGE_TOP = 620;
 const NO_HEADLINE = new Set(["chapter", "titleTimeline", "laserWrite", "calendar"]);
 
-const GOLD_TEXT: React.CSSProperties = {
+/** The spoken word / key word in the style's gradient (golden: gold). */
+const gradText = (): React.CSSProperties => ({
   color: "transparent",
-  backgroundImage: "linear-gradient(180deg, #ffe27a 0%, #ffc94a 45%, #f0a318 100%)",
+  backgroundImage: look().textGrad,
   WebkitBackgroundClip: "text",
   backgroundClip: "text",
-};
+});
 
 /** Headline for the vertical frame: up to two lines, words rise one after another. */
 const ReelHeadline: React.FC<{ text: string }> = ({ text }) => {
   const { frame, fps, m, P } = useShot();
   const words = text.split(" ");
   const size = text.length > 30 ? 64 : text.length > 18 ? 74 : 84;
-  const gold = m < 0.5 ? "#ffc94a" : "#b97c00";
+  const L = look();
+  const gold = L.name === "golden" ? (m < 0.5 ? "#ffc94a" : "#b97c00") : P.accent;
+  const fs = L.headline === "marker" ? Math.round(size * 1.25) : L.headline === "press" ? Math.round(size * 0.9) : size;
   return (
     <div style={{ position: "absolute", top: 300, left: 60, right: 60, height: 250, display: "flex", alignItems: "center", justifyContent: "center", filter: glowFilter(m) }}>
-      <div style={{ textAlign: "center", fontFamily: headFont(m), fontWeight: m < 0.5 ? 700 : 900, fontSize: size, lineHeight: 1.1 }}>
+      <div style={{ textAlign: "center", fontFamily: L.titleFont(m), fontWeight: L.titleWeight(m), fontSize: fs, lineHeight: 1.1 }}>
         {words.map((w, i) => {
           const s = spring({ frame: frame - 2 - i * 2, fps, config: { damping: 16, stiffness: 170 } });
           return (
@@ -77,13 +80,13 @@ const Captions: React.FC<{ chunks: Chunk[]; shotStart: number }> = ({ chunks, sh
     <div style={{ position: "absolute", top: 1345, left: 60, right: 60, height: 160, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div
         style={{
-          padding: "14px 30px", borderRadius: 22, background: "rgba(10,8,5,0.72)", border: "2px solid rgba(255,201,74,0.55)",
+          padding: "14px 30px", borderRadius: 22, background: "rgba(10,8,5,0.72)", border: `2px solid ${look().name === "golden" ? "rgba(255,201,74,0.55)" : look().archive.accent + "8c"}`,
           boxShadow: "0 10px 30px rgba(0,0,0,0.45)", scale: String(0.92 + 0.08 * clamp(pop)), opacity: clamp(pop * 1.4),
           fontFamily: F.head, fontWeight: 900, fontSize: 66, lineHeight: 1.12, textAlign: "center", color: "#ffffff",
         }}
       >
         {c.words.map((w, k) => (
-          <span key={k} style={{ display: "inline-block", margin: "0 10px", ...(t >= w.s && t < (c.words[k + 1]?.s ?? c.end + 0.35) ? GOLD_TEXT : {}) }}>
+          <span key={k} style={{ display: "inline-block", margin: "0 10px", ...(t >= w.s && t < (c.words[k + 1]?.s ?? c.end + 0.35) ? gradText() : {}) }}>
             {w.w}
           </span>
         ))}
@@ -97,7 +100,7 @@ const ClinicPill: React.FC = () => {
   const tx = useTx();
   return (
   <div style={{ position: "absolute", top: 210, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-    <div style={{ padding: "10px 24px", borderRadius: 999, border: "2px solid #ffc94a", background: "rgba(10,8,5,0.45)", boxShadow: "0 0 18px rgba(255,190,60,0.35)", fontFamily: F.head, fontWeight: 900, fontSize: 30, letterSpacing: 2, color: "#ffc94a" }}>
+    <div style={{ padding: "10px 24px", borderRadius: 999, border: `2px solid ${look().archive.accent}`, background: look().name === "golden" ? "rgba(10,8,5,0.45)" : "rgba(10,8,5,0.8)", boxShadow: `0 0 18px ${look().archive.glow}59`, fontFamily: F.head, fontWeight: 900, fontSize: 30, letterSpacing: 2, color: look().archive.accent }}>
     {tx("ЯНГИ ЗАМОН · НАВОИЙ")}
     </div>
   </div>
@@ -112,24 +115,26 @@ const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕ
   const { fps } = useVideoConfig();
   const pop = (d: number) => clamp(spring({ frame: frame - d, fps, config: { damping: 14, stiffness: 150 } }));
   const float = Math.sin(frame / fps * 1.3) * 6;
+  const L = look();
+  const acc = L.name === "notebook" ? L.modern.accent : L.archive.accent; // notebook ends on a light page
   return (
-    <AbsoluteFill style={{ alignItems: "center", paddingTop: 300, background: "radial-gradient(ellipse 80% 60% at 50% 40%, #2a1e0c 0%, #0b0805 60%, #050302 100%)" }}>
-      <div style={{ width: 330, height: 330, borderRadius: "50%", overflow: "hidden", border: "8px solid #ffc94a", boxShadow: "0 0 60px rgba(255,190,60,0.55)", background: "#fff", scale: String(0.6 + 0.4 * pop(0)), opacity: pop(0), translate: `0 ${float}px` }}>
+    <AbsoluteFill style={{ alignItems: "center", paddingTop: 300, background: L.endBg }}>
+      <div style={{ width: 330, height: 330, borderRadius: "50%", overflow: "hidden", border: `8px solid ${L.name === "golden" ? "#ffc94a" : L.ring}`, boxShadow: `0 0 60px ${L.name === "golden" ? "rgba(255,190,60,0.55)" : "rgba(0,0,0,0.25)"}`, background: "#fff", scale: String(0.6 + 0.4 * pop(0)), opacity: pop(0), translate: `0 ${float}px` }}>
         <Img src={staticFile(useLogo())} style={{ width: "100%", height: "100%" }} />
       </div>
-      <div style={{ marginTop: 46, fontFamily: F.head, fontWeight: 900, fontSize: 92, lineHeight: 1, color: "#ffffff", opacity: pop(6), translate: `0 ${(1 - pop(6)) * 30}px` }}>{tx("ЯНГИ ЗАМОН")}</div>
-      <div style={{ marginTop: 14, fontFamily: F.head, fontWeight: 800, fontSize: 40, letterSpacing: 3, ...GOLD_TEXT, opacity: pop(9) }}>{tx("УРОЛОГИЯ ТИББИЁТ МАРКАЗИ")}</div>
-      <div style={{ marginTop: 44, padding: "12px 30px", borderRadius: 999, border: "3px solid #ffc94a", fontFamily: F.head, fontWeight: 900, fontSize: 36, color: "#ffc94a", opacity: pop(14), textAlign: "center", maxWidth: 940 }}>
+      <div style={{ marginTop: 46, fontFamily: F.head, fontWeight: 900, fontSize: 92, lineHeight: 1, color: L.endInk, opacity: pop(6), translate: `0 ${(1 - pop(6)) * 30}px` }}>{tx("ЯНГИ ЗАМОН")}</div>
+      <div style={{ marginTop: 14, fontFamily: F.head, fontWeight: 800, fontSize: 40, letterSpacing: 3, ...(L.name === "notebook" ? { color: acc } : gradText()), opacity: pop(9) }}>{tx("УРОЛОГИЯ ТИББИЁТ МАРКАЗИ")}</div>
+      <div style={{ marginTop: 44, padding: "12px 30px", borderRadius: 999, border: `3px solid ${acc}`, fontFamily: F.head, fontWeight: 900, fontSize: 36, color: acc, opacity: pop(14), textAlign: "center", maxWidth: 940 }}>
         {tx(pill)}
       </div>
-      <div style={{ marginTop: 40, display: "flex", alignItems: "center", gap: 20, padding: "22px 44px", borderRadius: 24, background: "linear-gradient(100deg, #f0ad1f, #ffd35c 50%, #e09a12)", boxShadow: "0 0 44px rgba(255,190,60,0.6)", fontFamily: F.head, fontWeight: 900, fontSize: 76, color: "#15110a", scale: String(0.85 + 0.15 * pop(18)), opacity: pop(18) }}>
+      <div style={{ marginTop: 40, display: "flex", alignItems: "center", gap: 20, padding: "22px 44px", borderRadius: 24, background: L.chip, boxShadow: L.name === "golden" ? "0 0 44px rgba(255,190,60,0.6)" : "0 14px 30px rgba(0,0,0,0.25)", fontFamily: F.head, fontWeight: 900, fontSize: 76, color: L.chipInk, scale: String(0.85 + 0.15 * pop(18)), opacity: pop(18) }}>
         <svg width={44} height={70} viewBox="0 0 40 62">
-          <rect x={3} y={3} width={34} height={56} rx={7} fill="none" stroke="#15110a" strokeWidth={5} />
-          <circle cx={20} cy={50} r={3.5} fill="#15110a" />
+          <rect x={3} y={3} width={34} height={56} rx={7} fill="none" stroke={L.chipInk} strokeWidth={5} />
+          <circle cx={20} cy={50} r={3.5} fill={L.chipInk} />
         </svg>
         {clinic.phone}
       </div>
-      <div style={{ marginTop: 34, fontFamily: F.head, fontWeight: 700, fontSize: 34, lineHeight: 1.35, color: "#f3ead8", textAlign: "center", opacity: pop(24) }}>
+      <div style={{ marginTop: 34, fontFamily: F.head, fontWeight: 700, fontSize: 34, lineHeight: 1.35, color: L.name === "golden" ? "#f3ead8" : L.endInk, textAlign: "center", opacity: pop(24) }}>
         {clinic.address.map((l) => (
           <div key={l}>{l}</div>
         ))}
@@ -138,7 +143,8 @@ const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕ
   );
 };
 
-export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], timeline = [], audio, endPill, script = "cyrillic" }) => {
+export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], timeline = [], audio, endPill, script = "cyrillic", style }) => {
+  setDocStyle(style);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const trans = Math.round(0.3 * fps);

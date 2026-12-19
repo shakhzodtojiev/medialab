@@ -6,7 +6,8 @@ import type { Script } from "./script";
 import { noise2D } from "@remotion/noise";
 import React, { createContext, useContext } from "react";
 import { AbsoluteFill, Easing, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { F, Pal, headFont, pal } from "./theme";
+import { F, Pal, headFont, look, pal } from "./theme";
+import { STYLE_BACKDROPS } from "./backdrops";
 
 export const EASE = Easing.bezier(0.2, 0, 0, 1);
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
@@ -23,6 +24,8 @@ export type DocProps = {
   logo?: string | null;
   /** on-screen script: "cyrillic" (Prostatanoma channel, default) or "latin" (Yangi Zamon channel); see script.ts */
   script?: Script;
+  /** look: golden (default) | lumen | notebook | atlas | editorial (theme.ts, studio/styles.json) */
+  style?: string;
 };
 
 type Clock = { durFrames: number; from: number; eraAt: (globalFrame: number) => number; timeline: { year: string; label: string }[] };
@@ -54,22 +57,15 @@ export function usePopAt(at: number, damping = 13) {
 export const GoldDefs: React.FC = () => {
   const frame = useCurrentFrame();
   const shift = ((frame % 90) / 90) * 3200 - 1100;
+  const { dark: d, light: l } = look().grad;
   return (
     <svg width={0} height={0} style={{ position: "absolute" }}>
       <defs>
         <linearGradient id="dfGold" gradientUnits="userSpaceOnUse" x1={-700} y1={-200} x2={700} y2={200} gradientTransform={`translate(${shift} 0)`}>
-          <stop offset="0" stopColor="#f0ad1f" />
-          <stop offset="0.4" stopColor="#ffd35c" />
-          <stop offset="0.5" stopColor="#fff8dc" />
-          <stop offset="0.6" stopColor="#ffd35c" />
-          <stop offset="1" stopColor="#f0ad1f" />
+          {[0, 0.4, 0.5, 0.6, 1].map((o, i) => <stop key={i} offset={o} stopColor={d[i]} />)}
         </linearGradient>
         <linearGradient id="dfGoldL" gradientUnits="userSpaceOnUse" x1={-700} y1={-200} x2={700} y2={200} gradientTransform={`translate(${shift} 0)`}>
-          <stop offset="0" stopColor="#b97c00" />
-          <stop offset="0.4" stopColor="#d99a00" />
-          <stop offset="0.5" stopColor="#ffcc33" />
-          <stop offset="0.6" stopColor="#d99a00" />
-          <stop offset="1" stopColor="#b97c00" />
+          {[0, 0.4, 0.5, 0.6, 1].map((o, i) => <stop key={i} offset={o} stopColor={l[i]} />)}
         </linearGradient>
       </defs>
     </svg>
@@ -77,18 +73,11 @@ export const GoldDefs: React.FC = () => {
 };
 
 /** Glow for everything on the stage: warm gold bloom on black, soft gold lift on ivory. */
-export const glowFilter = (m: number) => {
-  const a = 1 - m;
-  return [
-    `drop-shadow(0 0 5px rgba(255,205,90,${(0.55 * a + 0.3 * m).toFixed(3)}))`,
-    `drop-shadow(0 0 22px rgba(255,190,60,${(0.28 * a + 0.22 * m).toFixed(3)}))`,
-    `drop-shadow(0 10px 18px rgba(120,80,0,${(0.0 * a + 0.16 * m).toFixed(3)}))`,
-  ].join(" ");
-};
+export const glowFilter = (m: number) => look().glow(m);
 
 /** Big headline above the object: words rise one after another, a gold highlight sweeps across them,
  *  and a short polished-gold rule draws itself underneath. */
-export const Headline: React.FC<{ text: string }> = ({ text }) => {
+const SweepHeadline: React.FC<{ text: string }> = ({ text }) => {
   const { frame, fps, m, P } = useShot();
   const words = text.split(" ");
   const sweep = ((frame - 14) / (1.6 * fps)) % 2.2; // one pass every ~3.5 s
@@ -129,10 +118,96 @@ export const Headline: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
+/** Headline in the active style: golden sweeps a gold highlight; the other styles have their own treatment. */
+export const Headline: React.FC<{ text: string }> = ({ text }) => {
+  const h = look().headline;
+  return h === "sweep" ? <SweepHeadline text={text} /> : <StyleHeadline text={text} />;
+};
+
+/** lumen (clean), notebook (marker), atlas (plate), editorial (press): words rise one after another in the
+ *  style's title face; then the style's mark: an accent bar, a highlighter swipe, a plate rule, a red press bar. */
+const StyleHeadline: React.FC<{ text: string }> = ({ text }) => {
+  const { frame, fps, m, P } = useShot();
+  const L = look();
+  const h = L.headline;
+  const words = (h === "plate" ? text.toUpperCase() : text).split(" ");
+  const scale = h === "marker" ? 1.3 : h === "plate" ? 0.86 : h === "press" ? 0.9 : 1;
+  const base = Math.min(62, Math.floor(1500 / (text.length * 0.7)));
+  const size = Math.min(h === "marker" ? 84 : 64, Math.floor(base * scale));
+  const rule = spring({ frame: frame - 10, fps, config: { damping: 20, stiffness: 90 } });
+  const swipe = clamp((frame - 8) / (0.6 * fps));
+  return (
+    <div style={{ position: "absolute", top: h === "marker" ? 100 : 112, left: 192, right: 192, textAlign: "center", filter: glowFilter(m) }}>
+      <div style={{ height: h === "marker" ? 86 : 70, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ position: "relative", display: "inline-block", whiteSpace: "nowrap" }}>
+          {h === "marker" ? (
+            <div style={{ position: "absolute", left: -18, top: "52%", height: "46%", width: `calc(${swipe * 100}% + 36px)`, borderRadius: "6px 14px 8px 18px",
+              background: m < 0.5 ? "rgba(232,150,60,0.34)" : "rgba(255,214,0,0.45)", transform: "skewX(-8deg) rotate(-0.8deg)" }} />
+          ) : null}
+          <div style={{ position: "relative", fontFamily: L.titleFont(m), fontWeight: L.titleWeight(m), fontSize: size, lineHeight: 1.12,
+            letterSpacing: h === "plate" ? 3 : h === "press" ? 0 : 0.3, color: P.ink }}>
+            {words.map((w, i) => {
+              const s = spring({ frame: frame - 4 - i * 2, fps, config: { damping: 16, stiffness: 160 } });
+              const last = i === words.length - 1 && h === "clean";
+              return (
+                <span key={i} style={{ display: "inline-block", marginRight: i === words.length - 1 ? 0 : h === "marker" ? 14 : 18, opacity: clamp(s), translate: `0 ${(1 - clamp(s)) * 26}px`, color: last ? P.accent : undefined }}>
+                  {w}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {h === "clean" ? <div style={{ margin: "16px auto 0", width: 64 * clamp(rule), height: 6, borderRadius: 3, background: P.accent }} /> : null}
+      {h === "plate" ? (
+        <div style={{ margin: "14px auto 0", display: "flex", alignItems: "center", justifyContent: "center", gap: 12, opacity: clamp(rule) }}>
+          <div style={{ width: 120 * clamp(rule), height: 1.5, background: P.accent }} />
+          <div style={{ width: 10, height: 10, rotate: "45deg", border: `2px solid ${P.accent}` }} />
+          <div style={{ width: 120 * clamp(rule), height: 1.5, background: P.accent }} />
+        </div>
+      ) : null}
+      {h === "press" ? <div style={{ margin: "14px auto 0", width: 150 * clamp(rule), height: 8, background: P.red }} /> : null}
+    </div>
+  );
+};
+
+/** Chapter label of the non-golden styles: frosted pill (lumen), yellow tape (notebook), bracket (atlas), red tag (editorial). */
+const StylePill: React.FC<{ label: string }> = ({ label }) => {
+  const { P, m } = useShot();
+  const h = look().headline;
+  const base: React.CSSProperties = { position: "absolute", top: 60, left: 100, fontFamily: F.head, whiteSpace: "nowrap" };
+  if (h === "marker")
+    return (
+      <div style={{ ...base, top: 54, padding: "6px 22px 4px", background: m < 0.5 ? "rgba(255,214,120,0.75)" : "rgba(255,224,102,0.85)", rotate: "-2deg",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.12)", fontFamily: look().titleFont(m), fontWeight: 700, fontSize: 32, color: P.ink }}>
+        {label}
+      </div>
+    );
+  if (h === "plate")
+    return (
+      <div style={{ ...base, padding: "6px 18px", borderLeft: `4px solid ${P.accent}`, background: P.faint, fontWeight: 800, fontSize: 20, letterSpacing: 3, color: P.accent }}>
+        {label.toUpperCase()}
+      </div>
+    );
+  if (h === "press")
+    return (
+      <div style={{ ...base, padding: "8px 18px", background: P.red, fontWeight: 800, fontSize: 20, letterSpacing: 3, color: "#ffffff" }}>
+        {label.toUpperCase()}
+      </div>
+    );
+  return (
+    <div style={{ ...base, padding: "9px 22px", borderRadius: 999, border: `1.5px solid ${P.line}`, background: m < 0.5 ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.7)",
+      boxShadow: m < 0.5 ? "none" : "0 6px 18px rgba(0,40,120,0.08)", fontWeight: 700, fontSize: 22, letterSpacing: 1.5, color: P.accent }}>
+      {label}
+    </div>
+  );
+};
+
 /** Chapter pill (top left, inside title-safe): glass pill with a gold rim. */
 export const ChapterPill: React.FC<{ label: string }> = ({ label }) => {
   const { P, m } = useShot();
   if (!label) return null;
+  if (look().name !== "golden") return <StylePill label={label} />;
   return (
     <div
       style={{
@@ -151,6 +226,11 @@ export const ChapterPill: React.FC<{ label: string }> = ({ label }) => {
  *  Both carry the same moving gold: drifting amber light at the edges, a slowly turning gold rim,
  *  twinkling gold particles and thin gold rings behind the stage (nothing line-like crosses the stage). */
 export const EraBackdrop: React.FC<{ m: number }> = ({ m }) => {
+  const Other = STYLE_BACKDROPS[look().name];
+  return Other ? <Other m={m} /> : <GoldenBackdrop m={m} />;
+};
+
+const GoldenBackdrop: React.FC<{ m: number }> = ({ m }) => {
   const frame = useCurrentFrame();
   const A = pal(0);
   const M = pal(1);

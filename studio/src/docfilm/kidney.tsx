@@ -10,14 +10,14 @@ import { clamp, useShot, useSpan, usePopAt } from "./kit";
 import { Obj, Svg, T, Text3D, fmt } from "./objects";
 import { Stone } from "./stone";
 import { Human, who } from "./kidney_people";
-import { headFont } from "./theme";
+import { headFont, pal } from "./theme";
 
 
 /* ------------------------------------------------------------------ shared bits */
 
 export const useCard = () => {
   const { m, P } = useShot();
-  return { fill: m < 0.5 ? "#17120b" : "#ffffff", stroke: P.shine, ink: P.ink };
+  return { fill: pal(m).card, stroke: P.shine, ink: P.ink };
 };
 
 export const Lines: React.FC<{ x: number; y: number; text: string; s: number; c: string; lh?: number; a?: "start" | "middle" | "end"; w?: number; o?: number }> = ({ x, y, text, s, c, lh = 1.18, a = "middle", w = 800, o = 1 }) => {
@@ -764,7 +764,7 @@ const Years: Obj = ({ p }) => {
         const x = 200 + (1200 / (ys.length - 1)) * i;
         return (
           <g key={y}>
-            <rect x={x - 76} y={560} width={152} height={64} rx={32} fill={on ? (m < 0.5 ? "#17120b" : "#ffffff") : P.faint} stroke={on ? P.shine : "none"} strokeWidth={4} />
+            <rect x={x - 76} y={560} width={152} height={64} rx={32} fill={on ? (pal(m).card) : P.faint} stroke={on ? P.shine : "none"} strokeWidth={4} />
             <T x={x} y={604} s={34} c={on ? P.ink : P.muted} w={900} f={headFont(m)}>{String(y)}</T>
           </g>
         );

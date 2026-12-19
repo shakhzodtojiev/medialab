@@ -1,0 +1,28 @@
+{
+ "name": "neon",
+ "kind": "Short (vertical, 45-60 s)",
+ "system": "viral",
+ "label": "Топ-3",
+ "use": "Top-3 list counting down",
+ "look": "Keynote (default): black stage, Inter, widget cards, green key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark synthwave grid and neon sun, Tektur, cyan/magenta gradient, whip cut, giant neon numerals 3-2-1",
+ "bestFor": [
+  "top-3 lists",
+  "signs and symptoms"
+ ],
+ "ask": "\"neon uslubida qilamiz\"",
+ "spec": "\"style\": \"neon\" in the viral spec (studio/public/viral/<name>.json)",
+ "files": {
+  "video": "neon.mp4",
+  "cover": "neon.jpg"
+ },
+ "realVideos": [
+  "МИЛЕП — простата аденомасини даволашнинг 3 афзаллиги"
+ ],
+ "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
+ "video": {
+  "size": "1080x1920",
+  "fps": 30,
+  "durationSec": 15.9
+ },
+ "rendered": "2026-12-19"
+}

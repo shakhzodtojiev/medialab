@@ -5,6 +5,12 @@ Stage 1600 × 700 under the headline. Labels default to the first film (prostate
 Text: on screen in the film's script (`"script"`: Cyrillic by default, `"latin"` for the Yangi Zamon channel; Cyrillic
 default labels turn Latin by themselves via `T`/`Text3D`, raw `<text>` uses `<Tx>`), Latin narration. Motion comes from shot progress (draws in while the voice speaks).
 
+## Styles
+`"style"` at the top of shots.json picks the look; every kind below works in every style: `golden` (default) · `lumen`
+· `notebook` · `atlas` · `editorial` (studio/styles.json, samples in templates/youtube/). A style changes palettes,
+fonts, glow, backdrop, headline, chapter label, 3D numerals, cover and reel; objects take their colours from `P`
+(the palette), so never hard-code a colour that should follow the style.
+
 ## Shot fields
 `id` (unique, any string) · `chapter` (an id from `chapters`) · `era`: `archive` (premium black) | `modern` (warm ivory)
 · `narration` (Latin, numbers as words) · `kind` · `title` (headline in the film's script, ≤ 34 chars; skipped for chapter,

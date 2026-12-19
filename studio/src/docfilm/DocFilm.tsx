@@ -2,7 +2,7 @@
  * DocFilm: documentary composition, one shot per narrated sentence (studio/public/jobs/<name>/props.json,
  * written by src/films/docfilm.py from any job's shots.json). Shot timing is absolute seconds, so the
  * picture re-times itself when the narration is voiced. Two eras ("archive" = premium black, "modern" = warm ivory) share
- * one gold backdrop; every cut is a soft fade.
+ * one gold backdrop (golden; `style` picks another look, theme.ts); every cut is a soft fade.
  * No subtitles and no on-screen sources (sources go into the video description);
  * the clinic end card closes the film.
  */
@@ -25,6 +25,7 @@ import { KIDNEY_OBJECTS } from "./kidney";
 import { KIDNEY_PEOPLE_OBJECTS } from "./kidney_people";
 import { KIDNEY_MORE_OBJECTS } from "./kidney_more";
 import { OBJECTS as BASE_OBJECTS } from "./objects";
+import { look, setDocStyle } from "./theme";
 
 export const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...CLINIC_OBJECTS, ...CARE_OBJECTS, ...STORY_OBJECTS, ...STONE_OBJECTS, ...KIDNEY_OBJECTS, ...KIDNEY_PEOPLE_OBJECTS, ...KIDNEY_MORE_OBJECTS };
 
@@ -100,12 +101,13 @@ const GoldBloom: React.FC<{ len: number }> = ({ len }) => {
   const frame = useCurrentFrame();
   const t = clamp(frame / len);
   const o = Math.sin(t * Math.PI) * 0.55;
+  const L = look();
   return (
     <AbsoluteFill
       style={{
         opacity: o,
-        background: "radial-gradient(ellipse 70% 60% at 50% 50%, rgba(255,244,214,0.95) 0%, rgba(255,201,74,0.6) 40%, rgba(255,160,40,0) 80%)",
-        mixBlendMode: "screen",
+        background: L.bloom,
+        mixBlendMode: L.bloomBlend,
       }}
     />
   );
@@ -125,7 +127,8 @@ const Badge: React.FC<{ file: string; left?: boolean }> = ({ file, left }) => {
 
 const NO_HEADLINE = new Set(["chapter", "titleTimeline", "laserWrite", "calendar", "clinicCall"]);
 
-export const DocFilm: React.FC<Props> = ({ shots = [], chapters = [], timeline = [], audio, durationSec = 10, clinic, clinicTiming, logo, script = "cyrillic" }) => {
+export const DocFilm: React.FC<Props> = ({ shots = [], chapters = [], timeline = [], audio, durationSec = 10, clinic, clinicTiming, logo, script = "cyrillic", style }) => {
+  setDocStyle(style);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const trans = Math.round(0.5 * fps);

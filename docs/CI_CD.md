@@ -89,7 +89,7 @@ It catches wrong props, renamed exports, missing imports and API changes after a
 ### 3.1b Job `studio-smoke-render`
 
 `npx remotion browser ensure`, then `node scripts/ci-smoke.mjs out/ci-smoke`: one cover and one reel frame of every
-style in `studio/styles.json` (DocFilm `golden` and the 7 viral templates), so a style that no longer renders
+style in `studio/styles.json` (the 5 DocFilm styles and the 7 viral templates), so a style that no longer renders
 shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). No video is rendered (see §4).
 
 ### 3.2 Job `python-tests`

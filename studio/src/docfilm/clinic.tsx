@@ -9,7 +9,7 @@ import { Img, staticFile } from "remotion";
 import { CLINIC } from "../medkit/brand";
 import { clamp, usePopAt, useShot, useSpan } from "./kit";
 import { H, Obj, Svg, T, W } from "./objects";
-import { F, headFont } from "./theme";
+import { F, headFont, look } from "./theme";
 import { ICON } from "./care";
 import { useLogo, useTx } from "./script";
 
@@ -52,12 +52,12 @@ const ClinicCall: Obj = ({ p }) => {
         <div style={{ fontFamily: headFont(m), fontWeight: 900, fontSize: 92, color: P.ink, letterSpacing: 3, lineHeight: 1, opacity: span(0.1, 0.22), translate: `0 ${(1 - span(0.1, 0.22)) * 24}px` }}>{name[0]}</div>
         <div style={{ fontFamily: F.head, fontWeight: 800, fontSize: 38, color: P.muted, letterSpacing: 3, opacity: span(0.16, 0.28) }}>{name[1]}</div>
         <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 24, padding: "22px 40px 22px 30px", borderRadius: 26,
-          background: "linear-gradient(180deg,#ffe27a,#ffc94a 45%,#e39a12)", boxShadow: `0 0 40px ${P.glow}, 0 14px 30px rgba(0,0,0,0.3)`,
+          background: look().name === "golden" ? "linear-gradient(180deg,#ffe27a,#ffc94a 45%,#e39a12)" : look().chip, boxShadow: `0 0 40px ${P.glow}, 0 14px 30px rgba(0,0,0,0.3)`,
           opacity: span(0.24, 0.32), scale: String(0.9 + 0.1 * span(0.24, 0.34)) }}>
-          <div style={{ width: 86, height: 86, borderRadius: "50%", background: "#15110a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <PhoneIcon size={52} c="#ffc94a" shake={ring} />
+          <div style={{ width: 86, height: 86, borderRadius: "50%", background: look().chipInk, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <PhoneIcon size={52} c={look().name === "golden" ? "#ffc94a" : P.accent} shake={ring} />
           </div>
-          <div style={{ fontFamily: F.head, fontWeight: 900, fontSize: 76, color: "#15110a", letterSpacing: 2, minWidth: 640, whiteSpace: "nowrap" }}>
+          <div style={{ fontFamily: F.head, fontWeight: 900, fontSize: 76, color: look().chipInk, letterSpacing: 2, minWidth: 640, whiteSpace: "nowrap" }}>
             {phone.slice(0, shown)}
             <span style={{ opacity: 0 }}>{phone.slice(shown)}</span>
           </div>

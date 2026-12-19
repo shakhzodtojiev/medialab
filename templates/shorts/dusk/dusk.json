@@ -1,0 +1,27 @@
+{
+ "name": "dusk",
+ "kind": "Short (vertical, 45-60 s)",
+ "system": "viral",
+ "label": "Бир кун",
+ "use": "A day in someone's life, hour by hour",
+ "look": "Keynote (default): black stage, Inter, widget cards, orange key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Neon dusk: dark sky, ringed glowing sun behind a neon horizon, stars and moon at night, Golos, glowing underline, dissolve",
+ "bestFor": [
+  "a day with a condition, hour by hour"
+ ],
+ "ask": "\"dusk uslubida qilamiz\"",
+ "spec": "\"style\": \"dusk\" in the viral spec (studio/public/viral/<name>.json)",
+ "files": {
+  "video": "dusk.mp4",
+  "cover": "dusk.jpg"
+ },
+ "realVideos": [
+  "Ҳар иккинчи эркакда простата аденомаси"
+ ],
+ "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
+ "video": {
+  "size": "1080x1920",
+  "fps": 30,
+  "durationSec": 22.8
+ },
+ "rendered": "2026-12-19"
+}

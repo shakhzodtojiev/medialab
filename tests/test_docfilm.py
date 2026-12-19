@@ -119,3 +119,25 @@ def test_clean_deletes_only_rebuildable_leftovers(tmp_path, monkeypatch):
     assert all(p.exists() for p in keep)
     assert not job.work.exists() and not (jd / "voice_test").exists()
     assert not any(p.exists() for p in gone)
+
+
+def test_style_goes_into_the_props_and_unknown_styles_stop(tmp_path, monkeypatch):
+    import json
+
+    import pytest
+
+    import src.films.docfilm as df
+
+    monkeypatch.setattr(df, "ROOT", tmp_path)
+    monkeypatch.setattr(df, "STUDIO", tmp_path / "studio")
+    monkeypatch.setattr(df, "WORK", tmp_path / "work")
+    jd = tmp_path / "data" / "jobs" / "film_s"
+    jd.mkdir(parents=True)
+    base = {"name": "film_s", "fps": 25, "chapters": [], "shots": [{"id": "a", "kind": "question", "chapter": "", "era": "modern", "narration": "Salom.", "p": {}}]}
+    (jd / "shots.json").write_text(json.dumps(base), encoding="utf-8")
+    assert df.Job("film_s").style == "golden"
+    (jd / "shots.json").write_text(json.dumps({**base, "style": "atlas"}), encoding="utf-8")
+    assert df.timing(df.Job("film_s"))["style"] == "atlas"
+    (jd / "shots.json").write_text(json.dumps({**base, "style": "neon"}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="unknown style"):
+        df.Job("film_s")

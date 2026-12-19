@@ -5,6 +5,9 @@ chose it on 2026-12-15 and kept these 7 templates (sunburst, glitch and bokeh we
 story format is added as a new template when a video needs one. `"look": "classic"` brings back a template's own
 older look, `"vfx": false` turns the motion off.
 
+A sample video of each template (its worked example below) is in `templates/shorts/<name>/` (repo root;
+`uv run python -m src.films.templates build --kind shorts`).
+
 Each template is one look + one story format, and each has its own **unique style name**. Choose a look by that
 name only: `"style": "neon"` in the spec, Studio ids `neon-reel` … The names of every style of the project
 (DocFilm's `golden` too) are in `studio/styles.json`; `./medialab styles` lists them, `./medialab styles <name>`

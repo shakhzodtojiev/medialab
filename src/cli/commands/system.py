@@ -49,8 +49,10 @@ def cmd_styles(args):
         print(f"  Use:        {st['use']}")
         print(f"  Look:       {st['look']}")
         print("  Studio id:  " + ", ".join(f"{k} = {v}" for k, v in st["compositions"].items()))
-        if st["system"] == "viral":
-            print(f'  Spec:       "style": "{st["name"]}"')
+        print(f'  Spec:       "style": "{st["name"]}"' + ("   (viral spec)" if st["system"] == "viral" else "   (shots.json)"))
+        if st.get("bestFor"):
+            print("  Best for:   " + ", ".join(st["bestFor"]))
+        print(f"  Sample:     templates/{'shorts' if st['system'] == 'viral' else 'youtube'}/{st['name']}/")
         print("  Render (from studio/):" if st["system"] == "viral" else "  Render (from the project root):")
         for line in render_commands(st):
             print(f"    {line}")

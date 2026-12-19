@@ -10,7 +10,8 @@ const out = path.resolve(process.argv[2] ?? "out/ci-smoke");
 fs.mkdirSync(out, { recursive: true });
 const { styles } = JSON.parse(fs.readFileSync("styles.json", "utf8"));
 
-// The golden style (DocFilm) has no built-in sample: use the cover of a worked example film.
+// The DocFilm styles (golden, lumen, notebook, atlas, editorial) have no built-in sample: use the cover of a worked
+// example film, drawn in each style.
 const example = JSON.parse(
   fs.readFileSync(path.resolve("../projects/Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП/shots.json"), "utf8"),
 );
@@ -37,8 +38,8 @@ async function still(id, file, { frame, inputProps } = {}) {
 
 for (const style of styles) {
   const c = style.compositions;
-  if (style.name === "golden") {
-    await still(c.cover, `${style.name}_cover.png`, { inputProps: goldenProps });
+  if (style.system === "docfilm") {
+    await still(c.cover, `${style.name}_cover.png`, { inputProps: { ...goldenProps, style: style.name } });
     continue;
   }
   await still(c.cover, `${style.name}_cover.png`);

@@ -1,0 +1,33 @@
+{
+ "name": "lumen",
+ "kind": "YouTube film (long, horizontal)",
+ "system": "docfilm",
+ "label": "Lumen keynote",
+ "use": "Long YouTube film in a clean Apple keynote look",
+ "look": "Graphite (old era) to white (modern era), Inter, one blue accent, soft blue/teal/violet light pools, no glow or particles; accent bar under the headline, frosted chapter pill",
+ "bestFor": [
+  "how a treatment works",
+  "what happens in surgery",
+  "step-by-step explainers"
+ ],
+ "ask": "\"lumen uslubida qilamiz\"",
+ "spec": "\"style\": \"lumen\" in shots.json (DocFilm)",
+ "files": {
+  "video": "lumen.mp4",
+  "cover": "lumen.jpg",
+  "short": "shorts/lumen.mp4"
+ },
+ "realVideos": [],
+ "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)",
+ "video": {
+  "size": "1920x1080",
+  "fps": 25,
+  "durationSec": 107.6
+ },
+ "rendered": "2026-12-19",
+ "short": {
+  "size": "1080x1920",
+  "fps": 25,
+  "durationSec": 37.5
+ }
+}

@@ -67,3 +67,6 @@ studio/public/jobs/_stage/
 # Style references (other people's pictures/clips): only to look at, never published
 references/*
 !references/README.md
+
+# Style template samples: videos are local (uv run python -m src.films.templates build)
+templates/**/*.mp4

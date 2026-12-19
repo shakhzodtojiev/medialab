@@ -61,4 +61,6 @@ def render_commands(st: Dict) -> List[str]:
             f"npx remotion still  src/index.ts {comps['cover']} out/cover.jpg {props} --scale 2",
             f"npx remotion still  src/index.ts {comps['reelcover']} out/reelcover.jpg {props} --scale 2",
         ]
-    return [f"uv run python -m src.films.docfilm render --final <job>   # {st.get('spec', '')}"] if st["system"] == "docfilm" else [st.get("spec", "")]
+    if st["system"] == "docfilm":
+        return [f"shots.json: \"style\": \"{st['name']}\"", "uv run python -m src.films.docfilm render --final <job>"]
+    return [st.get("spec", "")]

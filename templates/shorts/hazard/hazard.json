@@ -1,0 +1,27 @@
+{
+ "name": "hazard",
+ "kind": "Short (vertical, 45-60 s)",
+ "system": "viral",
+ "label": "3 хато",
+ "use": "Mistakes to avoid",
+ "look": "Keynote (default): black stage, Inter, widget cards, red key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Near-black with glowing hazard tape, Oswald, slam words, 3D tape highlight",
+ "bestFor": [
+  "mistakes to avoid"
+ ],
+ "ask": "\"hazard uslubida qilamiz\"",
+ "spec": "\"style\": \"hazard\" in the viral spec (studio/public/viral/<name>.json)",
+ "files": {
+  "video": "hazard.mp4",
+  "cover": "hazard.jpg"
+ },
+ "realVideos": [
+  "Простата аденомасида 3 та катта хато"
+ ],
+ "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
+ "video": {
+  "size": "1080x1920",
+  "fps": 30,
+  "durationSec": 16.3
+ },
+ "rendered": "2026-12-19"
+}
