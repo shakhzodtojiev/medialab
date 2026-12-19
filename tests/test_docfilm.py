@@ -93,3 +93,29 @@ def test_silent_reel_estimates_timing_without_audio(tmp_path, monkeypatch):
     assert props["shots"][1]["start"] == props["shots"][0]["end"] and props["durationSec"] == props["shots"][1]["end"]
     with pytest.raises(SystemExit):
         df.reel(df.Job("short_x"), final=True)
+
+
+def test_clean_deletes_only_rebuildable_leftovers(tmp_path, monkeypatch):
+    """Project done: drafts, stills, mix wavs and voice tests go; shots, texts, takes and studio props stay."""
+    import json
+
+    import src.films.docfilm as df
+
+    monkeypatch.setattr(df, "ROOT", tmp_path)
+    monkeypatch.setattr(df, "STUDIO", tmp_path / "studio")
+    monkeypatch.setattr(df, "WORK", tmp_path / "work")
+    jd = tmp_path / "data" / "jobs" / "film_x"
+    jd.mkdir(parents=True)
+    (jd / "shots.json").write_text(json.dumps({"name": "film_x", "shots": []}), encoding="utf-8")
+    job = df.Job("film_x")
+    keep = [jd / "shots.json", jd / "RESEARCH.md", jd / "takes.json", job.audio / "a0.wav", job.audio / "a0.qc.json",
+            job.props, job.public / "audio.m4a"]
+    gone = [job.work / "draft_1080p.mp4", job.work / "stills_0.5" / "a0.png", job.audio / "master.wav",
+            job.audio / "vocals.wav", job.audio / "score.wav", jd / "voice_test" / "Farruh.wav"]
+    for p in keep + gone:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.exists() or p.write_bytes(b"x")
+    assert df.clean(job) == len(gone)
+    assert all(p.exists() for p in keep)
+    assert not job.work.exists() and not (jd / "voice_test").exists()
+    assert not any(p.exists() for p in gone)

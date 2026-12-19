@@ -114,7 +114,8 @@ editing a text: `uv run python -m src.films.viral_voice deliver <name> --folder 
 (the style's `<style>-reelcover` still from the spec's `cover`, 2160×3840) is rendered beside the final, opens the video for 0.5 s
 (silent, the voice follows; so YouTube's "select a frame" and Instagram's first-frame cover can show it) and is
 embedded as cover art. The delivered MP4 is rebuilt from the clean master `data/jobs/viral_<name>/final.mp4`, so
-`uv run python -m src.films.viral_voice cover <name> --folder shorts` can be re-run without stacking covers. YouTube
+`uv run python -m src.films.viral_voice cover <name> --folder shorts` can be re-run without stacking covers (after
+`viral_voice clean <name>`, the last step that deletes the master and render leftovers, re-render first). YouTube
 chooses its three suggested frames itself; the YouTube app lets you pick any frame, and the JPG can also be uploaded. Sounds: the keynote pack comes from Mixkit
 (`uv run python -m src.audio.keynote_sfx`, cached in `data/cache/mixkit/`); the classic look uses synthesised packs
 (`uv run python -m src.audio.viral_sfx`).
@@ -139,6 +140,7 @@ uv run python -m src.films.docfilm render <job> --final --title "<title>"
 uv run python -m src.films.docfilm cover  <job>                  # <title>/<title>.jpg, embedded in the film
 uv run python -m src.films.docfilm description <job>             # <title>/<title>.txt: YouTube title, text, chapters, tags
 uv run python -m src.films.docfilm reel   <job> --stills         # then reel <job>, then reel <job> --final
+uv run python -m src.films.docfilm clean  <job>                  # last: delete drafts, stills, mix wavs (takes stay)
 ```
 
 Output: `~/Downloads/medialab/<title>/` holds `<title>.mp4`, `<title>.jpg`, `<title>.txt` and

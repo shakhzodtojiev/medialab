@@ -85,3 +85,18 @@ def test_every_short_has_a_description_without_hashtags(name):
     assert text.startswith("САРЛАВҲА:\n") and "\nТАВСИФ:\n" in text and "\nТЕГЛАР:\n" in text
     assert len(text.split("\n")[1]) <= 100, "YouTube titles stop at 100 characters"
     assert "#" not in text, "no hashtags (owner, 2026-12-18)"
+
+
+def test_clean_keeps_the_takes(tmp_path, monkeypatch):
+    """Short done: the master and render leftovers go, the voice takes and takes.json stay."""
+    monkeypatch.setattr(vv, "ROOT", tmp_path)
+
+    class Sh:
+        dir = tmp_path / "data" / "jobs" / "viral_x"
+
+    take = Sh.dir / "audio" / "elevenlabs_farruh" / "01.wav"
+    take.parent.mkdir(parents=True)
+    for p in [take, Sh.dir / "takes.json", Sh.dir / "final.mp4", Sh.dir / "draft.raw.mp4", Sh.dir / "render_audio.wav"]:
+        p.write_bytes(b"xy")
+    assert vv.clean(Sh) == 6
+    assert sorted(p.name for p in Sh.dir.rglob("*") if p.is_file()) == ["01.wav", "takes.json"]

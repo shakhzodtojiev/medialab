@@ -35,6 +35,10 @@ Spend tokens on the story, not on code:
    `title` (in the film's script), holding `PROJECT.md` (in the film's script: type, topic, dates, voice, status, YouTube title,
    description and tags via `to_cyr`, chapters, cover, reel, sources, lessons), `shots.json`, `SCRIPT.md` and `RESEARCH.md`,
    plus its row in the table of `projects/README.md`. Copy the layout of an existing project.
+8. **Clean up** (required, after registering): `clean <job>` deletes what the finished film no longer needs
+   (data/jobs/remotion/<job>/ drafts, stills, sheets, reel wavs; the mix wavs vocals/master/score; voice_test/).
+   It keeps shots.json, the texts, the voice takes + QC + takes.json (credits; later Shorts reuse them) and
+   studio/public/jobs/<job>/ (re-render in one command). Delete this session's scratch files too. Never touch Downloads.
 Renders take 10–20 min: run them in the background.
 
 ## Clinic logo

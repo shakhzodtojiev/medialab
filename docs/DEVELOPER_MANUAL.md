@@ -130,6 +130,7 @@ uv run python -m src.films.docfilm render <job> [--final --title "<title>"]   # 
 uv run python -m src.films.docfilm cover  <job>                 # the one cover, embedded in the film
 uv run python -m src.films.docfilm description <job>            # <title>.txt: YouTube title, text, chapters, tags
 uv run python -m src.films.docfilm reel   <job> [--stills | --final]   # Instagram reel, 45-60 s
+uv run python -m src.films.docfilm clean  <job>                 # last step: delete drafts, stills, mix wavs (takes stay)
 ```
 
 Output: `~/Downloads/medialab/<title>/<title>.mp4`, `<title>.jpg`, `<title>.txt`, and
@@ -149,6 +150,7 @@ uv run python -m src.films.viral_voice mix     <name>            # real timing +
 uv run python -m src.films.viral_voice render  <name> [--final --folder shorts]
 uv run python -m src.films.viral_voice deliver <name> --folder shorts   # the description beside the final
 uv run python -m src.films.viral_voice cover   <name> --folder shorts   # 4K thumbnail beside it, as the first 0.5 s, embedded
+uv run python -m src.films.viral_voice clean   <name>                  # last step: delete the master + render leftovers
 ```
 
 * **Timing:** the hook speaks at once (0.1 s); later beats wait 0.3 s after the cut, then a 0.3 s breath; a beat

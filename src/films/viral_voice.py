@@ -9,6 +9,7 @@ The voice comes LAST (silent first, credits): review the silent cut, then voice,
     uv run python -m src.films.viral_voice render  <name> [--final [--folder "<series>"]]  # 1080p / 4K, -14 LUFS, QA
     uv run python -m src.films.viral_voice deliver <name> [--folder "<series>"]  # the description beside the final
     uv run python -m src.films.viral_voice cover   <name> [--folder "<series>"]  # 4K thumbnail beside it + embedded
+    uv run python -m src.films.viral_voice clean   <name>              # Short done: delete the master + render leftovers
 
 `voice` reuses any QC'd take of the very same sentence in the same voice from other jobs (0 credits) and stops
 before it would overdraw the account. `mix` times every beat from its take (picture first, voice after LEAD,
@@ -384,9 +385,26 @@ def prepend_cover(src: Path, jpg: Path, dst: Path, fps: int, sec: float = COVER_
     return dst
 
 
+LEFTOVERS = ("final.mp4", "final.cover.mp4", "final.raw.mp4", "draft.raw.mp4", "preview.mp4", "voice.wav",
+             "render_audio.wav", "render_audio.norm.wav")
+
+
+def clean(sh: Short) -> int:
+    """Last step of every Short (after delivery and cover): delete the master and render leftovers in its job folder.
+    The voice takes, their QC and takes.json stay (they cost credits); `render` rebuilds the master without credits.
+    Downloads is never touched."""
+    paths = [sh.dir / f for f in LEFTOVERS if (sh.dir / f).exists()]
+    freed = sum(p.stat().st_size for p in paths)
+    for p in paths:
+        p.unlink()
+        print(f"[clean] - {p.relative_to(ROOT)}")
+    print(f"[clean] {sh.dir.name}: {len(paths)} files, {freed / 1e6:.0f} MB freed")
+    return freed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["preview", "voice", "mix", "render", "deliver", "cover"])
+    ap.add_argument("cmd", choices=["preview", "voice", "mix", "render", "deliver", "cover", "clean"])
     ap.add_argument("name", help="spec name: studio/public/viral/<name>.json")
     ap.add_argument("--redo", default="", help="voice: comma-separated beat numbers to re-voice (better take kept)")
     ap.add_argument("--render", action="store_true", help="preview: also render the silent cut")
@@ -404,6 +422,8 @@ def main() -> None:
         build(sh, silent=False)
     elif a.cmd == "cover":  # thumbnail beside the final, embedded in it
         cover(sh, a.folder)
+    elif a.cmd == "clean":
+        clean(sh)
     elif a.cmd == "deliver":  # the text changed: copy it beside the final again
         deliver(json.loads(sh.src.read_text(encoding="utf-8"))["title"], a.folder)
     else:

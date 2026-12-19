@@ -12,6 +12,7 @@ Python never draws: it checks, times, voices, mixes and QA-gates; Remotion rende
     uv run python -m src.films.docfilm render <job> [--final --title "<publish title>"]
     uv run python -m src.films.docfilm description <job>       # YouTube text: chapters, sources, clinic
     uv run python -m src.films.docfilm cover  <job>            # the ONE cover -> ~/Downloads/medialab/<title>.jpg (+ embed)
+    uv run python -m src.films.docfilm clean  <job>            # project done: delete drafts, stills, mix wavs
 
 `<job>` is the folder name under data/jobs/. shots.json keys: name, title, fps, chapters, timeline, shots
 and optionally `public` (studio/public/jobs/<public>/, default = name), `engine` ("elevenlabs" default, or
@@ -657,9 +658,32 @@ def prepend_cover(src: Path, png: Path, dst: Path, sec: float = 1.0) -> Path:
     return dst
 
 
+def _size(p: Path) -> int:
+    return p.stat().st_size if p.is_file() else sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
+
+
+def leftovers(job: Job) -> list[Path]:
+    """What a finished film no longer needs; all of it is rebuilt by stills/render/mix/reel without voice credits.
+    Kept: shots.json, SCRIPT/RESEARCH/YOUTUBE text, the voice takes + QC (they cost credits and feed later Shorts),
+    takes.json and studio/public/jobs/<job>/ (props + audio, so a re-render is one command). Downloads is never touched."""
+    found = [job.work] + [job.audio / f for f in ("vocals.wav", "master.wav", "score.wav")] + [job.dir / "voice_test"]
+    return [p for p in found if p.exists()]
+
+
+def clean(job: Job) -> int:
+    """Last step of every project (after the project is registered): delete the leftovers."""
+    paths = leftovers(job)
+    freed = sum(_size(p) for p in paths)
+    for p in paths:
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+        print(f"[clean] - {p.relative_to(ROOT)}")
+    print(f"[clean] {job.dir.name}: {len(paths)} items, {freed / 1e6:.0f} MB freed")
+    return freed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "timing", "stills", "voice", "mix", "render", "cover", "description", "reel"])
+    ap.add_argument("cmd", choices=["check", "timing", "stills", "voice", "mix", "render", "cover", "description", "reel", "clean"])
     ap.add_argument("job", help="folder name under data/jobs/")
     ap.add_argument("--redo", default="", help="voice: comma-separated line ids to re-voice (better take kept)")
     ap.add_argument("--k", default="0.5,0.9", help="stills: shot progress points")
@@ -686,6 +710,8 @@ def main() -> None:
         reel(job, a.final, a.stills, a.silent)
     elif a.cmd == "cover":
         cover(job, a.title)
+    elif a.cmd == "clean":
+        clean(job)
     else:
         render(job, a.final, a.title)
 
