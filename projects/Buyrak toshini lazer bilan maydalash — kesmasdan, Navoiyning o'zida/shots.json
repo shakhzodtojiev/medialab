@@ -1,0 +1,1439 @@
+{
+ "name": "kidney_stones_laser",
+ "title": "Buyrak toshini lazer bilan maydalash — kesmasdan, Navoiyning o'zida",
+ "ytTitle": "Buyrak toshi o'zi tushadimi? Toshni kesmasdan, lazer bilan maydalash — Navoiyda",
+ "script": "latin",
+ "description": "Kechasi to'satdan belingizda kuchli sanchiq turganmi? Bu ko'pincha buyrak toshi. Bu videoda tosh qanday paydo bo'lishini, qaysi tosh o'zi tushishini, uni bugun tanani kesmasdan, siydik yo'li orqali lazer bilan qanday maydalashini, operatsiyadan keyin nima bo'lishini, buyrak toshi haqidagi uchta xato fikrni va tosh qaytalanmasligi uchun nima qilish kerakligini ko'rasiz. Lazer operatsiyalari Navoiydagi Yangi Zamon urologiya tibbiyot markazida bajariladi. Har bir raqam ilmiy tadqiqotlardan va markaz shifokorlarining javoblaridan olingan, manbalar pastda.",
+ "tags": [
+  "buyrak toshi",
+  "buyrakdagi tosh",
+  "buyrak toshini lazer bilan maydalash",
+  "tosh o'zi tushadimi",
+  "siydik nayi toshi",
+  "buyrak sanchig'i",
+  "lazer litotripsiya",
+  "ureteroskopiya",
+  "urolog",
+  "urologiya",
+  "Navoiy",
+  "Yangi Zamon",
+  "buyrak toshi belgilari",
+  "buyrak toshi oldini olish",
+  "buyrak toshi Navoiy"
+ ],
+ "fps": 25,
+ "engine": "voicelab",
+ "voice": "voice_nAjmViMRQm1qQxVuYSdHeuKk",
+ "cover": {
+  "title": "Buyrak toshini lazer bilan maydalash — kesmasdan",
+  "brand": "BUYRAK TOSHI",
+  "lines": [
+   "TOSH O‘ZI",
+   "TUSHADIMI?"
+  ],
+  "answer": "LAZER BILAN — KESMASDAN",
+  "tag": "NAVOIYDA",
+  "layout": "artLeft",
+  "frame": "arch",
+  "art": {
+   "kind": "colic",
+   "p": {
+    "who": "aziza"
+   },
+   "era": "archive",
+   "k": 0.6,
+   "scale": 1.0,
+   "x": -60,
+   "y": -30
+  }
+ },
+ "chapters": [
+  {
+   "id": "hook",
+   "label": "",
+   "yt": "Sizda ham shundaymi?"
+  },
+  {
+   "id": "prolog",
+   "label": "",
+   "yt": "Kirish"
+  },
+  {
+   "id": "I",
+   "label": "I · SABABLAR",
+   "yt": "I · Tosh qanday paydo bo'ladi"
+  },
+  {
+   "id": "II",
+   "label": "II · O‘ZI TUSHADIMI",
+   "yt": "II · Tosh o'zi tushadimi"
+  },
+  {
+   "id": "III",
+   "label": "III · USULLAR",
+   "yt": "III · Usullar tarixi"
+  },
+  {
+   "id": "IV",
+   "label": "IV · LAZER BILAN",
+   "yt": "IV · Lazer bilan maydalash"
+  },
+  {
+   "id": "V",
+   "label": "V · TIKLANISH",
+   "yt": "V · Operatsiyadan keyin"
+  },
+  {
+   "id": "VI",
+   "label": "VI · 3 XATO FIKR",
+   "yt": "VI · Uchta xato fikr"
+  },
+  {
+   "id": "VII",
+   "label": "VII · OLDINI OLISH",
+   "yt": "VII · Oldini olish"
+  },
+  {
+   "id": "epilog",
+   "label": "",
+   "yt": "Xulosa"
+  }
+ ],
+ "timeline": [],
+ "shots": [
+  {
+   "id": "h1",
+   "chapter": "hook",
+   "era": "archive",
+   "narration": "Kechasi to'satdan belingizda shunday og'riq turadiki, o'rningizda o'tirolmay qolasiz.",
+   "kind": "colic",
+   "p": {
+    "who": "aziza",
+    "time": "03:00"
+   },
+   "title": "TUNDA TO‘SATDAN SANCHIQ"
+  },
+  {
+   "id": "h2",
+   "chapter": "hook",
+   "era": "archive",
+   "narration": "Og'riq beldan qorinning pastiga, chotga tushadi; ko'ngil aynishi, siydikda qon ham bo'lishi mumkin.",
+   "kind": "urinaryTract",
+   "p": {
+    "stone": "ureter",
+    "pain": true,
+    "labels": false,
+    "chips": [
+     "KO‘NGIL AYNISHI",
+     "SIYDIKDA QON"
+    ],
+    "tone": "red"
+   },
+   "title": "BELDAN PASTGA TUSHADI"
+  },
+  {
+   "id": "h3",
+   "chapter": "hook",
+   "era": "archive",
+   "narration": "Bu ko'pincha buyrak toshi: kichkina tosh siydik nayini to'sib qo'yadi.",
+   "kind": "urinaryTract",
+   "p": {
+    "stone": "ureter",
+    "flow": true
+   },
+   "title": "SABABI — BUYRAK TOSHI"
+  },
+  {
+   "id": "h3b",
+   "chapter": "hook",
+   "era": "archive",
+   "narration": "To'rt millimetrli tosh ko'pincha o'zi tushadi, yetti millimetrlisi esa deyarli hech qachon. Sizniki qaysi biri — shu videoda bilib olasiz.",
+   "kind": "sizeTease",
+   "p": {
+    "items": [
+     {
+      "mm": "4 MM",
+      "chip": "KO‘PINCHA O‘ZI TUSHADI"
+     },
+     {
+      "mm": "7 MM",
+      "chip": "DEYARLI TUSHMAYDI"
+     }
+    ],
+    "ask": "SIZNIKI QAYSI?"
+   },
+   "src": "Jendeberg, Geijer, Alshamari et al., Eur Radiol 2017;27:4775 — PMID 28593428",
+   "title": "SIZNING TOSHINGIZ QAYSI?"
+  },
+  {
+   "id": "h4",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Yaxshi xabar: bugun tosh tanani kesmasdan, siydik yo'li orqali lazer bilan maydalanadi.",
+   "kind": "stoneLaser",
+   "p": {
+    "stage": "laser",
+    "chips": [
+     "TANADA KESIK YO‘Q"
+    ]
+   },
+   "title": "BUGUN — KESMASDAN, LAZER BILAN"
+  },
+  {
+   "id": "h5",
+   "chapter": "hook",
+   "era": "modern",
+   "narration": "Bu muolaja Navoiydagi Yangi Zamon urologiya markazida bajariladi.",
+   "kind": "clinicPlace",
+   "p": {
+    "city": "NAVOIY"
+   },
+   "title": "NAVOIYDA"
+  },
+  {
+   "id": "p1",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Buyrak toshi juda keng tarqalgan: Amerikadagi katta tadqiqotga ko'ra, har o'n bir kishidan biri umrida uni boshdan kechiradi.",
+   "kind": "crowd",
+   "p": {
+    "n": 11,
+    "mark": 5
+   },
+   "src": "Scales, Smith, Hanley et al., Eur Urol 2012;62:160 — PMID 22498635",
+   "title": "11 KISHIDAN BIRI"
+  },
+  {
+   "id": "p2",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Erkaklarda biroz ko'proq uchraydi, lekin ayollar ham, yoshlar ham undan holi emas.",
+   "kind": "menWomen",
+   "p": {
+    "items": [
+     {
+      "who": "timur",
+      "v": 10.6,
+      "label": "ERKAKLAR"
+     },
+     {
+      "who": "dilnoza",
+      "v": 7.1,
+      "label": "AYOLLAR"
+     }
+    ]
+   },
+   "src": "Scales, Smith, Hanley et al., Eur Urol 2012;62:160 — PMID 22498635",
+   "title": "ERKAK HAM, AYOL HAM"
+  },
+  {
+   "id": "p2b",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Qizig'i, qirq uch mingdan ortiq tosh tekshirilganda, o'n yoshdan yigirma to'qqiz yoshgacha bo'lganlarda toshlarning ko'pchiligi ayollarniki chiqqan.",
+   "kind": "ageSex",
+   "p": {
+    "groups": [
+     {
+      "age": "10–19 YOSH",
+      "f": 63
+     },
+     {
+      "age": "20–29 YOSH",
+      "f": 62
+     }
+    ],
+    "labels": [
+     "AYOLLAR",
+     "ERKAKLAR"
+    ],
+    "note": "TOSH TOPILGANLAR ORASIDA"
+   },
+   "src": "Lieske, Rule, Krambeck et al., Clin J Am Soc Nephrol 2014;9:2141 — PMID 25278549",
+   "title": "YOSHLARDA — KO‘PROQ AYOLLARDA"
+  },
+  {
+   "id": "p3",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Issiq havo xavfni oshiradi: o'ttiz daraja issiq kunlarda tosh bilan murojaat qirq foizgacha ko'payadi.",
+   "kind": "heat",
+   "p": {
+    "temp": 30,
+    "plus": 40,
+    "who": "javlon"
+   },
+   "src": "Tasian et al., Environ Health Perspect 2014;122:1081 — PMID 25009122",
+   "title": "ISSIQ KUNLARDA +40%"
+  },
+  {
+   "id": "p4",
+   "chapter": "prolog",
+   "era": "archive",
+   "narration": "Qo'shni Qozog'istonda tosh bilan kasalxonaga yotish eng ko'p janubiy viloyatlarda, ya'ni biz tomonda kuzatilgan.",
+   "kind": "stoneBelt",
+   "p": {
+    "pins": [
+     {
+      "label": "JANUBIY QOZOG‘ISTON",
+      "x": 0.3
+     },
+     {
+      "label": "NAVOIY",
+      "x": 0.62
+     }
+    ]
+   },
+   "src": "Suleiman et al., Urolithiasis 2025;53:121 — PMID 40542860",
+   "title": "«TOSH KAMARI» — BIZ TOMONDA"
+  },
+  {
+   "id": "p5",
+   "chapter": "prolog",
+   "era": "modern",
+   "narration": "Bu videoda tosh qanday paydo bo'lishini, u o'zi tushadimi, uni lazer bilan qanday maydalashini, uchta keng tarqalgan xato fikrni va oldini olishni ko'ramiz.",
+   "kind": "contents",
+   "p": {
+    "items": [
+     {
+      "num": "I",
+      "label": "QANDAY|PAYDO BO‘LADI"
+     },
+     {
+      "num": "II",
+      "label": "O‘ZI|TUSHADIMI"
+     },
+     {
+      "num": "IV",
+      "label": "LAZER BILAN|MAYDALASH"
+     },
+     {
+      "num": "VI",
+      "label": "3 XATO|FIKR"
+     }
+    ]
+   },
+   "title": "BU VIDEODA"
+  },
+  {
+   "id": "a0",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Birinchi qism — tosh qanday paydo bo'ladi?",
+   "kind": "chapter",
+   "p": {
+    "num": "I",
+    "name": "SABABLAR",
+    "full": "TOSH QANDAY PAYDO BO‘LADI",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "a1",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Siydikda erigan tuzlar bor: suv kam ichilsa, siydik quyuqlashadi va tuzlar kristall bo'lib cho'kadi.",
+   "kind": "crystals",
+   "p": {
+    "chips": [
+     "SUV KAM",
+     "SIYDIK QUYUQ",
+     "KRISTALL CHO‘KADI"
+    ]
+   },
+   "title": "SIYDIK QUYUQLASHSA"
+  },
+  {
+   "id": "a2",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Kristallar yopishib, oylar davomida asta-sekin toshga aylanadi.",
+   "kind": "kidneyZoom",
+   "p": {
+    "label": "OYLAR DAVOMIDA"
+   },
+   "title": "KRISTALLDAN — TOSH"
+  },
+  {
+   "id": "a3",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Kam suv ichish, issiq iqlim, ortiqcha vazn va qandli diabet xavfni oshiradi.",
+   "kind": "risks",
+   "p": {
+    "items": [
+     {
+      "k": "water",
+      "label": "KAM SUV"
+     },
+     {
+      "k": "heat",
+      "label": "ISSIQ"
+     },
+     {
+      "k": "weight",
+      "label": "ORTIQCHA|VAZN"
+     },
+     {
+      "k": "sugar",
+      "label": "QANDLI|DIABET"
+     }
+    ]
+   },
+   "src": "Scales, Smith, Hanley et al., Eur Urol 2012;62:160 — PMID 22498635",
+   "title": "XAVFNI OSHIRADI"
+  },
+  {
+   "id": "a4",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Tosh buyrakda jim yotishi mumkin, lekin u siydik nayiga tushsa, kuchli og'riq boshlanadi.",
+   "kind": "urinaryTract",
+   "p": {
+    "stone": "ureter",
+    "pain": true
+   },
+   "title": "NAYGA TUSHSA — SANCHIQ"
+  },
+  {
+   "id": "a4b",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Og'riq shunchalik kuchli bo'lishiga sabab: tosh yo'lni to'sadi, buyrakda bosim oshadi, nay esa toshni itarish uchun qattiq qisqaradi.",
+   "kind": "colicPressure",
+   "p": {
+    "chips": [
+     "BOSIM OSHADI",
+     "NAY QISQARADI"
+    ]
+   },
+   "src": "González Enguita, Vela Navarrete et al., Arch Esp Urol 2002;55:351 — PMID 12094482",
+   "title": "NEGA BUNCHALIK OG‘RIYDI?"
+  },
+  {
+   "id": "a5",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Bir marta tosh bo'lgan odamda u qaytalanishi mumkin: besh yilda har besh bemordan birida, o'n yilda esa deyarli uchtadan birida.",
+   "kind": "recur",
+   "p": {
+    "points": [
+     {
+      "at": "BIRINCHI TOSH",
+      "v": 0
+     },
+     {
+      "at": "5 YILDA",
+      "v": 20
+     },
+     {
+      "at": "10 YILDA",
+      "v": 31
+     }
+    ]
+   },
+   "src": "Rule, Lieske, Li et al., J Am Soc Nephrol 2014;25:2878 — PMID 25104803",
+   "title": "TOSH QAYTALANISHI"
+  },
+  {
+   "id": "a6",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Shuning uchun olingan toshning tarkibi tekshiriladi: klinikamizda tosh Respublika urologiya markazi laboratoriyasiga yuboriladi.",
+   "kind": "stoneLab",
+   "p": {},
+   "src": "Clinic (Yangi Zamon urology centre), doctor's answer 2026-12-15",
+   "title": "TOSH TARKIBI TEKSHIRILADI"
+  },
+  {
+   "id": "a7",
+   "chapter": "I",
+   "era": "archive",
+   "narration": "Eng ko'p uchraydigani — kalsiy oksalat toshi: har uchta toshdan ikkitasi shunday; siydik kislotasi toshlari esa ko'proq ellik besh yoshdan keyin uchraydi.",
+   "kind": "stoneTypes",
+   "p": {
+    "total": "43 545",
+    "unit": "TOSH",
+    "items": [
+     {
+      "k": "oxalate",
+      "label": "KALSIY OKSALAT",
+      "v": 67
+     },
+     {
+      "k": "phosphate",
+      "label": "KALSIY FOSFAT",
+      "v": 16
+     },
+     {
+      "k": "uric",
+      "label": "SIYDIK KISLOTASI",
+      "v": 8
+     },
+     {
+      "k": "struvite",
+      "label": "STRUVIT",
+      "v": 3
+     }
+    ]
+   },
+   "src": "Lieske, Rule, Krambeck et al., Clin J Am Soc Nephrol 2014;9:2141 — PMID 25278549",
+   "title": "TOSH TURLARI"
+  },
+  {
+   "id": "b0",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Ikkinchi qism — tosh o'zi tushadimi?",
+   "kind": "chapter",
+   "p": {
+    "num": "II",
+    "name": "O‘ZI TUSHADIMI?",
+    "full": "TOSHNING O‘LCHAMI",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "b1",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Kichik tosh ko'pincha siydik bilan o'zi tushib ketadi.",
+   "kind": "urinaryTract",
+   "p": {
+    "passing": true,
+    "flow": true
+   },
+   "title": "KICHIK TOSH O‘ZI TUSHADI"
+  },
+  {
+   "id": "b2",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Shvetsiyada siydik nayidagi toshlar kuzatilganda, to'rt millimetrlilarning sakson bir foizi yigirma hafta ichida o'zi tushgan.",
+   "kind": "sizeRuler",
+   "p": {
+    "items": [
+     {
+      "mm": 4,
+      "label": "4 MM",
+      "v": 81
+     },
+     {
+      "mm": 5,
+      "label": "5 MM",
+      "v": 65
+     },
+     {
+      "mm": 6,
+      "label": "6 MM",
+      "v": 33
+     },
+     {
+      "mm": 7,
+      "label": "6,5 MM+",
+      "v": 9
+     }
+    ],
+    "hi": [
+     0
+    ],
+    "note": "20 HAFTA ICHIDA O‘ZI TUSHGANLAR"
+   },
+   "src": "Jendeberg, Geijer, Alshamari et al., Eur Radiol 2017;27:4775 — PMID 28593428",
+   "title": "4 MM — 81% O‘ZI TUSHADI"
+  },
+  {
+   "id": "b3",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Besh millimetrlilarda bu ko'rsatkich oltmish besh foiz, olti millimetrlilarda esa atigi o'ttiz uch foiz.",
+   "kind": "sizeRuler",
+   "p": {
+    "items": [
+     {
+      "mm": 4,
+      "label": "4 MM",
+      "v": 81
+     },
+     {
+      "mm": 5,
+      "label": "5 MM",
+      "v": 65
+     },
+     {
+      "mm": 6,
+      "label": "6 MM",
+      "v": 33
+     },
+     {
+      "mm": 7,
+      "label": "6,5 MM+",
+      "v": 9
+     }
+    ],
+    "hi": [
+     1,
+     2
+    ],
+    "note": "20 HAFTA ICHIDA O‘ZI TUSHGANLAR"
+   },
+   "src": "Jendeberg, Geijer, Alshamari et al., Eur Radiol 2017;27:4775 — PMID 28593428",
+   "title": "TOSH KATTALASHGAN SARI"
+  },
+  {
+   "id": "b4",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Undan katta toshlarning esa o'ndan biri ham o'zi tushmaydi.",
+   "kind": "sizeRuler",
+   "p": {
+    "items": [
+     {
+      "mm": 4,
+      "label": "4 MM",
+      "v": 81
+     },
+     {
+      "mm": 5,
+      "label": "5 MM",
+      "v": 65
+     },
+     {
+      "mm": 6,
+      "label": "6 MM",
+      "v": 33
+     },
+     {
+      "mm": 7,
+      "label": "6,5 MM+",
+      "v": 9
+     }
+    ],
+    "hi": [
+     3
+    ],
+    "hiColor": "red",
+    "note": "20 HAFTA ICHIDA O‘ZI TUSHGANLAR"
+   },
+   "src": "Jendeberg, Geijer, Alshamari et al., Eur Radiol 2017;27:4775 — PMID 28593428",
+   "title": "KATTA TOSH — DEYARLI YO‘Q"
+  },
+  {
+   "id": "b5",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Tiqilib qolgan tosh siydik oqimini to'xtatadi: buyrak shishadi va vaqt o'tib uning ishi susayishi mumkin.",
+   "kind": "urinaryTract",
+   "p": {
+    "stone": "ureter",
+    "swell": true,
+    "flow": true,
+    "chips": [
+     "BUYRAK SHISHADI"
+    ],
+    "tone": "red"
+   },
+   "src": "Clinic (Yangi Zamon urology centre), doctor's answer 2026-12-15 (ureterohydronephrosis, chronic kidney failure)",
+   "title": "BUYRAK SHISHADI"
+  },
+  {
+   "id": "b6",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Shuning uchun qaysi tosh kutib turishi mumkinligini va qaysi birini olib tashlash kerakligini urolog hal qiladi.",
+   "kind": "consult",
+   "p": {
+    "patient": "malika",
+    "q": "TOSHIM O‘ZI|TUSHADIMI?",
+    "a": "O‘LCHAMI VA|JOYIGA QARAB"
+   },
+   "title": "KIM HAL QILADI?"
+  },
+  {
+   "id": "b7",
+   "chapter": "II",
+   "era": "archive",
+   "narration": "Tashxis uchun avval shikoyatlar so'raladi, UZI va tahlillar qilinadi, kerak bo'lsa kompyuter tomografiyasi buyuriladi.",
+   "kind": "diagnosis",
+   "p": {
+    "items": [
+     {
+      "k": "talk",
+      "label": "SHIKOYATLAR"
+     },
+     {
+      "k": "us",
+      "label": "UZI"
+     },
+     {
+      "k": "lab",
+      "label": "TAHLILLAR"
+     },
+     {
+      "k": "ct",
+      "label": "KERAK BO‘LSA|MSKT"
+     }
+    ]
+   },
+   "src": "Clinic (Yangi Zamon urology centre), doctor's answer 2026-12-15 (MSCT at a centre nearby)",
+   "title": "TASHXIS"
+  },
+  {
+   "id": "c0",
+   "chapter": "III",
+   "era": "archive",
+   "narration": "Uchinchi qism — toshni olib tashlash usullari qanday o'zgargan?",
+   "kind": "chapter",
+   "p": {
+    "num": "III",
+    "name": "USULLAR",
+    "full": "TOSHNI OLISH TARIXI",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "c1",
+   "chapter": "III",
+   "era": "archive",
+   "narration": "Ellik yil ichida usullar tez o'zgardi: avval toshni teridagi kichik teshik orqali olib tashlash, keyin tana tashqarisidan zarb to'lqini, so'ng lazer paydo bo'ldi.",
+   "kind": "milestones",
+   "p": {
+    "items": [
+     {
+      "year": "1976",
+      "place": "SHVETSIYA",
+      "k": "skin"
+     },
+     {
+      "year": "1980",
+      "place": "MYUNXEN",
+      "k": "wave"
+     },
+     {
+      "year": "1995",
+      "place": "LAZER",
+      "k": "laser"
+     }
+    ],
+    "sweep": true
+   },
+   "src": "Fernström I, Johansson B, Scand J Urol Nephrol 1976;10:257 — PMID 1006190; Chaussy, Brendel, Schmiedt, Lancet 1980;2:1265 — PMID 6108446; Denstedt, Razvi, Sales et al., J Endourol 1995;9:255 — PMID 7550269",
+   "title": "ELLIK YILDA — UCH QADAM"
+  },
+  {
+   "id": "c4",
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Uch ming uch yuzdan ortiq bemorni qamragan o'ttiz bir sinov jamlanganda, uch oydan keyin toshdan xalos bo'lish lazerda zarb to'lqinidan ko'ra ko'proq bo'lgan.",
+   "kind": "evidence",
+   "p": {
+    "trials": 31,
+    "patients": 3361,
+    "note": "3 OYDA TOSHSIZ",
+    "bars": [
+     {
+      "label": "ZARB|TO‘LQINI",
+      "v": 0.85
+     },
+     {
+      "label": "LAZER",
+      "v": 1.0,
+      "hi": true
+     }
+    ]
+   },
+   "src": "Setthawong, Srisubat, Potisat et al., Cochrane Database Syst Rev 2023;8:CD007044 — PMID 37526261",
+   "title": "31 SINOV · 3 361 BEMOR"
+  },
+  {
+   "id": "c5",
+   "chapter": "III",
+   "era": "modern",
+   "narration": "Bugun Yangi Zamon markazida toshlar lazer bilan, siydik yo'li orqali yoki teridagi kichik teshik orqali olinadi.",
+   "kind": "bodyRoutes",
+   "p": {
+    "items": [
+     "SIYDIK YO‘LI|ORQALI",
+     "TERIDAGI|KICHIK TESHIK"
+    ]
+   },
+   "src": "Clinic (Yangi Zamon urology centre), doctor's answer 2026-12-15",
+   "title": "MARKAZIMIZDA — IKKI YO‘L"
+  },
+  {
+   "id": "d0",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "To'rtinchi qism — tosh lazer bilan qanday maydalanadi?",
+   "kind": "chapter",
+   "p": {
+    "num": "IV",
+    "name": "LAZER BILAN",
+    "full": "TOSHNI MAYDALASH",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "d1",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Siydik nayidagi bir-bir yarim santimetrgacha toshlarga ingichka qattiq asbob siydik yo'li orqali kiritiladi.",
+   "kind": "urinaryTract",
+   "p": {
+    "stone": "ureter",
+    "tool": "rigid",
+    "laser": false,
+    "chips": [
+     "1–1,5 SM GACHA"
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "SIYDIK NAYIDAGI TOSH"
+  },
+  {
+   "id": "d2",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Asbob toshga yetgach, ekranda tosh ko'rinadi.",
+   "kind": "stoneLaser",
+   "p": {
+    "stage": "find"
+   },
+   "title": "EKRANDA — TOSH"
+  },
+  {
+   "id": "d3",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Lazer nuri toshni mayda bo'laklarga parchalaydi.",
+   "kind": "stoneLaser",
+   "p": {
+    "stage": "laser"
+   },
+   "title": "LAZER PARCHALAYDI"
+  },
+  {
+   "id": "d4",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Bo'laklar yanada maydalanib, qumdek bo'lib ketadi va siydik bilan chiqadi.",
+   "kind": "stoneLaser",
+   "p": {
+    "stage": "dust"
+   },
+   "title": "QUMDEK BO‘LIB KETADI"
+  },
+  {
+   "id": "d5",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Kattaroq bo'laklar esa maxsus to'rcha bilan tortib olinadi.",
+   "kind": "stoneLaser",
+   "p": {
+    "stage": "basket"
+   },
+   "title": "TO‘RCHA BILAN OLINADI"
+  },
+  {
+   "id": "d6",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Natijada siydik nayi ochiladi va siydik yana erkin oqadi.",
+   "kind": "stoneLaser",
+   "p": {
+    "stage": "clear",
+    "chips": [
+     "SIYDIK ERKIN OQADI"
+    ],
+    "tone": "green"
+   },
+   "title": "YO‘L OCHILDI"
+  },
+  {
+   "id": "d7",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Buyrakning o'zidagi ikki santimetrgacha toshlarga esa egiluvchan asbob siydik yo'li orqali buyrak ichigacha yetib boradi.",
+   "kind": "urinaryTract",
+   "p": {
+    "stone": "kidney",
+    "tool": "flexible",
+    "chips": [
+     "2 SM GACHA",
+     "TERI TESHILMAYDI"
+    ],
+    "tone": "green"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "BUYRAKDAGI TOSH"
+  },
+  {
+   "id": "d8",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Bunda teri teshilmaydi va tanada birorta ham kesik qolmaydi.",
+   "kind": "noIncision",
+   "p": {
+    "who": "dilnoza",
+    "chips": [
+     "TERI TESHILMAYDI",
+     "TABIIY YO‘L ORQALI",
+     "TIG‘SIZ"
+    ]
+   },
+   "title": "TANADA KESIK YO‘Q"
+  },
+  {
+   "id": "d9",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Juda katta toshlarda esa buyrakka teridagi kichik teshik orqali kiriladi.",
+   "kind": "urinaryTract",
+   "p": {
+    "stone": "kidney",
+    "tool": "pcnl",
+    "chips": [
+     "KICHIK TESHIK ORQALI"
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "KATTA TOSHLARDA"
+  },
+  {
+   "id": "d10",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Markazimizda kuchli zamonaviy lazerlar ishlatiladi.",
+   "kind": "laserUnit",
+   "p": {
+    "power": [
+     "80 Vt",
+     "100 Vt"
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15 (holmium lasers, 80 W and 100 W)",
+   "title": "GOLMIY LAZER"
+  },
+  {
+   "id": "d11",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Operatsiya ko'pincha beldan beriladigan og'riqsizlantirish ostida o'tadi: bemor og'riq sezmaydi.",
+   "kind": "spinal",
+   "p": {
+    "who": "timur",
+    "chip": "OG‘RIQ SEZILMAYDI"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "BELDAN OG‘RIQSIZLANTIRISH"
+  },
+  {
+   "id": "d12",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Siydik nayining pastidagi oddiy tosh odatda o'n besh-yigirma daqiqada olinadi.",
+   "kind": "durations",
+   "p": {
+    "items": [
+     {
+      "t": "15–20 DAQIQA",
+      "label": "NAYNING PASTIDAGI TOSH",
+      "size": "small"
+     }
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "ODDIY TOSH"
+  },
+  {
+   "id": "d13",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Buyrakni to'ldirib yotgan uch-olti santimetrlik marjonsimon toshlarda esa operatsiya ikki-uch soat davom etishi mumkin.",
+   "kind": "durations",
+   "p": {
+    "items": [
+     {
+      "t": "15–20 DAQIQA",
+      "label": "ODDIY TOSH",
+      "size": "small"
+     },
+     {
+      "t": "2–3 SOAT",
+      "label": "3–6 SM MARJONSIMON",
+      "size": "coral"
+     }
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "MARJONSIMON TOSH"
+  },
+  {
+   "id": "d14",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Navoiydagi Yangi Zamon urologiya markazida lazer operatsiyalari ikki ming yigirmanchi yildan beri bajarib kelinmoqda.",
+   "kind": "years",
+   "p": {
+    "from": 2020,
+    "to": 2026,
+    "label": "LAZER OPERATSIYALARI"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "2020 YILDAN BERI"
+  },
+  {
+   "id": "d15",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Shu kungacha besh mingdan ortiq bemorga yuqori texnologik lazer operatsiyalari o'tkazilgan.",
+   "kind": "years",
+   "p": {
+    "from": 2020,
+    "to": 2026,
+    "counter": true,
+    "total": 5000,
+    "unit": "BEMOR"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "check": true,
+   "title": "5 000 DAN ORTIQ BEMOR"
+  },
+  {
+   "id": "d16",
+   "chapter": "IV",
+   "era": "modern",
+   "narration": "Maslahat uchun qo'ng'iroq qiling: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch.",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "NAVOIY · MASLAHAT UCHUN"
+   }
+  },
+  {
+   "id": "e0",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Beshinchi qism — operatsiyadan keyin.",
+   "kind": "chapter",
+   "p": {
+    "num": "V",
+    "name": "TIKLANISH",
+    "full": "OPERATSIYADAN KEYIN",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "e1",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Operatsiya oxirida siydik nayiga ko'pincha ingichka naycha — stent qo'yiladi: u siydikning erkin oqishini ta'minlaydi.",
+   "kind": "urinaryTract",
+   "p": {
+    "stent": true,
+    "flow": true,
+    "chips": [
+     "SIYDIK ERKIN OQADI"
+    ],
+    "tone": "green"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "STENT"
+  },
+  {
+   "id": "e2",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Stent nayning holatiga qarab bir haftadan bir oygacha turadi.",
+   "kind": "stentDays",
+   "p": {
+    "stage": "in",
+    "from": 7,
+    "to": 30,
+    "band": "7–30 KUN"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "STENT QANCHA TURADI"
+  },
+  {
+   "id": "e3",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Keyin u mahalliy og'riqsizlantirish ostida olinadi va bemor o'sha kuniyoq uyiga qaytadi.",
+   "kind": "stentDays",
+   "p": {
+    "stage": "out",
+    "from": 7,
+    "to": 30,
+    "band": "7–30 KUN",
+    "end": "OLINADI —|O‘SHA KUNI UYGA"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "O‘SHA KUNIYOQ UYGA"
+  },
+  {
+   "id": "e4",
+   "chapter": "V",
+   "era": "archive",
+   "narration": "Tosh operatsiyasidan keyin bemor odatda bir-bir yarim kun shifoxonada bo'ladi.",
+   "kind": "homeTime",
+   "p": {
+    "label": "1–1,5 KUN",
+    "who": "bahrom"
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "1–1,5 KUN SHIFOXONADA"
+  },
+  {
+   "id": "m0",
+   "chapter": "VI",
+   "era": "archive",
+   "narration": "Oltinchi qism — buyrak toshi haqidagi uchta xato fikr.",
+   "kind": "chapter",
+   "p": {
+    "num": "VI",
+    "name": "3 XATO FIKR",
+    "full": "BUYRAK TOSHI HAQIDA",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "m1",
+   "chapter": "VI",
+   "era": "archive",
+   "narration": "Birinchi xato fikr: tosh bo'lsa, sut va qatiqni butunlay to'xtatish kerak. Aslida kalsiyni emas, tuz va go'shtni kamaytirish foydali.",
+   "kind": "mythCard",
+   "p": {
+    "n": "1",
+    "myth": "SUT VA QATIQNI|TO‘XTATISH KERAK",
+    "truth": "TUZ VA GO‘SHTNI|KAMAYTIRING",
+    "icons": [
+     "milk",
+     "plate"
+    ]
+   },
+   "src": "Borghi, Schianchi, Meschi et al., N Engl J Med 2002;346:77 — PMID 11784873",
+   "title": "SUT VA QATIQ ZARARMI?"
+  },
+  {
+   "id": "m2",
+   "chapter": "VI",
+   "era": "archive",
+   "narration": "Italiyada besh yil kuzatilgan bemorlarda oddiy kalsiyli, lekin kam tuzli va kam go'shtli parhezda tosh qaytalanishi deyarli ikki baravar kam bo'lgan.",
+   "kind": "dietPlate",
+   "p": {
+    "items": [
+     {
+      "k": "salt",
+      "label": "KAMROQ TUZ",
+      "tone": "red"
+     },
+     {
+      "k": "meat",
+      "label": "KAMROQ GO‘SHT",
+      "tone": "red"
+     },
+     {
+      "k": "milk",
+      "label": "SUT — ME’YORIDA",
+      "tone": "green"
+     },
+     {
+      "k": "veg",
+      "label": "SABZAVOT",
+      "tone": "green"
+     }
+    ],
+    "stat": "38% → 20%",
+    "statLabel": "TOSH QAYTALANISHI|5 YILDA"
+   },
+   "src": "Borghi, Schianchi, Meschi et al., N Engl J Med 2002;346:77 — PMID 11784873",
+   "title": "5 YILDA: 38% → 20%"
+  },
+  {
+   "id": "m3",
+   "chapter": "VI",
+   "era": "archive",
+   "narration": "Ikkinchi xato fikr: og'riq o'tdi — demak, tosh tushdi. Har doim emas: tosh tushganini faqat tekshiruv aniq ko'rsatadi, shuning uchun urologga ko'rining.",
+   "kind": "mythCard",
+   "p": {
+    "n": "2",
+    "myth": "OG‘RIQ O‘TDI —|TOSH TUSHDI",
+    "truth": "UZI BILAN|TEKSHIRING",
+    "icons": [
+     "calm",
+     "us"
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15 (diagnosis by UZI; UZI every 6 months)",
+   "title": "OG‘RIQ O‘TDI — TOSH TUSHDIMI?"
+  },
+  {
+   "id": "f4",
+   "chapter": "VI",
+   "era": "archive",
+   "narration": "Siydik butunlay chiqmay qolsa, kuchli og'riq bilan birga isitma chiqsa, kechiktirmay urologga murojaat qiling.",
+   "kind": "redFlags",
+   "p": {
+    "who": "bahrom",
+    "items": [
+     "ISITMA",
+     "SIYDIK CHIQMASA",
+     "KUCHLI OG‘RIQ"
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15 (acute urinary retention); EAU Guidelines on Urolithiasis (obstructed infected kidney: urgent decompression)",
+   "title": "BU BELGILARDA — ZUDLIK BILAN"
+  },
+  {
+   "id": "m4",
+   "chapter": "VI",
+   "era": "archive",
+   "narration": "Uchinchi xato fikr: qaysi suyuqlik ichsangiz ham bo'laveradi. Aslida shirin gazli ichimliklar xavfni oshiradi.",
+   "kind": "mythCard",
+   "p": {
+    "n": "3",
+    "myth": "QAYSI SUYUQLIK|BO‘LSA HAM BO‘LADI",
+    "truth": "SHIRIN GAZLI —|XAVFNI OSHIRADI",
+    "icons": [
+     "soda",
+     "tea"
+    ]
+   },
+   "src": "Ferraro, Taylor, Gambaro, Curhan, Clin J Am Soc Nephrol 2013;8:1389 — PMID 23676355",
+   "title": "HAR QANDAY ICHIMLIK BO‘LAVERADIMI?"
+  },
+  {
+   "id": "m5",
+   "chapter": "VI",
+   "era": "archive",
+   "narration": "Ikki yuz mingga yaqin kishi kuzatilgan tadqiqotda shirin gazli ichimlikni ko'p ichganlarda tosh chorak va uchdan bir qismgacha ko'proq, choy ichganlarda esa biroz kamroq paydo bo'lgan.",
+   "kind": "drinks",
+   "p": {
+    "items": [
+     {
+      "k": "soda",
+      "label": "SHIRIN GAZLI",
+      "v": 33
+     },
+     {
+      "k": "cola",
+      "label": "KOLA",
+      "v": 23
+     },
+     {
+      "k": "tea",
+      "label": "CHOY",
+      "v": -11
+     }
+    ],
+    "note": "194 095 KISHI · 8 YILDAN ORTIQ"
+   },
+   "src": "Ferraro, Taylor, Gambaro, Curhan, Clin J Am Soc Nephrol 2013;8:1389 — PMID 23676355",
+   "title": "SHIRIN GAZLI — XAVFLI"
+  },
+  {
+   "id": "f0",
+   "chapter": "VII",
+   "era": "modern",
+   "narration": "Yettinchi qism — tosh qaytalanmasligi uchun nima qilish kerak?",
+   "kind": "chapter",
+   "p": {
+    "num": "VII",
+    "name": "OLDINI OLISH",
+    "full": "TOSH QAYTALANMASIN",
+    "noTimeline": true
+   }
+  },
+  {
+   "id": "f1",
+   "chapter": "VII",
+   "era": "modern",
+   "narration": "Eng oddiy va eng muhim qoida: kuniga kamida ikki litr suyuqlik iching, issiq kunlarda esa undan ham ko'proq.",
+   "kind": "waterDay",
+   "p": {
+    "hot": true
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "KUNIGA KAMIDA 2 LITR"
+  },
+  {
+   "id": "f2",
+   "chapter": "VII",
+   "era": "modern",
+   "narration": "Italiyadagi besh yillik tadqiqotda faqat ko'p suv ichganlarda tosh qaytalanishi yigirma yetti foizdan o'n ikki foizga tushgan.",
+   "kind": "waterJars",
+   "p": {
+    "items": [
+     {
+      "label": "ODDIY",
+      "v": 27,
+      "tone": "red"
+     },
+     {
+      "label": "KO‘P SUV|ICHGANLAR",
+      "v": 12,
+      "tone": "green"
+     }
+    ],
+    "note": "5 YILDA TOSH QAYTALANISHI"
+   },
+   "src": "Borghi, Meschi, Amato et al., J Urol 1996;155:839 — PMID 8583588",
+   "title": "27% → 12%"
+  },
+  {
+   "id": "f2b",
+   "chapter": "VII",
+   "era": "modern",
+   "narration": "Suv yetarlimi — buni siydik rangidan bilasiz: och sariq bo'lsa yetarli, to'q sariq bo'lsa ko'proq iching.",
+   "kind": "urineColor",
+   "p": {
+    "labels": [
+     "SUV YETARLI",
+     "KO‘PROQ ICHING"
+    ]
+   },
+   "src": "McKenzie, Muñoz, Ellis et al., Eur J Nutr 2017;56:355 — PMID 26572890",
+   "title": "SIYDIK RANGIGA QARANG"
+  },
+  {
+   "id": "f3",
+   "chapter": "VII",
+   "era": "modern",
+   "narration": "Har olti oyda siydik tahlili va UZI tekshiruvidan o'tib turing.",
+   "kind": "checkup",
+   "p": {
+    "items": [
+     {
+      "k": "urine",
+      "label": "SIYDIK TAHLILI"
+     },
+     {
+      "k": "us",
+      "label": "UZI"
+     },
+     {
+      "k": "water",
+      "label": "HAR KUNI 2 LITR"
+     }
+    ]
+   },
+   "src": "Clinic, doctor's answer 2026-12-15",
+   "title": "HAR 6 OYDA"
+  },
+  {
+   "id": "g1",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Xulosa: kichik tosh o'zi tushishi mumkin, katta tosh esa bugun tanani kesmasdan, lazer bilan olinadi.",
+   "kind": "sizeGuide",
+   "p": {
+    "rows": [
+     {
+      "size": "4–5 MM",
+      "r": 14,
+      "method": "ko‘pincha o‘zi tushadi",
+      "skin": "KESILMAYDI"
+     },
+     {
+      "size": "NAYDA 1–1,5 SM",
+      "r": 22,
+      "method": "qattiq asbob, lazer",
+      "skin": "KESILMAYDI"
+     },
+     {
+      "size": "BUYRAKDA 2 SM GACHA",
+      "r": 28,
+      "method": "egiluvchan asbob",
+      "skin": "KESILMAYDI"
+     },
+     {
+      "size": "KATTA TOSH",
+      "r": 0,
+      "coral": true,
+      "method": "teshik orqali, lazer",
+      "skin": "KICHIK TESHIK",
+      "tone": "mid"
+     }
+    ]
+   },
+   "title": "XULOSA"
+  },
+  {
+   "id": "g2",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Belingizda sanchiq bo'lsa, ko'p kutmang: urolog tekshirib, aynan sizga mos usulni tanlab beradi.",
+   "kind": "consult",
+   "p": {
+    "patient": "javlon",
+    "doctor": "doctorF",
+    "q": "MENGA QAYSI|USUL MOS?",
+    "a": "TEKSHIRUVDAN|SO‘NG AYTAMIZ",
+    "tone": "green",
+    "mood": "ok"
+   },
+   "title": "KECHIKTIRMANG"
+  },
+  {
+   "id": "g3",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Tekshiruv, tahlil, operatsiya va parvarish — hammasi bitta markazda: yotib davolanish uchun barcha sharoit bor.",
+   "kind": "clinicPlace",
+   "p": {
+    "city": "NAVOIY",
+    "items": [
+     "TEKSHIRUV",
+     "TAHLIL",
+     "OPERATSIYA",
+     "PARVARISH"
+    ]
+   },
+   "title": "HAMMASI BITTA MARKAZDA"
+  },
+  {
+   "id": "g4",
+   "chapter": "epilog",
+   "era": "modern",
+   "narration": "Maslahat uchun qo'ng'iroq qiling: To'qson to'qqiz. Besh yuz to'rt. Nol uch. Nol uch.",
+   "kind": "clinicCall",
+   "p": {
+    "sub": "BUYRAK TOSHI · NAVOIY"
+   }
+  }
+ ],
+ "reel": {
+  "shots": [
+   "h1",
+   "h2",
+   "h3",
+   "h3b",
+   "d3",
+   "d4",
+   "d7",
+   "h5",
+   "d16"
+  ],
+  "endPill": "LAZER BILAN — NAVOIYDA",
+  "override": {
+   "h1": {
+    "zoom": 0.66
+   },
+   "h2": {
+    "zoom": 0.66
+   },
+   "h3": {
+    "zoom": 0.8
+   },
+   "h3b": {
+    "zoom": 0.68
+   },
+   "d7": {
+    "zoom": 0.66
+   },
+   "h5": {
+    "zoom": 0.7
+   }
+  }
+ }
+}
