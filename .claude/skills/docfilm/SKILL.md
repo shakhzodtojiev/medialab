@@ -29,7 +29,7 @@ Spend tokens on the story, not on code:
    (`to_cyr`); only the sources (authors, journals, PMIDs, URLs) stay Latin.
    Yangi Zamon urologiya channel: `"script": "latin"` in shots.json and everything in Uzbek Latin: on-screen texts
    (o‘ g‘ with U+2018, ’ for the tutuq), `title`, `ytTitle`, description, tags, reel captions, the clinic end card
-   (`CLINIC_LATIN`), the reel folder `Instagram/`. Cyrillic default labels of kinds turn Latin by themselves
+   (`CLINIC_LATIN`). The reel folder is `shorts/` in every film folder, either script. Cyrillic default labels of kinds turn Latin by themselves
    (studio/src/docfilm/script.ts). Ask which channel a new film is for.
 7. **Register the project** (required, last step): add the film to `projects/` — a folder named exactly the
    `title` (in the film's script), holding `PROJECT.md` (in the film's script: type, topic, dates, voice, status, YouTube title,
@@ -61,7 +61,7 @@ before voicing; unchanged lines are reused for free.
 One reel per film, 45-60 s, 1080 x 1920, captions in the film's script (2-3 words, spoken word in gold): `reel` block in shots.json
 `{"shots": [ids], "endPill": "…", "override": {"id": {"zoom": 0.7, "dx": 0, "dy": 0}}}` → `docfilm reel <job> --stills`
 (one still per line, data/jobs/remotion/<name>/reel_sheet.png) → `reel <job>` (draft + QA) → OK → `reel <job> --final`
-(4K vertical 2160×3840, ~/Downloads/medialab/<title>/Инстаграм/<title>.mp4, file names = title only). Takes are reused (no voice credits). Pick a hook question first,
+(4K vertical 2160×3840, ~/Downloads/medialab/<title>/shorts/<title>.mp4, file names = title only). Takes are reused (no voice credits). Pick a hook question first,
 the solution, "Navoiyning o'zida", then the clinicCall line (it becomes the vertical clinic card). Wide objects need a
 smaller `zoom` (default 1.1, travel 0.78); keep the object clear of the captions with `dy`. No logo coin in reels
 (Instagram shows the profile picture); the logo appears only on the closing clinic card; check every still for clipped labels. Composition: studio/src/docfilm/DocReel.tsx.

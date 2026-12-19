@@ -40,7 +40,7 @@ from src.core.config import OUTPUT_DIR  # noqa: E402  finished media only: ~/Dow
 WORK_ROOT = ROOT_DIR / "data" / "jobs" / "remotion"  # pending/rejected/draft renders, temp stills
 MEDIA_EXTS = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".m4a", ".mp3", ".wav"}
 # every film lives in its own folder named after it: <title>/<title>.mp4 (+ <title>.jpg cover, <title>.txt
-# YouTube text, Инстаграм/ reel): every file is named by the title only (owner, 2026-12-16)
+# YouTube text, shorts/ reel): every file is named by the title only (owner, 2026-12-16)
 NEW_MARK = " (new)"  # beside an owner file that must not be overwritten
 TRANSIENT_MARKERS = (".qa_pending", ".picture", ".REJECTED", ".cover_temp", ".render", ".tmp", ".part")
 

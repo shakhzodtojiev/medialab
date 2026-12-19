@@ -134,7 +134,7 @@ uv run python -m src.films.docfilm clean  <job>                 # last step: del
 ```
 
 Output: `~/Downloads/medialab/<title>/<title>.mp4`, `<title>.jpg`, `<title>.txt`, and
-`<title>/Инстаграм/<title>.mp4` + `.jpg` (4K vertical). Titles use " — " instead of ":" (macOS file names);
+`<title>/shorts/<title>.mp4` + `.jpg` (4K vertical). Titles use " — " instead of ":" (macOS file names);
 HoLEP/MiLEP are written ХОЛЕП/МИЛЕП. A 7-minute film costs about 6,000 ElevenLabs credits plus about 600 for redos.
 
 ## 6. Viral Shorts

@@ -144,7 +144,7 @@ uv run python -m src.films.docfilm clean  <job>                  # last: delete 
 ```
 
 Output: `~/Downloads/medialab/<title>/` holds `<title>.mp4`, `<title>.jpg`, `<title>.txt` and
-`Инстаграм/<title>.mp4` + `.jpg`. Then register the film in `projects/`.
+`shorts/<title>.mp4` + `.jpg`. Then register the film in `projects/`.
 
 **From a clinic article.** `./medialab article` turns a yangizamon.uz page (or a local `.html`, `.md`, `.json`) into a
 draft `shots.json`: the opening paragraphs become the hook, each section a chapter, each sentence one shot (Latin

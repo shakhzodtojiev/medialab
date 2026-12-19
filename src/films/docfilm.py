@@ -61,7 +61,7 @@ class Job:
         self.props_rel = f"jobs/{self.public_name}/props.json"
         # on-screen script = the channel: "cyrillic" (Prostatanoma, default) or "latin" (Yangi Zamon urologiya)
         self.latin = self.data.get("script", "cyrillic") == "latin"
-        self.reel_dir = "Instagram" if self.latin else REEL_DIR
+        self.reel_dir = REEL_DIR
         self.logo = "brand/logo_latin.png" if self.latin else "brand/logo_cyrillic.png"
         self.engine = self.data.get("engine", "elevenlabs")
         self.voice_id = self.data.get("voice", FARRUH if self.engine == "elevenlabs" else None)
@@ -485,8 +485,9 @@ def description(job: Job) -> Path:
 # ------------------------------------------------------------------ Instagram reel
 REEL_GAP = 0.3    # pause between sentences: reels run tighter than the film
 REEL_TAIL = 2.6   # the end card holds after the last line
-# video files carry ONLY the title (no "рилс" etc.), so the reel lives in its own subfolder
-REEL_DIR = "Инстаграм"
+# video files carry ONLY the title (no "рилс" etc.), so the reel lives in its own subfolder, `shorts/` in every
+# film folder, either script (owner, 2026-12-19)
+REEL_DIR = "shorts"
 
 
 def latin_screen(text: str) -> str:
@@ -523,7 +524,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> P
     """Instagram reel (1080 x 1920) from the film's own voiced lines: `reel.shots` in shots.json picks the sentences,
     the takes are reused (no new voice credits), the channel score runs under them, captions (in the film's script) follow the
     voice, and a vertical clinic card closes it (the clinicCall line). Draft -> data/jobs/remotion/<name>/reel.mp4;
-    --final -> 4K (2160 x 3840) ~/Downloads/medialab/<title>/Инстаграм/<title>.mp4 (QA-gated).
+    --final -> 4K (2160 x 3840) ~/Downloads/medialab/<title>/shorts/<title>.mp4 (QA-gated).
 
     `silent` (also the default while the job has no takes yet): the speech length of every line is estimated from
     its syllables at the films' tempo, there is no audio, and the draft is for reviewing the picture before any
