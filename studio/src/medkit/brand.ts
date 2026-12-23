@@ -16,7 +16,7 @@ export const CLINIC = {
   wish: "Кунингиз хайрли ўтсин!",
 };
 
-/** The same card in Latin, for films of the Yangi Zamon urologiya channel (Latin only); words from CLINIC_DESCRIPTION. */
+/** The same card in Latin, for the clinic's Latin project (yangizamonurologiya); words from CLINIC_DESCRIPTION. */
 export const CLINIC_LATIN: Clinic = {
   ...CLINIC,
   name: "YANGI ZAMON UROLOGIYA TIBBIYOT MARKAZI",

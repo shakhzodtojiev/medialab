@@ -8,21 +8,21 @@ template is [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/
 ## 1. Quick Workflow for Translating Any New Video
 
 ### Step 1: Create the job and transcribe
-From YouTube (downloads up to 4K into `data/input/` and creates the job):
 ```bash
-./medialab download "<youtube url>" --quality 4k --init --speaker donolik_sari
+./medialab download "<youtube url>" --quality 4k          # -> data/input/ (skip it for a file you already have)
+./medialab init data/input/my_video.mp4 --project shakhzodtojiev --title "Jimlik kuchi"
 ```
-Or from a local file:
-```bash
-./medialab init data/input/my_video.mp4 --speaker donolik_sari     # --no-transcribe to skip Whisper
-```
+
+* `--project` is one of the four projects ([projects/README.md](../projects/README.md)): it decides the folder in
+  Downloads and the script of the title, the cover and the subtitles.
+* `--title` names the folder, the video and its cover. Short and exact: the topic alone, at most 50 characters.
+* `--speaker <id>` picks another local voice, `--lang en` names the original language, `--no-transcribe` skips Whisper.
 
 This single step automatically:
 1. Probes the video container (detects resolution, fps, duration, and 9:16 vs 16:9 aspect ratio).
 2. Computes the optimal, responsive lower-third subtitle layout (`card_width`, `card_height`, `overlay_x`, `overlay_y`).
-3. Isolates vocal and background instrumental stems using Meta Demucs.
-4. Transcribes the original dialogue with OpenAI Whisper into timestamped segments.
-5. Saves an editable manifest to: `data/jobs/my_video/manifest.json`.
+3. Transcribes the original dialogue with OpenAI Whisper into timestamped segments.
+4. Saves an editable manifest to: `data/jobs/my_video/manifest.json`.
 
 ---
 
@@ -54,13 +54,21 @@ the voice up:
 ### Step 3: Run Full Localization & Dubbing
 ```bash
 ./medialab run data/jobs/my_video/manifest.json [--speaker donolik_sari] [--resolution 4k] [--burn-subtitles]
-./medialab cover data/input/my_video.mp4 --platform all      # optional: covers for every platform
+./medialab cover data/input/my_video.mp4 --platform all      # optional: covers for every platform, in data/input/covers/
 ```
 
-The pipeline separates the stems (Demucs), voices every segment, checks each take with the Uzbek ASR, locks each
-segment to its scene time, masters to -14 LUFS over the original music and writes the master to
-`~/Downloads/medialab/video.mp4` with `thumbnail.jpg` beside it (or `--output <path>`). Without
-`--burn-subtitles` there are no subtitles on the picture.
+The project, the title and the cover's texts are checked first. Then the pipeline separates the stems (Demucs), voices
+every segment, checks each take with the Uzbek ASR, locks each segment to its scene time and masters to -14 LUFS over the
+original music. Without `--burn-subtitles` there are no subtitles on the picture.
+
+The result, with the cover also embedded in the video:
+
+```text
+~/Downloads/medialab/<project>/<title>/<title>.mp4, <title>.jpg            a horizontal video
+~/Downloads/medialab/<project>/shorts/<title>/<title>.mp4, <title>.jpg     a vertical one is a Short
+```
+
+`--output <path>` writes it elsewhere; `--project` and `--title` override the manifest for one run.
 
 ---
 
@@ -70,14 +78,18 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `name` | `string` | Unique project/job identifier. |
-| `input_video` | `string` | Relative or absolute path to the raw source video. |
+| `name` | `string` | The job's id (the video file's name). |
+| `input_video` | `string` | Relative or absolute path to the raw source video. Required. |
+| `project` | `string` | One of the four projects: `yangizamonurologiya`, `prostataadenomasi`, `shakhzodtojiev`, `tizimmuhandisi`. |
+| `title` | `string` | The finished video's title in the project's script: the topic alone, at most 50 characters. |
 | `speaker` | `string` | Selected voice profile ID (`donolik_sari`, `najot_nur`, `nurli_media`, `afzal_rafiqov`, etc.). |
 | `tts_engine` | `string` (optional) | TTS engine for this job: `navoiy` (local), `elevenlabs`, `voicelab`. Omit to use the active engine (`medialab models`). |
-| `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `farruh`, `abror`, `amir`). |
+| `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `farruh`, `abror`, `amir`). The clinic's two projects speak with `farruh` only. |
 | `default_emotion` | `string` | Default emotion preset (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`). |
 | `clean_watermark` | `boolean` | Whether to run Big-LaMa neural inpainting on the visual video track. |
-| `watermark_bbox` | `[x0, y0, x1, y1]` | Optional bounding box if watermark removal is enabled. |
+| `watermark_bbox` | `[x0, y0, x1, y1]` | The watermark in the video's pixels. Required with `clean_watermark`. |
+| `watermark_mask` | `string` (optional) | A picture of the letters (white) inside that box, so that only they are repainted. |
+| `thumbnail` | `object` (optional) | The cover: `text1`, `text2`, `text3` (its three lines; default: the title split in three), `title` (split instead of the video's title), `base_image` (default: the video's best frame), `f1_size`, `f2_size`, `f3_size`. |
 | `layout` | `object` | Responsive subtitle card dimensions & coordinates: `card_width`, `card_height`, `overlay_x`, `overlay_y`, `border_thickness`, `base_font_size`. |
 | `speech_segments`| `array` | Timestamped audio phrases with `start`, `end`, `text`, `speed`, `seed`. |
 | `subtitle_cards` | `array` | Sequential subtitle plates with `start`, `end`, `lines` (`["Line 1", "Line 2"]`). |

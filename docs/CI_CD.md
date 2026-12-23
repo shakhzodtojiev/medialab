@@ -15,7 +15,7 @@ failures, change the pipeline safely, and what a future CD step would have to re
 2. [Current status](#2-current-status)
 3. [The CI pipeline](#3-the-ci-pipeline)
 4. [What CI deliberately does not do](#4-what-ci-deliberately-does-not-do)
-5. [Branch, pull request and merge flow](#5-branch-pull-request-and-merge-flow)
+5. [Branch and push flow](#5-branch-and-push-flow)
 6. [Reading results](#6-reading-results)
 7. [Running the same checks locally](#7-running-the-same-checks-locally)
 8. [Common failures and fixes](#8-common-failures-and-fixes)
@@ -47,14 +47,14 @@ failures, change the pipeline safely, and what a future CD step would have to re
 
 ## 2. Current status
 
-| Item | State (2026-12-16) |
+| Item | State (2026-12-24) |
 | :--- | :--- |
 | Workflow | `CI` (`.github/workflows/ci.yml`) |
 | Triggers | `push` to `main`, `pull_request` into `main` |
 | Jobs | `python-lint`, `studio-typecheck`, `studio-smoke-render`, `python-tests` (run in parallel) |
-| Last result on GitHub | ✅ success on 2026-12-12 (`1a13334`); later commits are local on `main`, not pushed yet |
-| Local suite | 213 tests pass (`uv run pytest -q`), ruff clean |
-| Typical duration | ≈ 1.5 min per run |
+| Last result on GitHub | ✅ success on 2026-12-19 (`e1a070c`) |
+| Local suite | the whole suite passes (`uv run python -m pytest -q tests`), ruff clean |
+| Typical duration | ≈ 2 min per run |
 | Token permissions | `contents: read` (read-only) |
 | Concurrency | one run per branch/PR; a newer push cancels the older run |
 | CD | none |
@@ -197,6 +197,7 @@ pytest -q --ignore=tests/test_ai_inpaint.py --ignore=tests/test_navoiy_engine.py
 | `npm ci` fails: lock file out of sync | `package.json` changed without updating `package-lock.json`. | Run `npm install` in `studio/` and commit both files. |
 | `tsc` errors in `studio-typecheck` | A real type error (wrong prop, removed export). | Run `npm run typecheck` locally and fix the code. |
 | A test passes locally but fails on CI | It depends on local state: a model, a file under `data/`, a cache, a macOS-only tool. | Make the test create what it needs in `tmp_path`, mock the model, or exclude/skip it with a clear reason. |
+| A test passes alone but fails in the full run | Another test left something behind; CI runs the whole suite in one process. | Run the two files together to see it. Finished videos of the tests go to one temp folder, which `tests/conftest.py` empties after every test; state of your own belongs in `tmp_path`. |
 
 ---
 
@@ -271,9 +272,10 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 
 ## 11. Security and privacy
 
-* **Public repository.** Everything committed is world-readable. Media are git-ignored (finished videos live outside the repo, in `~/Downloads/medialab`; style references in `references/` are ignored too),
-  `data/jobs/*/*`, `studio/public/jobs/*/*.{m4a,wav,mp3,aac,mp4,mov}`, `studio/public/jobs/*/footage.*`,
-  `studio/public/brand/`. CI never sees footage, voices or finished films.
+* **Public repository.** Everything committed is world-readable. Git ignores every video being made (`data/jobs/` and
+  `studio/public/jobs/`, except the clinic card's timing), downloaded sources (`data/input/`), generated sound and music,
+  the clinic's logo files (`studio/public/brand/`), the voices' listening samples and the style references. Finished
+  videos live outside the repository, in `~/Downloads/medialab`. CI never sees footage or finished films.
 * **Read-only CI token.** `permissions: contents: read`: the workflow cannot push, tag, comment or change
   repository settings even if a step were compromised.
 * **No secrets in CI.** The workflow uses no repository secrets. API keys (`VOICELAB_API_KEY` and `PINTEREST_ACCESS_TOKEN` in `.env`, the
@@ -289,7 +291,7 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 ## 12. Cost and speed
 
 * Public repository → GitHub-hosted runner minutes are free.
-* A full run takes ≈ 1.5 minutes; the jobs run in parallel.
+* A full run takes ≈ 2 minutes; the jobs run in parallel.
 * The npm cache (`setup-node` with `cache: npm`) keeps `npm ci` fast; pip installs CPU wheels only.
 
 ---

@@ -1,9 +1,11 @@
 # DocFilm object catalogue
 
 Read this, not the TSX, when writing a new film's `shots.json`. One shot = one narrated sentence = one `kind`.
+A worked example with a cover and a Short: `templates/youtube/sampler.json`.
 Stage 1600 × 700 under the headline. Labels default to the first film (prostate, old vs modern surgery); pass params to change them.
-Text: on screen in the film's script (`"script"`: Cyrillic by default, `"latin"` for the Yangi Zamon channel; Cyrillic
-default labels turn Latin by themselves via `T`/`Text3D`, raw `<text>` uses `<Tx>`), Latin narration. Motion comes from shot progress (draws in while the voice speaks).
+Text: on screen in the project's script (`"project"` in shots.json, see `projects/README.md`). In a Latin project the
+Cyrillic default labels turn Latin by themselves (`T`/`Text3D`; raw `<text>` uses `<Tx>`). Narration is always Latin.
+Motion comes from shot progress (draws in while the voice speaks).
 
 ## Styles
 `"style"` at the top of shots.json picks the look; every kind below works in every style: `golden` (default) · `lumen`
@@ -13,12 +15,14 @@ fonts, glow, backdrop, headline, chapter label, 3D numerals, cover and reel; obj
 
 ## Shot fields
 `id` (unique, any string) · `chapter` (an id from `chapters`) · `era`: `archive` (premium black) | `modern` (warm ivory)
-· `narration` (Latin, numbers as words) · `kind` · `title` (headline in the film's script, ≤ 34 chars; skipped for chapter,
+· `narration` (Latin, numbers as words) · `kind` · `title` (headline in the project's script, ≤ 34 chars; skipped for chapter,
 titleTimeline, laserWrite, calendar) · `p` (params below) · optional `lottie` (file in studio/public/lottie, max one,
 only when it means something) + `lottiePos: "left"` · `src` (source, goes to the YouTube description, never on screen)
 · `check: true` (the claim must be approved).
-Top level: `name` (= studio/public/jobs/<name>), `title` (publish title), `fps: 30`, `chapters: [{id, label}]`
-(label shown in the pill, e.g. "II · ТУР"; "" = none), `timeline: [{year, label}]` for the mini timeline, optional `voice`.
+Top level: `name` (= the folder data/jobs/<name>/), `project`, `title` (the topic alone, at most 50 characters; it names the
+folder and the files), `fps: 30`, `chapters: [{id, label, yt}]` (`label` shown in the pill, e.g. "II · ТУР", "" = none;
+`yt` = its name in the YouTube text), `timeline: [{year, label}]` for the mini timeline, `cover`, `reels` (the Shorts),
+`description` + `tags` (YouTube), optional `style`, `engine`, `voice`. `cover` and `reels`: the docfilm skill.
 
 ## Structure
 | kind | what you see | p |
@@ -163,7 +167,7 @@ bahrom (heavy man, beard), said (older man, glasses), timur (man), doctor, docto
 | clinicCall | big clinic logo + name + gold phone pill (typed in, ringing icon); no headline | `name` [2 lines], `phone` (default brand.ts), `sub` |
 | clinicTeam | three doctors in white coats + ticked chips | `items[]` (≤ 2) |
 | clinicCare | logo in the centre, services on a ring ("everything in one place") | `items[]` {icon: scan/lab/laser/bed/care, label}, `banner` (null = none) |
-The corner logo hides itself on clinic* shots. Phone in narration as words: "to'qson to'qqiz, besh yuz to'rt, nol uch, nol uch".
+Only in the clinic's projects: `check` stops these kinds elsewhere. The corner logo hides itself on clinic* shots. Phone in narration as words: "to'qson to'qqiz, besh yuz to'rt, nol uch, nol uch".
 
 ## Patient journey (care.tsx, 2026-12-10)
 | kind | shows | params |

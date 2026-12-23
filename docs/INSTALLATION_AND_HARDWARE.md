@@ -189,4 +189,4 @@ The codebase includes built-in mitigations for known Apple Silicon and PyTorch 2
 
 ### 3. Apple Silicon MPS Dynamic Shapes for Inpainting
 * **Issue:** Early inpainting models fail or recompile repeatedly when input dimensions change between batches.
-* **Solution:** Dimensions in [`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py) are strictly fixed to multiples of 64 and 32 ($W=768, H=160$), ensuring zero JIT recompilations and full GPU throughput on Apple Silicon.
+* **Solution:** Dimensions in [`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py) are multiples of 32 px (at least 64) and stay the same for the whole video, ensuring zero JIT recompilations and full GPU throughput on Apple Silicon.

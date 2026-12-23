@@ -1,5 +1,5 @@
 {
-  "about": "Uzbek words Navoiy-TTS often garbles (Uzbek-ASR QC fail rate per synthesized take). Reword the script instead of respelling. Regenerate: python -m src.tts_lexicon update",
+  "about": "Uzbek words Navoiy-TTS often garbles (Uzbek-ASR QC fail rate per synthesized take). Reword the script instead of respelling. Regenerate: python -m src.voice.tts_lexicon update",
   "words": {
     "laxtalari": {
       "fail_rate": 1.0,

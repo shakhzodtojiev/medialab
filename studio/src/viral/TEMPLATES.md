@@ -33,10 +33,11 @@ One spec (`ViralSpec`, see `types.ts`) renders four ways:
 | 06 | **arena** | A or B | indigo #5e5ce6 → #64d2ff | `versus` (columns + rows), `slider` | red/blue diagonal, Exo 2 italic, VS badge |
 | 07 | **confetti** | Check yourself | teal #64d2ff → #0a84ff | `quiz` (“ҲА”/“ЙЎҚ”, timer) → `result` (gauge) | purple→pink + confetti, Nunito, bounce cut |
 
-Quoted Cyrillic words are on-screen text. The key colours are the template's default pair (`KEY` in `styles.ts`); `accent` / `accent2` in a spec override them.
+Quoted Cyrillic words are on-screen text; in a Latin project the templates' own labels turn Latin by themselves. The key colours are the template's default pair (`KEY` in `styles.ts`); `accent` / `accent2` in a spec override them.
 
-Every beat type works in every template (the look follows the template), and every video ends with `cta`
-(phone and address from `medkit/brand.ts`). Any DocFilm object (`docfilm/CATALOG.md`) can be put in a beat as
+Every beat type works in every template (the look follows the template). In the clinic's projects every Short ends with
+`cta`, the clinic card (phone and address from `medkit/brand.ts`); in the other projects a `cta` shows only what the beat
+itself gives (`name`, `phone`, `address`), and nothing of the clinic appears. Any DocFilm object (`docfilm/CATALOG.md`) can be put in a beat as
 `art: { kind, p, zoom }`.
 
 ## Keynote look (default)
@@ -85,8 +86,8 @@ Rules from the 2026-12-15 research (`docs/research/short-form-trends-2026.md`):
   gets its marker in the first half second. Give every hook an `art` object: a striking first frame keeps more
   viewers than text alone.
 - **Safe zones**: key text and the phone stay inside x 120-960, y 270-1250 of 1080x1920 (the apps' header, caption
-  and buttons cover the rest); cards may reach y 1450. Check with `node scripts/viral-stills.mjs --safe <dir> <spec>`
-  (red = covered, yellow line = lowest card edge; on the reel cover: the band Instagram's 3:4 grid keeps).
+  and buttons cover the rest); cards may reach y 1450. Check with `node scripts/viral-stills.mjs --safe <dir> <name>`
+  (after `preview`; red = covered, yellow line = lowest card edge; on the reel cover: the band Instagram's 3:4 grid keeps).
 - **Ending**: the clinic card is 4.5 s and carries one soft share line (`"share": "Бу видеони отангизга юборинг"`,
   "send this video to your father").
 - **Sound**: in the modern look two different sounds less than 0.4 s apart do not both play (the weightier one
@@ -94,25 +95,27 @@ Rules from the 2026-12-15 research (`docs/research/short-form-trends-2026.md`):
 
 ## Voice and captions synced to it
 The voice comes last (silent first): `uv run python -m src.films.viral_voice` voices every beat's `say`
-(ElevenLabs, one take each, the same Farruh voice and tempo as the films; a take of the very same sentence from any
-job is reused for free), times the beats from the takes (the hook speaks at once, then LEAD 0.3 s after each cut and
-a 0.3 s breath; a beat never runs shorter than its picture needs) and finds every word's own start and end in its
-take by ElevenLabs forced alignment of the known text (`src/voice/forced_align.py`; a few credits a video, kept
-beside the take so mixing again is free). The voiced
-spec gets `captions`: Cyrillic, 2-3 words a page (a clause end closes a page; no lone words; "Янги Замон" is never
-split), on a soft dark pill in the band y 1335-1435, x 120-960; the word being said lights up in the key colour.
-With captions the beats are scaled to 0.9 from the top so they end above the band (`captions.tsx`).
+(ElevenLabs, one take each; Farruh in the clinic's projects, the spec's own `voice` in the others; a take of the very
+same sentence from any job is reused for free), times the beats from the takes (the hook speaks at once, then LEAD
+0.3 s after each cut and a 0.3 s breath; a beat never runs shorter than its picture needs) and finds every word's own
+start and end in its take by ElevenLabs forced alignment of the known text (`src/voice/forced_align.py`; a few credits
+a video, kept beside the take so mixing again is free). The voiced spec gets `captions`: the project's script, 2-3
+words a page (a clause end closes a page; no lone words; "Янги Замон" is never split), on a soft dark pill in the band
+y 1335-1435, x 120-960; the word being said lights up in the key colour. With captions the beats are scaled to 0.9 from
+the top so they end above the band (`captions.tsx`).
 ```
+uv run python -m src.films.viral_voice check   <name>              # title, script, clinic rules, voice text
 uv run python -m src.films.viral_voice preview <name> [--render]   # silent: estimated timing and captions
 uv run python -m src.films.viral_voice voice   <name> [--redo 2,5] # ask the owner which voice first
 uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
-uv run python -m src.films.viral_voice render  <name> [--final [--folder shorts]]   # -14 LUFS / -1 dBTP, QA; final 4K
+uv run python -m src.films.viral_voice render  <name> [--final]    # -14 LUFS / -1 dBTP, QA; final 4K
+uv run python -m src.films.viral_voice cover   <name>              # the thumbnail again
+uv run python -m src.films.viral_voice deliver <name>              # the text changed: copy it beside the final again
+uv run python -m src.films.viral_voice clean   <name> [--finished] # leftovers; --finished: the whole job
 ```
-The source spec (`studio/public/viral/<name>.json`) is never changed: the voiced or preview spec and the voice
-track go to `studio/public/jobs/viral_<name>/`, the takes and drafts to `data/jobs/viral_<name>/`, the final to
-`~/Downloads/medialab/<title>/<title>.mp4` (a series: `--folder "<series>"` puts every Short in one folder, file name = title;
-series 1 is `~/Downloads/medialab/shorts/`). A final render also copies the source spec to the project registry,
-`projects/<series or title>/<title>.json`.
+The spec `data/jobs/viral_<name>/short.json` is never changed. The takes, the drafts and the text `<title>.txt` stay beside
+it, the voiced or preview spec and the voice track go to `studio/public/jobs/viral_<name>/`, and the final to
+`~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4`, `<title>.jpg`, `<title>.txt`.
 
 New beat `slider`: a before/after slider over two objects (`left` / `right` with `label`, `text`, `art`); the
 divider shows the left object, sweeps to the right one and rests in the middle.
@@ -132,19 +135,42 @@ particles in the accent (`Sparkles`). `art` works in `hook`, `point`, `stat` (wi
 `quiz`, `time`, `split` and `art` beats: give most beats a meaningful object.
 
 ## Make a new video
-1. Copy a sample from `samples.ts` into `studio/public/viral/<name>.json`, set `style` to the look you want and change
-   `title`, `beats`, `cover`.
-   `*word*` = highlighted word. `dur` (seconds) per beat comes from the voice later (`viral_voice mix`); without it
-   it is estimated.
-   Optional `audio` / `music` = files in `studio/public`.
-2. Preview: `npx remotion studio` (folder Viral-NN-<name>), or `node scripts/viral-preview.mjs <out-dir> <name>`.
-3. Render (from `studio/`):
-   ```
-   npx remotion render src/index.ts neon-reel out/reel.mp4 --props=public/viral/<name>.json --scale 2
-   npx remotion still  src/index.ts neon-reelcover out/reel.jpg --props=public/viral/<name>.json --scale 2
-   ```
-   The `style` name in the spec picks the look, so any composition id renders any style's spec in its orientation
-   (`neon-reel` with `"style": "paper"` is a paper reel).
+1. Write `data/jobs/viral_<name>/short.json`: copy the sample of the style you want from `samples.ts` and change it.
+   * `project` (one of `projects/`): it decides the script and the clinic's branding. `style`: the look.
+   * `title`: the topic alone, at most 50 characters, nothing added after a dash. It names the folder and the files.
+   * `beats`: `*word*` = highlighted word; `say` = the spoken line, Latin, numbers as words; `src` = the source of a
+     number, never shown. `dur` (seconds) per beat comes from the voice later; without it it is estimated.
+   * `cover`: names the topic itself, with a picture from the video's own beats. `brand`: the pill at the top, optional.
+   * Optional `music` = a file in `studio/public`, `accent` / `accent2`, `voice`.
+2. Write its text `data/jobs/viral_<name>/<title>.txt`: the headings САРЛАВҲА:, ТАВСИФ:, ТЕГЛАР: (SARLAVHA:, TAVSIF:,
+   TEGLAR: in a Latin project), one text for YouTube and Instagram, no hashtags.
+3. `check`, then `preview --render`, and look at the stills (from `studio/`):
+   `node scripts/viral-stills.mjs --safe out/<name> <name>`.
+4. When the owner approves the silent cut: `voice`, `mix`, `render`, `render --final` (above).
+
+In Remotion Studio (`npx remotion studio`) each style's sample is in the folder `Viral-NN-<style>`. The `style` name in the
+spec picks the look, so any composition id renders any style's spec in its orientation (`neon-reel` with
+`"style": "paper"` is a paper reel).
+
+## Rules for every Short
+* The topic (a disease by its name) is said in the first sentence and stands in the first frame's title.
+* Every number has its source in the beat's `src`.
+* The clinic's Shorts are calm: `"fx": false`, no comparison with open surgery (it is not done today), only modern methods
+  against each other; no glitch, shake or white flash; the last beat is the clinic card with one `share` line.
+* No emoji stickers. Wide objects take a smaller `zoom`; look at every still for cut labels.
+* Do not say or write that a urologist answers when the voice is AI.
+
+## Publishing
+Research behind these rules: `docs/research/short-form-trends-2026.md`.
+* **Where:** Instagram Reels, YouTube Shorts and the Telegram channel. The same 4K file (2160×3840) goes everywhere,
+  without another app's watermark.
+* **Cover:** `<title>.jpg` is also the video's first 0.5 s, so YouTube's "select a frame" and Instagram's first frame can
+  show it; the JPG can be uploaded too. Instagram's profile grid cuts it to 3:4: keep the cover's text inside y 240-1680.
+* **AI voice:** turn on the "made with AI" label on Instagram and YouTube. Instagram does not recommend unlabelled
+  realistic AI content. The local clones of real people only with that person's consent.
+* **Advertising law:** in the state language; a paid post carries "Reklama"; no drug names, patient testimonials,
+  "guaranteed cure" or "the best clinic".
+* **Measure:** Skip Rate (Instagram) and "Viewed vs swiped away" (YouTube); test two openings with Trial Reels.
 
 ## Sound and visual effects (on by default)
 Every animation event has its own sound and effect, on the same frame (`timing.ts` drives both the animation and

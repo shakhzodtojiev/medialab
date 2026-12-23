@@ -30,15 +30,15 @@ flowchart TD
         LAMA["Big-LaMa (TorchScript on MPS)<br/>1:1 Native Resolution Inpainting"]
         DEMUCS["Meta Demucs (htdemucs)<br/>Vocal & Instrumental Separation"]
         NAVOIY["Navoiy-TTS (CosyVoice2 0.5B + 600h)<br/>Zero-Shot Uzbek Voice Cloning"]
-        WHISPER["OpenAI Whisper (tiny/base)<br/>Transcription & Automated QC Loop"]
+        WHISPER["OpenAI Whisper (small / base)<br/>Transcription, word timestamps"]
         MIXER["AudioMixer (FFmpeg EBU R128)<br/>Dynamic Sidechain Ducking (-14 LUFS)"]
         BUILDER["VideoBuilder (Apple Silicon VideoToolbox)<br/>Hardware H.264 Remuxing"]
         MEDKIT["Remotion MedKit (React templates)<br/>local Chrome or Remotion Lambda (AWS)"]
     end
 
     subgraph OUTPUT["4. Single Master Production Output"]
-        OUT_VID["~/Downloads/medialab/video.mp4 (dubbing) or ~/Downloads/medialab/TITLE/TITLE.mp4 (film, 4K)"]
-        OUT_THUMB["cover JPG beside each master (also embedded)"]
+        OUT_VID["~/Downloads/medialab/PROJECT/TITLE/TITLE.mp4 (film, dubbed video)<br/>~/Downloads/medialab/PROJECT/shorts/TITLE/TITLE.mp4 (Short)"]
+        OUT_THUMB["TITLE.jpg beside each video (also embedded), TITLE.txt for films and Shorts"]
     end
 
     CLI --> ENGINES
@@ -59,15 +59,15 @@ flowchart TD
 
 ## 1.1 Model-Agnostic TTS Layer
 
-No pipeline names a speech model. `VideoEngine`/`AudioEngine`, the dubbing pipeline, the animation
-engine, Remotion Studio, design previews and video overlays all call `create_tts_engine()`; the
-registry resolves the engine (argument → `--tts-engine`/env → project `tts_engine` →
-`data/config/models.json` → `navoiy`) and its voice/model. Details: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+No pipeline builds a speech model itself. `AudioEngine`, the dubbing pipeline, DocFilm, Shorts and the clinic end card
+all call `create_tts_engine()`; the registry resolves the engine (argument → `--tts-engine`/env → manifest `tts_engine`
+→ `data/config/models.json` → `navoiy`) and its voice/model. DocFilm and Shorts name their engine and voice in the spec.
+Details: [MODEL_SELECTION.md](MODEL_SELECTION.md).
 
 ```mermaid
 flowchart LR
     P["Pipelines (run, docfilm voice, audio synthesize)"] --> R["src/voice/tts/registry.py<br/>create_tts_engine()"]
-    S["data/config/models.json<br/>--tts-engine / MEDIALAB_TTS_*<br/>project tts_engine"] --> R
+    S["data/config/models.json<br/>--tts-engine / MEDIALAB_TTS_*<br/>manifest tts_engine, spec engine and voice"] --> R
     R --> N["navoiy (local CosyVoice2 clone)"]
     R --> E["elevenlabs (eleven_v4)"]
     R --> V["voicelab (lison-v2)"]
@@ -85,14 +85,14 @@ The pipeline is structured as an automated, five-stage streaming architecture de
 ```mermaid
 flowchart TD
     A["Raw Input Video (data/input/video.MP4)"] --> W["Stage 0: Neural Watermark Inpainter (Big-LaMa on MPS)"]
-    W --> W1["Clean Visual Master (data/input/video_clean.mp4)"]
+    W --> W1["Clean Visual Master (data/jobs/JOB/JOB_clean.mp4)"]
     
     A --> B["Stage 1: Stem Separation (Demucs htdemucs)"]
     B --> C1["Clean Instrumental Stem (no_vocals.wav)"]
     B --> C2["Isolated Vocal Stem (vocals.wav)"]
     C2 --> D["Speaker Reference Slice (ref_speaker.wav)"]
     
-    E["Uzbek Script & Subtitles (src/core/config.py)"] --> NORM["Uzbek Linguistic Normalizer (src/voice/uzbek_normalizer.py)"]
+    E["Uzbek text, project and title (data/jobs/JOB/manifest.json)"] --> NORM["Uzbek Linguistic Normalizer (src/voice/uzbek_normalizer.py)"]
     NORM --> F["Stage 2: Speech Generation (src/voice/tts/)"]
     D -.-> F
     F --> G["CosyVoice2 / Navoiy-TTS (Voice Cloner)"]
@@ -109,12 +109,12 @@ flowchart TD
     W1 --> M["Stage 5: Hardware Video Builder (VideoToolbox / NVENC)"]
     L --> M
     J --> M
-    M --> N["Single Master Localized Video (~/Downloads/medialab/video.mp4)"]
+    M --> N["Dubbed video and its cover (~/Downloads/medialab/PROJECT/TITLE/)"]
 ```
 
 ---
 
-## 2. Pipeline Execution Stages
+## 3. Pipeline Execution Stages
 
 ### Stage 0: Neural Watermark & Text Inpainting ([`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py))
 * **Class:** [`AIWatermarkRemover`](../src/media/ai_inpaint.py)
@@ -123,15 +123,13 @@ flowchart TD
 
 #### 1. 1:1 Native Resolution Window (Zero Downscale Blur)
 Early inpainting attempts downsampled video crops (e.g. $1080 \times 540 \to 512 \times 512$) and upscaled them back, causing massive horizontal blur and loss of high-frequency textures. The current pipeline processes the exact target area at 1:1 pixel scale:
-* Crop Box: $(x_0=156, y_0=95)$ to $(x_1=924, y_1=255)$ on a $1080 \times 1920$ canvas.
-* Dimensions: $W = 768\text{ px}$ (divisible by 64), $H = 160\text{ px}$ (divisible by 32).
-* Result: Exactly 0% scaling blur; the underlying background resolution is fully preserved.
+* The box is the video's own: `watermark_bbox` in the job manifest, $x_0, y_0, x_1, y_1$ in the frame's pixels. There is no default box.
+* The crop window is that box plus 16 px of surroundings, grown to a multiple of 32 px (at least 64) and shifted to stay inside the frame.
+* Result: no scaling blur; the background resolution is fully preserved.
 
-#### 2. Tight Dilated Character Mask
-Instead of blanking out a giant bounding box ($750 \times 120\text{ px}$) that forces the neural network to hallucinate random textures on each frame, the engine utilizes a pixel-accurate character mask:
-* Character Mask Coverage: **27.9% of the crop** ($34,296\text{ px}$).
-* Untouched Native Context: **72.1% of the crop** ($88,584\text{ px}$) remains original video pixels.
-* 4-Iteration Morphological Dilation: Ensures that anti-aliasing stroke edges, font outlines, and compression halos are fully enveloped.
+#### 2. Mask
+* By default the whole box is repainted; the surroundings in the crop window stay original video pixels and give the model its context.
+* A box that is mostly empty makes the network invent a new texture on each frame. For text on a moving background give `watermark_mask`: a picture of the crop window, white where the letters are (a few pixels wider than the strokes), so that only the letters are repainted.
 
 #### 3. Gaussian Alpha Feathering
 To eliminate hard boundary seams where inpainted pixels meet original video pixels, an alpha mask is precomputed using a Gaussian blur kernel ($\sigma = 1.5\text{ px}$):
@@ -142,11 +140,11 @@ where $\alpha \in [0.0, 1.0]^{H \times W \times 1}$ and $\odot$ denotes element-
 To prevent frame-to-frame shimmer without dragging ghost trails of past colors across moving scenes (such as camera pans or moving trees):
 * **Context Difference Metric:** Measured only on the unmasked surrounding pixels $\mathcal{M}^c$:
   $$\Delta_{\text{context}} = \frac{1}{|\mathcal{M}^c|} \sum_{(x,y) \in \mathcal{M}^c} |\mathbf{I}_t(x,y) - \mathbf{I}_{t-1}(x,y)|$$
-* **Scene Cut Detection:** Known hard cut boundaries $\mathcal{K} = \{219, 455, 686\}$ at 30 fps (corresponding to $t \approx 7.30\text{s}, 15.17\text{s}, 22.87\text{s}$).
+* **Scene Cut Detection:** a frame is a cut when $\Delta_{\text{context}} \ge 2.0$ or the whole picture (every 8th pixel) changes by $\Delta_{\text{frame}} \ge 18.0$ on average.
 * **Adaptive Weight Formulation:**
   $$\gamma = \begin{cases} 
-  1.0 & \text{if } t \in \mathcal{K} \lor \Delta_{\text{context}} \ge 2.0 \lor \mathbf{H}_{t-1} \text{ is None (Instant tracking)} \\ 
-  0.85 & \text{if } \Delta_{\text{context}} < 2.0 \text{ (Subtle sensor noise stabilizer)} 
+  1.0 & \text{if } \Delta_{\text{context}} \ge 2.0 \lor \Delta_{\text{frame}} \ge 18.0 \lor \mathbf{H}_{t-1} \text{ is None (Instant tracking)} \\
+  0.85 & \text{otherwise (Subtle sensor noise stabilizer)}
   \end{cases}$$
   $$\mathbf{H}_t = (1.0 - \gamma) \cdot \mathbf{H}_{t-1} + \gamma \cdot \mathbf{P}_t$$
   where $\mathbf{P}_t$ is Big-LaMa's prediction on frame $t$.
@@ -158,13 +156,8 @@ By piping raw uncompressed frames through `ffmpeg rawvideo` (`stdin` and `stdout
 
 ### Stage 1: Stem Separation & Voice Profiling ([`src/audio/vocal_separator.py`](../src/audio/vocal_separator.py))
 * **Class:** [`VocalSeparator`](../src/audio/vocal_separator.py)
-* **Model:** Meta Demucs Hybrid Transformer (`htdemucs` bag of 4 models).
-* **Workflow:**
-  1. Extract uncompressed audio from video container (`pcm_s16le`, 44.1 kHz stereo).
-  2. Perform deep source separation into 4 sub-bands: drums, bass, other, and vocals.
-  3. Recombine drums, bass, and other into a single clean instrumental background score (`no_vocals.wav`).
-  4. Save dry vocal stems (`vocals.wav`).
-  5. Slice a high-SNR reference window ($t \in [12.5, 18.5]\text{s}$) to extract speaker timbre for zero-shot cloning (`ref_speaker.wav`).
+* **Model:** Meta Demucs Hybrid Transformer (`htdemucs`; model slot `separator`), run with `--two-stems=vocals`.
+* **Output** in `data/jobs/<job>/audio/stems/`: the instrumental score (`no_vocals.wav`), the dry voice (`vocals.wav`) and a 6 s slice of the original speaker ($t \in [12.5, 18.5]\text{s}$, `ref_speaker.wav`). Existing stems are reused.
 
 ---
 
@@ -192,56 +185,55 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](../sr
 * **Dramaturgic Syllable/Time-Matched Adaptation:** To prevent unnatural speedup, translations are adapted concisely so that their syllable count fits the scene window naturally at standard 1.0x human speaking speed.
 * **Automated Uzbek ASR Quality Control (QC):** Every synthesized segment is scored by the Uzbek-native ASR `navai-uz/whisper-small-uzbek` (CER, missing words, odd pauses, slot overflow) before timeline insertion; vanilla Whisper is used only for word timestamps and foreign-glyph checks.
 * **Engines:** local Navoiy-TTS (Aisha Group 600h checkpoint) or the cloud engines ElevenLabs / VoiceLab, all behind the same QC gate; `edge-tts` remains prohibited.
-* **Clinic videos** (DocFilm, Shorts, MedKit) use only ElevenLabs `eleven_v4` with voice Farruh, voiced last after the silent cut is approved; the local cloned voices serve dubbing.
+* **Clinic videos** (DocFilm, Shorts, MedKit) speak with Farruh, voiced last after the silent cut is approved: ElevenLabs `eleven_v4`, or the same speaker on VoiceLab for a film when the ElevenLabs credits run out. The other projects name their own voice; the local cloned voices serve dubbing.
 
 ---
 
 ### Stage 3: Subtitle Plates in Remotion ([`src/remotion/subtitles.py`](../src/remotion/subtitles.py), Still `SubtitleCard`)
 * **Pure Dubbed Mode (Default):** no burned-in subtitles; clean visuals with native audio.
 * **Subtitle Overlay Mode (`--burn-subtitles`):** each card is rendered by Remotion as a transparent PNG (`studio/src/dubbing/SubtitleCard.tsx`, Montserrat, auto-fitted lines, Cyrillic incl. ў қ ғ ҳ), all in one bundle (`studio/scripts/render-stills.mjs`); ffmpeg lays them over the video at their times.
-* **Permanent blank base plate (`blank_card.png`):** a card without text seals the original video's subtitles from t = 0.
+* **Script:** the cards are made from the voice text, which is always Latin; in a Cyrillic project they are turned into Cyrillic (`to_cyr`).
+* **Permanent blank base plate (`blank_card.png`):** a card without text; with `clean_watermark` it stays under all cards and seals the original video's subtitles from t = 0.
 
 ---
 
 ### Stage 4: Timeline Assembly, Broadcast Vocal Mastering & Ducking ([`src/audio/audio_mixer.py`](../src/audio/audio_mixer.py))
 * **Class:** [`AudioMixer`](../src/audio/audio_mixer.py)
-* **Sequential Speech Segment Alignment (`assemble_vocal_track`):**
-  Places 12 synthesized segments sequentially with dynamic RMS leveling (`target_rms_db = -18.5 dB`) and artifact rejection filters, preserving natural conversational pauses between phrases.
-* **8-Stage Broadcast Studio Vocal Mastering Chain:**
-  1. **High-Pass Filter at 75 Hz:** Eliminates subsonic rumble and pops without affecting vocal body.
-  2. **Warmth & Chest Resonance (220 Hz, +2.6 dB):** Imparts rich, confident, human vocal warmth.
-  3. **De-Mud Clarification (480 Hz, -2.0 dB):** Removes hollow/boxy nasal frequencies.
-  4. **Presence & Articulation Boost (3400 Hz, +3.2 dB):** Enhances consonant intelligibility.
-  5. **Air & Brilliance Shelf (10.5 kHz, +2.5 dB):** Adds studio condenser mic sparkle.
-  6. **Harmonic Exciter:** Synthesizes musical upper harmonics (`drive=2.0, freq=3200Hz`).
-  7. **Optical Compressor:** Broadcast leveling (`threshold=-18dB, ratio=3.2:1, attack=12ms, release=120ms`).
-  8. **True-Peak Limiter:** Caps peaks at `-0.8 dBTP` to prevent DAC inter-sample distortion.
-* **Dynamic Sidechain Ducking & EBU R128 Loudness Normalization:**
-  Uses `sidechaincompress` to dynamically attenuate the background instrumental score when dialogue is present, mastered to `-14.0 LUFS` integrated loudness.
+* **Scene-locked speech (`assemble_vocal_track`, `sequential=False`):** every take is trimmed, levelled (`target_rms_db = -18.5 dB`) and starts exactly at its segment's `start`. If the line before it is still speaking, it follows 0.08 s later and the log says so; a take that runs past its scene is reported too.
+* **Vocal mastering (`AudioMixer.VOCAL_MASTERING_CHAIN`, an ffmpeg filter chain):**
+  1. **High-pass at 75 Hz:** removes subsonic rumble and pops.
+  2. **Chest resonance (220 Hz, +2.2 dB):** natural warmth.
+  3. **De-mud (480 Hz, -2.2 dB):** removes a boxy tone.
+  4. **Presence (3400 Hz, +1.6 dB):** clear consonants.
+  5. **De-esser:** smooths sharp s, sh and ch sounds.
+  6. **Air (10.5 kHz, +1.4 dB).**
+  7. **Compressor:** `threshold=-19dB, ratio=2.6, attack=14ms, release=135ms`.
+  8. **Limiter:** peaks at `-0.8 dB`.
+
+  Deliberately no exciter (it amplifies vocoder buzz) and no short echo (it makes the voice metallic).
+* **Ducking and loudness:** `sidechaincompress` lowers the original music under the voice; a two-pass `loudnorm` brings the mix to `-14 LUFS`, `-1 dBTP`.
 
 ---
 
 ### Stage 5: Hardware-Accelerated Video Composition ([`src/media/video_builder.py`](../src/media/video_builder.py))
 * **Class:** [`VideoBuilder`](../src/media/video_builder.py)
 * **Hardware Video Codec:**
-  * macOS: Apple Silicon hardware encoder `h264_videotoolbox` targeting 9000 kbps bitrate.
+  * macOS: Apple Silicon hardware encoder `h264_videotoolbox` at 20 Mbps (40 Mbps at 4K); an H.264 picture that needs no change is copied, not re-encoded.
   * Linux/CUDA: NVIDIA NVENC `h264_nvenc` with fallback to software `libx264`.
-* **Permanent Blank Card Underlay Layer:**
-  `blank_card.png` is placed at `overlay=131:972:enable='between(t,0,99999)'` behind all subtitle cards. This guarantees that **0% of underlying English subtitle text** is ever visible during card transitions, video starts, or final frames.
 * **Smooth Video Retiming (`setpts`):**
   When synthesized Uzbek speech runs longer than the original video duration, VideoBuilder retimes video playback smoothly (`setpts=ratio*PTS`), ensuring the background video motion never freezes at the end.
-* **17 Synchronized Subtitle Cards:**
-  17 transparent subtitle card PNGs (`card_0.png` through `card_16.png`) are keyed sequentially across the timeline with sub-frame accuracy.
-* **Output:** the master localized video goes to `~/Downloads/medialab/video.mp4` (+ `thumbnail.jpg`); nothing else in that folder is touched.
+* **Subtitle cards (`--burn-subtitles` only):** each `card_<i>.png` is overlaid at the layout's `overlay_x`, `overlay_y` for its own `start`-`end`; with `clean_watermark` the blank plate lies under all of them.
+* **Output:** `<title>.mp4` with its cover `<title>.jpg` (Remotion `DubCover`, embedded too) in `~/Downloads/medialab/<project>/<title>/`; a vertical video is a Short and goes to `<project>/shorts/<title>/`. The project and the title come from the manifest (or `--project`, `--title`) and are checked before any work starts. Nothing else in that folder is touched.
 
 ---
 
 ### Stage 6: Remotion picture side: viral templates, DocFilm, shared FX ([`studio/`](../studio/))
 * **Viral templates (`studio/src/viral/`):** 7 styles (`neon`, `paper`, `messenger`, `dusk`, `hazard`, `arena`, `confetti`), each registered as a reel (9:16), film (16:9), cover and reel cover. A `ViralSpec` (template, beats, look, optional voice track and captions) drives `ViralVideo`. The default `look` is `keynote` (black stage, Inter, widget cards, one key colour) with soft modern motion from `vfx.tsx` (paper sweep, zoom/whip/mask cuts, marker, slider, light leaks); `look: "classic"` keeps the original neon designs and their `fx.tsx` effects. `timing.ts` holds the shared constants that place both the animation and the sound cues (`cuesFor`), so they land on the same frame. Captions (`captions.tsx`) are word-synced pages on a dark pill. Catalogue: [`TEMPLATES.md`](../studio/src/viral/TEMPLATES.md).
-* **Shorts voice and timing (`src/films/viral_voice.py`):** one ElevenLabs take per beat (Farruh), ElevenLabs forced alignment of the known text (`src/voice/forced_align.py`) for each word's start and end, beat lengths from the real takes, then the voiced spec and voice in `studio/public/jobs/viral_<name>/`. A `--final` render goes to `~/Downloads/medialab/shorts/<title>/<title>.mp4` with its thumbnail `<title>.jpg` (the `<style>-reelcover` still: the video's first 0.5 s and its embedded cover art, built from the clean master in `data/jobs/viral_<name>/final.mp4`) and its one description `<title>.txt` beside it, the same for YouTube and Instagram (`deliver`; the text is kept in `projects/shorts/`), and copies the spec to `projects/shorts/<title>.json`.
+* **Projects (`src/core/projects.py`, `src/qa/spec_check.py`):** every spec names its project. The project gives the script of the on-screen texts, the clinic's branding (logo, end card, contacts, default voice; off for the other projects) and the folder in Downloads. A title that is too long, a text in the wrong script or a clinic kind in another project stops the job before anything is voiced or rendered.
+* **Shorts voice and timing (`src/films/viral_voice.py`):** the spec is `data/jobs/viral_<name>/short.json`. One ElevenLabs take per beat (Farruh for the clinic), ElevenLabs forced alignment of the known text (`src/voice/forced_align.py`) for each word's start and end, beat lengths from the real takes, then the voiced spec and voice in `studio/public/jobs/viral_<name>/`. A `--final` render goes to `~/Downloads/medialab/<project>/shorts/<title>/<title>.mp4` with its thumbnail `<title>.jpg` (the `<style>-reelcover` still: the video's first 0.5 s and its embedded cover art, built from the clean master in `data/jobs/viral_<name>/final.mp4`) and its one description `<title>.txt`, the same for YouTube and Instagram, copied from the job folder.
 * **Shorts sounds:** the keynote look uses a soft pack from Mixkit (`src/audio/keynote_sfx.py`, downloads cached in `data/cache/`); the classic look uses synthesized packs (`src/audio/viral_sfx.py`, built on `SFXGenerator`). Both write `studio/public/sfx/viral/<pack>/<role>.wav` (git-ignored).
 * **Style references (`src/media/references.py`, `src/media/youtube.py`):** looks the owner likes, kept in `references/<set>/` (git-ignored): YouTube videos up to 4K SDR made playable in QuickTime (HEVC + AAC), Pinterest boards through the official API at full size, and stills from any clip. They are studied and rebuilt in Remotion, never put in a video.
-* **DocFilm (`src/films/docfilm.py`, `studio/src/docfilm/`):** one `shots.json` per film; Python checks, voices, mixes and QA-gates, Remotion renders the film, reel and covers from a 60+ object catalogue ([`CATALOG.md`](../studio/src/docfilm/CATALOG.md)).
+* **DocFilm (`src/films/docfilm.py`, `studio/src/docfilm/`):** one `shots.json` per film; Python checks, voices, mixes and QA-gates, Remotion renders the film, its Shorts (the spec's `reels`, delivered to `<project>/shorts/<Short title>/`) and covers from a 60+ object catalogue ([`CATALOG.md`](../studio/src/docfilm/CATALOG.md)).
 * **Shared FX (`studio/src/shared/FxKit.tsx`):** Lottie, light leak, draw-path, noise drift, hand-drawn annotations; used by DocFilm and MedKit.
 * **Formats ([`src/core/platforms.py`](../src/core/platforms.py)):** `youtube` 16:9 `1920x1080` / 4K, `instagram` / `reels` / `shorts` 9:16 `1080x1920` / 4K, `feed` 4:5 `1080x1350`, `square` 1:1 `1080x1080`; Remotion renders 4K with `--scale 2`.
 * **QA:** `VideoBuilder.detect_video_flicker()` and freeze checks (`src/qa/visual_qa.py`, `docfilm` `qa()`), EBU R128 loudness.
@@ -251,7 +243,7 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](../sr
 ### Stage 7: Remotion MedKit, a second renderer for explainer storyboards ([`src/films/remotion_medkit.py`](../src/films/remotion_medkit.py), [`studio/src/medkit/`](../studio/src/medkit/))
 
 ```text
-resolved storyboard.json ──► remotion export ──► studio/public/jobs/<job>/props.json  (scenes, start/end, at, accents, icon namesrc)
+resolved storyboard.json ──► remotion export ──► studio/public/jobs/<job>/props.json  (scenes, start/end, at, accents, icon names)
 finished video.mp4 ───────► (ffmpeg -c:a copy) ─► studio/public/jobs/<job>/audio.m4a   (narration, bit-exact)
 pictograms ───────────────► SVG components in studio/src/medkit/art/icons.tsx (Still "MedIcons")
                                    │
@@ -268,7 +260,7 @@ pictograms ───────────────► SVG components in st
 
 * **Composition `MedExplainer`** (`MedExplainer.tsx`): `calculateMetadata` loads `propsFile` (Studio) or takes inline props (render); each scene is a `<Sequence>` at its narration `start`/`end`; `SceneClock` gives templates scene progress, so every `at` cue lands on the spoken word. Laid out at 1920×1080, rendered `--scale=2` for 4K.
 * **Templates** (`scenes/templates.tsx`): `illustrated`, `grid`, `flowchart`, `comparison`, `timeline`, `stat_chart`, `outro`; registry `TEMPLATES` must equal `SUPPORTED_SCENES` (tested).
-* **Hero art** (`art/heroes.tsx`): `anatomy`, `prostate_section` (`holep` / `turp`), `morcellation`, SVG in the same 0..100 space as `illustrations.py`, with outline draw-in.
+* **Hero art** (`art/heroes.tsx`): `anatomy`, `prostate_section` (`holep` / `turp`), `morcellation`, SVG in a 0..100 space, with outline draw-in.
 * **Motion identity** (`ui/kit.tsx`): `EASE` = cubic-bezier(0.2,0,0,1), QUICK/STANDARD/SLOW = 0.25/0.45/1.2 s, `useReveal` (card then content), `useFocus` + `FocusTitle` (narrator focus, hand-drawn underline), heading highlight (`visual.emphasis`), `Backdrop` (noise drift, dot grid, frame-offset copy for clip transitions), 2.5 % push-in per scene.
 * **Transitions** (`SceneFrame`): by incoming scene type, `push` / `rise` (dip crossfade) / `split` / `iris` (own backdrop under the clip); light-leak overlay at every cut.
 * **Assets:** `theme.ts` (corporate_clean palette + art palette, Nunito/Inter with `cyrillic-ext`), Lottie objects from creator-mcp in `public/lottie/`.
@@ -276,7 +268,10 @@ pictograms ───────────────► SVG components in st
 
 ---
 
-## 3. Directory Layout & Artifact Registry
+## 4. Directory Layout
+
+Where each kind of file of a video lives, from its spec to the finished folder:
+[README, "Where things live"](../README.md#where-things-live).
 
 ```text
 medialab/
@@ -289,14 +284,15 @@ medialab/
 │   │   ├── najot_nur/                     # reference.wav (12.5 s) + match.json
 │   │   ├── nurli_media/                   # reference.wav (12.9 s) + match.json
 │   │   ├── afzal_rafiqov/                 # reference.wav (6.6 s) + match.json
-│   │   └── <id>/                          #   each also holds sample_original.wav + sample_clone.wav (listening pair)
+│   │   └── <id>/                          #   each may hold sample_original.wav + sample_clone.wav (listening pair, git-ignored)
 │   ├── input/                             # Downloaded source videos (git-ignored; made by `./medialab download`)
-│   ├── jobs/<job>/                        # One workspace per job: manifest.json, storyboard.json, shots.json,
-│   │                                      #   audio/ (takes, stems, mixes), drafts and rejected renders
-│   ├── cache/                             # Mixkit sound and music downloads
-│   └── audio/, subtitle_cards/            # Legacy workspace of the built-in demo job (git-ignored, created on demand)
+│   ├── jobs/<job>/                        # One workspace per video being made (git-ignored; deleted once it is finished):
+│   │                                      #   shots.json, viral_<name>/short.json, manifest.json or storyboard.json,
+│   │                                      #   its texts, audio/ (takes, stems, mixes), drafts and rejected renders
+│   └── cache/                             # Mixkit sound and music downloads (git-ignored)
 │                                          # (finished videos are not here: ~/Downloads/medialab/<project>/)
-├── projects/                          # Registry of every finished video (Cyrillic title folders; shorts/<title>.json + .txt)
+├── projects/<project>/project.json    # The four projects: script and clinic branding (README.md explains the rules)
+├── templates/                         # A sample of every video style; youtube/sampler.json = the worked example of a film
 ├── references/                        # Style references (git-ignored except README.md)
 ├── examples/dubbing/job_manifest.template.json   # Universal dubbing manifest schema
 ├── studio/                            # Remotion: every picture of the project
@@ -309,25 +305,26 @@ medialab/
 │   ├── src/shared/FxKit.tsx           # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
 │   ├── styles.json                    # Named video styles (src/remotion/styles.py, `./medialab styles`)
 │   ├── scripts/                       # ci-smoke.mjs, render-stills.mjs, viral-preview.mjs, viral-stills.mjs, docfilm-stills.cjs
-│   └── public/                        # brand/, lottie/, sfx/, music/, viral/<name>.json, jobs/<job>/, jobs/_stage/
+│   └── public/                        # brand/, lottie/, sfx/, music/, jobs/<job>/ (what one video reads), jobs/_stage/
 ├── src/
 │   ├── cli/                               # ./medialab: app.py (parser, dispatch) + commands/{system,media,dubbing,voice,films}.py
 │   ├── sdk.py                             # Python SDK (`from src import sdk as ml`)
-│   ├── core/                              # config, model_settings, platforms, manifest, media_utils, status_reporter
+│   ├── core/                              # config, projects (project.json, finished folders), model_settings, platforms,
+│   │                                      #   manifest, media_utils, status_reporter
 │   ├── voice/                             # tts/ (registry, base, navoiy, elevenlabs, voicelab), voice_match (matching EQ),
 │   │                                      #   forced_align (ElevenLabs), uzbek_normalizer, tts_lexicon, uzbek_asr,
 │   │                                      #   linguistics_engine, speaker_manager, word_aligner
 │   ├── audio/                             # audio_mixer (EBU R128, ducking), audio_engine, vocal_separator (Demucs),
 │   │                                      #   sfx (procedural SFX), keynote_sfx (Mixkit pack), viral_sfx (classic packs), audio_score
 │   ├── films/                             # docfilm, viral_voice (Shorts), article (clinic article -> DocFilm draft),
-│   │                                      #   remotion_medkit, clinic_card
+│   │                                      #   remotion_medkit, clinic_card, templates (style samples)
 │   ├── media/                             # video_analyzer, video_builder, video_editor, video_engine, image_engine,
 │   │                                      #   ai_inpaint (Big-LaMa), frames (pick / extract real frames), youtube (yt-dlp),
-│   │                                      #   references (style references), assets/
+│   │                                      #   references (style references)
 │   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard),
 │   │                                      #   styles (style catalogue from studio/styles.json)
 │   ├── dubbing/                           # pipeline (multi-video orchestrator), transcriber (Whisper)
-│   └── qa/visual_qa.py                    # Flicker and freeze audit
-├── tests/                                 # pytest suite (31 files, 213 tests, 2026-12-18)
+│   └── qa/                                # visual_qa (flicker and freeze audit), spec_check (title, script, Short's text)
+├── tests/                                 # pytest suite
 └── docs/                                  # Technical documentation suite
 ```

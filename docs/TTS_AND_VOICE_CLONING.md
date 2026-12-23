@@ -7,7 +7,8 @@ Navoiy-TTS clones work, how text is normalized and how the voice is mastered.
 
 | Video | Engine and voice | Why |
 |---|---|---|
-| Clinic videos: DocFilm, Shorts, MedKit, clinic end card | ElevenLabs `eleven_v4`, voice Farruh (`9TwIsobDB8LwfbmaVTlt`) | The owner's rule: ElevenLabs only for the clinic, for narration and for caption timing (forced alignment). Voiced last, after the silent cut is approved. |
+| The clinic's projects (`yangizamonurologiya`, `prostataadenomasi`): DocFilm, Shorts, clinic end card | ElevenLabs `eleven_v4`, voice Farruh (`9TwIsobDB8LwfbmaVTlt`); a film may use the same speaker on VoiceLab (`"engine": "voicelab"`) when the ElevenLabs credits run out | The owner's rule: the clinic has one voice. Captions are timed by ElevenLabs forced alignment. Voiced last, after the silent cut is approved. |
+| The other projects (`shakhzodtojiev`, `tizimmuhandisi`): DocFilm, Shorts | The `voice` the spec names; voicing stops without one | Farruh is the clinic's voice. |
 | Dubbing foreign videos | Navoiy-TTS clone (`donolik_sari` by default) or any engine chosen with `models` | Free and offline; each job can pick its engine. |
 
 Ask which engine and voice before voicing a video; the default is not changed without the owner. The four local
@@ -38,7 +39,7 @@ To execute Navoiy-TTS, the pipeline requires CosyVoice’s four neural subsystem
 1. **Qwen LLM Backbone:** Predicts discrete quantized acoustic tokens from text and emotion prompts.
 2. **Conditional Flow Matching (CFM, `flow.pt`):** A continuous normalizing flow decoder that diffuses Gaussian noise into 80-channel mel-spectrogram frames conditioned on the speech tokens and speaker embedding.
 3. **HiFT Neural Vocoder (`hift.pt`):** A multi-band neural vocoder converting mel-spectrograms into 24 kHz high-fidelity audio waveforms.
-4. **CampPlus ONNX (`campplus.onnx`):** Extracts 192-dimensional speaker timbre embeddings from reference audio clips (`ref_speaker.wav`) to perform zero-shot voice cloning.
+4. **CampPlus ONNX (`campplus.onnx`):** Extracts 192-dimensional speaker timbre embeddings from reference audio clips (`reference.wav`) to perform zero-shot voice cloning.
 
 ```mermaid
 flowchart TD
@@ -94,86 +95,94 @@ Both share `CloudTTSEngine` (`src/voice/tts/base.py`): best-of-3 takes scored by
 
 ---
 
-## 3. Linguistic Normalization & Dialectal Phonetic Polish
+## 3. Text normalization and pronunciation
 
-Raw text fed directly into neural TTS often yields phonetic glitches, unnatural intonation, or misread punctuation. The pipeline routes all text through [`UzbekNormalizer`](../src/voice/uzbek_normalizer.py):
+Raw text makes a neural voice misread numbers, dates and quotes, so every line goes through
+[`UzbekNormalizer.normalize`](../src/voice/uzbek_normalizer.py) first. In order:
 
-### 1. Apostrophe Canonicalization
-Standardizes varying typographical quotes, accents, and modifiers:
-* Converts `o‘`, `o'`, `o` + `\u02bb`, `g‘`, `g'`, etc., into uniform Unicode representations (`o‘`, `g‘`, `sh`, `ch`).
-* Prevents neural tokenizers from splitting syllables or mispronouncing modified vowels.
+1. **Punctuation:** quotation marks are removed; long dashes (`–`, `—`) become commas.
+2. **Apostrophes:** every variant (`‘`, `ʻ`, `ʼ`, `’`, `` ` ``) becomes the plain `'`: `o‘g‘il` -> `o'g'il`.
+3. **Script:** Cyrillic becomes Latin.
+4. **Colloquial forms** become written ones: `ketvotti` -> `ketyapti`.
+5. **Numbers, dates, times, currencies, fractions, Roman numerals and abbreviations** become words:
 
-### 2. Phonetic Pronunciation Fixes
-Fixes common loan words and dialectal misreadings:
-* Example: Protects `"halovat"` from being misread as `"halavat"`, ensuring the open back vowel `/o/` is accurately pronounced.
+   | Text | Spoken |
+   |---|---|
+   | `2024` | `ikki ming yigirma to'rt` |
+   | `2024-yilda` | `ikki ming yigirma to'rtinchi yilda` |
+   | `50%` | `ellik foiz` |
+   | `$100` | `bir yuz dollar` |
 
-### 3. Number, Date, and Currency Expansion
-Converts numerical characters into spelled-out Uzbek words:
-* `2024` $\to$ `"ikki ming yigirma to‘rtinchi"`
-* `50%` $\to$ `"ellik foiz"`
-* `$100` $\to$ `"yuz dollar"`
+6. **Orthoepy:** words are spelled the way they sound: `shanba` -> `shamba`, `aytgan` -> `aytkan`.
 
-### 4. Acoustic Artifact & Laughter Filter
-Neural models occasionally hallucinate trailing chuckles, giggles, or audible breath releases ("ih" sounds) when encountering certain punctuation clusters. [`UzbekNormalizer.filter_laughter_and_fillers`](../src/voice/uzbek_normalizer.py) cleans text prompts and trims audio waveforms to guarantee calm, authoritative broadcast delivery.
+DocFilm and Shorts scripts are stricter: `check` stops digits in the voice text, so the writer decides how a number is
+said.
 
-### 5. Specialized Phonetic Subword Tokenization & Dialectal Rules
-To ensure 100% natural Uzbek spoken speech without foreign tokenization artifacts:
-* **«Xorazm»**: Avoid agglutinated suffixes like `Xorazmdan`, which can collapse the `zmd` consonant cluster into slurred sounds (`haramden`). Phrase naturally: *«Xorazm diyoridan ekanini bildiradi»*.
-* **«algebra»**: Qwen2 tokenizes standard text as `['al', 'gebra']`, triggering an English voiced affricate /dʒ/ («aljebra») or Arabic distortion. Phrasing as `al geb ra` forces discrete tokens `[278, 29167, 15122]`, ensuring the authentic hard stop /ɡ/ sound.
-* **«al-Xorazmiy»**: Hyphens like `'-X'` disrupt LLM token prediction. Write without hyphens or space cleanly.
-* **Anti-Stutter Nucleus Sampling:** Over-penalizing repeated tokens within short windows forces Qwen2 into foreign token spaces (Hebrew, Urdu, Chinese, English). Use stable nucleus sampling (`top_p = 0.85, temperature = 0.75`) with multi-seed search (`[1986, 2024, 42, 100, 777, 314, 555]`).
-* **Uzbek ASR QC:** every synthesized segment is transcribed by the Uzbek ASR judge (`navai-uz/whisper-small-uzbek`, slot `uzbek_asr`) and scored for character error rate, missing words, odd pauses and foreign script before assembly.
+**Words the local voice gets wrong.** `data/lexicon/uz_tts_hard_words.json` lists words Navoiy-TTS often garbles, with
+the fail rate and a suggestion. `check` stops a DocFilm or Shorts script that uses one; reword the sentence instead of
+respelling the word. Recompute the list from every `.qc.json` report with `uv run python -m src.voice.tts_lexicon update`.
 
----
+* **Xorazm:** long suffixes (`Xorazmdan`) slur; rephrase: «Xorazm diyoridan ekanini bildiradi».
+* **al-Xorazmiy:** the hyphen disturbs the model; write it without one.
+* **algebra:** may come out as "aljebra"; the quality check marks such a take down.
 
-## 4. Continuous Monologue vs. Visual Frame-Locked Delivery
+**Sampling (Navoiy).** `top_p` 0.68-0.75 and `top_k` 16-20, by the emotion's stability; a guard stops only truly stuck
+tokens, because punishing short repeats cuts sounds inside words. Each line is tried with the seeds `[1986, 2024, 42,
+100, 777, 314, 555]`, and seven more when none of them is clean.
 
-The pipeline supports two distinct speech assembly architectures:
-
-### Mode A: Continuous Unbroken Speech (`continuous=True`)
-* **How it works:** The entire text script is synthesized as a single unbroken passage.
-* **Best for:** Fast vertical Shorts/Reels where the voiceover is a continuous philosophical monologue.
-
-### Mode B: Visual Scene-Locked Synchronization (`continuous=False`, Production Dubbing)
-* **How it works:** Each speech segment is anchored directly to its visual scene timestamp (`seg.start`).
-* **Natural Pacing Without Speedup:**
-  Unlike naive `atempo` filters that distort human speech into unnatural speeds, professional ADR dubbing uses:
-  1. **Dramaturgic Text Adaptation:** The Uzbek script is adapted concisely so its syllable count matches the video scene duration at a natural 1.0x human speaking rate.
-  2. **Frame Anchor Locking:** Each segment begins precisely at `seg.start`, completely eliminating cumulative drift and visual lag.
-  3. **Silence Trimming:** `AudioMixer.trim_silence` strips leading and trailing dead air, leaving a comfortable 0.3s–0.8s breathing buffer before each scene transition.
+**Quality check.** Every take is transcribed by the Uzbek ASR judge (`navai-uz/whisper-small-uzbek`, slot `uzbek_asr`)
+and scored for character error rate, missing words, odd pauses, stray short sounds and foreign script. The take with the
+lowest penalty is kept and its scores go to `<take>.qc.json`.
 
 ---
 
-## 5. Broadcast Vocal Mastering & Dynamic Ducking
+## 4. How speech is placed on the timeline
 
-In [`src/audio/audio_mixer.py`](../src/audio/audio_mixer.py), the Demucs instrumental background score and synthesized dialogue pass through an 8-stage broadcast mastering chain and dynamic sidechain ducking:
+`AudioMixer.assemble_vocal_track(segments, total_duration, output_path, sequential=…)` joins the takes:
 
-```python
-# 1. Studio Mastering Chain:
-vocal_mastering = (
-    "highpass=f=75,"
-    "equalizer=f=220:t=q:w=1.2:g=2.6,"   # Chest warmth
-    "equalizer=f=480:t=q:w=1.4:g=-2.0,"  # De-mud clarification
-    "equalizer=f=3400:t=q:w=1.2:g=3.2,"  # Consonant presence
-    "equalizer=f=10500:t=h:w=1.0:g=2.5," # Air & brilliance
-    "aexciter=level_in=1:level_out=1:amount=1.6:drive=2.0:freq=3200:ceil=14000,"
-    "acompressor=threshold=-18dB:ratio=3.2:attack=12:release=120:makeup=2.8dB,"
-    "alimiter=limit=-0.8dB:attack=3:release=40:asc=1"
-)
+* **`sequential=False`** (dubbing, DocFilm, the clinic card): every segment starts at its own scene time. If the one
+  before it is still speaking, it starts right after it and a warning is printed; another warning says when a segment runs
+  past the end of its scene. So one long line never shifts the rest of the video.
+* **`sequential=True`** (the function's default): segments follow each other with `min_gap` seconds between them.
 
-# 2. Dynamic Sidechain Ducking & EBU R128 Normalization:
-mix_filter = (
-    f"[1:a]{vocal_mastering},volume={vocal_volume},asplit=2[vox_sc][vox_mix];"
-    f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{v_dur + 0.8},afade=t=out:st={max(0.0, v_dur - 1.5)}:d=2.0[bg_looped];"
-    f"[bg_looped][vox_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=25:release=300[bg_ducked];"
-    f"[bg_ducked]volume={bg_volume}[bg];"
-    f"[bg][vox_mix]amix=inputs=2:duration=longest:dropout_transition=0:weights=1 1,"
-    f"loudnorm=I=-14.0:TP=-0.8:LRA=6.0,"
-    f"aformat=sample_rates=48000:channel_layouts=stereo[out]"
-)
-```
+Shorts work the other way round: the picture follows the voice. Each beat lasts at least as long as its line plus 0.3 s
+(`src/films/viral_voice.py`).
 
-This delivers clear, warm, punchy dialogue with musical ducking tailored for mobile speakers (Reels, TikTok, Shorts).
+`AudioMixer.trim_silence` cuts dead air, clicks and breaths at both ends of a take, and the segments are levelled to about
+the same loudness (-18.5 dB RMS).
+
+**The voice is not sped up to fit a scene.** A dubbed sentence is written short enough to fit at a natural pace. DocFilm
+and Shorts even out the tempo between takes: a take far from the target rate is stretched with its pitch kept, and the
+stretched version is used only if the ASR understands it as well as before.
+
+---
+
+## 5. Mastering and mixing
+
+[`AudioMixer.mix`](../src/audio/audio_mixer.py) masters the voice, ducks the music under it and brings the result to
+-14 LUFS.
+
+**Voice** (`VOCAL_MASTERING_CHAIN`):
+
+| Step | Value | Why |
+|---|---|---|
+| High-pass | 75 Hz | Removes rumble, keeps the chest |
+| EQ | 220 Hz, +2.2 dB | Warmth |
+| EQ | 480 Hz, -2.2 dB | Clears mud |
+| EQ | 3400 Hz, +1.6 dB, wide | Clear consonants |
+| De-esser | `i=0.22` | Softens sharp s, sh, ch |
+| EQ | 10500 Hz, +1.4 dB | Air |
+| Compressor | -19 dB, 2.6:1 | Even level |
+| Limiter | -0.8 dB | No clipping |
+
+There is no exciter (it amplifies the vocoder's buzz) and no short echo (it makes the voice metallic). Do not add them
+back.
+
+**Music:** looped to the length of the speech, ducked by the voice (`sidechaincompress`, threshold 0.025, ratio 4.5:1)
+and faded out at the end. Sound effects are not ducked.
+
+**Loudness:** `two_pass_loudnorm` measures the mix first and then applies one constant gain (EBU R128, -14 LUFS, true
+peak -1 dB). A single pass rides the gain and makes pauses swell.
 
 ---
 
@@ -197,7 +206,7 @@ data/voices/
 └── afzal_rafiqov/            # Solemn reader (Afzal Rafiqov)
     ├── reference.wav         # 6.6s 24kHz mono normalized reference speech prompt
     └── match.json
-# every voice folder also holds sample_original.wav + sample_clone.wav (listening pair)
+# a voice folder may also hold sample_original.wav + sample_clone.wav (listening pair, git-ignored)
 ```
 
 ### Registered Speaker Profiles

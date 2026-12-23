@@ -11,7 +11,7 @@ models, Remotion, Shorts and style references.
 * **Symptom:** The text was removed, but the top portion of the video appeared fuzzy, soft, or noticeably lower resolution than the rest of the 1080p video.
 * **Root Cause:** The initial inpainting implementation cropped a $1080 \times 540$ box, downsampled it to $512 \times 512$, ran Big-LaMa, and upscaled it back with bilinear interpolation. This caused a loss of over 50% of horizontal detail.
 * **Resolution:** In [`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py), processing is locked to **1:1 Native Resolution**:
-  - Exact native window: $X \in [156, 924]$ ($W = 768\text{ px}$), $Y \in [95, 255]$ ($H = 160\text{ px}$).
+  - The crop window is the video's own `watermark_bbox` plus 16 px of surroundings, grown to a multiple of 32 px.
   - Zero downscaling and zero upscaling; Big-LaMa processes the native pixels directly, preserving 100% of native camera sharpness.
 
 ---
@@ -19,22 +19,23 @@ models, Remotion, Shorts and style references.
 ### Issue 2: Flickering / Shimmer Between Video Frames
 * **Symptom:** Inpainted pixels flickered, jittered, or changed texture from frame to frame.
 * **Root Cause:** 
-  1. A giant bounding box ($750 \times 120\text{ px}$) was masked out. Because 80% of the box was empty space, the neural model hallucinated random per-frame noise.
+  1. A giant bounding box was masked out. Because most of the box was empty space, the neural model hallucinated random per-frame noise.
   2. Running frame-by-frame without temporal stabilization allowed subtle sensor noise to cause divergent predictions.
 * **Resolution:**
-  1. **Tight Dilated Character Mask:** The mask (`src/media/assets/watermark_mask.png`) covers **only the letter glyphs (27.9% of the area)**, leaving **72.1% of the native surrounding background untouched**.
+  1. **Tight mask:** keep `watermark_bbox` close to the text. If it still shimmers, give `watermark_mask` in the manifest: a picture of the crop window, white where the letters are (a few pixels wider than the strokes), so that only the letters are repainted.
   2. **1.5px Gaussian Feathering:** The alpha blending boundary is softened using a Gaussian filter, preventing hard edge lines.
   3. **Adaptive Temporal Stabilizer:** Blends consecutive steady frames ($\gamma = 0.85$), reducing frame-to-frame difference down to **$0.12 - 0.36$**, which is lower than natural camera sensor noise.
 
 ---
 
 ### Issue 3: Ghost Trails on Moving Trees & Across Scene Cuts
-* **Symptom:** When the camera moved through the gorge (at $t \approx 21\text{s}$), a faint white imprint of past letters appeared on the dark trees.
+* **Symptom:** When the camera moved, a faint white imprint of past letters appeared on dark trees.
 * **Root Cause:** A fixed temporal smoothing filter with high persistence held onto the bright sky from earlier frames and bled it onto dark moving foreground objects.
 * **Resolution:**
   - Added **Adaptive Motion & Scene Cut Detection** in [`src/media/ai_inpaint.py`](../src/media/ai_inpaint.py):
-    $$\text{is\_cut} = (\text{frame} \in \mathcal{K}) \lor (\text{context\_diff} \ge 2.0)$$
-    $$\gamma = \begin{cases} 1.0 & \text{if } \text{is\_cut} \lor \text{history is None (Instant tracking, zero ghosting)} \\ 0.85 & \text{if steady shot } (\text{context\_diff} < 2.0) \end{cases}$$
+    $$\text{is\_cut} = (\text{context\_diff} \ge 2.0) \lor (\text{frame\_diff} \ge 18.0)$$
+    $$\gamma = \begin{cases} 1.0 & \text{if } \text{is\_cut} \lor \text{history is None (Instant tracking, zero ghosting)} \\ 0.85 & \text{if steady shot} \end{cases}$$
+    `context_diff` is measured around the mask, `frame_diff` over the whole picture.
   - Whenever camera movement is detected or a scene cut occurs, temporal history is immediately refreshed ($\gamma = 1.0$), ensuring zero ghost trails.
 
 ---
@@ -45,14 +46,21 @@ models, Remotion, Shorts and style references.
 **No, it is not recommended.**
 * **Why:** ProPainter computes optical flow completion (via RAFT) across multiple frames simultaneously and stores recurrent spatio-temporal attention features. For 1080p video, ProPainter requires **8 to 14 GB+ of dedicated memory**.
 * On an 8 GB Unified Memory Mac (e.g. MacBook Pro M2 with 8 GB RAM), macOS system processes already consume 3–4 GB. Running ProPainter triggers severe swap thrashing, system freezes, and `OutOfMemoryError` crashes.
-* **Why Big-LaMa is better here:** Big-LaMa processes frames in streaming batches of 4 via FFmpeg pipes, consuming **only ~1.5 GB RAM**, while running at **~5.7 fps** on Apple Silicon MPS. With our tight character mask and Gaussian feathering, the visual output is clean, sharp, and imperceptible without risking system memory exhaustion.
+* **Why Big-LaMa is better here:** Big-LaMa processes frames in streaming batches of 4 via FFmpeg pipes, consuming **only ~1.5 GB RAM**, while running at **~5.7 fps** on Apple Silicon MPS. With a tight mask and Gaussian feathering, the visual output is clean and sharp without risking system memory exhaustion.
 
 ---
 
 ### Q2: Where are the finished videos?
-* In `~/Downloads/medialab/<project>/`, one folder per film (a Shorts series in `shorts/`, one folder per Short), every file named by the title only; a dubbing run writes `~/Downloads/medialab/video.mp4` (+ `thumbnail.jpg`). There is no `data/output` any more (2026-12-16).
-* A render that would replace an existing file is written beside it as `… (new).mp4` until the owner picks one.
+* In `~/Downloads/medialab/<project>/`: a film or a dubbed video in `<title>/`, every Short in `shorts/<title>/`, every file named by the title only.
+* A MedKit film that would replace an existing file is written beside it as `<title> (new).mp4` until the owner picks one. DocFilm and Shorts replace their own finished file: they are rendered from the same spec.
 * Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the Downloads folder.
+
+### Q3: `[project] …: "project" is None, it must be one of …`
+* Every video names its project: `"project"` in `shots.json`, `short.json` or `manifest.json`, or `--project`. The four are in [projects/README.md](../projects/README.md).
+
+### Q4: The check stops my title or my text
+* **Title:** the topic alone, at most 50 characters, no `:`, `/`, `|` and nothing added after a dash: «Buyrak toshi va siydik rangi».
+* **"is not in <project>'s script":** a Latin project has a Cyrillic letter in a text, or a Cyrillic project has a Latin word or a look-alike letter (a Latin `a`, `o` or `c` inside a Cyrillic word). Retype the word in the project's script. The voice text stays Latin in every project.
 
 ---
 
@@ -61,17 +69,17 @@ models, Remotion, Shorts and style references.
 ### Issue 4: Trailing Laughter or "Ih" Breath Sounds at End of Speech
 * **Symptom:** The synthesized speaker made an unnatural breath release ("ih") or chuckling sound at the very end of the video.
 * **Root Cause:** Neural TTS models occasionally misinterpret trailing ellipses, punctuation, or emotion prompt embeddings, outputting vocal release artifacts.
-* **Resolution:** Handled via [`UzbekNormalizer`](../src/voice/uzbek_normalizer.py):
-  1. Removes trailing question-punctuation clusters that induce nervous intonation.
-  2. Runs `filter_laughter_and_fillers` to silence acoustic trailing artifacts.
-  3. Uses continuous synthesis mode to maintain calm, authoritative delivery.
+* **Resolution:**
+  1. `AudioMixer.trim_silence` cuts a short stray sound at the start or the end of a take when silence separates it from the speech.
+  2. `UzbekNormalizer.sanitize_speech_punctuation` removes quotation marks and turns dashes into comma pauses before synthesis.
+  3. The Uzbek ASR check reports words that do not belong to the text, and the take is voiced again.
 
 ---
 
 ### Issue 5: Mispronunciation of Words like "Halovat"
 * **Symptom:** Foreign loan words or specific Uzbek terms were pronounced with incorrect vowels (e.g. "halavat" instead of "halovat").
 * **Root Cause:** Standard English-oriented phonemizers or unstressed vowel reduction.
-* **Resolution:** [`UzbekNormalizer.fix_pronunciations`](../src/voice/uzbek_normalizer.py) applies phonetic mapping rules, guaranteeing exact Uzbek orthographic pronunciation.
+* **Resolution:** [`UzbekNormalizer.apply_orthoepy`](../src/voice/uzbek_normalizer.py) respells such words for the local model.
 
 ---
 
@@ -104,20 +112,18 @@ models, Remotion, Shorts and style references.
 ---
 
 ### Issue 8: Subtitle Leakage / Underlying English Text Flashing
-* **Symptom:** Original English subtitle text (such as *"silence is power."*) briefly flashed at `34.5s` at the end of the video or during card transitions.
-* **Root Cause:**
-  1. Card 16 previously ended at `34.50s` while the retimed video played until `34.72s`, leaving a 0.22s (7 frames) window where the subtitle plate disappeared, exposing the background video.
-  2. Card 0 started at `0.12s`, leaving the first 4 frames (`0.00s` to `0.12s`) of the original English text uncovered.
+* **Symptom:** With `--burn-subtitles`, the original video's subtitles briefly flashed at the start, at the end or during card transitions.
+* **Root Cause:** The last card ended before the retimed video did, and the first one started a few frames late, so the original text was uncovered for a moment.
 * **Resolution:**
-  1. **Permanent Blank Base Layer (`blank_card.png`):** Remotion's `SubtitleCard` (`src/remotion/subtitles.py`) renders a dedicated empty card plate (exact dimensions, rounded corners, grey border `#D2CBCE`, and dark fill `#21191A`). In [`src/media/video_builder.py`](../src/media/video_builder.py), this plate is composited continuously across `t=0` to `t=99999` under all subtitle cards. Even if a card transition has a micro-gap, zero English pixels can ever be seen.
-  2. **Boundary Time Alignment:** Card 0 starts strictly at `0.00s`, and Card 16 extends to `999.00s` so it remains active through the video fadeout.
+  1. **Permanent Blank Base Layer (`blank_card.png`):** Remotion's `SubtitleCard` (`src/remotion/subtitles.py`) renders an empty plate; with `clean_watermark` in the manifest, [`src/media/video_builder.py`](../src/media/video_builder.py) keeps it under all cards from the first frame to the last.
+  2. **Boundary Time Alignment:** `auto-subtitles` starts the first card at `0.00s` and keeps the last one until the end.
 
 ---
 
 ### Issue 9: Speech Drift or Dropped Words in Qwen Autoregressive LLM
 * **Symptom:** Long compound sentences synthesized with CosyVoice2 / Navoiy-TTS dropped words or drifted in pitch.
 * **Root Cause:** The underlying Qwen 0.5B autoregressive LLM exhibits attention drift when synthesizing single-prompt sentences exceeding 10 words.
-* **Resolution:** Phrasing in [`src/core/config.py`](../src/core/config.py) was structured into 12 short clauses (max 6-7 words each) with pinned deterministic seeds (`seed: 1986`, `seed: 2026`). Every segment renders consistently without hallucination, dropped words, or pitch drift.
+* **Resolution:** Write short clauses in the manifest (6-7 words each) and keep each segment's `seed`. A take that loses a word fails the Uzbek ASR check and is voiced again.
 
 ---
 
@@ -126,7 +132,7 @@ models, Remotion, Shorts and style references.
 ### Issue 10: Which model is being used? How do I switch?
 * `./medialab models` (or `./medialab status`, line "Active TTS engine") shows the engine, voice, model and every model slot.
 * Switch persistently with `./medialab models use <engine> [--voice ..]` / `./medialab models set <slot> <model>`, or for one run with `--tts-engine`, `--tts-voice`, `--tts-model`, `--use-model slot=model`.
-* A project's `"tts_engine"` beats `models.json` but loses to the command-line flag. Full precedence: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+* A manifest's `"tts_engine"` beats `models.json` but loses to the command-line flag. Full precedence: [MODEL_SELECTION.md](MODEL_SELECTION.md).
 
 ### Issue 11: Switching engines re-voiced (or did not re-voice) my scenes
 * Takes are stored per engine and voice (`audio/navoiy/`, `audio/tts_<engine>_<voice>/`, `audio/navoiy_<checkpoint>/`). A take is reused only when its `.qc.json` has the same text, engine and voice. Switching back to an earlier engine reuses its takes for free.
@@ -166,7 +172,7 @@ models, Remotion, Shorts and style references.
 * Long narrated scenes with nothing moving fail `freeze_spans`. The ambient layer (backdrop drift, 2.5 % push-in, shine, pictogram float) covers it; a new template must keep one of these running.
 
 ### Issue 21: `remotion export` failed and the job audio is gone
-* Fixed: export now writes the new `audio.m4a` before deleting the old one and errors if the source is missing. If a source video was renamed, point `--audio` at its new name (`~/Downloads/medialab/<title>/<title>.mp4`).
+* Fixed: export now writes the new `audio.m4a` before deleting the old one and errors if the source is missing. If a source video was renamed, point `--audio` at its new name (`~/Downloads/medialab/<project>/<title>/<title>.mp4`).
 
 ### Issue 22: Remotion Lambda says `AWS_ACCESS_KEY_ID` is not set after `aws login`
 * Its pre-check only looks for keys or `~/.aws/credentials`. Run with `AWS_PROFILE=default` (the MedKit bridge does this automatically).
@@ -193,7 +199,7 @@ models, Remotion, Shorts and style references.
 
 ### Issue 27: Text or the phone number sits under the app buttons
 * Keep key text inside x 120-960, y 270-1250 of 1080×1920; captions use the band y 1335-1435. Check with
-  `node scripts/viral-stills.mjs --safe <dir> public/viral/<name>.json`, which tints the covered areas.
+  `node scripts/viral-stills.mjs --safe <dir> <name>` (after `preview`), which tints the covered areas.
 
 ### Issue 28: A beat feels rushed after voicing
 * A beat never runs shorter than its picture needs (`MIN_SEC`: quiz 3.6 s, slider and split 5 s, clinic card 4.5 s,

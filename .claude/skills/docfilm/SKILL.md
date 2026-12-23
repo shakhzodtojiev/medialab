@@ -1,50 +1,63 @@
 ---
 name: docfilm
-description: Make a new documentary / explainer film in the premium gold DocFilm style (one sentence = one animated scene, hook first, Farruh voice, clinic end card). Use for any request for a new documentary, a film like the "old vs modern methods" example (eski va zamonaviy usullar), or to change/re-voice/re-render a DocFilm job. Only a shots.json is written per film; the kit, pipeline and object catalogue are reused.
+description: Make a new documentary / explainer film with DocFilm (one sentence = one animated scene, hook first, five styles, the project's script, clinic end card for the clinic's projects) and the Shorts cut from it. Use for any request for a new documentary, a film like the "old vs modern methods" example (eski va zamonaviy usullar), or to change/re-voice/re-render a DocFilm job. Only a shots.json is written per film; the kit, pipeline and object catalogue are reused.
 ---
 
 # DocFilm: new film = one shots.json
 
 Spend tokens on the story, not on code:
-**do not read the TSX**. Read only `studio/src/docfilm/CATALOG.md` (kinds + params) and a finished film's
-`projects/<title>/shots.json` (see the table in `projects/README.md`; incl. `cover` and `reel` blocks) as the worked examples. Write code only if no kind fits a sentence
-(then follow "Adding a new kind" in the catalogue).
+**do not read the TSX**. Read only `studio/src/docfilm/CATALOG.md` (kinds + params) and the worked example
+`templates/youtube/sampler.json` (16 shots, a `cover` and a Short in `reels`). Write code only if no kind fits a
+sentence (then follow "Adding a new kind" in the catalogue). A film about a new disease gets its own objects and
+characters, made for it.
 
 ## Steps
-1. Research (PubMed E-utilities with curl) → `data/jobs/<job>/RESEARCH.md` (fact table with PMIDs).
-2. Write `data/jobs/<job>/shots.json` (+ `SCRIPT.md`, Uzbek): story first.
-3. `uv run python -m src.films.docfilm check <job>` (kinds exist, no digits, no TTS hard words), then `timing <job>`.
-4. `stills <job> --k 0.5,0.9` → read `data/jobs/remotion/<name>/sheet_*.png`; fix overlaps (no line over text).
-5. `check: true` claims approved → `voice <job>` (one take per line) → re-voice only real slips with
-   `voice <job> --redo id,id` (names/abbreviations flagged by the ASR are usually ASR limits, not voice errors).
-6. `mix <job>` (vocals + clinic card + the channel's procedural score, −14 LUFS) → `render <job>` (1080p draft +
-   flicker/freeze QA) → OK → `render <job> --final` (4K, QA-gated, ~/Downloads/medialab/<title>/<title>.mp4: one folder per film) →
-   `cover <job>` (the ONE cover from the `cover` block: question lines, answer chip, tag, art = any catalogue kind;
-   embedded into the film) → `description <job>` (YOUTUBE.txt: `description` intro, chapter timestamps from `yt`
-   names, sources from RESEARCH.md, clinic text; also writes ~/Downloads/medialab/<title>/<title>.txt with `ytTitle`,
-   description and `tags`).
-   Publish title: no ":" (macOS file names), use " — ".
-   **Script = channel.** Prostatanoma channel (default): all in Cyrillic: `title` (= folder/file names) and `ytTitle`
-   in Cyrillic, HoLEP/MiLEP as ХОЛЕП/МИЛЕП; `description` turns the description, chapters and tags into Cyrillic
-   (`to_cyr`); only the sources (authors, journals, PMIDs, URLs) stay Latin.
-   Yangi Zamon urologiya channel: `"script": "latin"` in shots.json and everything in Uzbek Latin: on-screen texts
-   (o‘ g‘ with U+2018, ’ for the tutuq), `title`, `ytTitle`, description, tags, reel captions, the clinic end card
-   (`CLINIC_LATIN`). A film's Shorts always go in a folder named `shorts` inside the film folder (owner, 2026-12-24), either script. Cyrillic default labels of kinds turn Latin by themselves
-   (studio/src/docfilm/script.ts). Ask which channel a new film is for.
-7. **Register the project** (required, last step): add the film to `projects/` — a folder named exactly the
-   `title` (in the film's script), holding `PROJECT.md` (in the film's script: type, topic, dates, voice, status, YouTube title,
-   description and tags via `to_cyr`, chapters, cover, reel, sources, lessons), `shots.json`, `SCRIPT.md` and `RESEARCH.md`,
-   plus its row in the table of `projects/README.md`. Copy the layout of an existing project.
-8. **Clean up** (required, after registering): `clean <job>` deletes what the finished film no longer needs
-   (data/jobs/remotion/<job>/ drafts, stills, sheets, reel wavs; the mix wavs vocals/master/score; voice_test/).
-   It keeps shots.json, the texts, the voice takes + QC + takes.json (credits; later Shorts reuse them) and
-   studio/public/jobs/<job>/ (re-render in one command). Delete this session's scratch files too. Never touch Downloads.
+1. **Project first.** Which of the four is it for (`projects/README.md`)? Ask if it is not clear. `"project": "<name>"`
+   in shots.json decides the script, the clinic's branding and the folder in Downloads; there is no script or clinic
+   setting per film.
+2. Research (PubMed E-utilities with curl) → `data/jobs/<job>/RESEARCH.md` (fact table with PMIDs).
+3. Write `data/jobs/<job>/shots.json` (+ `SCRIPT.md`, Uzbek): story first. `name` = the folder's name.
+4. `uv run python -m src.films.docfilm check <job>` (kinds, title, script, clinic rules, no digits, no TTS hard words),
+   then `timing <job>`.
+5. `stills <job> --k 0.5,0.9` → read `data/jobs/remotion/<job>/sheet_*.png`; fix overlaps (no line over text).
+6. `check: true` claims approved, engine and voice chosen by the owner → `voice <job>` (one take per line) → re-voice
+   only real slips with `voice <job> --redo id,id` (names/abbreviations flagged by the ASR are usually ASR limits, not
+   voice errors).
+7. `mix <job>` (vocals + the channel's procedural score + the clinic card in a clinic project, −14 LUFS) → `render <job>`
+   (1080p draft + flicker/freeze QA) → OK → `render <job> --final` (4K, QA-gated) → `cover <job>` → `description <job>`.
+   All of it lands in `~/Downloads/medialab/<project>/<title>/`: `<title>.mp4`, `.jpg` (embedded too), `.txt`.
+8. **Shorts** (below) only after the owner approves the film.
+9. **Clean up** once the owner says the film and its Shorts are finished: `clean <job> --finished` deletes the whole job
+   (spec, texts, takes, drafts, props); the repo keeps nothing of a finished video. Before that, plain `clean <job>`
+   removes only what can be rebuilt without voice credits. Delete this session's scratch files too. Never touch Downloads.
 Renders take 10–20 min: run them in the background.
 
+## Title
+The topic alone, in a few words (about 30 characters, at most 50): «Buyrak toshi va siydik rangi». Nothing added after a
+dash, no ":", "/" or "|"; `check` stops it. The same `title` names the folder, the files and the upload. It is not
+printed on the cover.
+
+## Script
+* **Latin projects:** on-screen texts (o‘ g‘ with U+2018, ’ for the tutuq), `title`, `description`, `tags`, chapter `yt`
+  names, captions: all Uzbek Latin. The kinds' Cyrillic default labels turn Latin by themselves (`docfilm/script.ts`).
+* **Cyrillic project:** on-screen texts, `title` and the covers are written in Cyrillic, HoLEP/MiLEP as ХОЛЕП/МИЛЕП.
+  `description`, `tags` and `yt` are written in Latin and `description` turns them into Cyrillic (`to_cyr`); only the
+  sources (authors, journals, PMIDs, URLs) stay Latin.
+* `narration` is always Latin with numbers as words.
+
+## Text for YouTube
+`description <job>` writes `<title>.txt`: the title, `description` (intro), chapter timestamps from the chapters' `yt`
+names, the sources from RESEARCH.md, the clinic's text in a clinic project, `tags`.
+
+## Cover
+The film's ONE cover, the `cover` block: `brand` (the topic in the pill), `lines` (a large question), `answer` chip,
+`tag`, `layout`, `frame`, `art` (any catalogue kind). It must stop the eye: one large person whose face and pose show
+the problem, breaking out of the frame (`art.popOut`), the art from the film's own scenes, no title strip.
+
 ## Clinic logo
-Every DocFilm shows the clinic logo as a 3D coin top right (`BrandLogo.tsx`, props `logo`, default
-`brand/logo_cyrillic.png`, `brand/logo_latin.png` for `"script": "latin"`; `"logo": null` in shots.json turns it off). Keep the top-right 160x160 px of every shot free. It stays on chapter cards;
-it hides only on clinic* shots and the end card.
+In the clinic's projects every DocFilm shows the clinic logo as a 3D coin top right (`BrandLogo.tsx`; `"logo": null`
+turns it off). Keep the top-right 160x160 px of every shot free. It stays on chapter cards; it hides only on clinic*
+shots and the end card. Other projects never show the logo, the end card or the clinic* kinds (`check` stops them).
 
 ## Style (pick one per film)
 Five looks share every catalogue object: `"style"` in shots.json = `golden` (default, below) | `lumen` (clean Apple
@@ -60,38 +73,43 @@ no line ever crossing text, max one meaningful Lottie per shot, 3D numerals for 
 `premium`, clinic logo coin top right, clinic objects (clinicCall / clinicTeam / clinicCare).
 
 ## Voice and credits
-ElevenLabs `eleven_v4`, voice Farruh – Confident (`9TwIsobDB8LwfbmaVTlt`, default; `voice` in shots.json overrides).
-`voice` first copies any QC'd take of the very same sentence from other jobs (0 credits): reuse proven
-sentences word for word when a new film repeats a fact. ≈ 1 credit per character; a 7-min film ≈ 6 000 credits + ≈ 600 for redo. Check `elevenlabs user subscription get`
-before voicing; unchanged lines are reused for free.
+Ask the owner for the engine and the voice before every video. The clinic's voice is Farruh: ElevenLabs `eleven_v4`
+(`9TwIsobDB8LwfbmaVTlt`, the default in the clinic's projects) or, when ElevenLabs credits run out, the same speaker on
+VoiceLab (`"engine": "voicelab", "voice": "voice_nAjmViMRQm1qQxVuYSdHeuKk"`); one engine per film. The other projects
+name their `voice` in shots.json, Farruh never speaks for them.
+`voice` first copies any QC'd take of the very same sentence from other jobs (0 credits); unchanged lines are reused for
+free. ElevenLabs ≈ 1 credit per character; a 7-min film ≈ 6 000 credits + ≈ 600 for redo. Check
+`elevenlabs user subscription get` before voicing.
 
-## Instagram reel
-One reel per film, 45-60 s, 1080 x 1920, captions in the film's script (2-3 words, spoken word in gold): `reel` block in shots.json
-`{"shots": [ids], "endPill": "…", "override": {"id": {"zoom": 0.7, "dx": 0, "dy": 0}}}` → `docfilm reel <job> --stills`
-(one still per line, data/jobs/remotion/<name>/reel_sheet.png) → `reel <job>` (draft + QA) → OK → `reel <job> --final`
-(4K vertical 2160×3840, ~/Downloads/medialab/<title>/shorts/<title>.mp4, file names = title only). Takes are reused (no voice credits). Pick a hook question first,
-the solution, "Navoiyning o'zida", then the clinicCall line (it becomes the vertical clinic card). Wide objects need a
-smaller `zoom` (default 1.1, travel 0.78); keep the object clear of the captions with `dy`. No logo coin in reels
-(Instagram shows the profile picture); the logo appears only on the closing clinic card; check every still for clipped labels. Composition: studio/src/docfilm/DocReel.tsx.
-
-## Several Shorts per film (`reels`, 2026-12-23)
-Only after the owner approves the film; they pick the topics. `reels` in shots.json is a list, one entry per Short:
-`{"name": "size" (English id), "title": "<publish title, film's script, no ':'>", "style": "<own look>", "shots": [ids, last = a clinicCall line],
-"lines": [own sentences the film does not say, e.g. a hook: full shot objects with new ids], "zoom": 0.66 (whole Short;
-film objects are 1600 px wide, 0.66 fits 1080; narrow ones such as stoneLaser take 1.0 in "override"), "override": {…},
-"endPill": "…", "cover": {lines, answer, tag, frame, art: {kind, p, scale ~0.4 for wide objects, k}}}`.
-A Short's own `lines` are voiced by `voice <job>` with the film's takes (same engine and voice) and never enter the film.
-`reel <job> --reel <name>|a,b|all --stills` (sheet + the Short's own cover in data/jobs/remotion/<job>/reels/<name>/), then
-`--reel … ` (draft + QA), then `--reel … --final`: ~/Downloads/medialab/<film>/shorts/<title>/ with <title>.mp4 (cover
-first 1 s), <title>.jpg (embedded) and <title>.txt, copied from projects/<film>/shorts/<title>.txt (written by hand:
-SARLAVHA / TAVSIF / TEGLAR, no hashtags). Keep the Shorts of one film from repeating each other's scenes, and give
-each Short its own `style` by topic, never two in a row alike (owner, 2026-12-23: "Nega birxil fonda" — not all on the
-film's background); the style changes the backdrop, fonts, headline and cover.
-In a Short, consecutive shots of the same object (laser monitor stages, the size ruler, myth cards) keep one camera and
-dissolve on top of each other (no dip to the backdrop: a dip there reads as a blink); headlines still cross-fade.
-Such neighbours need one framing (same zoom/dx/dy, `check` stops otherwise): two zooms double the object in the dissolve.
-Keep every label/chip/number >= ~85 px from the side edges of the 1080 frame (Shorts UI, phone bezels): objects with
-call-outs on one side (urinaryTract chips, dietPlate stat, heat "+N%", sizeTease, mythCard pair) take zoom ~0.6-0.63
-and a `dx` (stage px, + moves the object left) so the label block is balanced; check the drafts' frames at the edges.
-`--final` times a Short's captions word by word with ElevenLabs forced alignment (src/voice/forced_align.py, a few
-credits per sentence once, cached beside the take); drafts estimate the timing.
+## Shorts from the film (`reels`)
+Only after the owner approves the film; they pick the topics. 45-60 s, 1080 x 1920, captions in the project's script
+(2-3 words, the spoken word highlighted). `reels` in shots.json is a list, one entry per Short:
+`{"name": "size" (English id), "title": "<short title>", "style": "<own look>", "shots": [ids, last = a clinicCall line in
+a clinic project], "lines": [own sentences the film does not say, e.g. a hook: full shot objects with new ids], "zoom": 0.66
+(whole Short; film objects are 1600 px wide, 0.66 fits 1080; narrow ones such as stoneLaser take 1.0 in "override"),
+"override": {"id": {"zoom": 0.7, "dx": 0, "dy": 0}}, "endPill": "…", "cover": {brand, lines, answer, tag, frame,
+art: {kind, p, scale ~0.4 for wide objects, k}}}`.
+* **Title:** its own, never the film's exact name; the words of its cover work well.
+* **Story:** a hook question first, the solution, where it is done, then the clinicCall line (it becomes the vertical
+  clinic card). Shorts of one film do not repeat each other's scenes.
+* **Text:** `data/jobs/<job>/shorts/<title>.txt`, written by hand: SARLAVHA / TAVSIF / TEGLAR (САРЛАВҲА / ТАВСИФ /
+  ТЕГЛАР), one text for YouTube and Instagram, no hashtags; `--final` checks it and copies it beside the video.
+* **Order:** `reel <job> --reel <name>[,<name>] --silent` (no audio, before voicing) or `--stills` (a sheet + the Short's
+  own cover in data/jobs/remotion/<job>/reels/<name>/) → `reel …` (draft + QA) → `reel … --final` (4K vertical 2160×3840):
+  `~/Downloads/medialab/<project>/shorts/<title>/` with `<title>.mp4` (opens with its cover), `<title>.jpg` (embedded too)
+  and `<title>.txt`. Without `--reel` it makes all of them. The film's takes are reused; a Short's own `lines` are voiced
+  once by `voice <job>` with the film's voice and never enter the film.
+* **Style:** its own per Short, by topic, never two in a row alike (owner, 2026-12-23: "Nega birxil fonda"); it changes
+  the backdrop, fonts, headline and cover.
+* **Framing:** consecutive shots of the same object (laser monitor stages, the size ruler, myth cards) keep one camera and
+  dissolve on top of each other (no dip to the backdrop: a dip there reads as a blink); headlines still cross-fade. Such
+  neighbours need one framing (same zoom/dx/dy, `check` stops otherwise): two zooms double the object in the dissolve.
+* **Edges:** keep every label/chip/number >= ~85 px from the side edges of the 1080 frame (Shorts UI, phone bezels):
+  objects with call-outs on one side (urinaryTract chips, dietPlate stat, heat "+N%", sizeTease, mythCard pair) take
+  zoom ~0.6-0.63 and a `dx` (stage px, + moves the object left) so the label block is balanced; keep the object clear of
+  the captions with `dy`; check the drafts' frames at the edges.
+* **Logo:** no logo coin in Shorts (the apps show the profile picture); it appears only on the closing clinic card.
+* **Captions:** `--final` times them word by word with ElevenLabs forced alignment (src/voice/forced_align.py, a few
+  credits per sentence once, cached beside the take); drafts estimate the timing.
+Composition: studio/src/docfilm/DocReel.tsx. A Short that is not cut from a film: `viral_voice` (medialab-video skill), or a
+job whose one reel lists all its shots.

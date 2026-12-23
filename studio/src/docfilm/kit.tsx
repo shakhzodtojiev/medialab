@@ -22,7 +22,7 @@ export type DocProps = {
   audio?: string | null; estimated?: boolean; shots?: Shot[]; clinic?: boolean;
   /** clinic logo file in studio/public (3D coin, top right); null = none */
   logo?: string | null;
-  /** on-screen script: "cyrillic" (Prostatanoma channel, default) or "latin" (Yangi Zamon channel); see script.ts */
+  /** on-screen script, from the video's project: "cyrillic" (default) or "latin"; see script.ts */
   script?: Script;
   /** look: golden (default) | lumen | notebook | atlas | editorial (theme.ts, studio/styles.json) */
   style?: string;

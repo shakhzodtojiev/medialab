@@ -8,7 +8,7 @@ medialab does not hard-wire any model. There are two kinds of choices:
 
 medialab does not depend on one speech model. Every pipeline asks the **TTS registry**
 (`src/voice/tts/registry.py`) for "the selected engine". The engine can be changed at any time without
-touching code: for one command, for one project, or as the default.
+touching code: for one command, for one dubbing job, or as the default.
 
 | Engine | Kind | Voice | Cost | Needs |
 |---|---|---|---|---|
@@ -19,10 +19,10 @@ touching code: for one command, for one project, or as the default.
 Every engine is judged by the same Uzbek quality loop: Uzbek-ASR CER,
 missing words, gaps, unnatural pauses, slot overflow, one even tempo, and a `.qc.json` report per take.
 
-**Clinic videos do not follow the default.** DocFilm and Shorts always ask the registry for `elevenlabs` with the
-spec's voice (Farruh unless the spec names another), one take per line, takes in
-`data/jobs/<job>/audio/elevenlabs_farruh/`. The selected default engine applies to dubbing and the media tools.
-Ask the owner before voicing; do not change the default on your own.
+**DocFilm and Shorts do not follow the default.** They ask the registry for `elevenlabs` (a film may say
+`"engine": "voicelab"`) with the voice of the video's project: Farruh for the clinic's two projects, the `voice` named in
+the spec for the others. One take per line, in `data/jobs/<job>/audio/<engine>_<voice>/`. The selected default engine
+applies to dubbing and the media tools. Ask the owner before voicing; do not change the default on your own.
 
 ## Choosing a model
 
@@ -44,10 +44,10 @@ For a single run, with **any** command, before or after the subcommand:
 ./medialab audio synthesize "Salom" --tts-engine navoiy
 ```
 
-Per project (job manifest or MedKit storyboard):
+Per dubbing job (`manifest.json`):
 
 ```json
-{ "name": "my_video", "tts_engine": "elevenlabs", "tts_voice": "farruh", "scenes": [ ... ] }
+{ "name": "my_video", "tts_engine": "elevenlabs", "tts_voice": "farruh", "speech_segments": [ ... ] }
 ```
 
 Per speaker profile (`data/voices/voices.json`), a speaker can name its voice on cloud engines:
@@ -70,8 +70,8 @@ AudioEngine.synthesize("Salom", engine="voicelab", voice="amir")
 
 | What | Order (first set wins) |
 |---|---|
-| Engine | explicit argument → `--tts-engine` / `MEDIALAB_TTS_ENGINE` → project/manifest `tts_engine` → `data/config/models.json` `tts.engine` → `navoiy` |
-| Voice (cloud) | explicit argument → `--tts-voice` / `MEDIALAB_TTS_VOICE` → project/manifest `tts_voice` → speaker profile `voices[engine]` → `engines.<engine>.voice` |
+| Engine | explicit argument → `--tts-engine` / `MEDIALAB_TTS_ENGINE` → manifest `tts_engine` → `data/config/models.json` `tts.engine` → `navoiy` |
+| Voice (cloud) | explicit argument → `--tts-voice` / `MEDIALAB_TTS_VOICE` → manifest `tts_voice` → speaker profile `voices[engine]` → `engines.<engine>.voice` |
 | Model id | explicit argument → `--tts-model` / `MEDIALAB_TTS_MODEL` → `engines.<engine>.model` |
 
 A voice may be an alias from `engines.<engine>.voices` or a raw provider voice id.
@@ -85,7 +85,6 @@ A voice may be an alias from `engines.<engine>.voices` or a raw provider voice i
   and switching back reuses them.
 * A take is reused only if its `.qc.json` says the same **text**, **engine** and **voice** made it
   (`src.voice.tts.base.take_matches`). Visual-only rebuilds therefore cost no credits and load no model.
-* The Remotion/design TTS cache key includes the engine for non-Navoiy engines.
 * Re-rendering a finished film with a different **renderer** (Remotion MedKit) uses no TTS at all: the narration
   is stream-copied from the finished video (`./medialab remotion export … --audio <video>`), so no model is called
   and no credits are spent.

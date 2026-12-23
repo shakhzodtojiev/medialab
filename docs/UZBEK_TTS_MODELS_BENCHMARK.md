@@ -28,7 +28,7 @@ Silicon/CPU), naturalness and how each fits medialab.
 1. **For Production Servers with NVIDIA GPUs:** **Navoiy-TTS (`aisha-org/navoiy-tts`)** is the undisputed state-of-the-art offline model for Uzbek. It is trained on 600+ hours of studio speech, supports zero-shot voice cloning, provides 10 emotion presets, and bundles a robust text normalizer (`uztts.normalize`).
 2. **For Offline CPU / macOS Without GPU:** **Silero TTS (`v4_uz` / `v5_turkic`)** is the fastest and most stable local offline model (< 20 ms latency, ~60 MB model weight).
 3. **Upstream Piper TTS Status:** Upstream Piper (`rhasspy/piper-voices`) currently does **not** have an official pre-trained Uzbek checkpoint (`uz_UZ`); using Piper for Uzbek requires manual conversion of third-party VITS checkpoints into ONNX format.
-4. **Current medialab pipeline:** model-agnostic (`src/voice/tts/registry.py`). Clinic videos use **ElevenLabs `eleven_v4`** (voice Farruh) only. For dubbing, the default engine is **Navoiy-TTS / CosyVoice2 (`src/voice/tts/navoiy_engine.py`)**, local and offline with zero-copy memory mapping (`mmap=True`) and 4 cloned voice profiles (`donolik_sari` [default], `najot_nur`, `nurli_media`, `afzal_rafiqov`); **VoiceLab `lison-v2`** is selectable too.
+4. **Current medialab pipeline:** model-agnostic (`src/voice/tts/registry.py`). Clinic videos speak with Farruh: **ElevenLabs `eleven_v4`**, or the same speaker on VoiceLab when its credits run out. For dubbing, the default engine is **Navoiy-TTS / CosyVoice2 (`src/voice/tts/navoiy_engine.py`)**, local and offline with zero-copy memory mapping (`mmap=True`) and 4 cloned voice profiles (`donolik_sari` [default], `najot_nur`, `nurli_media`, `afzal_rafiqov`); **VoiceLab `lison-v2`** is selectable too.
 5. **Measured in production (2026-12):** Navoiy on CPU takes ~30-40 s per sentence (Apple MPS is 2-8x slower); ElevenLabs takes 4-7 s with the same Uzbek-ASR CER on the test set. Native-Uzbek catalogue voices (ElevenLabs Farruh, VoiceLab Amir) sound far more natural than premade English voices (George).
 
 ---
@@ -244,7 +244,7 @@ flowchart TD
 
     Check -->|"Default for dubbing (local)"| Tier1["Navoiy-TTS (CosyVoice2 0.5B + 600h Joint Checkpoint)<br/>- Offline execution on CPU / CUDA<br/>- Zero-shot voice cloning with human reference profiles<br/>- 10 emotion presets & EBU R128 mastering"]
 
-    Check -->|"Cloud (clinic: ElevenLabs only)"| Tier3["ElevenLabs eleven_v4 (Farruh) / VoiceLab lison-v2<br/>- Native Uzbek catalogue voices<br/>- 4-7 s per sentence, credits per character"]
+    Check -->|"Cloud (the clinic's voice: Farruh)"| Tier3["ElevenLabs eleven_v4 (Farruh) / VoiceLab lison-v2<br/>- Native Uzbek catalogue voices<br/>- 4-7 s per sentence, credits per character"]
     
     Check -->|"Edge-TTS Policy"| Tier2["🚫 Not supported (--engine edge)"]
 ```

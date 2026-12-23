@@ -12,15 +12,24 @@ Python never draws or animates a frame (no PIL/OpenCV/MoviePy; `tests/test_remot
 covers and subtitle plates are Remotion too (`DubCover`, `SubtitleCard`, via `src/remotion/`). Python keeps its own place: CLI/orchestration, ASR, linguistics,
 TTS + Uzbek-ASR QC, storyboard timing, stems/mix/master, props export, ffmpeg mux, QA gates, inpainting/upscale of real footage.
 
+## 0b. Which project, and the title
+Every video belongs to one of four projects (`projects/README.md`): `yangizamonurologiya` (Latin, clinic),
+`prostataadenomasi` (Cyrillic, clinic), `shakhzodtojiev` and `tizimmuhandisi` (Latin, not the clinic's). Ask which one if
+it is not clear, and write `"project": "<name>"` in the spec. The code takes the script, the clinic's logo, contacts, end
+card and default voice, and the Downloads folder from it; never set them per video. Outside the clinic's projects nothing
+of the clinic may appear.
+The title is the topic alone, in a few words (about 30 characters, at most 50): «Buyrak toshi va siydik rangi». Nothing
+added after a dash, no ":", "/" or "|". One title everywhere: folder, files, cover file, text. The checks stop the rest.
+
 ## 1. Pick the Remotion composition
 | Need | Python side (no picture) | Picture (Remotion) |
 |---|---|---|
-| **Documentary film for the clinic (default for new films)** | `docfilm` skill: shots.json → `python -m src.films.docfilm …` | **`DocFilm`**, cover `DocCover`, Instagram reel `DocReel` |
+| **Documentary film (default for new films) and the Shorts cut from it** | `docfilm` skill: shots.json → `python -m src.films.docfilm …` | **`DocFilm`**, cover `DocCover`, Shorts `DocReel` + `DocReelCover` |
 | Rebuild an already-voiced explainer (resolved storyboard + its audio) | none: the narration is reused bit-exact | **MedKit** `MedExplainer` (`./medialab remotion export/render`, §2b) |
-| Viral Shorts/Reels and covers | `python -m src.films.viral_voice preview/voice/mix/render <name>` (voice last, captions synced word by word); a final lands in `~/Downloads/medialab/shorts/<title>/` with its thumbnail `<title>.jpg` (`cover`: the `<style>-reelcover` still, also the video's first 0.5 s and embedded) and one description `<title>.txt` (YouTube + Instagram, no hashtags) written in `projects/shorts/<title>.txt` and copied by `deliver` | **7 viral templates** (keynote look + modern motion by default) `studio/src/viral/` (`TEMPLATES.md`), chosen by unique style name (`studio/styles.json`, `./medialab styles`): `neon-reel` … `confetti-reelcover`, spec `"style": "<name>"`; sounds `uv run python -m src.audio.viral_sfx` |
-| Any cover / thumbnail | none | `./medialab remotion thumbnail` (`MedThumbnail`) |
+| Viral Shorts/Reels and covers | `data/jobs/viral_<name>/short.json` → `python -m src.films.viral_voice check/preview/voice/mix/render <name>` (voice last, captions synced word by word); `render --final` writes `~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4`, its thumbnail `<title>.jpg` (the `<style>-reelcover` still, also the video's first 0.5 s and embedded; `cover` redoes it) and its one text `<title>.txt` (YouTube + Instagram, no hashtags), written in the job folder (`deliver` copies it again after an edit) | **7 viral templates** (keynote look + modern motion by default) `studio/src/viral/` (`TEMPLATES.md`), chosen by unique style name (`studio/styles.json`, `./medialab styles`): `neon-reel` … `confetti-reelcover`, spec `"style": "<name>"`; sounds `uv run python -m src.audio.keynote_sfx` |
+| Dubbing a foreign video | `./medialab init` / `run` (`docs/DUBBING.md`) | cover `DubCover`, subtitle plates `SubtitleCard` |
 
-Both share the same voices and takes: TTS always goes through `create_tts_engine()` (see `docs/MODEL_SELECTION.md`).
+All of them share the same voices and takes: TTS always goes through `create_tts_engine()` (see `docs/MODEL_SELECTION.md`).
 Never instantiate an engine class; respect the active model (`./medialab models`).
 
 ## 2. Working in Remotion (studio/)
@@ -37,7 +46,7 @@ Never instantiate an engine class; respect the active model (`./medialab models`
 Use when a Python-rendered film should be rebuilt "in Remotion". Do not write new TSX per film: the templates exist.
 1. `./medialab remotion export <job>/storyboard.json --audio <finished video.mp4> --name <job>` → props + audio stream-copied. **Never re-voice**.
 2. Stills check: render one frame per scene at 75% (`npx remotion still src/index.ts MedExplainer f.png --frame=N --scale=0.5`), tile them, look at layout and ў қ ғ ҳ.
-3. Full 1080p `--draft` (≈3 min) → `detect_video_flicker` + `remotion_medkit.freeze_spans`; fix, then once: `./medialab remotion render <job> --title "<publish title>" --concurrency 7 --audio-source <finished video>` (background, 12-15 min for 220 s at 4K) → `~/Downloads/medialab/<title>/<title>.mp4` (one folder per film; ` (new)` if taken), cover `<title>.jpg` beside it. Drafts/pending/REJECTED stay in `data/jobs/remotion/<job>/`.
+3. Full 1080p `--draft` (≈3 min) → `detect_video_flicker` + `remotion_medkit.freeze_spans`; fix, then once: `./medialab remotion render <job> --project <project> --title "<title>" --concurrency 7 --audio-source <finished video>` (background, 12-15 min for 220 s at 4K) → `~/Downloads/medialab/<project>/<title>/<title>.mp4` (` (new)` if taken), cover `<title>.jpg` beside it. Give `--project` to drafts too: it decides the end card. Drafts/pending/REJECTED stay in `data/jobs/remotion/<job>/`.
    Cloud option: add `--lambda` (run `./medialab remotion lambda-deploy` after template changes; check `aws lambda get-account-settings` first, a 10-Lambda limit is not faster than the Mac).
 4. If QA rejects: flicker → soften motion in that transition/scene; freeze ≥ 4 s → add idle motion (float, shine) to that template. Check the fix with `--frames A-B` + `VideoBuilder.detect_video_flicker` before a full re-render.
 5. Only touch templates when a storyboard needs a scene type/art the kit lacks: add it to `studio/src/medkit/` **and** `SUPPORTED_SCENES`, then `uv run python -m pytest tests/test_remotion_medkit.py`.
@@ -48,19 +57,16 @@ Motion identity lives in `ui/kit.tsx` (`EASE`, `QUICK/STANDARD/SLOW`, `useReveal
 Map: `studio/src/medkit/` = `theme.ts` (palette, fonts), `util.ts` (easing, shapes), `ui/kit.tsx` (useScene/useReveal/usePop, Backdrop, Header, Card, Pictogram, Tag), `art/heroes.tsx` (SVG art), `scenes/templates.tsx` (7 templates), `MedExplainer.tsx` (composition, timing, transitions, audio). Python side: `src/films/remotion_medkit.py`. Recipe: docs/CLI_AND_WORKFLOWS.md Recipe 14.
 
 ## 2c. Cover and clinic end card
-**Clinic end card**: every film ends with `ClinicCard` in the film's own theme, fully voiced by the same ElevenLabs voice (`src/films/clinic_card.py`), 6 s reading hold, the film's own music continuing (no new music) (on by default in `MedExplainer`/`DocFilm`; contact data only from `studio/src/medkit/brand.ts`).
+**Clinic end card** (the clinic's projects only): every film ends with `ClinicCard` in the film's own theme, fully voiced by the film's voice (`src/films/clinic_card.py`), 6 s reading hold, the film's own music continuing (no new music). It follows the project, in the project's script; contact data only from `studio/src/medkit/brand.ts`.
 
-Film cover with the MedKit template: `./medialab remotion thumbnail --variant <layout> --video <film>` → `<film>.jpg` in the film's folder (each film its own cover, named after it), embedded into that film automatically (`studio/src/medkit/Thumbnail.tsx`, default layout `question`). No A/B sets, no PIL covers, no footage frames. Topic first, claims only from the storyboard, own art only. Audience: older men; huge Cyrillic type; text + art in one centred row with even margins. HoLEP channel brand: pill `ПРОСТАТА БЕЗИ АДЕНОМАСИ`, no logo, ribbon `HoLEP АМАЛИЁТИ`.
+Every film has its own cover, made of its own scenes and named after it (`docfilm cover`). No A/B sets, no footage frames, no title strip. It names the topic, claims only what the film says, and stops the eye: large type, one large expressive person.
+A MedKit film's cover: `./medialab remotion thumbnail --variant <layout> --video <film>` → `<film>.jpg` beside it, embedded into it (`studio/src/medkit/Thumbnail.tsx`, default layout `question`). Its four layouts are written for the prostate films (Cyrillic, pill `ПРОСТАТА БЕЗИ АДЕНОМАСИ`, ribbon `HoLEP АМАЛИЁТИ`): another topic needs its own layout.
 
-## 2c½. Finished videos land in Downloads
-Every pipeline writes its finals straight to `~/Downloads/medialab/<project>/` (`OUTPUT_DIR`, src/core/config.py),
-every file named by the title only; there is no data/output. Drafts, pending and rejected renders stay in data/jobs.
-Never clean, tidy or delete anything in the Downloads folder from code: the owner moves and deletes files there.
-
-## 2d. Register every finished video
-When a video is finished (any workflow), add it to the project registry `projects/`: a folder named exactly
-the video's Cyrillic title with `PROJECT.md` (all in Cyrillic) and the files it was made from, plus its row in
-`projects/README.md`. Old job folders in `data/` are not committed and get lost; `projects/` is the record.
+## 2d. Where things go
+- **Being made:** `data/jobs/<job>/` (spec, texts, takes, drafts) and `studio/public/jobs/<job>/` (what Remotion reads). Neither is committed.
+- **Finished:** straight to Downloads (`OUTPUT_DIR`, src/core/config.py), every file named by the title only: a film in `~/Downloads/medialab/<project>/<title>/`, every Short in `~/Downloads/medialab/<project>/shorts/<title>/`.
+- **After the owner says it is finished:** `clean <job> --finished` (docfilm, viral_voice) deletes the whole job. The repo keeps only what makes new videos: no specs, texts, takes or records of finished ones. The voiced clinic card (`clinic_card/` in both job folders) stays.
+- Never clean, tidy or delete anything in the Downloads folder from code: the owner moves and deletes files there.
 
 ## 2e. Style references (Pinterest and saved pictures/clips)
 The owner collects looks they like in `references/<name>/` (pictures, clips) or on their Pinterest boards
@@ -77,7 +83,7 @@ videos.json). `src/media/references.py`, `src/media/youtube.py`, `references/REA
    rules still hold.
 4. Never put a reference's pixels in a video, cover or studio/public (other people's work; the repo is public;
    `tests/test_references.py` guards it). Draw everything in Remotion.
-5. Render stills and compare them side by side with the reference; note the set name in the project's PROJECT.md.
+5. Render stills and compare them side by side with the reference.
 
 ## 3. Motion design
 Apply the `motion-design` skill (LottieFiles, `.claude/skills/motion-design/`): purposeful motion, easing tables, choreography, one personality per film. Keep the canvas clean: no unsolicited subtitles or subscribe CTAs (Shorts and reels do carry captions synced to the voice).

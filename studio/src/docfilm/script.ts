@@ -1,9 +1,8 @@
 /**
- * On-screen script of a film. Two channels, two scripts (owner, 2026-12-19):
- *   "cyrillic"  Prostatanoma channel (default)
- *   "latin"     Yangi Zamon urologiya channel
- * shots.json writes its own texts in the film's script; `useTx()` turns any Cyrillic default label of a kind into
- * Uzbek Latin when the film is Latin (T and Text3D call it), so one kind serves both channels.
+ * On-screen script of a film: "cyrillic" (default) or "latin". The pipeline takes it from the video's project
+ * (projects/<project>/project.json) and writes it into the props.
+ * shots.json writes its own texts in the project's script; `useTx()` turns any Cyrillic default label of a kind into
+ * Uzbek Latin when the film is Latin (T and Text3D call it), so one kind serves both scripts.
  * Same rules as src/voice/uzbek_normalizer.cyrillic_to_latin, with typographic marks: o‘ g‘ (U+2018) and ’ (U+2019).
  */
 import { createContext, useContext } from "react";
