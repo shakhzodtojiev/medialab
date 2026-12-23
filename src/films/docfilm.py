@@ -433,10 +433,10 @@ def cover(job: Job, title: str | None) -> Path:
     vpng = job.work / "reel_cover.png"
     subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocReelCover", str(vpng), f"--frame={round(k * 99)}", "--scale=2",
                     f"--props={json.dumps({'propsFile': job.props_rel})}", "--timeout=90000"], cwd=STUDIO, check=True)
-    (folder / name).mkdir(parents=True, exist_ok=True)  # the film's reel: its own folder titled like the film
-    vjpg = folder / name / f"{name}.jpg"
+    (folder / job.reel_dir).mkdir(parents=True, exist_ok=True)
+    vjpg = folder / job.reel_dir / f"{name}.jpg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(vpng), "-q:v", "3", str(vjpg)], check=True)
-    reel_mp4 = folder / name / f"{name}.mp4"
+    reel_mp4 = folder / job.reel_dir / f"{name}.mp4"
     if reel_mp4.exists():
         VideoBuilder.embed_cover_art(reel_mp4, vjpg)
     print(f"[cover] {shown(vjpg)}{' embedded in ' + reel_mp4.name if reel_mp4.exists() else ''}")
@@ -539,9 +539,8 @@ def description(job: Job) -> Path:
 # ------------------------------------------------------------------ Instagram reel
 REEL_GAP = 0.3    # pause between sentences: reels run tighter than the film
 REEL_TAIL = 2.6   # the end card holds after the last line
-# video files carry ONLY the title (no "рилс" etc.). In Downloads every reel/Short has its own folder named by its title
-# right inside the film folder, the film's own reel titled like the film (owner, 2026-12-23: no `shorts/` level there);
-# the hand-written Short texts stay in projects/<film>/shorts/ (repo)
+# video files carry ONLY the title (no "рилс" etc.), so reels and Shorts live in `shorts/` inside the film folder,
+# either script; each named Short in its own title folder there (owner, 2026-12-19, again 2026-12-24)
 REEL_DIR = "shorts"
 
 
@@ -583,8 +582,8 @@ def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_cha
 
 class ReelOut:
     """Where one reel lives. The film's own reel (`reel` block): props/work files `reel_*`, the final at
-    <film>/<film title>/<film title>.mp4. A named Short (`reels` list): `reel_<name>_*` files, its own folder
-    <film>/<title>/ with <title>.mp4, <title>.jpg (cover, embedded) and <title>.txt (the one text for YouTube and
+    <film>/shorts/<film title>.mp4. A named Short (`reels` list): `reel_<name>_*` files, its own folder
+    <film>/shorts/<title>/ with <title>.mp4, <title>.jpg (cover, embedded) and <title>.txt (the one text for YouTube and
     Instagram, written by hand in projects/<film>/shorts/<title>.txt)."""
 
     def __init__(self, job: Job, name: str | None):
@@ -595,14 +594,14 @@ class ReelOut:
             self.spec = job.reels[name]
             self.title = self.spec["title"]
             self.stem = f"reel_{name}"
-            self.folder = OUTPUT / film / self.title
+            self.folder = OUTPUT / film / job.reel_dir / self.title
             self.text = ROOT / "projects" / film / job.reel_dir / f"{self.title}.txt"
         else:
             self.spec = job.data.get("reel")
             if not self.spec:
                 raise SystemExit("[reel] add a `reel` block to shots.json: {\"shots\": [ids], \"hook\": \"…\"}")
             self.title, self.stem = film, "reel"
-            self.folder, self.text = OUTPUT / film / film, None
+            self.folder, self.text = OUTPUT / film / job.reel_dir, None
         self.name = name
         # a Short picks its own look (owner, 2026-12-23: not every Short on the film's background); default = the film's
         self.style = docfilm_style(self.spec["style"]) if self.spec.get("style") else job.style
@@ -619,7 +618,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False, name
     picks the sentences, the takes are reused (no new voice credits; a Short's own `lines` are voiced once by `voice`),
     the channel score runs under them, captions (in the film's script) follow the voice, and a vertical clinic card
     closes it (the clinicCall line). Draft -> data/jobs/remotion/<name>/[reels/<reel>/]reel.mp4;
-    --final -> 4K (2160 x 3840) in ~/Downloads/medialab/<film title>/<reel title>/ (QA-gated).
+    --final -> 4K (2160 x 3840) under ~/Downloads/medialab/<film title>/shorts/ (QA-gated).
 
     `silent` (also the default while a line of the reel has no take yet): the speech length of every line is
     estimated from its syllables at the films' tempo, there is no audio, and the draft is for reviewing the picture

@@ -23,9 +23,9 @@ The clinic's voice is ElevenLabs (voice Farruh) for narration and caption timing
 voiced last, to save credits.
 
 **Where finished videos go:** straight into **`~/Downloads/medialab/<project>/`**: one folder per film (film, cover,
-YouTube text, and one folder per reel/Short named by its title) and one folder per Shorts series (`shorts/`), inside it one folder per Short with the
-video, its thumbnail (also the video's first 0.5 s and its embedded cover art) and its one description (`<title>.mp4`, `<title>.jpg`,
-`<title>.txt`; the same text for YouTube and Instagram). Every file is
+YouTube text, and its Shorts in `shorts/`) and one folder for the Shorts not cut from a film (`shorts/`). Every Short has
+its own folder there: the video, its thumbnail (also the video's first frames and its embedded cover art) and its one
+description (`<title>.mp4`, `<title>.jpg`, `<title>.txt`; the same text for YouTube and Instagram). Every file is
 named by the video's title only. Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the
 Downloads folder (`OUTPUT_DIR` in `src/core/config.py`; `MEDIALAB_OUTPUT_DIR` points it elsewhere).
 

@@ -138,9 +138,9 @@ def test_named_reels_reuse_film_lines_and_voice_their_own(tmp_path, monkeypatch)
     assert seen["props"]["style"] == "notebook" and job.style == "golden"  # a Short's own look, the film keeps its own
     out = seen["out"]
     assert out.props.name == "reel_size_props.json" and out.work == tmp_path / "work" / "film_y" / "reels" / "size"
-    # Downloads: each Short in its own title folder right in the film folder, no shorts/ level (owner, 2026-12-23)
-    assert out.folder == tmp_path / "out" / "Film Y" / "Tosh o'zi tushadimi?"
-    assert df.ReelOut(job, None).folder == tmp_path / "out" / "Film Y" / "Film Y"  # the film's own reel: titled like the film
+    # a film's Shorts are always inside its `shorts` folder (owner, 2026-12-24)
+    assert out.folder == tmp_path / "out" / "Film Y" / "shorts" / "Tosh o'zi tushadimi?"
+    assert df.ReelOut(job, None).folder == tmp_path / "out" / "Film Y" / "shorts"  # the film's own reel
     assert out.text == tmp_path / "projects" / "Film Y" / "shorts" / "Tosh o'zi tushadimi?.txt"
     with pytest.raises(SystemExit):
         df.reel(job, final=True, name="size")

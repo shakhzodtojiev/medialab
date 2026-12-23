@@ -135,7 +135,7 @@ uv run python -m src.films.templates build [--only <style>]     # one sample vid
 ```
 
 Output: `~/Downloads/medialab/<title>/<title>.mp4`, `<title>.jpg`, `<title>.txt`, and
-`<title>/<title>/<title>.mp4` + `.jpg` (the film's reel, 4K vertical; each named Short in `<title>/<Short title>/`). Titles use " — " instead of ":" (macOS file names);
+`<title>/shorts/<title>.mp4` + `.jpg` (the film's reel, 4K vertical; each named Short in `<title>/shorts/<Short title>/`). Titles use " — " instead of ":" (macOS file names);
 HoLEP/MiLEP are written ХОЛЕП/МИЛЕП. A 7-minute film costs about 6,000 ElevenLabs credits plus about 600 for redos.
 
 ## 6. Viral Shorts
