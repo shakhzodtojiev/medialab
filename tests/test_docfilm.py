@@ -125,7 +125,8 @@ def test_named_reels_reuse_film_lines_and_voice_their_own(tmp_path, monkeypatch)
     reels = [{"name": "size", "title": "Tosh o'zi tushadimi?", "style": "notebook", "shots": ["hk", "a", "call"],
               "lines": [{"id": "hk", "kind": "question", "narration": "Bilasizmi?", "p": {"text": "?"}}]}]
     (jd / "shots.json").write_text(json.dumps({"name": "film_y", "title": "Film Y", "fps": 25, "script": "latin",
-                                               "shots": shots, "reels": reels}), encoding="utf-8")
+                                               "shots": shots, "reels": reels, "reel": {"shots": ["a", "call"]}}),
+                                   encoding="utf-8")
     job = df.Job("film_y")
     assert [s["id"] for s in job.shots] == ["a", "call"] and [s["id"] for s in job.lines] == ["a", "call", "hk"]
     assert [k for k, _, _ in df._items(job) if not k.startswith("card_")] == ["a", "call", "hk"]
@@ -137,7 +138,9 @@ def test_named_reels_reuse_film_lines_and_voice_their_own(tmp_path, monkeypatch)
     assert seen["props"]["style"] == "notebook" and job.style == "golden"  # a Short's own look, the film keeps its own
     out = seen["out"]
     assert out.props.name == "reel_size_props.json" and out.work == tmp_path / "work" / "film_y" / "reels" / "size"
-    assert out.folder == tmp_path / "out" / "Film Y" / "shorts" / "Tosh o'zi tushadimi?"
+    # Downloads: each Short in its own title folder right in the film folder, no shorts/ level (owner, 2026-12-23)
+    assert out.folder == tmp_path / "out" / "Film Y" / "Tosh o'zi tushadimi?"
+    assert df.ReelOut(job, None).folder == tmp_path / "out" / "Film Y" / "Film Y"  # the film's own reel: titled like the film
     assert out.text == tmp_path / "projects" / "Film Y" / "shorts" / "Tosh o'zi tushadimi?.txt"
     with pytest.raises(SystemExit):
         df.reel(job, final=True, name="size")

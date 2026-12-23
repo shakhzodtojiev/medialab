@@ -35,7 +35,8 @@ Yangi Zamon urologiya YouTube kanali uchun film: ekranda, sarlavhada, tavsifda h
 - Muqova: «TOSH O‘ZI / TUSHADIMI?», javob «LAZER BILAN — KESMASDAN», teg «NAVOIYDA», rasm: tunda sanchiq (colic), arka ramka.
 - Instagram reels: 9 sahna (h1, h2, h3, h3b, d3, d4, d7, h5, d16), 58,6 s, oxirgi yozuv «LAZER BILAN — NAVOIYDA».
 - Shorts (film ma'qullangandan keyin, 2026-12-23): yettita, har biri o'z papkasida
-  `~/Downloads/medialab/Buyrak toshini lazer bilan maydalash/shorts/<sarlavha>/` (mp4, muqova jpg, bitta matn txt).
+  `~/Downloads/medialab/Buyrak toshini lazer bilan maydalash/<sarlavha>/` (mp4, muqova jpg, bitta matn txt; «shorts»
+  papkasisiz, egasi 2026-12-23 da shunday tanladi).
   Matnlar: [shorts/](shorts/). Har biri o'z uslubida (filmdagi oltin fonda emas), ketma-ket ikkitasi bir xil emas.
   Ro'yxat `shots.json` ning `reels` qismida:
 
