@@ -1455,13 +1455,18 @@
    "endPill": "O‘LCHAMINI — UROLOG AYTADI",
    "override": {
     "h3b": {
-     "zoom": 0.68
+     "zoom": 0.61,
+     "dx": -16
     },
     "h5": {
      "zoom": 0.7
     },
     "h4": {
      "zoom": 1.0
+    },
+    "b5": {
+     "zoom": 0.62,
+     "dx": 48
     }
    },
    "cover": {
@@ -1512,10 +1517,19 @@
    "endPill": "SANCHIQ BO‘LSA — KUTMANG",
    "override": {
     "h3": {
-     "zoom": 0.8
+     "zoom": 0.63,
+     "dx": 32
     },
     "h5": {
      "zoom": 0.7
+    },
+    "h2": {
+     "zoom": 0.63,
+     "dx": 32
+    },
+    "f4": {
+     "zoom": 0.62,
+     "dx": 6
     }
    },
    "cover": {
@@ -1575,6 +1589,18 @@
    "override": {
     "h5": {
      "zoom": 0.7
+    },
+    "m1": {
+     "zoom": 0.62,
+     "dx": 19
+    },
+    "m3": {
+     "zoom": 0.62,
+     "dx": 19
+    },
+    "m4": {
+     "zoom": 0.62,
+     "dx": 19
     }
    },
    "cover": {
@@ -1683,6 +1709,10 @@
    "override": {
     "h5": {
      "zoom": 0.7
+    },
+    "m2": {
+     "zoom": 0.6,
+     "dx": 68
     }
    },
    "cover": {
@@ -1747,6 +1777,13 @@
    "override": {
     "h5": {
      "zoom": 0.7
+    },
+    "p2b": {
+     "zoom": 0.62
+    },
+    "p3": {
+     "zoom": 0.6,
+     "dx": 37
     }
    },
    "cover": {
@@ -1817,6 +1854,14 @@
     },
     "d6": {
      "zoom": 1.0
+    },
+    "d1": {
+     "zoom": 0.62,
+     "dx": 48
+    },
+    "d7": {
+     "zoom": 0.62,
+     "dx": 48
     }
    },
    "cover": {

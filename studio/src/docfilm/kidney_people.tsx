@@ -316,8 +316,9 @@ const MenWomen: Obj = ({ p }) => {
           <g key={i} opacity={a}>
             <ellipse cx={bx} cy={610} rx={150} ry={26} fill={P.faint} />
             <Human x={bx} y={640} s={1.45} w={who(it.who)} mood="ok" ph={ts + i} />
-            <Text3D x={bx + 300} y={420} s={150} f={headFont(m)}>{dec(it.v * c)}%</Text3D>
-            <T x={bx + 300} y={490} s={38} c={P.ink} f={headFont(m)} w={900} ls={3}>{it.label}</T>
+            {/* number + label start a clear gap right of the figure (arm ends ~bx+86), whatever the style's font width */}
+            <Text3D x={bx + 125} y={420} s={150} f={headFont(m)} a="start">{dec(it.v * c)}%</Text3D>
+            <T x={bx + 131} y={490} s={38} c={P.ink} f={headFont(m)} w={900} ls={3} a="start">{it.label}</T>
           </g>
         );
       })}

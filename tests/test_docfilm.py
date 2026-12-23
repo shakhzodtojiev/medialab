@@ -145,6 +145,34 @@ def test_named_reels_reuse_film_lines_and_voice_their_own(tmp_path, monkeypatch)
         df.reel(job, final=False, name="nope")
 
 
+def test_check_stops_a_short_that_frames_one_object_two_ways(tmp_path, monkeypatch):
+    """Neighbouring shots of the same object dissolve into each other in a Short: a different zoom/dx/dy there shows
+    the object twice (kidney Short, 2026-12-23: colic h2 at 0.66 -> h3 at 0.8 doubled the urinary tract)."""
+    import json
+
+    import src.films.docfilm as df
+
+    monkeypatch.setattr(df, "ROOT", tmp_path)
+    monkeypatch.setattr(df, "STUDIO", tmp_path / "studio")
+    monkeypatch.setattr(df, "WORK", tmp_path / "work")
+    monkeypatch.setattr(df, "kinds", lambda: {"question", "clinicCall"})
+    jd = tmp_path / "data" / "jobs" / "film_z"
+    jd.mkdir(parents=True)
+    shots = [{"id": "a", "kind": "question", "narration": "Tosh bormi?", "p": {"text": "?"}},
+             {"id": "b", "kind": "question", "narration": "Tosh qayerda?", "p": {"text": "?"}},
+             {"id": "call", "kind": "clinicCall", "narration": "Qo'ng'iroq qiling."}]
+
+    def job_with(reel):
+        (jd / "shots.json").write_text(json.dumps({"name": "film_z", "title": "Film Z", "fps": 25, "script": "latin",
+                                                   "shots": shots, "reels": [reel]}), encoding="utf-8")
+        return df.Job("film_z")
+
+    reel = {"name": "z", "title": "Tosh", "zoom": 0.66, "shots": ["a", "b", "call"], "override": {"b": {"zoom": 0.8}}}
+    assert not df.check(job_with(reel))
+    reel["override"] = {"a": {"zoom": 0.63, "dx": 32}, "b": {"zoom": 0.63, "dx": 32}}
+    assert df.check(job_with(reel))
+
+
 def test_clean_deletes_only_rebuildable_leftovers(tmp_path, monkeypatch):
     """Project done: drafts, stills, mix wavs and voice tests go; shots, texts, takes and studio props stay."""
     import json

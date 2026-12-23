@@ -75,3 +75,7 @@ To'liq tavsif (boblar vaqti, manbalar, klinika matni) videoning `.txt` faylida: 
 - Bu film Yangi Zamon kanali uchun: hammasi lotincha (`"script": "latin"`), Prostatanoma kanali filmlari kirillcha.
 - Har bir kasallik o'z obyektlari va qahramonlari bilan; prostata filmlaridagi sahnalar ishlatilmaydi.
 - Telefon raqami aytilgan gaplar ASR bilan alohida tekshiriladi, shubhali bo'lsa qayta yoziladi.
+- Shorts (2026-12-23): yozuv va raqamlar vertikal kadrning yon chetidan kamida ~85 px ichkarida bo'lsin. Bir tomonida
+  yozuvi bor keng obyektlar (siydik yo'li, parhez tarelkasi, «+40%», tosh o'lchami, xato fikr kartalari) `zoom` ≈ 0.6
+  va `dx` bilan markazga olinadi. Ketma-ket kelgan bir xil obyektning kattaligi va joyi bir xil bo'lsin, aks holda
+  almashish paytida ikkita bo'lib ko'rinadi (colic h2→h3 da shunday bo'lgan, endi `check` to'xtatadi).

@@ -90,7 +90,8 @@ export const T: React.FC<{ x: number; y: number; s: number; c: string; w?: numbe
 };
 
 /** Extruded 3D number/word in SVG: darker gold layers stepped down-right, a polished-gold face on top. */
-export const Text3D: React.FC<{ x: number; y: number; s: number; f?: string; w?: number; depth?: number; children: React.ReactNode }> = ({ x, y, s, f, w = 900, depth = 12, children }) => {
+/** A 3D numeral/word; `a` anchors it like SVG text-anchor (default centred). */
+export const Text3D: React.FC<{ x: number; y: number; s: number; f?: string; w?: number; depth?: number; a?: "start" | "middle" | "end"; children: React.ReactNode }> = ({ x, y, s, f, w = 900, depth = 12, a = "middle", children }) => {
   const { m, P } = useShot();
   const text = txChildren(children, useTx());
   const L = look();
@@ -98,11 +99,11 @@ export const Text3D: React.FC<{ x: number; y: number; s: number; f?: string; w?:
   return (
     <g>
       {Array.from({ length: depth }, (_, i) => (
-        <text key={i} x={x + (depth - i) * 1.1} y={y + (depth - i) * 1.5} fontSize={s} fontWeight={w} textAnchor="middle" fontFamily={f} fill={i < depth / 2 ? side[0] : side[1]}>
+        <text key={i} x={x + (depth - i) * 1.1} y={y + (depth - i) * 1.5} fontSize={s} fontWeight={w} textAnchor={a} fontFamily={f} fill={i < depth / 2 ? side[0] : side[1]}>
           {text}
         </text>
       ))}
-      <text x={x} y={y} fontSize={s} fontWeight={w} textAnchor="middle" fontFamily={f} fill={P.shine} stroke={m < 0.5 ? L.rim3d.dark : L.rim3d.light} strokeWidth={1.2} strokeOpacity={0.6}>
+      <text x={x} y={y} fontSize={s} fontWeight={w} textAnchor={a} fontFamily={f} fill={P.shine} stroke={m < 0.5 ? L.rim3d.dark : L.rim3d.light} strokeWidth={1.2} strokeOpacity={0.6}>
         {text}
       </text>
     </g>

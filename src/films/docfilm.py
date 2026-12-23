@@ -132,6 +132,20 @@ def chapter_number_mismatches(shots: list) -> list:
     return bad
 
 
+def _reel_framing(spec: dict, s: dict) -> dict:
+    """What a line gets in one Short beyond its film shot: the Short's `zoom` (film objects are 1600 px wide; never on
+    the clinic card), then the line's own `reelOverride`, then the Short's `override` for it (later ones win)."""
+    out = {"zoom": spec["zoom"]} if "zoom" in spec and s["kind"] != "clinicCall" else {}
+    out.update(s.get("reelOverride", {}))
+    out.update(spec.get("override", {}).get(str(s["id"]), {}))
+    return out
+
+
+def _frame_key(spec: dict, s: dict) -> tuple:
+    f = _reel_framing(spec, s)
+    return f.get("zoom"), f.get("dx", 0), f.get("dy", 0)
+
+
 def check(job: Job) -> bool:
     known, ok = kinds(), True
     for s in job.lines:
@@ -158,6 +172,12 @@ def check(job: Job) -> bool:
         if r["shots"] and next(s for s in job.lines if str(s["id"]) == str(r["shots"][-1]))["kind"] != "clinicCall":
             print(f"[check] reel {name}: must end on a clinicCall line (the vertical clinic card)")
             ok = False
+        seq = [next(s for s in job.lines if str(s["id"]) == x) for x in map(str, r["shots"]) if x in ids]
+        for a, b in zip(seq, seq[1:]):  # the same object dissolves into itself: one framing, or it shows twice
+            if a["kind"] == b["kind"] != "clinicCall" and _frame_key(r, a) != _frame_key(r, b):
+                print(f"[check] reel {name}: {a['id']} -> {b['id']} show the same {a['kind']} framed differently "
+                      f"(zoom, dx, dy) {_frame_key(r, a)} vs {_frame_key(r, b)}: give both the same, or the dissolve doubles it")
+                ok = False
     from src.voice.tts_lexicon import warn_hard_words
 
     for s in job.lines:
@@ -620,10 +640,7 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False, name
         clinic = s["kind"] == "clinicCall"
         dur = LEAD + speech + (REEL_TAIL if clinic and sid == str(spec["shots"][-1]) else REEL_GAP)
         shot = {k: v for k, v in s.items() if k not in ("narration", "sub")}
-        if "zoom" in spec and not clinic:  # one zoom for the whole Short (film objects are 1600 px wide); overrides win
-            shot["zoom"] = spec["zoom"]
-        shot.update(s.get("reelOverride", {}))
-        shot.update(spec.get("override", {}).get(sid, {}))
+        shot.update(_reel_framing(spec, s))
         shot.update({"start": round(t, 3), "end": round(t + dur, 3), "speech": [round(LEAD / dur, 4), round((LEAD + speech) / dur, 4)],
                      "captions": [] if clinic else _caption_chunks(s["narration"], t + LEAD, t + LEAD + speech, latin=job.latin,
                                                                    exact=_exact_words(job, sid, s["narration"], t + LEAD) if final and name else None)})

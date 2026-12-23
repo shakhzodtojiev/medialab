@@ -89,5 +89,9 @@ each Short its own `style` by topic, never two in a row alike (owner, 2026-12-23
 film's background); the style changes the backdrop, fonts, headline and cover.
 In a Short, consecutive shots of the same object (laser monitor stages, the size ruler, myth cards) keep one camera and
 dissolve on top of each other (no dip to the backdrop: a dip there reads as a blink); headlines still cross-fade.
+Such neighbours need one framing (same zoom/dx/dy, `check` stops otherwise): two zooms double the object in the dissolve.
+Keep every label/chip/number >= ~85 px from the side edges of the 1080 frame (Shorts UI, phone bezels): objects with
+call-outs on one side (urinaryTract chips, dietPlate stat, heat "+N%", sizeTease, mythCard pair) take zoom ~0.6-0.63
+and a `dx` (stage px, + moves the object left) so the label block is balanced; check the drafts' frames at the edges.
 `--final` times a Short's captions word by word with ElevenLabs forced alignment (src/voice/forced_align.py, a few
 credits per sentence once, cached beside the take); drafts estimate the timing.
