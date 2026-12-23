@@ -529,17 +529,23 @@ def latin_screen(text: str) -> str:
     return re.sub(r"(?<=[oOgG])'", "‘", text).replace("'", "’")
 
 
-def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_chars: int = 20, latin: bool = False) -> list:
-    """Cyrillic caption chunks for one take: words timed in proportion to their length inside the speech span
-    [t0, t1] (the takes are one even tempo, so this stays within a syllable or two)."""
-    words = (latin_screen(text) if latin else to_cyr(text)).replace("—", " — ").split()
-    words = [w for w in words if w != "—"]
-    weights = [max(2, len(re.sub(r"[^\w]", "", w))) + 1 for w in words]
-    total, acc, timed = sum(weights), 0.0, []
-    for w, wt in zip(words, weights):
-        a = t0 + (t1 - t0) * acc / total
-        acc += wt
-        timed.append({"w": w, "s": round(a, 3), "e": round(t0 + (t1 - t0) * acc / total, 3)})
+def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_chars: int = 20, latin: bool = False,
+                    exact: list | None = None) -> list:
+    """Caption chunks (the film's script) for one take: words timed in proportion to their length inside the speech
+    span [t0, t1] (the takes are one even tempo, so this stays within a syllable or two), or, with `exact`
+    [(word as written, start, end)] from ElevenLabs forced alignment, at the very moment the voice says each word."""
+    screen = latin_screen if latin else to_cyr
+    if exact:
+        timed = [{"w": screen(w.replace(" —", "")), "s": round(a, 3), "e": round(b, 3)} for w, a, b in exact if w != "—"]
+    else:
+        words = screen(text).replace("—", " — ").split()
+        words = [w for w in words if w != "—"]
+        weights = [max(2, len(re.sub(r"[^\w]", "", w))) + 1 for w in words]
+        total, acc, timed = sum(weights), 0.0, []
+        for w, wt in zip(words, weights):
+            a = t0 + (t1 - t0) * acc / total
+            acc += wt
+            timed.append({"w": w, "s": round(a, 3), "e": round(t0 + (t1 - t0) * acc / total, 3)})
     chunks, cur = [], []
     for tw in timed:
         if cur and (len(cur) >= max_words or sum(len(x["w"]) + 1 for x in cur) + len(tw["w"]) > max_chars):
@@ -577,6 +583,8 @@ class ReelOut:
             self.title, self.stem = film, "reel"
             self.folder, self.text = OUTPUT / film / job.reel_dir, None
         self.name = name
+        # a Short picks its own look (owner, 2026-12-23: not every Short on the film's background); default = the film's
+        self.style = docfilm_style(self.spec["style"]) if self.spec.get("style") else job.style
         self.props = job.public / f"{self.stem}_props.json"
         self.props_rel = f"jobs/{job.public_name}/{self.stem}_props.json"
         self.audio_rel = f"jobs/{job.public_name}/{self.stem}_audio.m4a"
@@ -617,20 +625,34 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False, name
         shot.update(s.get("reelOverride", {}))
         shot.update(spec.get("override", {}).get(sid, {}))
         shot.update({"start": round(t, 3), "end": round(t + dur, 3), "speech": [round(LEAD / dur, 4), round((LEAD + speech) / dur, 4)],
-                     "captions": [] if clinic else _caption_chunks(s["narration"], t + LEAD, t + LEAD + speech, latin=job.latin)})
+                     "captions": [] if clinic else _caption_chunks(s["narration"], t + LEAD, t + LEAD + speech, latin=job.latin,
+                                                                   exact=_exact_words(job, sid, s["narration"], t + LEAD) if final and name else None)})
         shots.append(shot)
         segs.append((t + LEAD, job.audio / f"{sid}.wav"))
         t += dur
     rel = None if silent else _reel_audio(job, segs, t, out)
     props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
              "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", job.logo),
-             "script": job.data.get("script", "cyrillic"), "style": job.style,
+             "script": job.data.get("script", "cyrillic"), "style": out.style,
              "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
     job.public.mkdir(parents=True, exist_ok=True)
     out.props.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[reel] {name or 'film reel'}: {len(shots)} lines, {t:.1f} s{' (silent, estimated timing)' if silent else ''} "
+    print(f"[reel] {name or 'film reel'} ({out.style}): {len(shots)} lines, {t:.1f} s{' (silent, estimated timing)' if silent else ''} "
           f"-> {out.props.relative_to(ROOT)}")
     return _reel_render(job, props, final, stills, silent, out)
+
+
+def _exact_words(job: Job, sid: str, text: str, at: float) -> list | None:
+    """The take's words at the moments the voice says them (ElevenLabs forced alignment of the known text, a few
+    credits per sentence once, cached beside the take as <take>.align.json and shared by every Short); None (timing
+    in proportion) if the alignment fails, so a final never stops on it."""
+    from src.voice.forced_align import align
+
+    try:
+        return [(w.text, at + w.start, at + w.end) for w in align(job.audio / f"{sid}.wav", text)]
+    except Exception as e:  # noqa: BLE001  network, credits, a word-count mismatch
+        print(f"[reel] {sid}: word timing estimated ({str(e)[:120]})")
+        return None
 
 
 def reel_cover(job: Job, out: ReelOut) -> Path:
@@ -641,7 +663,7 @@ def reel_cover(job: Job, out: ReelOut) -> Path:
         raise SystemExit(f"[reel] {out.name}: add a `cover` block (lines, answer, tag, art) to the reel")
     cprops = job.public / f"{out.stem}_cover.json"
     cprops.write_text(json.dumps({"name": job.data["name"], "title": latin_screen(out.title) if job.latin else out.title, "cover": spec, "fps": job.data["fps"],
-                                  "script": job.data.get("script", "cyrillic"), "style": job.style}, ensure_ascii=False, indent=1),
+                                  "script": job.data.get("script", "cyrillic"), "style": out.style}, ensure_ascii=False, indent=1),
                       encoding="utf-8")
     out.work.mkdir(parents=True, exist_ok=True)
     k = float(spec.get("art", {}).get("k", 0.9))

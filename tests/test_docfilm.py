@@ -66,6 +66,16 @@ def test_caption_chunks_cover_the_take_in_order():
     assert starts == sorted(starts)
 
 
+def test_caption_chunks_follow_exact_word_timing():
+    """A Short's final: each word lights up when the voice says it (forced alignment), dashes stay out of the caption."""
+    from src.films.docfilm import _caption_chunks
+
+    exact = [("Og'riq", 1.0, 1.4), ("o'tdi —", 1.5, 1.9), ("demak,", 2.6, 3.0), ("tosh", 3.1, 3.3), ("tushdi.", 3.4, 3.9)]
+    chunks = _caption_chunks("Og'riq o'tdi — demak, tosh tushdi.", 1.0, 3.9, latin=True, exact=exact)
+    words = [(w["w"], w["s"]) for c in chunks for w in c["words"]]
+    assert words == [("Og‘riq", 1.0), ("o‘tdi", 1.5), ("demak,", 2.6), ("tosh", 3.1), ("tushdi.", 3.4)]
+
+
 def test_silent_reel_estimates_timing_without_audio(tmp_path, monkeypatch):
     """A golden Short is reviewed silent: no takes -> estimated speech, no audio, --final refused."""
     import json
@@ -112,7 +122,7 @@ def test_named_reels_reuse_film_lines_and_voice_their_own(tmp_path, monkeypatch)
     jd.mkdir(parents=True)
     shots = [{"id": "a", "kind": "question", "narration": "Tosh o'zi tushadimi?", "p": {"text": "?"}},
              {"id": "call", "kind": "clinicCall", "narration": "Qo'ng'iroq qiling."}]
-    reels = [{"name": "size", "title": "Tosh o'zi tushadimi?", "shots": ["hk", "a", "call"],
+    reels = [{"name": "size", "title": "Tosh o'zi tushadimi?", "style": "notebook", "shots": ["hk", "a", "call"],
               "lines": [{"id": "hk", "kind": "question", "narration": "Bilasizmi?", "p": {"text": "?"}}]}]
     (jd / "shots.json").write_text(json.dumps({"name": "film_y", "title": "Film Y", "fps": 25, "script": "latin",
                                                "shots": shots, "reels": reels}), encoding="utf-8")
@@ -124,6 +134,7 @@ def test_named_reels_reuse_film_lines_and_voice_their_own(tmp_path, monkeypatch)
     monkeypatch.setattr(df, "_reel_render", lambda job, props, final, stills, silent, out=None: seen.update(props=props, silent=silent, out=out))
     df.reel(job, final=False, name="size")
     assert seen["silent"] and [s["id"] for s in seen["props"]["shots"]] == ["hk", "a", "call"]
+    assert seen["props"]["style"] == "notebook" and job.style == "golden"  # a Short's own look, the film keeps its own
     out = seen["out"]
     assert out.props.name == "reel_size_props.json" and out.work == tmp_path / "work" / "film_y" / "reels" / "size"
     assert out.folder == tmp_path / "out" / "Film Y" / "shorts" / "Tosh o'zi tushadimi?"

@@ -75,20 +75,30 @@ export function makeEraAt(shots: Shot[], fps: number, trans: number) {
  * slight defocus, the incoming one settles in from 102 % while it sharpens. Chapter openings fade through a
  * warm gold bloom. Inside a shot the camera keeps a slow push-in and a gentle drift (direction varies per shot).
  */
-export const ShotFrame: React.FC<{ durFrames: number; trans: number; first: boolean; last: boolean; seed: string; children: React.ReactNode }> = ({ durFrames, trans, first, last, seed, children }) => {
+export const ShotFrame: React.FC<{
+  durFrames: number; trans: number; first: boolean; last: boolean; seed: string; children: React.ReactNode;
+  /** the same object continues in the next shot: stay fully visible while it fades in on top (no dip to the backdrop),
+   *  then linger `holdOut` frames more, fading out under it while its content draws in (no pop of half-drawn content) */
+  holdOut?: number;
+  /** the same object as the previous shot: fade in on top of it, sharp and at its size (continuity, no blink) */
+  softIn?: boolean;
+  /** one camera for a run of shots of the same object: this shot starts `at` frames into a run `len` frames long */
+  cam?: { at: number; len: number; seed: string };
+}> = ({ durFrames, trans, first, last, seed, children, holdOut = 0, softIn = false, cam }) => {
   const frame = useCurrentFrame();
   const inLin = first ? 1 : clamp(frame / trans);
   const outLin = last ? 0 : clamp((frame - durFrames) / trans);
   const EASE = Easing.bezier(0.33, 0, 0.2, 1);
-  const inE = EASE(clamp((inLin - 0.25) / 0.75));
-  const outE = EASE(clamp(outLin / 0.7));
+  const inE = softIn ? EASE(inLin) : EASE(clamp((inLin - 0.25) / 0.75));
+  const outE = holdOut ? EASE(clamp((frame - durFrames - trans) / holdOut)) : EASE(clamp(outLin / 0.7));
   const opacity = inE * (1 - outE);
-  const blur = 7 * (1 - inE) + 5 * outE;
-  const settle = 1.02 - 0.02 * inE;
-  const k = clamp(frame / durFrames);
+  const blur = (softIn ? 0 : 7 * (1 - inE)) + (holdOut ? 0 : 5 * outE);
+  const settle = softIn ? 1 : 1.02 - 0.02 * inE;
+  const k = cam ? clamp((frame + cam.at) / cam.len) : clamp(frame / durFrames);
   const push = 1 + 0.022 * k;
-  const dx = (random(`cx${seed}`) - 0.5) * 36 * (k - 0.5);
-  const dy = (random(`cy${seed}`) - 0.5) * 20 * (k - 0.5);
+  const camSeed = cam?.seed ?? seed;
+  const dx = (random(`cx${camSeed}`) - 0.5) * 36 * (k - 0.5);
+  const dy = (random(`cy${camSeed}`) - 0.5) * 20 * (k - 0.5);
   return (
     <AbsoluteFill style={{ opacity, filter: blur > 0.2 ? `blur(${blur.toFixed(2)}px)` : undefined }}>
       <AbsoluteFill style={{ scale: String(settle * push), translate: `${dx}px ${dy}px` }}>{children}</AbsoluteFill>

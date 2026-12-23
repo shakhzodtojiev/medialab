@@ -1440,6 +1440,7 @@
   {
    "name": "size",
    "title": "Buyrak toshi o'zi tushadimi?",
+   "style": "editorial",
    "shots": [
     "h3b",
     "b2",
@@ -1497,6 +1498,7 @@
   {
    "name": "colic",
    "title": "Buyrak sanchig'i nega bunchalik kuchli og'riydi?",
+   "style": "atlas",
    "shots": [
     "h1",
     "h2",
@@ -1543,6 +1545,7 @@
   {
    "name": "myths",
    "title": "Buyrak toshi haqida 3 xato fikr",
+   "style": "notebook",
    "lines": [
     {
      "id": "rm0",
@@ -1604,6 +1607,7 @@
   {
    "name": "urine",
    "title": "Buyrak toshi va siydik rangi — qancha suv ichish kerak",
+   "style": "lumen",
    "shots": [
     "f2b",
     "a1",
@@ -1647,6 +1651,7 @@
   {
    "name": "types",
    "title": "Buyrak toshi turlari va parhez",
+   "style": "atlas",
    "lines": [
     {
      "id": "rt0",
@@ -1727,6 +1732,7 @@
   {
    "name": "who",
    "title": "Buyrak toshi kimda ko'p uchraydi?",
+   "style": "editorial",
    "shots": [
     "p1",
     "p2",
@@ -1741,9 +1747,6 @@
    "override": {
     "h5": {
      "zoom": 0.7
-    },
-    "p2b": {
-     "zoom": 1.0
     }
    },
    "cover": {
@@ -1771,6 +1774,7 @@
   {
    "name": "laser",
    "title": "Buyrak toshini lazer bilan maydalash — qadam-baqadam",
+   "style": "lumen",
    "lines": [
     {
      "id": "rl0",

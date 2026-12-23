@@ -76,7 +76,7 @@ smaller `zoom` (default 1.1, travel 0.78); keep the object clear of the captions
 
 ## Several Shorts per film (`reels`, 2026-12-23)
 Only after the owner approves the film; they pick the topics. `reels` in shots.json is a list, one entry per Short:
-`{"name": "size" (English id), "title": "<publish title, film's script, no ':'>", "shots": [ids, last = a clinicCall line],
+`{"name": "size" (English id), "title": "<publish title, film's script, no ':'>", "style": "<own look>", "shots": [ids, last = a clinicCall line],
 "lines": [own sentences the film does not say, e.g. a hook: full shot objects with new ids], "zoom": 0.66 (whole Short;
 film objects are 1600 px wide, 0.66 fits 1080; narrow ones such as stoneLaser take 1.0 in "override"), "override": {…},
 "endPill": "…", "cover": {lines, answer, tag, frame, art: {kind, p, scale ~0.4 for wide objects, k}}}`.
@@ -84,4 +84,10 @@ A Short's own `lines` are voiced by `voice <job>` with the film's takes (same en
 `reel <job> --reel <name>|a,b|all --stills` (sheet + the Short's own cover in data/jobs/remotion/<job>/reels/<name>/), then
 `--reel … ` (draft + QA), then `--reel … --final`: ~/Downloads/medialab/<film>/shorts/<title>/ with <title>.mp4 (cover
 first 1 s), <title>.jpg (embedded) and <title>.txt, copied from projects/<film>/shorts/<title>.txt (written by hand:
-SARLAVHA / TAVSIF / TEGLAR, no hashtags). Keep the Shorts of one film from repeating each other's scenes.
+SARLAVHA / TAVSIF / TEGLAR, no hashtags). Keep the Shorts of one film from repeating each other's scenes, and give
+each Short its own `style` by topic, never two in a row alike (owner, 2026-12-23: "Nega birxil fonda" — not all on the
+film's background); the style changes the backdrop, fonts, headline and cover.
+In a Short, consecutive shots of the same object (laser monitor stages, the size ruler, myth cards) keep one camera and
+dissolve on top of each other (no dip to the backdrop: a dip there reads as a blink); headlines still cross-fade.
+`--final` times a Short's captions word by word with ElevenLabs forced alignment (src/voice/forced_align.py, a few
+credits per sentence once, cached beside the take); drafts estimate the timing.

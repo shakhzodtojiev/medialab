@@ -148,9 +148,23 @@ export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], ti
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const trans = Math.round(0.3 * fps);
+  const linger = Math.round(0.6 * fps); // a run's outgoing object fades out under the next one while that one draws in
   const eraAt = React.useMemo(() => makeEraAt(shots, fps, trans), [shots, fps, trans]);
   const m = eraAt(frame);
   const endAt = shots.find((s) => s.kind === "clinicCall")?.start ?? 1e9;
+  // A run = consecutive shots of the same object (the laser monitor stages, the size ruler, the myth cards): one camera
+  // over the run and no dip to the backdrop between them, so the object stays put while its content changes.
+  const runs = React.useMemo(() => {
+    const out: { at: number; len: number; seed: string }[] = [];
+    for (let i = 0; i < shots.length; ) {
+      let j = i;
+      while (j + 1 < shots.length && shots[j + 1].kind === shots[i].kind && shots[i].kind !== "clinicCall") j++;
+      const a = Math.round(shots[i].start * fps), b = Math.round(shots[j].end * fps);
+      for (let n = i; n <= j; n++) out[n] = { at: Math.round(shots[n].start * fps) - a, len: Math.max(1, b - a), seed: String(shots[i].id) };
+      i = j + 1;
+    }
+    return out;
+  }, [shots, fps]);
   return (
     <ScriptCtx.Provider value={script}>
     <AbsoluteFill style={{ background: "#060403" }}>
@@ -164,21 +178,30 @@ export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], ti
         const Obj = OBJECTS[s.kind];
         if (!Obj && !clinic) throw new Error(`DocReel: no object '${s.kind}' (shot ${s.id})`);
         const zoom = s.zoom ?? (s.kind === "travel" ? 0.78 : 1.1);
+        const hold = !last && !clinic && shots[i + 1].kind === s.kind ? linger : 0; // the next shot shows the same object
         return (
-          <Sequence key={s.id} name={`${s.id}. ${s.kind}`} from={from} durationInFrames={durFrames + (last ? 0 : trans)}>
+          <Sequence key={s.id} name={`${s.id}. ${s.kind}`} from={from} durationInFrames={durFrames + (last ? 0 : trans) + hold}>
             <ShotClock.Provider value={{ durFrames, from, eraAt, timeline }}>
-              <ShotFrame durFrames={durFrames} trans={trans} first={i === 0} last={last} seed={String(s.id)}>
-                {clinic ? (
+              {clinic ? (
+                <ShotFrame durFrames={durFrames} trans={trans} first={i === 0} last={last} seed={String(s.id)}>
                   <ReelEnd pill={endPill} />
-                ) : (
-                  <>
-                    {s.title && !NO_HEADLINE.has(s.kind) ? <ReelHeadline text={s.title} /> : null}
+                </ShotFrame>
+              ) : (
+                <>
+                  {/* the headline always cross-fades (two different texts never sit on top of each other) */}
+                  {s.title && !NO_HEADLINE.has(s.kind) ? (
+                    <ShotFrame durFrames={durFrames} trans={trans} first={i === 0} last={last} seed={String(s.id)}>
+                      <ReelHeadline text={s.title} />
+                    </ShotFrame>
+                  ) : null}
+                  <ShotFrame durFrames={durFrames} trans={trans} first={i === 0} last={last} seed={String(s.id)} cam={runs[i]}
+                    holdOut={hold} softIn={i > 0 && shots[i - 1].kind === s.kind}>
                     <div style={{ position: "absolute", left: W / 2 - (800 + (s.dx ?? 0)) * zoom, top: (NO_HEADLINE.has(s.kind) ? STAGE_TOP - 200 : STAGE_TOP) + (s.dy ?? 0), width: 1600, height: 700, scale: String(zoom), transformOrigin: "0 0", filter: glowFilter(m) }}>
                       <Obj p={s.p ?? {}} />
                     </div>
-                  </>
-                )}
-              </ShotFrame>
+                  </ShotFrame>
+                </>
+              )}
               {s.captions?.length ? <Captions chunks={s.captions} shotStart={s.start} /> : null}
             </ShotClock.Provider>
           </Sequence>
