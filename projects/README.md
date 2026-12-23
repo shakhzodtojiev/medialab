@@ -1,29 +1,43 @@
-# Лойиҳалар
+# Projects
 
-medialab'да тайёрланган ҳар бир видео лойиҳа. Ҳар бир лойиҳа учун видеонинг ўз сарлавҳаси билан аталган папка бор:
-ичида `PROJECT.md` (лойиҳа ҳақида ҳамма маълумот), `shots.json` (фильм шу файлдан ясалади), `SCRIPT.md` (сценарий
-матни) ва `RESEARCH.md` (фактлар ва манбалар).
-Shorts битта `shorts/` папкасида: `PROJECT.md`, ҳар бир видеонинг спецификацияси ва тавсифи, видео сарлавҳаси
-билан аталган (`<сарлавҳа>.json`, `<сарлавҳа>.txt`: Ютуб ва Инстаграм учун битта матн, хештегсиз).
-Видео тайёр бўлганда унинг қатори ва папкаси шу ерга қўшилади.
+Every video belongs to one of these four projects (YouTube channels). A video names its project in its spec,
+`"project": "<name>"`, and the project decides the rest:
 
-| № | Номи | Тури | Мавзу | Тайёрланган | Чиққан | Овоз | Ҳолат | YouTube |
-|---|---|---|---|---|---|---|---|---|
-| 1 | [Простата аденомаси — эски ва замонавий даволаш усуллари](Простата%20аденомаси%20—%20эски%20ва%20замонавий%20даволаш%20усуллари/PROJECT.md) | DocFilm | Простата аденомаси: даволаш усуллари тарихи | 2026-12-10 гача | — | Фарруҳ | Тайёр | — |
-| 2 | [Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП](Простата%20аденомасини%20лазер%20билан%20даволаш%20—%20ХОЛЕП%20ва%20МИЛЕП/PROJECT.md) | DocFilm | ХОЛЕП ва МИЛЕП: лазер билан даволаш | 2026-12-10 | — | Фарруҳ | Тайёр | — |
-| 3 | [Buyrak toshini lazer bilan maydalash](Buyrak%20toshini%20lazer%20bilan%20maydalash/PROJECT.md) | DocFilm (Yangi Zamon kanali, lotincha) | Буйрак тоши ва лазер билан майдалаш | 2026-12-19 | — | VoiceLab, Фарруҳ | Тайёр | — |
-| 4 | [Shorts](shorts/PROJECT.md) | Shorts (7 та, Keynote услуби) | Простата аденомаси, буйрак тоши | 2026-12-14 | — | Фарруҳ | Тайёр | — |
+| Project | Script of everything the viewer reads | Clinic (Yangi Zamon urologiya, Navoiy) |
+|---|---|---|
+| `yangizamonurologiya` | Latin | yes |
+| `prostataadenomasi` | Cyrillic | yes |
+| `shakhzodtojiev` | Latin | no |
+| `tizimmuhandisi` | Latin | no |
 
-«—» — маълумот ҳали киритилмаган. Режадаги лойиҳа ишчи сарлавҳа билан туради, якуний сарлавҳа танлангач папка номи ўзгаради.
+The settings are `<project>/project.json`: `{"script": "latin" | "cyrillic", "clinic": true | false}`.
 
-## Файллари сақланмаган лойиҳалар
+* **Script:** titles, on-screen texts, captions, covers and descriptions. The checks stop a video with a text in the
+  wrong script. The voice text (`narration`, `say`) is always Latin; Cyrillic captions are made from it.
+* **Clinic:** the clinic's logo, end card, phone, address, description text and Farruh's voice. Where it is `false`
+  none of them can appear, and each spec names its own voice.
 
-| Ички номи | Нима маълум |
-|---|---|
-| `holep_prostate_manipal` | Биринчи ХОЛЕП фильми. 2-лойиҳа унинг янги варианти. Сарлавҳаси ва файллари сақланмаган. |
+## Finished videos
 
-## Ғоялар
+They go to `~/Downloads/medialab/`, never into the repository:
 
-| Ғоя | Нима маълум |
-|---|---|
-| Буйрак тоши: бемор ҳикояси | 3-лойиҳадан алоҳида видео. Розилиги билан ўз ҳикоясини айтадиган бемор кейин топилади (2026-12-14). |
+```text
+~/Downloads/medialab/<project>/<film title>/           the film, its cover and its text
+~/Downloads/medialab/<project>/shorts/<Short title>/   every Short of the project, cut from a film or not
+```
+
+The title names the folder and every file in it (`<title>.mp4`, `<title>.jpg`, `<title>.txt`). It is short and says
+the topic alone, at most 50 characters: «Buyrak toshi va siydik rangi», not «Buyrak toshi va siydik rangi — qancha suv
+ichish kerak».
+
+The repository keeps only what makes new videos. Once the owner says a video is finished, its spec, texts, voice takes
+and drafts are deleted (`clean <job> --finished`).
+
+## A new project
+
+Add `projects/<name>/project.json` with the two settings. The name is the folder in Downloads.
+
+## Ideas for new videos
+
+* Kidney stone, a patient's own story (clinic): told by a patient who agrees to be filmed. The patient is still to be
+  found.
