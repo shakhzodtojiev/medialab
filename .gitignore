@@ -10,6 +10,7 @@ __pycache__/
 
 # Temporary outputs
 *.tmp
+# Demucs works here, inside the output folder; an interrupted run leaves it behind
 demucs_temp/
 
 # Model weights & large data
@@ -19,18 +20,12 @@ navoiy-tts/
 *.pt
 *.onnx
 *.safetensors
-data/output/
-data/input/*.MP4
-data/input/*.mp4
-data/input/*.webp
-data/input/*.jpg
-data/input/*.jpeg
+# Downloaded foreign videos with their covers and frames, loose stems and voice tests, Mixkit downloads
+data/input/
 data/audio/
 data/cache/
-data/subtitle_cards/
 # Work files of the videos being made (specs, voice takes, drafts): deleted once a video is finished
 data/jobs/
-data/test_*.wav
 # Listening pairs of the local voices (real people): only for the owner's ears
 data/voices/*/sample_*.wav
 
@@ -55,9 +50,6 @@ medialab.egg-info/
 # Secrets (API keys)
 .env
 .env.*
-
-# Archived renders (large media)
-data/archive/
 
 # Viral template sound packs: generated, rebuild with `uv run python -m src.audio.viral_sfx`
 studio/public/sfx/viral/

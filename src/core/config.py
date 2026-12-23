@@ -13,7 +13,6 @@ STEMS_DIR = AUDIO_DIR / "stems"
 VOICES_DIR = DATA_DIR / "voices"
 
 
-
 def shown(path: Path) -> str:
     """a path as printed: relative to the repo, or ~/… for the Downloads folder"""
     p = Path(path)
