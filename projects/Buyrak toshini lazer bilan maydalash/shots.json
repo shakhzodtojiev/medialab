@@ -1435,5 +1435,407 @@
     "zoom": 0.7
    }
   }
- }
+ },
+ "reels": [
+  {
+   "name": "size",
+   "title": "Buyrak toshi o'zi tushadimi?",
+   "shots": [
+    "h3b",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "h4",
+    "h5",
+    "d16"
+   ],
+   "endPill": "O‘LCHAMINI — UROLOG AYTADI",
+   "override": {
+    "h3b": {
+     "zoom": 0.68
+    },
+    "h5": {
+     "zoom": 0.7
+    },
+    "h4": {
+     "zoom": 1.0
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK TOSHI",
+    "lines": [
+     "TOSH O‘ZI",
+     "TUSHADIMI?"
+    ],
+    "answer": "O‘LCHAMIGA BOG‘LIQ",
+    "tag": "4 MM · 7 MM",
+    "frame": "arch",
+    "art": {
+     "kind": "sizeTease",
+     "p": {
+      "items": [
+       {
+        "mm": "4 MM",
+        "chip": "KO‘PINCHA O‘ZI TUSHADI"
+       },
+       {
+        "mm": "7 MM",
+        "chip": "DEYARLI TUSHMAYDI"
+       }
+      ],
+      "ask": "SIZNIKI QAYSI?"
+     },
+     "era": "modern",
+     "k": 0.9,
+     "scale": 0.37
+    }
+   },
+   "zoom": 0.66
+  },
+  {
+   "name": "colic",
+   "title": "Buyrak sanchig'i nega bunchalik kuchli og'riydi?",
+   "shots": [
+    "h1",
+    "h2",
+    "h3",
+    "a4b",
+    "f4",
+    "g2",
+    "h5",
+    "d16"
+   ],
+   "endPill": "SANCHIQ BO‘LSA — KUTMANG",
+   "override": {
+    "h3": {
+     "zoom": 0.8
+    },
+    "h5": {
+     "zoom": 0.7
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK SANCHIG‘I",
+    "lines": [
+     "NEGA BUNCHALIK",
+     "OG‘RIYDI?"
+    ],
+    "answer": "TOSH YO‘LNI TO‘SADI",
+    "tag": "BUYRAK TOSHI",
+    "frame": "disc",
+    "art": {
+     "kind": "colicPressure",
+     "p": {
+      "chips": [
+       "BOSIM OSHADI",
+       "NAY QISQARADI"
+      ]
+     },
+     "era": "modern",
+     "k": 0.85,
+     "scale": 0.48
+    }
+   },
+   "zoom": 0.66
+  },
+  {
+   "name": "myths",
+   "title": "Buyrak toshi haqida 3 xato fikr",
+   "lines": [
+    {
+     "id": "rm0",
+     "chapter": "VI",
+     "era": "archive",
+     "kind": "consult",
+     "title": "3 TA XATO FIKR",
+     "narration": "Buyrak toshi haqida keng tarqalgan uchta xato fikr bor. Ehtimol, siz ham shunday o'ylarsiz.",
+     "p": {
+      "patient": "rano",
+      "q": "TOSH BO‘LSA|SUT ICHMAYMI?",
+      "a": "BU — XATO|FIKR",
+      "tone": "red"
+     }
+    }
+   ],
+   "shots": [
+    "rm0",
+    "m1",
+    "m3",
+    "m4",
+    "m5",
+    "h5",
+    "d16"
+   ],
+   "endPill": "TO‘G‘RI MASLAHAT — UROLOGDAN",
+   "override": {
+    "h5": {
+     "zoom": 0.7
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK TOSHI",
+    "lines": [
+     "3 XATO",
+     "FIKR"
+    ],
+    "answer": "SUT — TAQIQ EMAS",
+    "tag": "BUYRAK TOSHI",
+    "frame": "arch",
+    "art": {
+     "kind": "mythCard",
+     "p": {
+      "n": "1",
+      "myth": "SUT VA QATIQNI|TO‘XTATISH KERAK",
+      "truth": "TUZ VA GO‘SHTNI|KAMAYTIRING",
+      "icons": [
+       "milk",
+       "plate"
+      ]
+     },
+     "era": "modern",
+     "k": 0.9,
+     "scale": 0.42
+    }
+   },
+   "zoom": 0.66
+  },
+  {
+   "name": "urine",
+   "title": "Buyrak toshi va siydik rangi — qancha suv ichish kerak",
+   "shots": [
+    "f2b",
+    "a1",
+    "a2",
+    "f1",
+    "f2",
+    "f3",
+    "h5",
+    "d16"
+   ],
+   "endPill": "KUNIGA KAMIDA 2 LITR",
+   "override": {
+    "h5": {
+     "zoom": 0.7
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK TOSHI",
+    "lines": [
+     "SIYDIK RANGI",
+     "NIMA DEYDI?"
+    ],
+    "answer": "TO‘Q SARIQ — KO‘PROQ ICHING",
+    "tag": "SUV YETARLIMI?",
+    "frame": "disc",
+    "art": {
+     "kind": "urineColor",
+     "p": {
+      "labels": [
+       "SUV YETARLI",
+       "KO‘PROQ ICHING"
+      ]
+     },
+     "era": "modern",
+     "k": 0.9,
+     "scale": 0.55
+    }
+   },
+   "zoom": 0.66
+  },
+  {
+   "name": "types",
+   "title": "Buyrak toshi turlari va parhez",
+   "lines": [
+    {
+     "id": "rt0",
+     "chapter": "I",
+     "era": "archive",
+     "kind": "consult",
+     "title": "NIMA YEYISH MUMKIN?",
+     "narration": "Buyrak toshi bo'lsa, nima yeyish va nima ichish kerak? Javob toshning turiga bog'liq.",
+     "p": {
+      "patient": "bahrom",
+      "doctor": "doctorF",
+      "q": "NIMA YESAM|BO‘LADI?",
+      "a": "TOSH TURIGA|QARAB",
+      "tone": "green",
+      "mood": "ok"
+     }
+    }
+   ],
+   "shots": [
+    "rt0",
+    "a7",
+    "a5",
+    "a6",
+    "m2",
+    "h5",
+    "d16"
+   ],
+   "endPill": "TOSH TARKIBI TEKSHIRILADI",
+   "override": {
+    "h5": {
+     "zoom": 0.7
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK TOSHI",
+    "lines": [
+     "TOSH TURI",
+     "VA PARHEZ"
+    ],
+    "answer": "KAMROQ TUZ VA GO‘SHT",
+    "tag": "4 XIL TOSH",
+    "frame": "arch",
+    "art": {
+     "kind": "stoneTypes",
+     "p": {
+      "total": "43 545",
+      "unit": "TOSH",
+      "items": [
+       {
+        "k": "oxalate",
+        "label": "KALSIY OKSALAT",
+        "v": 67
+       },
+       {
+        "k": "phosphate",
+        "label": "KALSIY FOSFAT",
+        "v": 16
+       },
+       {
+        "k": "uric",
+        "label": "SIYDIK KISLOTASI",
+        "v": 8
+       },
+       {
+        "k": "struvite",
+        "label": "STRUVIT",
+        "v": 3
+       }
+      ]
+     },
+     "era": "modern",
+     "k": 0.9,
+     "scale": 0.37
+    }
+   },
+   "zoom": 0.66
+  },
+  {
+   "name": "who",
+   "title": "Buyrak toshi kimda ko'p uchraydi?",
+   "shots": [
+    "p1",
+    "p2",
+    "p2b",
+    "p3",
+    "p4",
+    "a3",
+    "h5",
+    "d16"
+   ],
+   "endPill": "TEKSHIRUV — NAVOIYDA",
+   "override": {
+    "h5": {
+     "zoom": 0.7
+    },
+    "p2b": {
+     "zoom": 1.0
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK TOSHI",
+    "lines": [
+     "KIMDA",
+     "KO‘P UCHRAYDI?"
+    ],
+    "answer": "11 KISHIDAN BIRIDA",
+    "tag": "ERKAK · AYOL · YOSH",
+    "frame": "disc",
+    "art": {
+     "kind": "crowd",
+     "p": {
+      "n": 11,
+      "mark": 5
+     },
+     "era": "modern",
+     "k": 0.9,
+     "scale": 0.42
+    }
+   },
+   "zoom": 0.66
+  },
+  {
+   "name": "laser",
+   "title": "Buyrak toshini lazer bilan maydalash — qadam-baqadam",
+   "lines": [
+    {
+     "id": "rl0",
+     "chapter": "IV",
+     "era": "modern",
+     "kind": "laserUnit",
+     "title": "KESMASDAN — LAZER BILAN",
+     "narration": "Buyrak toshini tanani kesmasdan, lazer bilan qanday maydalashadi? Qadam-baqadam ko'rsatamiz.",
+     "p": {
+      "power": [
+       "80 Vt",
+       "100 Vt"
+      ]
+     }
+    }
+   ],
+   "shots": [
+    "rl0",
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d6",
+    "d7",
+    "d8",
+    "d11",
+    "d15",
+    "d16"
+   ],
+   "endPill": "LAZER BILAN — NAVOIYDA",
+   "override": {
+    "d2": {
+     "zoom": 1.0
+    },
+    "d3": {
+     "zoom": 1.0
+    },
+    "d4": {
+     "zoom": 1.0
+    },
+    "d6": {
+     "zoom": 1.0
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK TOSHI",
+    "lines": [
+     "TOSHNI",
+     "KESMASDAN",
+     "MAYDALASH"
+    ],
+    "answer": "LAZER BILAN",
+    "tag": "NAVOIYDA",
+    "frame": "arch",
+    "art": {
+     "kind": "stoneLaser",
+     "p": {
+      "stage": "laser"
+     },
+     "era": "modern",
+     "k": 0.6,
+     "scale": 0.72
+    }
+   },
+   "zoom": 0.66
+  }
+ ]
 }

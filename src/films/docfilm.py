@@ -12,6 +12,7 @@ Python never draws: it checks, times, voices, mixes and QA-gates; Remotion rende
     uv run python -m src.films.docfilm render <job> [--final --title "<publish title>"]
     uv run python -m src.films.docfilm description <job>       # YouTube text: chapters, sources, clinic
     uv run python -m src.films.docfilm cover  <job>            # the ONE cover -> ~/Downloads/medialab/<title>.jpg (+ embed)
+    uv run python -m src.films.docfilm reel   <job> [--reel <name>|all] [--silent|--stills|--final]   # Shorts from the film
     uv run python -m src.films.docfilm clean  <job>            # project done: delete drafts, stills, mix wavs
 
 `<job>` is the folder name under data/jobs/. shots.json keys: name, title, fps, chapters, timeline, shots
@@ -85,10 +86,19 @@ class Job:
         self.card = ROOT / "data" / "jobs" / "clinic_card" / "audio" / self.audio.name
         self.takes = self.dir / "takes.json"
         self.work = WORK / self.public_name
+        # several Shorts per film: `reels` [{name, title, shots, lines?, endPill, override, cover}] (the old single
+        # `reel` block stays the film's own reel, named by the film title)
+        self.reels = {r["name"]: r for r in self.data.get("reels", [])}
 
     @property
     def shots(self) -> list:
         return self.data["shots"]
+
+    @property
+    def lines(self) -> list:
+        """Every voiced sentence: the film's shots, then the Shorts' own lines (a hook the film does not say);
+        those are voiced with the film's takes but never appear in the film."""
+        return self.shots + [ln for r in self.reels.values() for ln in r.get("lines", [])]
 
 
 # ------------------------------------------------------------------ check
@@ -124,7 +134,7 @@ def chapter_number_mismatches(shots: list) -> list:
 
 def check(job: Job) -> bool:
     known, ok = kinds(), True
-    for s in job.shots:
+    for s in job.lines:
         if s["kind"] not in known:
             print(f"[check] shot {s['id']}: unknown kind '{s['kind']}' (see studio/src/docfilm/CATALOG.md)")
             ok = False
@@ -134,16 +144,28 @@ def check(job: Job) -> bool:
     for sid, msg in chapter_number_mismatches(job.shots):
         print(f"[check] shot {sid}: {msg}")
         ok = False
-    ids = [str(s["id"]) for s in job.shots]
+    ids = [str(s["id"]) for s in job.lines]
     if len(ids) != len(set(ids)):
         print("[check] duplicate shot ids")
         ok = False
+    for name, r in job.reels.items():
+        if missing := [x for x in map(str, r["shots"]) if x not in ids]:
+            print(f"[check] reel {name}: unknown shot ids {missing}")
+            ok = False
+        if not r.get("title") or ":" in r["title"]:
+            print(f"[check] reel {name}: needs a `title` without ':' (file names)")
+            ok = False
+        if r["shots"] and next(s for s in job.lines if str(s["id"]) == str(r["shots"][-1]))["kind"] != "clinicCall":
+            print(f"[check] reel {name}: must end on a clinicCall line (the vertical clinic card)")
+            ok = False
     from src.voice.tts_lexicon import warn_hard_words
 
-    for s in job.shots:
+    for s in job.lines:
         if warn_hard_words(s["narration"], f"shot {s['id']}: "):
             ok = False
-    print(f"[check] {len(job.shots)} shots, {sum(len(s['narration']) for s in job.shots)} chars of narration -> {'OK' if ok else 'FIX ABOVE'}")
+    extra = len(job.lines) - len(job.shots)
+    print(f"[check] {len(job.shots)} shots{f' + {extra} Shorts lines' if extra else ''}, "
+          f"{sum(len(s['narration']) for s in job.lines)} chars of narration -> {'OK' if ok else 'FIX ABOVE'}")
     return ok
 
 
@@ -187,7 +209,7 @@ def _card(job: Job):
 
 
 def _items(job: Job) -> list[tuple[str, str, Path]]:
-    items = [(str(s["id"]), s["narration"], job.audio / f"{s['id']}.wav") for s in job.shots]
+    items = [(str(s["id"]), s["narration"], job.audio / f"{s['id']}.wav") for s in job.lines]
     cc = _card(job)
     items += [(f"card_{ln['id']}", ln["text"], cc.take_path(i)) for i, ln in enumerate(cc.LINES)]
     return items
@@ -532,34 +554,66 @@ def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_cha
     return [{"start": c[0]["s"], "end": c[-1]["e"], "words": c} for c in chunks]
 
 
-def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> Path:
-    """Instagram reel (1080 x 1920) from the film's own voiced lines: `reel.shots` in shots.json picks the sentences,
-    the takes are reused (no new voice credits), the channel score runs under them, captions (in the film's script) follow the
-    voice, and a vertical clinic card closes it (the clinicCall line). Draft -> data/jobs/remotion/<name>/reel.mp4;
-    --final -> 4K (2160 x 3840) ~/Downloads/medialab/<title>/shorts/<title>.mp4 (QA-gated).
+class ReelOut:
+    """Where one reel lives. The film's own reel (`reel` block): props/work files `reel_*`, the final at
+    <film>/shorts/<film title>.mp4. A named Short (`reels` list): `reel_<name>_*` files, its own folder
+    <film>/shorts/<title>/ with <title>.mp4, <title>.jpg (cover, embedded) and <title>.txt (the one text for YouTube and
+    Instagram, written by hand in projects/<film>/shorts/<title>.txt)."""
 
-    `silent` (also the default while the job has no takes yet): the speech length of every line is estimated from
-    its syllables at the films' tempo, there is no audio, and the draft is for reviewing the picture before any
-    voice credits are spent. A golden Short is a job whose `reel` lists all of its shots."""
-    spec = job.data.get("reel")
-    if not spec:
-        raise SystemExit("[reel] add a `reel` block to shots.json: {\"shots\": [ids], \"hook\": \"…\"}")
-    silent = silent or not job.takes.exists()
+    def __init__(self, job: Job, name: str | None):
+        film = job.data.get("title", job.data["name"])
+        if name:
+            if name not in job.reels:
+                raise SystemExit(f"[reel] no reel {name!r} in `reels`: {', '.join(job.reels) or 'none'}")
+            self.spec = job.reels[name]
+            self.title = self.spec["title"]
+            self.stem = f"reel_{name}"
+            self.folder = OUTPUT / film / job.reel_dir / self.title
+            self.text = ROOT / "projects" / film / job.reel_dir / f"{self.title}.txt"
+        else:
+            self.spec = job.data.get("reel")
+            if not self.spec:
+                raise SystemExit("[reel] add a `reel` block to shots.json: {\"shots\": [ids], \"hook\": \"…\"}")
+            self.title, self.stem = film, "reel"
+            self.folder, self.text = OUTPUT / film / job.reel_dir, None
+        self.name = name
+        self.props = job.public / f"{self.stem}_props.json"
+        self.props_rel = f"jobs/{job.public_name}/{self.stem}_props.json"
+        self.audio_rel = f"jobs/{job.public_name}/{self.stem}_audio.m4a"
+        self.work = job.work / "reels" / name if name else job.work
+        self.prefix = "" if name else "reel_"   # file names inside `work`
+        self.cover_png = self.work / f"{self.prefix}cover.png"
+
+
+def reel(job: Job, final: bool, stills: bool = False, silent: bool = False, name: str | None = None) -> Path:
+    """Instagram reel / YouTube Short (1080 x 1920) from the film's own voiced lines: `reel.shots` (or one of `reels`)
+    picks the sentences, the takes are reused (no new voice credits; a Short's own `lines` are voiced once by `voice`),
+    the channel score runs under them, captions (in the film's script) follow the voice, and a vertical clinic card
+    closes it (the clinicCall line). Draft -> data/jobs/remotion/<name>/[reels/<reel>/]reel.mp4;
+    --final -> 4K (2160 x 3840) under ~/Downloads/medialab/<film title>/shorts/ (QA-gated).
+
+    `silent` (also the default while a line of the reel has no take yet): the speech length of every line is
+    estimated from its syllables at the films' tempo, there is no audio, and the draft is for reviewing the picture
+    before any voice credits are spent. A golden Short is a job whose `reel` lists all of its shots."""
+    out = ReelOut(job, name)
+    spec = out.spec
+    takes = json.loads(job.takes.read_text()) if job.takes.exists() else {}
+    silent = silent or any(str(x) not in takes for x in spec["shots"])
     if silent and final:
         raise SystemExit("[reel] --final needs the voice: run `voice` and `mix` first")
     if silent:
         from src.voice.uzbek_asr import count_syllables
 
-        takes = {str(s["id"]): count_syllables(s["narration"]) / SYL_RATE for s in job.shots}
-    else:
-        takes = json.loads(job.takes.read_text())
-    by_id = {str(s["id"]): s for s in job.shots}
+        takes = {str(s["id"]): count_syllables(s["narration"]) / SYL_RATE for s in job.lines}
+    by_id = {str(s["id"]): s for s in job.lines}
     t, shots, segs = 0.0, [], []
     for sid in map(str, spec["shots"]):
         s, speech = by_id[sid], takes[sid]
         clinic = s["kind"] == "clinicCall"
         dur = LEAD + speech + (REEL_TAIL if clinic and sid == str(spec["shots"][-1]) else REEL_GAP)
         shot = {k: v for k, v in s.items() if k not in ("narration", "sub")}
+        if "zoom" in spec and not clinic:  # one zoom for the whole Short (film objects are 1600 px wide); overrides win
+            shot["zoom"] = spec["zoom"]
         shot.update(s.get("reelOverride", {}))
         shot.update(spec.get("override", {}).get(sid, {}))
         shot.update({"start": round(t, 3), "end": round(t + dur, 3), "speech": [round(LEAD / dur, 4), round((LEAD + speech) / dur, 4)],
@@ -567,22 +621,38 @@ def reel(job: Job, final: bool, stills: bool = False, silent: bool = False) -> P
         shots.append(shot)
         segs.append((t + LEAD, job.audio / f"{sid}.wav"))
         t += dur
-    if silent:
-        rel = None
-    else:
-        rel = _reel_audio(job, segs, t)
+    rel = None if silent else _reel_audio(job, segs, t, out)
     props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
              "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", job.logo),
              "script": job.data.get("script", "cyrillic"), "style": job.style,
              "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
     job.public.mkdir(parents=True, exist_ok=True)
-    rprops = job.public / "reel_props.json"
-    rprops.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[reel] {len(shots)} lines, {t:.1f} s{' (silent, estimated timing)' if silent else ''} -> {rprops.relative_to(ROOT)}")
-    return _reel_render(job, props, final, stills, silent)
+    out.props.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[reel] {name or 'film reel'}: {len(shots)} lines, {t:.1f} s{' (silent, estimated timing)' if silent else ''} "
+          f"-> {out.props.relative_to(ROOT)}")
+    return _reel_render(job, props, final, stills, silent, out)
 
 
-def _reel_audio(job: Job, segs: list, t: float) -> str:
+def reel_cover(job: Job, out: ReelOut) -> Path:
+    """A named Short's own vertical cover (its `cover` block: question lines, answer, tag, art from the film's
+    catalogue) -> <work>/cover.png. The film's own reel takes its cover from `cover` (made by `cover <job>`)."""
+    spec = out.spec.get("cover")
+    if not spec:
+        raise SystemExit(f"[reel] {out.name}: add a `cover` block (lines, answer, tag, art) to the reel")
+    cprops = job.public / f"{out.stem}_cover.json"
+    cprops.write_text(json.dumps({"name": job.data["name"], "title": latin_screen(out.title) if job.latin else out.title, "cover": spec, "fps": job.data["fps"],
+                                  "script": job.data.get("script", "cyrillic"), "style": job.style}, ensure_ascii=False, indent=1),
+                      encoding="utf-8")
+    out.work.mkdir(parents=True, exist_ok=True)
+    k = float(spec.get("art", {}).get("k", 0.9))
+    subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocReelCover", str(out.cover_png), f"--frame={round(k * 99)}", "--scale=2",
+                    f"--props={json.dumps({'propsFile': f'jobs/{job.public_name}/{out.stem}_cover.json'})}", "--timeout=90000"],
+                   cwd=STUDIO, check=True, capture_output=True)
+    print(f"[reel] cover -> {out.cover_png.relative_to(ROOT)}")
+    return out.cover_png
+
+
+def _reel_audio(job: Job, segs: list, t: float, out: "ReelOut") -> str:
     """The approved takes on the reel's own timeline over the channel score -> studio/public/jobs/<name>/reel_audio.m4a."""
     import numpy as np
     import soundfile as sf
@@ -596,63 +666,73 @@ def _reel_audio(job: Job, segs: list, t: float) -> str:
             a = a.mean(axis=1)
         i = int(at * sr)
         vox[i:i + len(a)] += a[: len(vox) - i]
-    job.work.mkdir(parents=True, exist_ok=True)
-    vwav, mwav = job.work / "reel_vocals.wav", job.work / "reel_master.wav"
+    out.work.mkdir(parents=True, exist_ok=True)
+    vwav, mwav = out.work / f"{out.prefix}vocals.wav", out.work / f"{out.prefix}master.wav"
     sf.write(str(vwav), vox, sr)
     from src.audio.audio_score import AmbientScoreGenerator
     from src.audio.audio_mixer import AudioMixer
 
-    score = AmbientScoreGenerator.generate(t + 0.5, job.work / "reel_score.wav", seed=int(job.data.get("musicSeed", 42)) + 7)
+    score = AmbientScoreGenerator.generate(t + 0.5, out.work / f"{out.prefix}score.wav", seed=int(job.data.get("musicSeed", 42)) + 7)
     AudioMixer.mix(score, vwav, mwav, bg_volume=0.24, vocal_volume=1.55, target_duration=t)
-    rel = f"jobs/{job.public_name}/reel_audio.m4a"
+    rel = out.audio_rel
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mwav), "-c:a", "aac", "-b:a", "256k", "-ar", "48000", str(STUDIO / "public" / rel)], check=True)
     return rel
 
 
-def _reel_render(job: Job, props: dict, final: bool, stills: bool, silent: bool) -> Path:
-    shots = props["shots"]
-    if stills:  # one frame per line at 60 % of it, tiled, before any render
-        d = job.work / "reel_stills"
+def _reel_render(job: Job, props: dict, final: bool, stills: bool, silent: bool, out: ReelOut | None = None) -> Path:
+    out = out or ReelOut(job, None)
+    shots, wd, pre = props["shots"], out.work, out.prefix
+    pfile = json.dumps({"propsFile": out.props_rel})
+    if stills:  # one frame per line at 60 % of it, tiled, before any render (+ a named Short's own cover)
+        d = wd / f"{pre}stills"
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True)
         for i, s in enumerate(shots):
             fr = int((s["start"] + 0.6 * (s["end"] - s["start"])) * props["fps"])
             subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocReel", str(d / f"s{i:02d}.png"), f"--frame={fr}", "--scale=0.5",
-                            f"--props={json.dumps({'propsFile': f'jobs/{job.public_name}/reel_props.json'})}", "--timeout=90000"],
-                           cwd=STUDIO, check=True, capture_output=True)
-        sheet = job.work / "reel_sheet.png"
+                            f"--props={pfile}", "--timeout=90000"], cwd=STUDIO, check=True, capture_output=True)
+        sheet = wd / f"{pre}sheet.png"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-pattern_type", "glob", "-i", str(d / "s*.png"), "-vf",
                         f"scale=360:640,tile=5x{-(-len(shots) // 5)}:padding=6:color=gray", "-frames:v", "1", str(sheet)], check=True)
         print(f"[reel] stills -> {sheet.relative_to(ROOT)}")
+        if out.name:
+            reel_cover(job, out)
         return sheet
-    job.work.mkdir(parents=True, exist_ok=True)
-    out = job.work / ("reel.pending.mp4" if final else ("reel.silent.mp4" if silent else "reel.mp4"))
-    subprocess.run(["npx", "remotion", "render", "src/index.ts", "DocReel", str(out),
-                    f"--props={json.dumps({'propsFile': f'jobs/{job.public_name}/reel_props.json'})}", *RENDER_FLAGS, "--crf=18",
+    wd.mkdir(parents=True, exist_ok=True)
+    mp4 = wd / ("reel.pending.mp4" if final else ("reel.silent.mp4" if silent else "reel.mp4"))
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", "DocReel", str(mp4), f"--props={pfile}", *RENDER_FLAGS, "--crf=18",
                     f"--scale={2 if final else 1}"],  # final = 4K vertical (2160 x 3840)
                    cwd=STUDIO, check=True)
-    if not qa(out):
-        rej = out.with_name("reel.REJECTED.mp4")
-        out.replace(rej)
+    if not qa(mp4):
+        rej = mp4.with_name("reel.REJECTED.mp4")
+        mp4.replace(rej)
         raise SystemExit(f"[reel] QA failed -> {rej.relative_to(ROOT)}")
     if not final:
-        print(f"[reel] draft OK -> {out.relative_to(ROOT)}")
-        return out
-    title = job.data.get("title", job.data["name"])
-    dst = OUTPUT / title / job.reel_dir / f"{title}.mp4"
+        print(f"[reel] draft OK -> {mp4.relative_to(ROOT)}")
+        return mp4
+    title = out.title
+    dst = out.folder / f"{title}.mp4"
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if dst.exists():
+    if dst.exists() and not out.name:
         dst = dst.with_name(f"{title} ({'yangi' if job.latin else 'янги'}).mp4")
-    vpng, vjpg = job.work / "reel_cover.png", OUTPUT / title / job.reel_dir / f"{title}.jpg"  # made by `cover` (run it first)
-    if vpng.exists():
-        prepend_cover(out, vpng, dst)  # Instagram picks the first frame as the cover
-        out.unlink()
+    vjpg = out.folder / f"{title}.jpg"
+    if out.name:  # a named Short makes its own cover now; the film's reel uses the one `cover` made
+        reel_cover(job, out)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out.cover_png), "-q:v", "3", str(vjpg)], check=True)
+    if out.cover_png.exists():
+        prepend_cover(mp4, out.cover_png, dst)  # Instagram picks the first frame as the cover
+        mp4.unlink()
     else:
         print("[reel] no reel cover yet: run `cover` first, then `reel --final` again to put it at the start")
-        out.replace(dst)
+        mp4.replace(dst)
     if vjpg.exists():
         from src.media.video_builder import VideoBuilder
         VideoBuilder.embed_cover_art(dst, vjpg)
+    if out.text:  # the one description, written by hand in the registry; missing = reported, never invented
+        if out.text.exists():
+            shutil.copyfile(out.text, out.folder / out.text.name)
+        else:
+            print(f"[reel] no text yet: write {out.text.relative_to(ROOT)} (title, description, tags)")
     print(f"[reel] final -> {shown(dst)}{' (cover embedded)' if vjpg.exists() else ''}")
     return dst
 
@@ -704,6 +784,7 @@ def main() -> None:
     ap.add_argument("--final", action="store_true", help="render: 4K master to ~/Downloads/medialab after QA")
     ap.add_argument("--stills", action="store_true", help="reel: props + audio + one still per line, no render")
     ap.add_argument("--silent", action="store_true", help="reel: estimated timing, no audio (review before voicing)")
+    ap.add_argument("--reel", default=None, help="reel: a Short from `reels` by name, a comma list, or all (default: the film's own reel)")
     ap.add_argument("--title", default=None, help="render --final: publish title (file name)")
     a = ap.parse_args()
     job = Job(a.job)
@@ -720,7 +801,9 @@ def main() -> None:
     elif a.cmd == "description":
         description(job)
     elif a.cmd == "reel":
-        reel(job, a.final, a.stills, a.silent)
+        names = list(job.reels) if a.reel == "all" else (a.reel.split(",") if a.reel else [None])
+        for n in names:
+            reel(job, a.final, a.stills, a.silent, n)
     elif a.cmd == "cover":
         cover(job, a.title)
     elif a.cmd == "clean":

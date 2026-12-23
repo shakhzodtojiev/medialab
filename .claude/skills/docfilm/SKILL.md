@@ -73,3 +73,15 @@ One reel per film, 45-60 s, 1080 x 1920, captions in the film's script (2-3 word
 the solution, "Navoiyning o'zida", then the clinicCall line (it becomes the vertical clinic card). Wide objects need a
 smaller `zoom` (default 1.1, travel 0.78); keep the object clear of the captions with `dy`. No logo coin in reels
 (Instagram shows the profile picture); the logo appears only on the closing clinic card; check every still for clipped labels. Composition: studio/src/docfilm/DocReel.tsx.
+
+## Several Shorts per film (`reels`, 2026-12-23)
+Only after the owner approves the film; they pick the topics. `reels` in shots.json is a list, one entry per Short:
+`{"name": "size" (English id), "title": "<publish title, film's script, no ':'>", "shots": [ids, last = a clinicCall line],
+"lines": [own sentences the film does not say, e.g. a hook: full shot objects with new ids], "zoom": 0.66 (whole Short;
+film objects are 1600 px wide, 0.66 fits 1080; narrow ones such as stoneLaser take 1.0 in "override"), "override": {…},
+"endPill": "…", "cover": {lines, answer, tag, frame, art: {kind, p, scale ~0.4 for wide objects, k}}}`.
+A Short's own `lines` are voiced by `voice <job>` with the film's takes (same engine and voice) and never enter the film.
+`reel <job> --reel <name>|a,b|all --stills` (sheet + the Short's own cover in data/jobs/remotion/<job>/reels/<name>/), then
+`--reel … ` (draft + QA), then `--reel … --final`: ~/Downloads/medialab/<film>/shorts/<title>/ with <title>.mp4 (cover
+first 1 s), <title>.jpg (embedded) and <title>.txt, copied from projects/<film>/shorts/<title>.txt (written by hand:
+SARLAVHA / TAVSIF / TEGLAR, no hashtags). Keep the Shorts of one film from repeating each other's scenes.

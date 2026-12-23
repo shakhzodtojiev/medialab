@@ -140,6 +140,7 @@ uv run python -m src.films.docfilm render <job> --final --title "<title>"
 uv run python -m src.films.docfilm cover  <job>                  # <title>/<title>.jpg, embedded in the film
 uv run python -m src.films.docfilm description <job>             # <title>/<title>.txt: YouTube title, text, chapters, tags
 uv run python -m src.films.docfilm reel   <job> --stills         # then reel <job>, then reel <job> --final
+uv run python -m src.films.docfilm reel   <job> --reel all --stills   # several Shorts: `reels` list, one folder each in <film>/shorts/
 uv run python -m src.films.docfilm clean  <job>                  # last: delete drafts, stills, mix wavs (takes stay)
 uv run python -m src.films.templates build [--only <style>]      # sample video of every style -> templates/ (README, metadata)
 ```

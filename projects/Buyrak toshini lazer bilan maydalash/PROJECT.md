@@ -34,6 +34,21 @@ Yangi Zamon urologiya YouTube kanali uchun film: ekranda, sarlavhada, tavsifda h
   - epilog → Xulosa
 - Muqova: «TOSH O‘ZI / TUSHADIMI?», javob «LAZER BILAN — KESMASDAN», teg «NAVOIYDA», rasm: tunda sanchiq (colic), arka ramka.
 - Instagram reels: 9 sahna (h1, h2, h3, h3b, d3, d4, d7, h5, d16), 58,6 s, oxirgi yozuv «LAZER BILAN — NAVOIYDA».
+- Shorts (film ma'qullangandan keyin, 2026-12-23): yettita, har biri o'z papkasida
+  `~/Downloads/medialab/Buyrak toshini lazer bilan maydalash/shorts/<sarlavha>/` (mp4, muqova jpg, bitta matn txt).
+  Matnlar: [shorts/](shorts/). Ro'yxat `shots.json` ning `reels` qismida:
+
+  | № | Sarlavha | Sahnalar | Uzunligi | Muqova |
+  |---|---|---|---|---|
+  | 1 | Buyrak toshi o'zi tushadimi? | h3b, b2, b3, b4, b5, b6, h4, h5, d16 | ≈ 65 s | TOSH O‘ZI TUSHADIMI? · O‘LCHAMIGA BOG‘LIQ |
+  | 2 | Buyrak sanchig'i nega bunchalik kuchli og'riydi? | h1, h2, h3, a4b, f4, g2, h5, d16 | ≈ 55 s | NEGA BUNCHALIK OG‘RIYDI? · TOSH YO‘LNI TO‘SADI |
+  | 3 | Buyrak toshi haqida 3 xato fikr | **rm0** (yangi gap), m1, m3, m4, m5, h5, d16 | ≈ 52 s | 3 XATO FIKR · SUT — TAQIQ EMAS |
+  | 4 | Buyrak toshi va siydik rangi — qancha suv ichish kerak | f2b, a1, a2, f1, f2, f3, h5, d16 | ≈ 54 s | SIYDIK RANGI NIMA DEYDI? |
+  | 5 | Buyrak toshi turlari va parhez | **rt0** (yangi gap), a7, a5, a6, m2, h5, d16 | ≈ 52 s | TOSH TURI VA PARHEZ |
+  | 6 | Buyrak toshi kimda ko'p uchraydi? | p1, p2, p2b, p3, p4, a3, h5, d16 | ≈ 59 s | KIMDA KO‘P UCHRAYDI? · 11 KISHIDAN BIRIDA |
+  | 7 | Buyrak toshini lazer bilan maydalash — qadam-baqadam | **rl0** (yangi gap), d1, d2, d3, d4, d6, d7, d8, d11, d15, d16 | ≈ 61 s | TOSHNI KESMASDAN MAYDALASH · LAZER BILAN |
+
+  Teri orqali (PKNL) olishda lazer haqidagi savol shifokordan kutilmoqda, shuning uchun 7-videoda d9/c5 yo'q.
 - Shifokor javoblari (2026-12-15) va 16 ta ilmiy fakt: [RESEARCH.md](RESEARCH.md).
 
 ## YouTube

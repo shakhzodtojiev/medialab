@@ -84,7 +84,7 @@ def test_silent_reel_estimates_timing_without_audio(tmp_path, monkeypatch):
     (jd / "shots.json").write_text(json.dumps({"name": "short_x", "fps": 25, "shots": shots,
                                                "reel": {"shots": ["h", "call"], "endPill": "X"}}), encoding="utf-8")
     seen = {}
-    monkeypatch.setattr(df, "_reel_render", lambda job, props, final, stills, silent: seen.update(props=props, silent=silent))
+    monkeypatch.setattr(df, "_reel_render", lambda job, props, final, stills, silent, out=None: seen.update(props=props, silent=silent))
     df.reel(df.Job("short_x"), final=False)
     props = seen["props"]
     assert seen["silent"] and props["audio"] is None
@@ -93,6 +93,45 @@ def test_silent_reel_estimates_timing_without_audio(tmp_path, monkeypatch):
     assert props["shots"][1]["start"] == props["shots"][0]["end"] and props["durationSec"] == props["shots"][1]["end"]
     with pytest.raises(SystemExit):
         df.reel(df.Job("short_x"), final=True)
+
+
+def test_named_reels_reuse_film_lines_and_voice_their_own(tmp_path, monkeypatch):
+    """Several Shorts per film (`reels`): film lines + a Short's own hook; the hook is voiced with the film's takes but
+    never enters the film; a missing take keeps the Short silent; each Short has its own props and folder."""
+    import json
+
+    import pytest
+
+    import src.films.docfilm as df
+
+    monkeypatch.setattr(df, "ROOT", tmp_path)
+    monkeypatch.setattr(df, "STUDIO", tmp_path / "studio")
+    monkeypatch.setattr(df, "WORK", tmp_path / "work")
+    monkeypatch.setattr(df, "OUTPUT", tmp_path / "out")
+    jd = tmp_path / "data" / "jobs" / "film_y"
+    jd.mkdir(parents=True)
+    shots = [{"id": "a", "kind": "question", "narration": "Tosh o'zi tushadimi?", "p": {"text": "?"}},
+             {"id": "call", "kind": "clinicCall", "narration": "Qo'ng'iroq qiling."}]
+    reels = [{"name": "size", "title": "Tosh o'zi tushadimi?", "shots": ["hk", "a", "call"],
+              "lines": [{"id": "hk", "kind": "question", "narration": "Bilasizmi?", "p": {"text": "?"}}]}]
+    (jd / "shots.json").write_text(json.dumps({"name": "film_y", "title": "Film Y", "fps": 25, "script": "latin",
+                                               "shots": shots, "reels": reels}), encoding="utf-8")
+    job = df.Job("film_y")
+    assert [s["id"] for s in job.shots] == ["a", "call"] and [s["id"] for s in job.lines] == ["a", "call", "hk"]
+    assert [k for k, _, _ in df._items(job) if not k.startswith("card_")] == ["a", "call", "hk"]
+    (jd / "takes.json").write_text(json.dumps({"a": 1.2, "call": 2.0}), encoding="utf-8")  # the hook not voiced yet
+    seen = {}
+    monkeypatch.setattr(df, "_reel_render", lambda job, props, final, stills, silent, out=None: seen.update(props=props, silent=silent, out=out))
+    df.reel(job, final=False, name="size")
+    assert seen["silent"] and [s["id"] for s in seen["props"]["shots"]] == ["hk", "a", "call"]
+    out = seen["out"]
+    assert out.props.name == "reel_size_props.json" and out.work == tmp_path / "work" / "film_y" / "reels" / "size"
+    assert out.folder == tmp_path / "out" / "Film Y" / "shorts" / "Tosh o'zi tushadimi?"
+    assert out.text == tmp_path / "projects" / "Film Y" / "shorts" / "Tosh o'zi tushadimi?.txt"
+    with pytest.raises(SystemExit):
+        df.reel(job, final=True, name="size")
+    with pytest.raises(SystemExit):
+        df.reel(job, final=False, name="nope")
 
 
 def test_clean_deletes_only_rebuildable_leftovers(tmp_path, monkeypatch):
