@@ -7,61 +7,17 @@ conversion of real images. Covers are designed and rendered in Remotion (src/rem
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
 from PIL import Image, ImageOps
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 from src.core.media_utils import resolve_realesrgan_binary, run_checked
-from src.remotion import covers
 
 
 class ImageEngine:
     """Comprehensive image and graphic asset processing engine."""
-
-    @staticmethod
-    def thumbnail(
-        base_image: str | Path,
-        output_path: str | Path,
-        variant: str = "1",
-        text1: Optional[str] = None,
-        text2: Optional[str] = None,
-        text3: Optional[str] = None,
-    ) -> Path:
-        """YouTube cover (Remotion DubCover) from an image or video with a headline preset."""
-        c = covers.PRESET_VARIANTS.get(variant, covers.PRESET_VARIANTS["1"])
-        return covers.render_cover(base_image, output_path, "youtube", (text1 or c["t1"], text2 or c["t2"], text3 or c["t3"]),
-                                   sizes=(c["f1_size"], c["f2_size"], c["f3_size"]))
-
-    @staticmethod
-    def thumbnail_from_video(
-        video_path: str | Path,
-        output_path: str | Path,
-        platform: str = "youtube",
-        variant: str = "1",
-        timestamp_sec: Optional[float] = None,
-        text1: Optional[str] = None,
-        text2: Optional[str] = None,
-        text3: Optional[str] = None,
-    ) -> Path:
-        """Cover for one platform ('youtube' 16:9, 'instagram' 1:1, 'reels' 9:16, 'feed' 4:5), Remotion-rendered."""
-        c = covers.PRESET_VARIANTS.get(variant, covers.PRESET_VARIANTS["1"])
-        return covers.render_cover(video_path, output_path, platform, (text1 or c["t1"], text2 or c["t2"], text3 or c["t3"]),
-                                   timestamp_sec=timestamp_sec)
-
-    @staticmethod
-    def generate_multiplatform_pack(
-        video_or_image: str | Path,
-        output_dir: Optional[str | Path] = None,
-        variant: str = "1",
-        timestamp_sec: Optional[float] = None,
-        text1: Optional[str] = None,
-        text2: Optional[str] = None,
-        text3: Optional[str] = None,
-    ) -> Dict[str, Path]:
-        """Covers for YouTube (16:9), Instagram (1:1), Reels/Shorts (9:16) and Feed (4:5), Remotion-rendered."""
-        return covers.render_pack(video_or_image, output_dir, variant, timestamp_sec, (text1, text2, text3))
 
     @staticmethod
     def optimize(

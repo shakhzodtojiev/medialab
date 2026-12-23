@@ -10,6 +10,7 @@ import { LightLeakOverlay } from "../shared/FxKit";
 import { TEMPLATES } from "./scenes/templates";
 import type { MedProps, MedScene } from "./types";
 import { Backdrop, SceneClock } from "./ui/kit";
+import { CLINIC, CLINIC_LATIN } from "./brand";
 import { ClinicEndCard, loadClinicTiming, withClinicSec } from "./ClinicCard";
 
 export const medCalculateMetadata: CalculateMetadataFunction<MedProps> = async ({ props }) => {
@@ -104,7 +105,7 @@ const SceneView: React.FC<{ scene: MedScene }> = ({ scene }) => {
   return <Template v={scene.visual} id={scene.id} />;
 };
 
-export const MedExplainer: React.FC<MedProps> = ({ scenes = [], audio, transitionSec = 0.35, durationSec = 10, clinic, clinicTiming }) => {
+export const MedExplainer: React.FC<MedProps> = ({ scenes = [], audio, transitionSec = 0.35, durationSec = 10, clinic, clinicTiming, script = "cyrillic" }) => {
   const { fps } = useVideoConfig();
   const trans = Math.round(transitionSec * fps);
   return (
@@ -137,7 +138,7 @@ export const MedExplainer: React.FC<MedProps> = ({ scenes = [], audio, transitio
           </AbsoluteFill>
         </Sequence>
       ))}
-      <ClinicEndCard filmSec={durationSec} clinic={clinic} timing={clinicTiming} theme="light" />
+      <ClinicEndCard filmSec={durationSec} clinic={clinic} timing={clinicTiming} theme="light" data={script === "latin" ? CLINIC_LATIN : CLINIC} />
       {audio ? <Audio src={staticFile(audio)} /> : null}
     </AbsoluteFill>
   );

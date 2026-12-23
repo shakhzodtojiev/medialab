@@ -1,7 +1,7 @@
 /**
  * Captions that follow the voice word by word (spec `captions`, written by `python -m src.films.viral_voice mix`
  * from the recorded takes: every word's own start time, found by forced alignment of the known text).
- * Keynote style: 2-3 Cyrillic words on a soft dark pill, white, the word being said in the video's key colour.
+ * Keynote style: 2-3 words (the project's script) on a soft dark pill, white, the word being said in the video's key colour.
  * Reel: a band at y 1335-1435, x 120-960 (clear of the apps' buttons on the right and their caption at the bottom);
  * the beats are scaled to 0.9 from the top so they end above it (CAPTION_FIT).
  */

@@ -16,8 +16,9 @@ export const EASE = Easing.bezier(0.2, 0, 0, 1);
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 
 /** open: the video's first beat in the modern look, fully composed on frame 0 (the first frame is what a
- *  viewer judges before swiping, and what the apps show before playback) */
-type Ctx = { st: Style; font: string; V: boolean; dur: number; still: boolean; night: number; vx?: Vx; open?: boolean };
+ *  viewer judges before swiping, and what the apps show before playback)
+ *  clinic: the spec's; false = nothing falls back to the clinic's contact */
+type Ctx = { st: Style; font: string; V: boolean; dur: number; still: boolean; night: number; vx?: Vx; open?: boolean; clinic?: boolean };
 export const VCtx = createContext<Ctx>(null as any);
 export const useV = () => {
   const c = useContext(VCtx);

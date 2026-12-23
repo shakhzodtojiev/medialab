@@ -1,10 +1,11 @@
 /**
  * DocCover: the film's ONE cover in the DocFilm premium look, driven by `cover` in shots.json:
  *   { "lines": ["КЕЧАЮ КУНДУЗ", "ҲОЖАТГА", "БОРАСИЗМИ?"],   // huge question, last line gold
- *     "answer": "…", "tag": "…" (ribbon on the art), "brand": pill text (default channel name),
+ *     "answer": "…", "tag": "…" (ribbon on the art), "brand": pill above the question (the topic; none = no pill),
  *     "art": { "kind": <any catalogue kind>, "p": {...}, "scale": 0.5, "x": 0, "y": 0, "era": "modern" } }
  * The still is taken at frame 90 of 100 = the object at 90 % of its animation (`k` in the spec moves it).
- * Audience-first (older men): one question they recognise, one answer, art from the film itself. No logo.
+ * Audience-first (older men): one question they recognise, one answer, art from the film itself. No logo, and the video's
+ * title is not written on it (owner, 2026-12-24).
  * Render: uv run python -m src.films.docfilm cover <job>
  */
 import { ScriptCtx } from "./script";
@@ -25,9 +26,6 @@ const POP_UP = 260; // room above the disc for a pop-out head
 
 export type CoverSpec = {
   lines: string[]; answer?: string; tag?: string; brand?: string;
-  /** the video's full title ("video nomini to'liq yoz"), shown as a header; the part after
-   *  " — " in gold. Horizontal: one line along the top. Vertical: wraps, in place of the brand pill. */
-  title?: string;
   art?: { kind: string; p?: Record<string, any>; k?: number; scale?: number; x?: number; y?: number; era?: "archive" | "modern";
     /** 3D pop-out: the object's `layer: "fg"` (the person) drawn again on top, bigger, breaking out of the ring's
      *  upper half; the disc then shows `layer: "bg"` only. */
@@ -36,7 +34,7 @@ export type CoverSpec = {
    *  Use a different layout/frame/scene per film so covers never look alike. */
   layout?: "artRight" | "artLeft"; frame?: "disc" | "arch";
 };
-type Props = DocProps & { cover?: CoverSpec; title?: string };
+type Props = DocProps & { cover?: CoverSpec };
 
 export const coverCalculateMetadata: CalculateMetadataFunction<Props> = async ({ props }) => {
   if (props.propsFile && !props.cover) {
@@ -59,13 +57,11 @@ const keyText = (L: Look): React.CSSProperties =>
         filter: L.name === "golden" ? "drop-shadow(0 0 18px rgba(255,190,60,0.55))" : `drop-shadow(0 0 16px ${pal(0).glow}66)`,
       };
 
-export const DocCover: React.FC<Props> = ({ cover: spec, title, script = "cyrillic", style }) => {
+export const DocCover: React.FC<Props> = ({ cover, script = "cyrillic", style }) => {
   const L = setDocStyle(style);
   const CP = pal(L.coverEra);
   const dark = L.coverEra === 0;
   const glow = L.name === "golden" ? "rgba(255,190,60,0.55)" : `${CP.glow}66`;
-  // the film title from props.json is the cover header unless the spec sets its own
-  const cover = spec ? { ...spec, title: spec.title ?? title } : spec;
   // Vertical (Instagram reel cover, 1080x1920): question on top, art below, answer under it, all inside the
   // centre 3:4 band (y 240..1680) that the Instagram profile grid keeps.
   const { width, height } = useVideoConfig();
@@ -77,39 +73,19 @@ export const DocCover: React.FC<Props> = ({ cover: spec, title, script = "cyrill
   const lines = cover.lines;
   const arch = cover.frame === "arch";
   const W = arch ? 620 : 680, H = arch ? 760 : 680, R = W / 2;
-  const size = Math.min(vert ? 112 : cover.title ? 118 : 136, Math.floor((vert ? 880 : 1000) / Math.max(...lines.map((l) => l.length)) * 1.6));
-  const [t1, t2] = (cover.title ?? "").toUpperCase().split(" — ");
-  // horizontal: one line along the top; vertical: the first part (balanced) + " —", the part after it in gold below.
-  const titleEl = cover.title ? (
-    <div style={{ fontFamily: F.head, fontWeight: 900, fontSize: vert ? 54 : 42, lineHeight: 1.12, letterSpacing: 1, color: CP.ink, textAlign: "center", whiteSpace: vert ? undefined : "nowrap", maxWidth: vert ? 960 : undefined, textShadow: dark ? "0 4px 18px rgba(0,0,0,0.7)" : "none" }}>
-      {vert ? (
-        <>
-          <div style={{ textWrap: "balance" } as React.CSSProperties}>{t1}{t2 ? " —" : ""}</div>
-          {t2 ? <div style={{ color: CP.accent }}>{t2}</div> : null}
-        </>
-      ) : (
-        <>
-          {t1}
-          {t2 ? <span style={{ color: CP.accent }}>{" — "}{t2}</span> : null}
-        </>
-      )}
-    </div>
-  ) : null;
+  const size = Math.min(vert ? 112 : 136, Math.floor((vert ? 880 : 1000) / Math.max(...lines.map((l) => l.length)) * 1.6));
   return (
     <ScriptCtx.Provider value={script}>
     <AbsoluteFill>
       <GoldDefs />
-      {titleEl && !vert ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 40, display: "flex", justifyContent: "center", zIndex: 2 }}>{titleEl}</div>
-      ) : null}
       <EraBackdrop m={L.coverEra} />
-      <AbsoluteFill style={{ display: "flex", flexDirection: vert ? "column" : cover.layout === "artLeft" ? "row-reverse" : "row", alignItems: "center", justifyContent: "center", gap: vert ? 0 : 70, transform: vert ? `scale(${cover.title ? 0.88 : 0.93})` : undefined, paddingTop: !vert && cover.title ? 90 : 0 }}>
+      <AbsoluteFill style={{ display: "flex", flexDirection: vert ? "column" : cover.layout === "artLeft" ? "row-reverse" : "row", alignItems: "center", justifyContent: "center", gap: vert ? 0 : 70, transform: vert ? "scale(0.93)" : undefined }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 34, maxWidth: 980, alignItems: vert ? "center" : undefined, textAlign: vert ? "center" : undefined }}>
-          {vert && titleEl ? titleEl : (
+          {cover.brand ? (
           <div style={{ alignSelf: vert ? "center" : "flex-start", padding: "12px 28px", borderRadius: 999, border: `3px solid ${CP.accent}`, background: CP.faint, boxShadow: dark ? `0 0 24px ${glow}` : "none", fontFamily: F.head, fontWeight: 900, fontSize: 32, letterSpacing: 2, color: CP.accent }}>
-            {cover.brand ?? "ПРОСТАТА БЕЗИ АДЕНОМАСИ"}
+            {cover.brand}
           </div>
-          )}
+          ) : null}
           <div style={{ fontFamily: L.name === "notebook" ? L.titleFont(1) : L.name === "editorial" ? L.titleFont(1) : F.head, fontWeight: L.name === "notebook" ? 700 : 900, fontSize: L.name === "notebook" ? Math.round(size * 1.15) : L.name === "editorial" ? Math.round(size * 0.9) : size, lineHeight: 1.04, textTransform: "uppercase", whiteSpace: "nowrap", color: CP.ink, textShadow: dark ? "0 6px 28px rgba(0,0,0,0.6)" : "none" }}>
             {lines.map((l, i) => (
               <div key={i} style={i === lines.length - 1 ? keyText(L) : undefined}>

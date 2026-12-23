@@ -63,10 +63,11 @@ class StyleCatalogTest(unittest.TestCase):
                 load_styles(p)
 
     def test_render_commands_use_the_name(self):
-        cmds = render_commands(get_style("arena"))
-        self.assertTrue(all("arena-" in c for c in cmds))
-        self.assertIn('"style": "golden"', render_commands(get_style("golden"))[0])
-        self.assertIn("src.films.docfilm", render_commands(get_style("golden"))[1])
+        for name, spec, module in (("arena", "short.json", "src.films.viral_voice"), ("golden", "shots.json", "src.films.docfilm")):
+            cmds = render_commands(get_style(name))
+            self.assertIn(spec, cmds[0])
+            self.assertIn(f'"style": "{name}"', cmds[0])
+            self.assertTrue(all(module in c for c in cmds[1:]))
 
     def test_docfilm_styles_match_theme_ts(self):
         """The long-film looks: one entry per DocFilm style in styles.json and in studio/src/docfilm/theme.ts."""

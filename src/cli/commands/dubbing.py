@@ -9,7 +9,7 @@ from src.core.manifest import JobManifest
 from src.voice.speaker_manager import SpeakerManager
 from src.dubbing.transcriber import AudioTranscriber
 from src.media.video_analyzer import VideoAnalyzer
-from src.core.config import OUTPUT_DIR, ROOT_DIR
+from src.core.config import ROOT_DIR
 
 
 def cmd_transcribe(args):
@@ -59,13 +59,15 @@ def cmd_init(args):
         whisper_model=args.model,
         language=getattr(args, "lang", None),
         clean_watermark=bool(getattr(args, "clean_watermark", False)),
+        project=getattr(args, "project", None) or "",
+        title=getattr(args, "title", None) or "",
     )
 
     print("\n" + "=" * 65)
     print("✅ Project Initialized Successfully!")
     print(f"📄 Translation Manifest: {manifest_path}")
     print("Next Steps:")
-    print(f"1. Open '{manifest_path}' and insert Uzbek translations in 'text' fields.")
+    print(f"1. Open '{manifest_path}': insert Uzbek translations in 'text' fields, check \"project\" and \"title\" (the topic alone).")
     print(f"2. Run dubbing: medialab run {manifest_path} --speaker {active_speaker}")
     print("=" * 65)
 
@@ -106,6 +108,8 @@ def cmd_run(args):
     run_pipeline(
         input_video=input_video,
         manifest_path=manifest_path,
+        project=args.project,
+        title=args.title,
         burn_subtitles=args.burn_subtitles,
         speaker=args.speaker,
         emotion=args.emotion,
@@ -122,49 +126,36 @@ def cmd_cover(args):
     """Cover of a dubbed video, designed and rendered in Remotion (Still "DubCover").
 
     Source: a video (best keyframe or --timestamp), an image, or a YouTube URL (its own thumbnail).
-    Platforms: youtube 16:9, instagram 1:1, reels/shorts 9:16, feed 4:5, or all four."""
+    Platforms: youtube 16:9, instagram 1:1, reels/shorts 9:16, feed 4:5, or all four.
+    A video's cover is written beside it under the video's name and embedded into it, unless --output says otherwise."""
     from src.media.frames import VIDEO_EXTENSIONS, Frames
+    from src.media.video_builder import VideoBuilder
     from src.remotion import covers
 
-    master_file = OUTPUT_DIR / "thumbnail.jpg"
-    source: Path | None = None
-    if args.target:
-        t_path = Path(args.target)
-        if t_path.exists():
-            source = t_path
-        elif str(args.target).startswith("http"):
-            source = Frames.download_thumbnail(args.target, ROOT_DIR / "data" / "input" / "downloaded_thumbnail.jpg")
-    if source is None:
-        for cand in (ROOT_DIR / "data" / "input" / "thumbnail_maxres.jpg", ROOT_DIR / "data" / "input" / "why_algorithms.mp4"):
-            if cand.exists():
-                source = cand
-                break
-    if source is None or not source.exists():
-        print("Error: No base image or video found. Provide a video path, image path, or YouTube URL.")
-        sys.exit(1)
+    if args.target.startswith("http"):
+        source = Frames.download_thumbnail(args.target, ROOT_DIR / "data" / "input" / "downloaded_thumbnail.jpg")
+    else:
+        source = Path(args.target)
+    if not source or not source.exists():
+        raise SystemExit(f"[cover] not found: {args.target}")
     is_video = source.suffix.lower() in VIDEO_EXTENSIONS
 
     if args.candidates and is_video:
-        cand_dir = ROOT_DIR / "data" / "input" / "candidates"
-        for ts, path in Frames.extract_candidates(source, cand_dir, count=6):
+        for ts, path in Frames.extract_candidates(source, ROOT_DIR / "data" / "input" / "candidates", count=6):
             print(f"   • t = {ts:5.1f}s -> {path}")
         return
 
-    conf = covers.PRESET_VARIANTS.get(args.variant, covers.PRESET_VARIANTS["1"])
-    lines = (args.text1 or conf["t1"], args.text2 or conf["t2"], args.text3 or conf["t3"])
-    sizes = (conf["f1_size"], conf["f2_size"], conf["f3_size"])
-    platform = args.platform
-    print(f"\n🎨 Cover (Remotion DubCover) · source {source.name} · {platform}")
-
-    if platform == "all":
-        results = covers.render_pack(source, None, args.variant, args.timestamp, lines, master=master_file)
-        for plat, path in results.items():
-            print(f"   • {plat:10s}: {path}")
-    elif args.all:
-        variants_dir = ROOT_DIR / "data" / "input" / ".variants"
-        results = covers.render_variants(source, variants_dir, primary_variant=args.variant, master=master_file)
-        print(f"✅ {len(results)} variants in {variants_dir}; master = variant {args.variant}: {master_file}")
-    else:
-        covers.render_cover(source, master_file, platform, lines, sizes=sizes if platform == "youtube" else None,
-                            timestamp_sec=args.timestamp)
-        print(f"✅ Cover: {master_file}")
+    derived = covers.derive_headline_lines(args.title or source.stem)
+    lines = tuple(given or line for given, line in zip((args.text1, args.text2, args.text3), derived))
+    if args.platform == "all":
+        folder = Path(args.output) if args.output else ROOT_DIR / "data" / "input" / "covers" / source.stem
+        for platform, path in covers.render_pack(source, folder, lines, args.timestamp).items():
+            print(f"   • {platform:10s}: {path}")
+        return
+    if not (args.output or is_video):
+        raise SystemExit("[cover] a picture has no video to go beside: give --output <file>.jpg")
+    out = Path(args.output) if args.output else source.with_suffix(".jpg")
+    covers.render_cover(source, out, args.platform, lines=lines, timestamp_sec=args.timestamp)
+    if is_video and not args.output:
+        VideoBuilder.embed_cover_art(source, out)
+    print(f"✅ Cover: {out}")

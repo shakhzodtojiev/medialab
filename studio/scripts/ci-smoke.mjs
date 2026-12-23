@@ -10,12 +10,10 @@ const out = path.resolve(process.argv[2] ?? "out/ci-smoke");
 fs.mkdirSync(out, { recursive: true });
 const { styles } = JSON.parse(fs.readFileSync("styles.json", "utf8"));
 
-// The DocFilm styles (golden, lumen, notebook, atlas, editorial) have no built-in sample: use the cover of a worked
-// example film, drawn in each style.
-const example = JSON.parse(
-  fs.readFileSync(path.resolve("../projects/Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП/shots.json"), "utf8"),
-);
-const goldenProps = { name: example.name, title: example.title, cover: example.cover, fps: example.fps };
+// The DocFilm styles (golden, lumen, notebook, atlas, editorial) have no built-in sample: draw the cover of the sample
+// film in each style.
+const sampler = JSON.parse(fs.readFileSync(path.resolve("../templates/youtube/sampler.json"), "utf8"));
+const coverProps = { cover: sampler.cover, fps: sampler.fps, script: "latin" };
 
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 const browser = await openBrowser("chrome");
@@ -39,7 +37,7 @@ async function still(id, file, { frame, inputProps } = {}) {
 for (const style of styles) {
   const c = style.compositions;
   if (style.system === "docfilm") {
-    await still(c.cover, `${style.name}_cover.png`, { inputProps: { ...goldenProps, style: style.name } });
+    await still(c.cover, `${style.name}_cover.png`, { inputProps: { ...coverProps, style: style.name } });
     continue;
   }
   await still(c.cover, `${style.name}_cover.png`);

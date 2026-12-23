@@ -11,14 +11,13 @@
   "patient advice"
  ],
  "ask": "\"notebook uslubida qilamiz\"",
- "spec": "\"style\": \"notebook\" in shots.json (DocFilm)",
+ "spec": "\"style\": \"notebook\" in shots.json",
  "files": {
   "video": "notebook.mp4",
   "cover": "notebook.jpg",
   "short": "shorts/notebook.mp4"
  },
- "realVideos": [],
- "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)",
+ "sample": "templates/youtube/sampler.json (16 shots, Latin)",
  "video": {
   "size": "1920x1080",
   "fps": 25,

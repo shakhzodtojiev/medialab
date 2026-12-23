@@ -18,78 +18,53 @@ sys.path.insert(0, str(ROOT_DIR))
 from src.media.ai_inpaint import AIWatermarkRemover
 from src.voice.word_aligner import WordAligner
 from src.audio.audio_mixer import AudioMixer
-from src.core.config import (
-    DEFAULT_CLEAN_VIDEO,
-    DEFAULT_INPUT_VIDEO,
-    DEFAULT_SPEAKER,
-    MIXED_DIR,
-    NAVOIY_DIR,
-    OUTPUT_DIR,
-    SCRIPT_SEGMENTS,
-    STEMS_DIR,
-    SUBTITLE_CARDS_DATA,
-    SUBTITLES_DIR,
-)
-from src.core.manifest import JobManifest
+from src.core.config import DEFAULT_SPEAKER
+from src.core.manifest import JobManifest, SubtitleCard
 from src.core.media_utils import release_torch_memory
+from src.core.platforms import detect_platform_from_dimensions
+from src.core.projects import Project, get_project
+from src.qa.spec_check import script_problems, title_problems
 from src.voice.speaker_manager import SpeakerManager
 from src.remotion import covers
 from src.remotion.subtitles import render_cards
 from src.voice.tts import create_tts_engine, engine_label, takes_dirname
-from src.media.video_analyzer import VideoAnalyzer
 from src.media.video_builder import VideoBuilder
 from src.audio.vocal_separator import VocalSeparator
 
 
-def _resolve_thumbnail_params(
-    manifest: JobManifest,
-    *,
-    is_default_short: bool,
-    visual_video: Path,
-) -> tuple[Path, str, str, str, int, int, int]:
-    """Select thumbnail source and 3-line headline dynamically per job manifest."""
-    thumb_cfg = manifest.thumbnail or {}
-    base_override = thumb_cfg.get("base_image")
-    if base_override:
-        cand = Path(base_override)
-        thumb_src = cand if cand.is_absolute() else (ROOT_DIR / cand)
-    elif is_default_short or "algoritm" in manifest.name.lower():
-        cand = ROOT_DIR / "data" / "input" / "thumbnail_maxres.jpg"
-        thumb_src = cand if cand.exists() else visual_video
-    else:
-        thumb_src = visual_video
+def job_project(manifest: JobManifest) -> Project:
+    """The job's project, once its title and cover texts keep the project's rules: a short title, one script."""
+    project = get_project(manifest.project, f"dubbing job {manifest.name} (--project)")
+    texts = [("title", manifest.title), *((f"thumbnail.{k}", str(v)) for k, v in (manifest.thumbnail or {}).items() if k in ("title", "text1", "text2", "text3"))]
+    if bad := [f"title {manifest.title!r}: {m}" for m in title_problems(manifest.title)] + script_problems(texts, project):
+        raise SystemExit(f"[dubbing] {manifest.name} (--title): " + "; ".join(bad))
+    return project
 
-    var_key = str(thumb_cfg.get("variant", "1"))
-    var_conf = covers.PRESET_VARIANTS.get(var_key, covers.PRESET_VARIANTS["1"])
 
-    if all(k in thumb_cfg for k in ("text1", "text2", "text3")):
-        t1, t2, t3 = str(thumb_cfg["text1"]), str(thumb_cfg["text2"]), str(thumb_cfg["text3"])
-    else:
-        if thumb_cfg.get("title"):
-            base_t1, base_t2, base_t3 = covers.derive_headline_lines(str(thumb_cfg["title"]))
-        elif is_default_short or "algoritm" in manifest.name.lower():
-            base_t1, base_t2, base_t3 = var_conf["t1"], var_conf["t2"], var_conf["t3"]
-        else:
-            base_t1, base_t2, base_t3 = covers.derive_headline_lines(manifest.name)
-        t1 = str(thumb_cfg.get("text1", base_t1))
-        t2 = str(thumb_cfg.get("text2", base_t2))
-        t3 = str(thumb_cfg.get("text3", base_t3))
+def output_file(manifest: JobManifest, vertical: bool) -> Path:
+    """<project>/<title>/<title>.mp4 in Downloads; a vertical video is a Short: <project>/shorts/<title>/<title>.mp4."""
+    project = job_project(manifest)
+    folder = project.short_dir(manifest.title) if vertical else project.film_dir(manifest.title)
+    return folder / f"{manifest.title}.mp4"
 
-    return (
-        thumb_src,
-        t1,
-        t2,
-        t3,
-        int(thumb_cfg.get("f1_size", var_conf["f1_size"])),
-        int(thumb_cfg.get("f2_size", var_conf["f2_size"])),
-        int(thumb_cfg.get("f3_size", var_conf["f3_size"])),
-    )
+
+def cover_plan(manifest: JobManifest, visual_video: Path) -> tuple[Path, tuple[str, ...], Optional[tuple[int, ...]]]:
+    """The cover's picture, three headline lines and largest sizes: the manifest's `thumbnail` block, else the video
+    itself, its title and the template's own sizes."""
+    cfg = manifest.thumbnail or {}
+    base = Path(cfg.get("base_image") or visual_video)
+    lines = covers.derive_headline_lines(str(cfg.get("title") or manifest.title or manifest.name))
+    sizes = tuple(int(cfg[k]) for k in ("f1_size", "f2_size", "f3_size") if cfg.get(k))
+    return (base if base.is_absolute() else ROOT_DIR / base,
+            tuple(str(cfg.get(f"text{i}", line)) for i, line in enumerate(lines, 1)),
+            sizes if len(sizes) == 3 else None)
 
 
 def run_pipeline(
     input_video: Optional[Path | str] = None,
     manifest_path: Optional[Path | str] = None,
-    mode: str = "all",
+    project: Optional[str] = None,
+    title: Optional[str] = None,
     burn_subtitles: bool = False,
     speaker: Optional[str] = None,
     emotion: Optional[str] = None,
@@ -106,104 +81,65 @@ def run_pipeline(
 ) -> Path:
     """
     Executes the end-to-end video localization pipeline:
-    1. Resolve manifest and working directories
+    1. Resolve the manifest, the project and title it is published under, and the working directories
     2. Optional Big-LaMa watermark/title removal (zero blur, zero flicker)
     3. Demucs neural vocal isolation and clean instrumental score preservation
-    4. Navoiy-TTS native Uzbek speech synthesis with automated Whisper QC loop
-    5. Frame-locked audio timeline assembly and broadcast EBU R128 mastering
-    6. Video rendering (pure dubbing, no burned subtitles, by default)
-    7. Single output cleanup guarantee
+    4. Uzbek speech synthesis with automated Whisper QC loop
+    5. Audio timeline assembly and broadcast EBU R128 mastering
+    6. Video rendering (pure dubbing, no burned subtitles, by default) and its Remotion cover
+
+    The video goes to its project's folder in Downloads (output_file), or to `output_path`.
     """
     # 1. Resolve Manifest and Job Configuration
-    manifest: Optional[JobManifest] = None
     if manifest_path:
         m_file = Path(manifest_path)
-        if not m_file.is_absolute():
-            m_file = ROOT_DIR / m_file
+        manifest = JobManifest.load(m_file if m_file.is_absolute() else ROOT_DIR / m_file)
+        input_video = Path(input_video) if input_video else manifest.resolved_input_video
+    elif input_video:
+        input_video = Path(input_video)
+        m_file = ROOT_DIR / "data" / "jobs" / input_video.stem / "manifest.json"
+        if not m_file.exists():
+            raise FileNotFoundError(f"No manifest at {m_file}: run `medialab init {input_video}` and fill in the translation first")
+        print(f"[Pipeline] Found existing job manifest at: {m_file}")
         manifest = JobManifest.load(m_file)
-        if not input_video:
-            input_video = manifest.resolved_input_video
-        if clean_watermark is None:
-            clean_watermark = manifest.clean_watermark
-        if not speaker:
-            speaker = manifest.speaker or DEFAULT_SPEAKER
-        if not emotion:
-            emotion = manifest.default_emotion or "calm"
-    elif input_video is None:
-        input_video = DEFAULT_INPUT_VIDEO
+    else:
+        raise ValueError("Give a manifest or a video")
 
-    input_video = Path(input_video)
     if not input_video.is_absolute():
         input_video = ROOT_DIR / input_video
-
     if not input_video.exists():
         raise FileNotFoundError(f"Input video not found at {input_video}")
 
-    is_default_short = (input_video.resolve() == DEFAULT_INPUT_VIDEO.resolve()) and (manifest_path is None)
+    manifest.project, manifest.title = project or manifest.project, title or manifest.title
+    if clean_watermark is None:
+        clean_watermark = manifest.clean_watermark
+    speaker = speaker or manifest.speaker or DEFAULT_SPEAKER
+    emotion = emotion or manifest.default_emotion or "calm"
 
-    if is_default_short and not manifest:
-        manifest = JobManifest.from_default_config()
-        if clean_watermark is None:
-            clean_watermark = True
-        speaker = speaker or manifest.speaker or DEFAULT_SPEAKER
-        emotion = emotion or manifest.default_emotion or "calm"
-    elif not manifest:
-        candidate_manifest = ROOT_DIR / "data" / "jobs" / input_video.stem / "manifest.json"
-        if candidate_manifest.exists():
-            print(f"[Pipeline] Found existing job manifest at: {candidate_manifest}")
-            manifest = JobManifest.load(candidate_manifest)
-        else:
-            meta = VideoAnalyzer.probe(input_video)
-            layout = VideoAnalyzer.calculate_layout(meta)
-            manifest = JobManifest(
-                name=input_video.stem,
-                input_video=str(input_video),
-                speaker=speaker or DEFAULT_SPEAKER,
-                default_emotion=emotion or "calm",
-                clean_watermark=False,
-                layout=layout.to_dict(),
-                speech_segments=[],
-                subtitle_cards=[],
-            )
-        if clean_watermark is None:
-            clean_watermark = manifest.clean_watermark
-        speaker = speaker or manifest.speaker or DEFAULT_SPEAKER
-        emotion = emotion or manifest.default_emotion or "calm"
+    if not manifest.speech_segments:
+        raise ValueError(
+            f"Manifest '{manifest.name}' contains no speech_segments. "
+            "Populate 'text' translations in manifest.json before running localization."
+        )
+    if all(not s.text.strip() for s in manifest.speech_segments):
+        raise ValueError(
+            f"Manifest '{manifest.name}' has {len(manifest.speech_segments)} speech_segments, "
+            "but all 'text' fields are empty. Fill in Uzbek translations before running localization."
+        )
+    if clean_watermark and not manifest.watermark_bbox:
+        raise ValueError(f"Manifest '{manifest.name}': clean_watermark needs watermark_bbox [x0, y0, x1, y1]")
 
-    assert manifest is not None
-    speaker = speaker or DEFAULT_SPEAKER
-    emotion = emotion or "calm"
-
-    if not is_default_short and mode != "separate":
-        if not manifest.speech_segments:
-            raise ValueError(
-                f"Manifest '{manifest.name}' contains no speech_segments. "
-                "Populate 'text' translations in manifest.json before running localization."
-            )
-        if all(not s.text.strip() for s in manifest.speech_segments):
-            raise ValueError(
-                f"Manifest '{manifest.name}' has {len(manifest.speech_segments)} speech_segments, "
-                "but all 'text' fields are empty. Fill in Uzbek translations before running localization."
-            )
-
-    # 2. Determine Working Directories (Job Isolation)
-    if is_default_short:
-        work_stems_dir = STEMS_DIR
-        work_navoiy_dir = NAVOIY_DIR
-        work_mixed_dir = MIXED_DIR
-        work_subtitles_dir = SUBTITLES_DIR
-        out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video.mp4")
-        clean_target = DEFAULT_CLEAN_VIDEO
-    else:
-        j_dir = Path(job_dir) if job_dir else (ROOT_DIR / "data" / "jobs" / input_video.stem)
-        work_stems_dir = j_dir / "audio" / "stems"
-        work_navoiy_dir = j_dir / "audio" / "navoiy"
-        work_mixed_dir = j_dir / "audio" / "mixed"
-        work_subtitles_dir = j_dir / "subtitle_cards"
-        out_master = Path(output_path) if output_path else (OUTPUT_DIR / "video.mp4")
-        clean_target = j_dir / f"{input_video.stem}_clean.mp4"
-
-    for d in [work_stems_dir, work_navoiy_dir, work_mixed_dir, work_subtitles_dir, out_master.parent]:
+    # 2. Where it goes, and the working directories (one job folder per video)
+    platform = detect_platform_from_dimensions(*VideoBuilder._probe_dimensions(input_video))
+    in_cyrillic = bool(manifest.project) and not job_project(manifest).latin
+    out_master = Path(output_path) if output_path else output_file(manifest, vertical=platform.aspect_ratio == "9:16")
+    j_dir = Path(job_dir) if job_dir else (ROOT_DIR / "data" / "jobs" / input_video.stem)
+    work_stems_dir = j_dir / "audio" / "stems"
+    work_navoiy_dir = j_dir / "audio" / "navoiy"
+    work_mixed_dir = j_dir / "audio" / "mixed"
+    work_subtitles_dir = j_dir / "subtitle_cards"
+    clean_target = j_dir / f"{input_video.stem}_clean.mp4"
+    for d in [work_stems_dir, work_navoiy_dir, work_mixed_dir, work_subtitles_dir]:
         d.mkdir(parents=True, exist_ok=True)
 
     print("=" * 65)
@@ -217,19 +153,9 @@ def run_pipeline(
     if clean_watermark:
         if not clean_target.exists():
             print("\n[Step 0/6] Removing hardcoded watermark via AI Inpainting (Big-LaMa)...")
-            if not is_default_short and not manifest.watermark_bbox and not manifest.watermark_mask:
-                print(
-                    "[Warning] Custom job enabled clean_watermark=True without watermark_bbox/watermark_mask; "
-                    "falling back to default reference mask."
-                )
-            mask_arg = (
-                (ROOT_DIR / manifest.watermark_mask)
-                if manifest.watermark_mask and not Path(manifest.watermark_mask).is_absolute()
-                else manifest.watermark_mask
-            )
             remover = AIWatermarkRemover(
-                mask_path=mask_arg,
-                bbox=manifest.watermark_bbox,
+                manifest.watermark_bbox,
+                mask_path=ROOT_DIR / manifest.watermark_mask if manifest.watermark_mask else None,  # an absolute path stays as it is
             )
             visual_video = remover.inpaint_video(input_video, clean_target, preserve_audio=False)
             del remover
@@ -243,16 +169,12 @@ def run_pipeline(
     vocals = work_stems_dir / "vocals.wav"
     extracted_ref = work_stems_dir / "ref_speaker.wav"
 
-    if not no_vocals.exists() or mode == "separate":
+    if not no_vocals.exists():
         print("\n[Step 1/6] Isolating background score & vocal stems via Demucs...")
         no_vocals, vocals = VocalSeparator.separate(input_video, work_stems_dir)
         VocalSeparator.extract_reference_clip(vocals, 12.5, 6.0, extracted_ref)
     else:
         print("\n[Step 1/6] Using cached background score & vocal stems.")
-
-    if mode == "separate":
-        print(f"Separation complete! Stems saved in: {work_stems_dir}")
-        return no_vocals
 
     # Determine reference prompt audio for voice cloning
     active_prompt_text = None
@@ -272,14 +194,9 @@ def run_pipeline(
     final_audio = work_mixed_dir / "uzbek_final_audio.wav"
 
     # Step 2: Speech Generation (segment by segment with Navoiy-TTS + Whisper QC)
-    if manifest.speech_segments:
-        segments_to_synthesize = [s.to_dict() for s in manifest.speech_segments]
-    elif is_default_short:
-        segments_to_synthesize = SCRIPT_SEGMENTS
-    else:
-        raise ValueError(f"Manifest '{manifest.name}' contains no speech_segments.")
+    segments_to_synthesize = [s.to_dict() for s in manifest.speech_segments]
     cloner = create_tts_engine(
-        tts_engine, voice=tts_voice, speaker=speaker or manifest.speaker,
+        tts_engine, voice=tts_voice, speaker=speaker,
         project_engine=manifest.tts_engine, project_voice=manifest.tts_voice,
     )
     if takes_dirname(cloner) != "navoiy":
@@ -306,10 +223,12 @@ def run_pipeline(
         release_torch_memory()
 
     # Step 3: Render Subtitle Cards (if needed)
-    cards_data = manifest.subtitle_cards if manifest.subtitle_cards else (
-        SUBTITLE_CARDS_DATA if is_default_short else manifest.auto_generate_subtitle_cards()
-    )
+    cards_data = manifest.subtitle_cards or manifest.auto_generate_subtitle_cards()
     if burn_subtitles:
+        if in_cyrillic:  # the voice text they are made from is always Latin
+            from src.films.docfilm import to_cyr
+
+            cards_data = [SubtitleCard(c.start, c.end, [to_cyr(line) for line in c.lines]) for c in cards_data]
         print(f"\n[Step 3/6] Rendering {len(cards_data)} subtitle cards in Remotion...")
         render_cards(cards_data, work_subtitles_dir, layout=manifest.layout or None)
     else:
@@ -323,7 +242,7 @@ def run_pipeline(
         total_duration=v_dur,
         output_path=vocal_track,
         min_gap=0.22,
-        sequential=is_default_short,
+        sequential=False,
     )
     AudioMixer.mix(no_vocals, vocal_track, final_audio, bg_volume=0.35, vocal_volume=1.55)
 
@@ -333,8 +252,7 @@ def run_pipeline(
     overlay_x = layout_d.get("overlay_x")
     overlay_y = layout_d.get("overlay_y")
 
-    should_burn = burn_subtitles or (mode == "subtitles")
-    if not should_burn:
+    if not burn_subtitles:
         print("[Pipeline] Rendering pure dubbed video (Visuals + Master Uzbek Audio)...")
         VideoBuilder.build_dubbed(visual_video, final_audio, out_master, resolution=resolution)
     else:
@@ -353,20 +271,10 @@ def run_pipeline(
 
     # Step 6: Automated Thumbnail Generation
     print("\n[Step 6/6] Rendering the cover in Remotion...")
-    from src.core.platforms import detect_platform_from_dimensions
-
-    is_default_output = out_master.parent.resolve() == OUTPUT_DIR.resolve()
-    master_thumb = (OUTPUT_DIR / "thumbnail.jpg") if is_default_output else out_master.with_suffix(".jpg")
-    thumb_src, t1, t2, t3, f1, f2, f3 = _resolve_thumbnail_params(
-        manifest,
-        is_default_short=is_default_short,
-        visual_video=visual_video,
-    )
-    vw, vh = VideoBuilder._probe_dimensions(visual_video)
-    target_plat = detect_platform_from_dimensions(vw, vh).thumbnail_platform
-
+    master_thumb = out_master.with_suffix(".jpg")
+    picture, lines, sizes = cover_plan(manifest, visual_video)
     try:
-        covers.render_cover(thumb_src, master_thumb, platform=target_plat, lines=(t1, t2, t3), sizes=(f1, f2, f3))
+        covers.render_cover(picture, master_thumb, platform=platform.thumbnail_platform, lines=lines, sizes=sizes)
         print(f"🖼️ Master Localized Thumbnail: {master_thumb}")
         VideoBuilder.embed_cover_art(out_master, master_thumb)
     except Exception as e:

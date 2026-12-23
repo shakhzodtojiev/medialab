@@ -9,14 +9,11 @@
   "a day with a condition, hour by hour"
  ],
  "ask": "\"dusk uslubida qilamiz\"",
- "spec": "\"style\": \"dusk\" in the viral spec (studio/public/viral/<name>.json)",
+ "spec": "\"style\": \"dusk\" in short.json",
  "files": {
   "video": "dusk.mp4",
   "cover": "dusk.jpg"
  },
- "realVideos": [
-  "Ҳар иккинчи эркакда простата аденомаси"
- ],
  "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
  "video": {
   "size": "1080x1920",

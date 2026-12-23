@@ -29,10 +29,10 @@ def cmd_formats(args):
         )
         print("-" * 82)
     print("Namuna buyruqlar:")
-    print("  • DocFilm (16:9, 4K):       uv run python -m src.films.docfilm render --final <job>")
-    print("  • Viral reel (9:16, 4K):    cd studio && npx remotion render src/index.ts neon-reel out.mp4 --scale 2")
+    print("  • DocFilm (16:9, 4K):       uv run python -m src.films.docfilm render <job> --final")
+    print("  • Viral Short (9:16, 4K):   uv run python -m src.films.viral_voice render <name> --final")
     print("  • Barcha uslublar:          ./medialab styles\n")
-    print("  • Dublyaj:                  ./medialab init video.mp4 && ./medialab run data/jobs/<job>/manifest.json\n")
+    print("  • Dublyaj:                  ./medialab init video.mp4 --project <loyiha> --title \"<nomi>\" && ./medialab run data/jobs/<job>/manifest.json\n")
 
 
 def cmd_styles(args):
@@ -49,11 +49,10 @@ def cmd_styles(args):
         print(f"  Use:        {st['use']}")
         print(f"  Look:       {st['look']}")
         print("  Studio id:  " + ", ".join(f"{k} = {v}" for k, v in st["compositions"].items()))
-        print(f'  Spec:       "style": "{st["name"]}"' + ("   (viral spec)" if st["system"] == "viral" else "   (shots.json)"))
         if st.get("bestFor"):
             print("  Best for:   " + ", ".join(st["bestFor"]))
         print(f"  Sample:     templates/{'shorts' if st['system'] == 'viral' else 'youtube'}/{st['name']}/")
-        print("  Render (from studio/):" if st["system"] == "viral" else "  Render (from the project root):")
+        print("  Use it (from the project root):")
         for line in render_commands(st):
             print(f"    {line}")
         print()

@@ -5,7 +5,8 @@
 
 templates/
   README.md                       every style by its unique name (studio/styles.json), with its sample
-  youtube/sampler.json            the sample film (16 shots of the kidney-stone film), rendered in every DocFilm style
+  youtube/sampler.json            the sample film (16 shots, a cover, a Short), rendered in every DocFilm style; also the
+                                  worked example a new film's shots.json is modelled on
   youtube/<style>/<style>.mp4     long YouTube film sample, 1920x1080, silent voice, the channel score under it
   youtube/<style>/<style>.jpg     its YouTube cover
   youtube/<style>/shorts/<style>.mp4   the vertical Short a film in this style makes (1080x1920)
@@ -101,8 +102,8 @@ def build_youtube(style: dict) -> dict:
     subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocCover", str(png), f"--frame={round(k * 99)}", f"--props={pfile}",
                     "--timeout=90000"], cwd=STUDIO, check=True)
     _jpg(png, out / f"{name}.jpg")
-    # the vertical Short of a film in this style (silent: estimated timing, captions follow it)
-    rv = reel(job, final=False, silent=True)
+    # the film's Short in this style (silent: estimated timing, captions follow it)
+    rv = reel(job, next(iter(job.reels)), silent=True)
     _with_score(rv, out / "shorts" / f"{name}.mp4", seed=49)
     for leftover in (job.work, job.public, jd):  # nothing of the sample stays outside templates/
         shutil.rmtree(leftover, ignore_errors=True)
@@ -135,22 +136,6 @@ def build_shorts(style: dict) -> dict:
     return write_meta(style)
 
 
-def real_examples(name: str, system: str) -> list[str]:
-    """Titles of finished videos in this style (projects/ registry): the films' shots.json (no style = golden) or the
-    Shorts' specs. They are in ~/Downloads/medialab/<title>/ (films) and ~/Downloads/medialab/shorts/<title>/ (Shorts)."""
-    reg = ROOT / "projects"
-    found = []
-    specs = sorted((reg / "shorts").glob("*.json")) if system == "viral" else sorted(reg.glob("*/shots.json"))
-    for f in specs:
-        try:
-            d = json.loads(f.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if d.get("style", "golden" if system == "docfilm" else None) == name:
-            found.append(d.get("title") or f.stem)
-    return found
-
-
 def write_meta(style: dict) -> dict:
     name, kind = style["name"], KIND_DIR[style["system"]]
     d = TEMPLATES / kind / name
@@ -164,10 +149,9 @@ def write_meta(style: dict) -> dict:
         "look": style["look"],
         "bestFor": style.get("bestFor", []),
         "ask": f'"{name} uslubida qilamiz"',
-        "spec": f'"style": "{name}" in ' + ("shots.json (DocFilm)" if kind == "youtube" else "the viral spec (studio/public/viral/<name>.json)"),
+        "spec": f'"style": "{name}" in ' + ("shots.json" if kind == "youtube" else "short.json"),
         "files": {"video": f"{name}.mp4", "cover": f"{name}.jpg", **({"short": f"shorts/{name}.mp4"} if kind == "youtube" else {})},
-        "realVideos": real_examples(name, style["system"]),
-        "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)" if kind == "youtube"
+        "sample": "templates/youtube/sampler.json (16 shots, Latin)" if kind == "youtube"
         else "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
     }
     if video.exists():
@@ -191,28 +175,26 @@ def index() -> Path:
         dur = f"{v['durationSec']:.0f} s" if v else "not rendered"
         link = f"[{st['name']}]({kind}/{st['name']}/{st['name']}.mp4)"
         cover = f"![{st['name']}]({kind}/{st['name']}/{st['name']}.jpg)" if (TEMPLATES / kind / st["name"] / f"{st['name']}.jpg").exists() else ""
-        real = "<br>".join(meta["realVideos"]) or "—"
-        rows[kind].append(f"| **{st['name']}** | {link} | {st['label']} | {', '.join(st.get('bestFor', []))} | {dur} | {real} | {cover} |")
-    head = "| name | sample | what | best for | length | finished videos in this style | cover |\n|---|---|---|---|---|---|---|"
+        rows[kind].append(f"| **{st['name']}** | {link} | {st['label']} | {', '.join(st.get('bestFor', []))} | {dur} | {cover} |")
+    head = "| name | sample | what | best for | length | cover |\n|---|---|---|---|---|---|"
     text = f"""# Style templates
 
 One sample video of every style. Watch them, then name the style for a new video by its **unique name**
 ("lumen uslubida qilamiz"). The same names are in `studio/styles.json` and `./medialab styles <name>`.
-Styles are chosen per video, by topic, on both channels (never one fixed style per channel).
+Styles are chosen per video, by topic, in every project (never one fixed style per channel).
 
 ## YouTube films (long, 1920x1080)
 
-The same sample film (`youtube/sampler.json`, 16 shots of the kidney-stone film) in every DocFilm style, so the looks
-can be compared side by side. Each folder also holds the film's vertical Short (`shorts/<name>.mp4`) and the
-metadata (`<name>.json`). Finished videos in a style are in `~/Downloads/medialab/<title>/`. In a film: `"style": "<name>"` in shots.json (no style = golden).
+The same sample film (`youtube/sampler.json`, 16 shots) in every DocFilm style, so the looks can be compared side by
+side. Each folder also holds the film's vertical Short (`shorts/<name>.mp4`) and the metadata (`<name>.json`). In a
+film: `"style": "<name>"` in shots.json (no style = golden). `sampler.json` is also the worked example for a new film.
 
 {head}
 {chr(10).join(rows["youtube"])}
 
 ## Shorts (vertical, 1080x1920)
 
-Each viral style's worked example (`studio/src/viral/samples.ts`); the published Short in that style is in
-`~/Downloads/medialab/shorts/<title>/`. In a Short: `"style": "<name>"` in the spec.
+Each viral style's worked example (`studio/src/viral/samples.ts`). In a Short: `"style": "<name>"` in short.json.
 
 {head}
 {chr(10).join(rows["shorts"])}

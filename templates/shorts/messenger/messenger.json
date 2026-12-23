@@ -9,14 +9,11 @@
   "patient questions, doctor answers"
  ],
  "ask": "\"messenger uslubida qilamiz\"",
- "spec": "\"style\": \"messenger\" in the viral spec (studio/public/viral/<name>.json)",
+ "spec": "\"style\": \"messenger\" in short.json",
  "files": {
   "video": "messenger.mp4",
   "cover": "messenger.jpg"
  },
- "realVideos": [
-  "Простата операциясидан кейин эркаклик кучи сақланадими"
- ],
  "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
  "video": {
   "size": "1080x1920",

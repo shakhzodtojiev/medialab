@@ -6,6 +6,7 @@ import { Audio } from "@remotion/media";
 import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { GoldDefs } from "../docfilm/kit";
+import { ScriptCtx } from "../docfilm/script";
 import { setDocStyle } from "../docfilm/theme";
 import { BeatView } from "./beats";
 import { ArtPanel, Backdrop, BrandPill, Hi, Sparkles, VCtx, clamp, extrude, fit, pop } from "./parts";
@@ -87,6 +88,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
   const nightOf = (i: number) => (beats[i]?.b.night ? 1 : 0);
   const night = cur <= 0 ? nightOf(Math.max(0, cur)) : interpolate(frame - beats[cur].from, [0, 15], [nightOf(cur - 1), nightOf(cur)], { extrapolateRight: "clamp" });
   return (
+    <ScriptCtx.Provider value={spec.script ?? "cyrillic"}>
     <AbsoluteFill style={{ fontFamily: font, overflow: "hidden" }}>
       <GoldDefs />
       <VCtx.Provider value={{ st, font, V, dur: 1, still: false, night, vx }}>
@@ -96,7 +98,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
           <AbsoluteFill style={capt ? { transform: `scale(${CAPTION_FIT.scale})`, transformOrigin: `50% ${V ? CAPTION_FIT.originY.V : CAPTION_FIT.originY.H}px` } : undefined}>
           {beats.map(({ b, from, dur }, i) => (
             <Sequence key={i} from={from} durationInFrames={dur} name={`${i + 1} ${b.type}`}>
-              <VCtx.Provider value={{ st, font, V, dur, still: false, night, vx, open: i === 0 && vx.words }}>
+              <VCtx.Provider value={{ st, font, V, dur, still: false, night, vx, open: i === 0 && vx.words, clinic: spec.clinic }}>
                 <BeatFrame st={st} dur={dur} first={i === 0} last={i === beats.length - 1} calm={calm} kind={moving ? cutOf(i, vx) : undefined}>
                   <BeatView b={b} />
                 </BeatFrame>
@@ -124,6 +126,7 @@ export const ViralVideo: React.FC<ViralSpec> = (spec) => {
       {spec.music ? <Audio src={staticFile(spec.music)} loop
         volume={(f) => musicVol * interpolate(f, [0, 15, durationInFrames - 45, durationInFrames - 1], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} /> : null}
     </AbsoluteFill>
+    </ScriptCtx.Provider>
   );
 };
 
@@ -217,6 +220,7 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
   );
   const artW = V ? 940 : 760, artH = V ? 760 : 820;
   return (
+    <ScriptCtx.Provider value={spec.script ?? "cyrillic"}>
     <AbsoluteFill style={{ fontFamily: font, overflow: "hidden" }}>
       <GoldDefs />
       <VCtx.Provider value={{ st, font, V, dur: 100, still: true, night: st.id === "dusk" ? 1 : 0, vx: vxOf(spec) }}>
@@ -242,5 +246,6 @@ export const ViralCover: React.FC<ViralSpec> = (spec) => {
       </VCtx.Provider>
       {spec.safeZones ? <SafeZones cover /> : null}
     </AbsoluteFill>
+    </ScriptCtx.Provider>
   );
 };

@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 import numpy as np
 import soundfile as sf
-from src.core.config import CARD_OVERLAY_X, CARD_OVERLAY_Y, SUBTITLE_CARDS_DATA
+from src.core.config import CARD_OVERLAY_X, CARD_OVERLAY_Y
 from src.core.media_utils import build_h264_encode_args, run_checked
 
 
@@ -190,7 +190,7 @@ class VideoBuilder:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
-        cards = SUBTITLE_CARDS_DATA if cards_timing is None else cards_timing
+        cards = cards_timing or []
         c_dir = Path(cards_dir)
 
         pos_x = overlay_x if overlay_x is not None else CARD_OVERLAY_X

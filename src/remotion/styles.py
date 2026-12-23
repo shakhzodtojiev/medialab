@@ -1,7 +1,7 @@
 """Catalogue of every medialab video style, each with a unique name (studio/styles.json).
 
-A style is chosen by its name: `"style": "<name>"` in a viral spec, the Studio composition ids
-(`<name>-reel`, `<name>-film`, `<name>-cover`, `<name>-reelcover`; DocFilm's "golden" uses DocFilm, DocReel,
+A style is chosen by its name: `"style": "<name>"` in a video's spec (shots.json or short.json), the Studio composition
+ids (`<name>-reel`, `<name>-film`, `<name>-cover`, `<name>-reelcover`; the DocFilm styles share DocFilm, DocReel,
 DocCover, DocReelCover) and `./medialab styles <name>`.
 """
 
@@ -51,16 +51,13 @@ def get_style(name: str, path: Path = CATALOG) -> Dict:
 
 
 def render_commands(st: Dict) -> List[str]:
-    """Example render commands for one style (run from studio/; --scale 2 = 4K)."""
-    comps = st["compositions"]
+    """How to use one style: the key in the video's spec, then the draft and the 4K final (run from the project root)."""
     if st["system"] == "viral":
-        props = "--props=public/viral/<name>.json"
-        return [
-            f"npx remotion render src/index.ts {comps['reel']} out/reel.mp4 {props} --scale 2",
-            f"npx remotion render src/index.ts {comps['film']} out/film.mp4 {props} --scale 2",
-            f"npx remotion still  src/index.ts {comps['cover']} out/cover.jpg {props} --scale 2",
-            f"npx remotion still  src/index.ts {comps['reelcover']} out/reelcover.jpg {props} --scale 2",
-        ]
+        return [f"data/jobs/viral_<name>/short.json: \"style\": \"{st['name']}\"",
+                "uv run python -m src.films.viral_voice preview <name> --render",
+                "uv run python -m src.films.viral_voice render <name> --final"]
     if st["system"] == "docfilm":
-        return [f"shots.json: \"style\": \"{st['name']}\"", "uv run python -m src.films.docfilm render --final <job>"]
+        return [f"data/jobs/<job>/shots.json: \"style\": \"{st['name']}\"",
+                "uv run python -m src.films.docfilm render <job>",
+                "uv run python -m src.films.docfilm render <job> --final"]
     return [st.get("spec", "")]

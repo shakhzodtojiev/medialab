@@ -3,10 +3,13 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+import pytest
 
 from src.films import remotion_medkit as mk
 
@@ -192,9 +195,6 @@ if __name__ == "__main__":
 
 
 def test_thumbnail_variants_match_studio_template():
-    import re
-    from src.films import remotion_medkit as mk
-
     tsx = (mk.STUDIO_DIR / "src" / "medkit" / "Thumbnail.tsx").read_text(encoding="utf-8")
     m = re.search(r"THUMB_VARIANTS: ThumbVariant\[\] = \[([^\]]+)\]", tsx)
     assert m, "THUMB_VARIANTS missing in Thumbnail.tsx"
@@ -202,21 +202,70 @@ def test_thumbnail_variants_match_studio_template():
 
 
 def test_render_thumbnail_rejects_unknown_variant(tmp_path):
-    import pytest
-    from src.films import remotion_medkit as mk
-
     with pytest.raises(ValueError):
         mk.render_thumbnail(tmp_path / "cover.jpg", variant="nope")
 
 
 def test_default_video_output_never_overwrites_owner_file(tmp_path):
-    from src.films import remotion_medkit as mk
+    """A new master for a film the owner already has goes beside it as `<title> (new).mp4`."""
+    folder = tmp_path / "prostataadenomasi" / "Простата аденомаси"
+    first = mk.default_video_output(folder)
+    assert first == folder / "Простата аденомаси.mp4"
+    folder.mkdir(parents=True)
+    first.write_bytes(b"owner film")
+    second = mk.default_video_output(folder)
+    assert second.name == "Простата аденомаси (new).mp4" and second.parent == folder
+    assert mk.in_output_dir(folder, tmp_path) and not mk.in_output_dir(tmp_path.parent, tmp_path)
 
-    first = mk.default_video_output("job", "Prostata — HoLEP", tmp_path)
-    assert first == tmp_path / "Prostata — HoLEP" / "Prostata — HoLEP.mp4"
-    first.parent.mkdir()
-    first.write_bytes(b"x")
-    second = mk.default_video_output("job", "Prostata — HoLEP", tmp_path)
-    assert second == first.parent / "Prostata — HoLEP (new).mp4"
-    assert mk.default_video_output("job", None, tmp_path).name == "job.mp4"
-    assert mk.in_output_dir(first.parent, tmp_path) and not mk.in_output_dir(tmp_path.parent, tmp_path)
+
+def medkit_command(monkeypatch, *argv):
+    """Runs `medialab remotion …` without Remotion; returns the finished files it would write."""
+    pytest.importorskip("scipy")  # the CLI imports every command module
+    from src.cli import app
+
+    made = []
+    monkeypatch.setattr(mk, "render_job", lambda *a, **k: None)
+    monkeypatch.setattr(mk, "publish", lambda pending, final, **k: made.append(Path(final)) or {"passed": True})
+    monkeypatch.setattr(mk, "render_thumbnail", lambda output, **k: made.append(Path(output)) or Path(output))
+    monkeypatch.setattr(mk, "embed_cover", lambda cover, videos: made.extend(map(Path, videos)))
+    monkeypatch.setattr(mk, "WORK_ROOT", Path(tempfile.mkdtemp()))
+    monkeypatch.setattr(sys, "argv", ["medialab", "remotion", *argv])
+    app.main()
+    return made
+
+
+def test_a_master_lands_in_its_projects_folder(monkeypatch):
+    out = mk.OUTPUT_DIR / "prostataadenomasi" / "Простата аденомаси" / "Простата аденомаси.mp4"
+    assert medkit_command(monkeypatch, "render", "job", "--project", "prostataadenomasi", "--title", "Простата аденомаси") == [out]
+    for missing in (["--title", "Простата аденомаси"], ["--project", "prostataadenomasi"],
+                    ["--project", "prostataadenomasi", "--title", "Простата — лазер билан даволаш"]):
+        with pytest.raises(SystemExit):
+            medkit_command(monkeypatch, "render", "job", *missing)
+
+
+@pytest.mark.parametrize("project,script,clinic", [("yangizamonurologiya", "latin", True), ("shakhzodtojiev", "latin", False)])
+def test_the_clinics_end_card_closes_its_own_films_only(monkeypatch, tmp_path, project, script, clinic):
+    from src.core.projects import get_project
+
+    props = tmp_path / "jobs" / "job" / "props.json"
+    props.parent.mkdir(parents=True)
+    props.write_text('{"scenes": [], "durationSec": 1}', encoding="utf-8")
+    monkeypatch.setattr(mk, "PUBLIC_DIR", tmp_path)
+    drawn = []
+
+    def remotion(cmd, **_kw):
+        drawn.append(json.loads(Path(next(a.removeprefix("--props=") for a in cmd if a.startswith("--props="))).read_text(encoding="utf-8")))
+        Path(next(a for a in cmd if a.endswith(".picture.mp4"))).write_bytes(b"")
+
+    monkeypatch.setattr(mk.subprocess, "run", remotion)
+    monkeypatch.setattr(mk, "_lambda_env", dict)
+    for render in (mk.render_job, mk.render_job_lambda):
+        render("job", tmp_path / "out.mp4", project=get_project(project))
+    assert [(d["script"], d["clinic"]) for d in drawn] == [(script, clinic)] * 2
+
+
+def test_a_cover_is_named_by_its_film(monkeypatch, tmp_path):
+    film = tmp_path / "Простата.mp4"
+    assert medkit_command(monkeypatch, "thumbnail", "--video", str(film)) == [film.with_suffix(".jpg"), film]
+    with pytest.raises(SystemExit):
+        medkit_command(monkeypatch, "thumbnail")

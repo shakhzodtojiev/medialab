@@ -82,11 +82,13 @@ class SubtitleCard:
 class JobManifest:
     name: str
     input_video: str
+    project: str = ""  # one of projects/<name>/: where the finished video goes and the script it is read in
+    title: str = ""    # the topic alone: names the folder, the video and its cover
     speaker: str = "donolik_sari"
     default_emotion: str = "calm"
     clean_watermark: bool = False
-    watermark_bbox: Optional[list[int]] = None
-    watermark_mask: Optional[str] = None
+    watermark_bbox: Optional[list[int]] = None  # x0 y0 x1 y1 in the video's pixels, needed with clean_watermark
+    watermark_mask: Optional[str] = None  # optional picture of the letters inside that box
     layout: Optional[Dict[str, Any]] = None
     thumbnail: Optional[Dict[str, Any]] = None
     speech_segments: List[SpeechSegment] = field(default_factory=list)
@@ -106,6 +108,8 @@ class JobManifest:
         res: Dict[str, Any] = {
             "name": self.name,
             "input_video": self.input_video,
+            "project": self.project,
+            "title": self.title,
             "speaker": self.speaker,
             "default_emotion": self.default_emotion,
             "clean_watermark": self.clean_watermark,
@@ -144,12 +148,16 @@ class JobManifest:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
+        if not data.get("input_video"):
+            raise ValueError(f'{path}: "input_video" is missing')
         speech_segments = [SpeechSegment.from_dict(s) for s in data.get("speech_segments", [])]
         subtitle_cards = [SubtitleCard.from_dict(c) for c in data.get("subtitle_cards", [])]
 
         return cls(
             name=data.get("name", path.stem),
-            input_video=data.get("input_video", "data/input/why_algorithms.mp4"),
+            input_video=data["input_video"],
+            project=data.get("project", ""),
+            title=data.get("title", ""),
             speaker=data.get("speaker", "donolik_sari"),
             default_emotion=data.get("default_emotion", "calm"),
             clean_watermark=bool(data.get("clean_watermark", False)),
@@ -161,47 +169,6 @@ class JobManifest:
             subtitle_cards=subtitle_cards,
             tts_engine=data.get("tts_engine"),
             tts_voice=data.get("tts_voice"),
-        )
-
-    @classmethod
-    def from_default_config(cls) -> JobManifest:
-        """Loads default script and subtitles from src.core.config for 100% backward compatibility."""
-        from src.core.config import (
-            DEFAULT_INPUT_VIDEO,
-            DEFAULT_SPEAKER,
-            SCRIPT_SEGMENTS,
-            SUBTITLE_CARDS_DATA,
-            WATERMARK_INPAINT_BBOX,
-        )
-
-        segments = [
-            SpeechSegment(
-                start=s["start"],
-                end=s["end"],
-                text=s["text"],
-                speed=s.get("speed", 1.0),
-                seed=s.get("seed", 1986),
-                emotion=s.get("emotion", "calm"),
-            )
-            for s in SCRIPT_SEGMENTS
-        ]
-
-        cards = [
-            SubtitleCard(start=c[0], end=c[1], lines=c[2])
-            for c in SUBTITLE_CARDS_DATA
-        ]
-
-        rel_vid = str(DEFAULT_INPUT_VIDEO.relative_to(ROOT_DIR))
-
-        return cls(
-            name="default_short",
-            input_video=rel_vid,
-            speaker=DEFAULT_SPEAKER,
-            default_emotion="calm",
-            clean_watermark=True,
-            watermark_bbox=list(WATERMARK_INPAINT_BBOX),
-            speech_segments=segments,
-            subtitle_cards=cards,
         )
 
     def auto_generate_subtitle_cards(self, max_chars_per_line: int = 26) -> List[SubtitleCard]:

@@ -4,6 +4,8 @@
  * `say` is the narration for the voice (not shown); `dur` is seconds (filled from the voice takes later;
  * without it the length is estimated from the text).
  */
+import type { Script } from "../docfilm/script";
+
 export type Art = {
   /** any DocFilm catalogue kind (studio/src/docfilm/CATALOG.md), drawn on its 1600 x 700 stage */
   kind: string;
@@ -48,7 +50,8 @@ export type Beat = {
   time?: string; night?: boolean;
   /** quiz / result */
   of?: number; yes?: boolean; score?: number;
-  /** cta */
+  /** cta: in the clinic's projects its contact when missing, in the others only what is given is shown.
+   *  chat: `name` ("Уролог" when missing) and `icon` (doctor) of who answers */
   phone?: string; name?: string; address?: string;
   /** cta: one soft line asking to pass the video on ("Бу видеони отангизга юборинг"): sends reach new viewers */
   share?: string;
@@ -78,8 +81,14 @@ export type ViralSpec = {
   /** older specs: the style id they were written with (also the pre-2026-12-13 ids); used only when `style` is missing */
   template?: string;
   title: string;
-  /** pill at the top (e.g. channel name); omit for none */
-  brand?: string;
+  /** on-screen script, written by the pipeline from the Short's project: the kit's own labels, the clinic card and the
+   *  art objects follow it ("cyrillic" when missing); the spec's texts are already written in it */
+  script?: Script;
+  /** false outside the clinic's projects (written by the pipeline): nothing falls back to the clinic's contact */
+  clinic?: boolean;
+  /** pill at the top (e.g. the topic); omit for none. The pipeline writes null then: Remotion would fill a missing
+   *  one from the template's sample */
+  brand?: string | null;
   fps?: number;
   beats: Beat[];
   cover: CoverSpec;

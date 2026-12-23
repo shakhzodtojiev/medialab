@@ -1,5 +1,4 @@
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,7 +24,6 @@ from src.core.media_utils import (
     resolve_realesrgan_binary,
     run_checked,
 )
-from src.dubbing.pipeline import _resolve_thumbnail_params, run_pipeline
 from src.voice.speaker_manager import SpeakerManager
 from src.voice.tts import NavoiyTTSEngine
 
@@ -221,90 +219,11 @@ class TestImprovements(unittest.TestCase):
             self.assertEqual(transcript, "Salom dunyo")
             self.assertGreater(dur, 0.4)
 
-    def test_pipeline_rejects_empty_custom_manifest_and_forwards_bbox_qc_and_thumb(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp = Path(tmpdir)
-            vid = tmp / "my_custom_clip.mp4"
-            subprocess.run(
-                [
-                    "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=blue:s=320x240:d=1",
-                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", "1",
-                    "-c:v", "libx264", "-c:a", "aac", str(vid),
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-
-            empty_manifest = tmp / "empty.json"
-            JobManifest(name="empty_custom", input_video=str(vid), speech_segments=[]).save(empty_manifest)
-            with self.assertRaises(ValueError):
-                run_pipeline(manifest_path=empty_manifest, job_dir=tmp / "job_empty")
-
-            # Custom manifest thumbnail derives manifest-specific headline (no Al-Xorazmiy hardcode)
-            custom_m = JobManifest(
-                name="suniy_intellekt_asoslari",
-                input_video=str(vid),
-                clean_watermark=True,
-                watermark_bbox=[10, 20, 210, 90],
-                speech_segments=[SpeechSegment(start=0.1, end=0.9, text="Salom.")],
-            )
-            thumb_src, t1, t2, t3, *_ = _resolve_thumbnail_params(
-                custom_m, is_default_short=False, visual_video=vid
-            )
-            self.assertEqual(thumb_src, vid)
-            self.assertNotIn("XORAZM", f"{t1} {t2} {t3}")
-
-            full_manifest = tmp / "full.json"
-            custom_m.save(full_manifest)
-            out_mp4 = tmp / "custom_out.mp4"
-            mock_remover = MagicMock()
-            mock_remover.inpaint_video.side_effect = lambda src, dst, **kw: Path(src)
-            mock_tts = MagicMock()
-
-            def fake_gen_all(segs, ref, out_dir, **kwargs):
-                seg_p = Path(out_dir) / "navoiy_seg_0.wav"
-                sf.write(str(seg_p), np.zeros(12000, dtype=np.float32), 24000)
-                return [(0.1, 0.9, seg_p)]
-
-            mock_tts.generate_all_segments.side_effect = fake_gen_all
-            mock_tts.name = "navoiy"  # engine chosen through the registry (create_tts_engine)
-
-            def fake_sep(src, out_dir):
-                nv = Path(out_dir) / "no_vocals.wav"
-                vx = Path(out_dir) / "vocals.wav"
-                sf.write(str(nv), np.zeros((24000, 2), dtype=np.float32), 24000)
-                sf.write(str(vx), np.zeros((24000, 2), dtype=np.float32), 24000)
-                return nv, vx
-
-            with patch("src.dubbing.pipeline.AIWatermarkRemover", return_value=mock_remover) as rem_cls, \
-                 patch("src.dubbing.pipeline.VocalSeparator.separate", side_effect=fake_sep), \
-                 patch("src.dubbing.pipeline.VocalSeparator.extract_reference_clip"), \
-                 patch("src.dubbing.pipeline.create_tts_engine", return_value=mock_tts), \
-                 patch("src.dubbing.pipeline.WordAligner.unload") as unload_mock, \
-                 patch("src.dubbing.pipeline.VideoBuilder.build_dubbed", side_effect=lambda v, a, o, **kw: Path(o).write_bytes(b"mp4") or Path(o)), \
-                 patch("src.dubbing.pipeline.covers.render_cover", side_effect=lambda src, out, **kw: Path(out).write_bytes(b"jpg") or Path(out)), \
-                 patch("src.dubbing.pipeline.VideoBuilder.embed_cover_art"):
-                res = run_pipeline(
-                    manifest_path=full_manifest,
-                    job_dir=tmp / "job_full",
-                    output_path=out_mp4,
-                    resolution="4k",
-                    qc_check=True,
-                )
-
-            self.assertEqual(res, out_mp4)
-            self.assertEqual(rem_cls.call_args.kwargs["bbox"], [10, 20, 210, 90])
-            self.assertTrue(mock_tts.generate_all_segments.call_args.kwargs["qc_check"])
-            self.assertEqual(unload_mock.call_count, 1)
-
-
     def test_ai_inpaint_edge_mask_reprojection_padding_and_shot_cut(self):
         from PIL import Image
 
         remover = AIWatermarkRemover.__new__(AIWatermarkRemover)
         remover.device = torch.device("cpu")
-        remover.use_default_bbox = False
         remover.raw_bbox = (590, 410, 635, 460)
         (remover.x0, remover.y0, remover.x1, remover.y1), remover.mask_np = _align_crop_and_mask(
             remover.raw_bbox
@@ -360,7 +279,6 @@ class TestImprovements(unittest.TestCase):
             hist0,
             prev_crop,
             mock_proc,
-            start_frame_idx=1,
             box=(0, 0, 64, 64),
             prev_frame_sub=prev_sub,
         )
@@ -397,30 +315,6 @@ class TestImprovements(unittest.TestCase):
             )
             self.assertAlmostEqual(pl_strict[1][1], 1.0, delta=0.02)
 
-
-    def test_pipeline_rejects_untranslated_empty_text_segments(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp = Path(tmpdir)
-            vid = tmp / "sample.mp4"
-            subprocess.run(
-                [
-                    "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=320x240:d=1",
-                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", "1",
-                    "-c:v", "libx264", "-c:a", "aac", str(vid),
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            m_path = tmp / "untranslated.json"
-            JobManifest(
-                name="untranslated",
-                input_video=str(vid),
-                speech_segments=[SpeechSegment(start=0.1, end=0.9, text="", source_text="Hello world")],
-            ).save(m_path)
-            with self.assertRaises(ValueError) as ctx:
-                run_pipeline(manifest_path=m_path, job_dir=tmp / "job")
-            self.assertIn("empty", str(ctx.exception).lower())
 
     def test_resolve_realesrgan_binary_checks_compatibility_and_env(self):
         with tempfile.TemporaryDirectory() as tmpdir:

@@ -209,19 +209,15 @@ def cmd_audio(args):
 
 
 def cmd_image(args):
-    """Image engine subcommands: thumbnail (Remotion cover), optimize, crop, upscale-ai."""
+    """Image engine subcommands: optimize, crop, upscale-ai (covers: `medialab cover`)."""
     from src.media.image_engine import ImageEngine
 
     sub = args.image_cmd
     if not sub:
-        print("Usage: medialab image {thumbnail,optimize,crop,upscale-ai} ...")
+        print("Usage: medialab image {optimize,crop,upscale-ai} ...")
         return
 
-    if sub == "thumbnail":
-        from src.cli.commands.dubbing import cmd_cover
-
-        cmd_cover(args)
-    elif sub == "optimize":
+    if sub == "optimize":
         out = args.output or Path(args.image).with_stem(f"{Path(args.image).stem}_optimized")
         ImageEngine.optimize(args.image, output_path=out, max_width=args.max_width, quality=args.quality)
         print(f"✅ Optimized image saved to: {out}")

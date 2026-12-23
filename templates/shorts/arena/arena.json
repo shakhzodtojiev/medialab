@@ -9,14 +9,11 @@
   "A versus B comparisons"
  ],
  "ask": "\"arena uslubida qilamiz\"",
- "spec": "\"style\": \"arena\" in the viral spec (studio/public/viral/<name>.json)",
+ "spec": "\"style\": \"arena\" in short.json",
  "files": {
   "video": "arena.mp4",
   "cover": "arena.jpg"
  },
- "realVideos": [
-  "Простата аденомаси — электр ҳалқа ёки лазер"
- ],
  "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
  "video": {
   "size": "1080x1920",

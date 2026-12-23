@@ -102,7 +102,7 @@ class TestBugfixes(unittest.TestCase):
             res_cover = VideoBuilder.embed_cover_art(port_vid, thumb)
             self.assertTrue(res_cover.exists())
 
-            # Explicit empty cards_timing=[] with mask_underlying=False must not fall back to SUBTITLE_CARDS_DATA
+            # No cards and nothing to cover: the video is built without plates
             res_full = VideoBuilder.build_full(
                 video_path=land_vid,
                 audio_path=aud,

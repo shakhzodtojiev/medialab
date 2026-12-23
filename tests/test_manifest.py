@@ -10,21 +10,12 @@ from src.core.manifest import JobManifest, SpeechSegment, SubtitleCard
 
 
 class TestJobManifest(unittest.TestCase):
-    def test_default_config_manifest(self):
-        m = JobManifest.from_default_config()
-        self.assertEqual(m.name, "default_short")
-        self.assertEqual(m.speaker, "donolik_sari")
-        self.assertEqual(len(m.speech_segments), 12)
-        self.assertEqual(len(m.subtitle_cards), 17)
-        self.assertEqual(m.subtitle_cards[0].start, 0.0)
-        self.assertEqual(m.subtitle_cards[-1].end, 999.0)
-
     def test_save_and_load(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             file_path = Path(tmpdir) / "test_manifest.json"
             original = JobManifest(
                 name="custom_video",
-                input_video="data/input/why_algorithms.mp4",
+                input_video="data/input/clip.mp4",
                 speaker="donolik_sari",
                 default_emotion="calm",
                 clean_watermark=True,
@@ -48,7 +39,7 @@ class TestJobManifest(unittest.TestCase):
     def test_auto_generate_subtitle_cards(self):
         m = JobManifest(
             name="auto_test",
-            input_video="data/input/why_algorithms.mp4",
+            input_video="data/input/clip.mp4",
             speech_segments=[
                 SpeechSegment(0.0, 3.5, "Jimlik orzularni asraydi, hech kimga aytmang."),
                 SpeechSegment(3.8, 8.0, "Ba'zilar yuzingizga kuladi, ammo qalbida hasad saqlaydi.")

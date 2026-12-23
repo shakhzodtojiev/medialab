@@ -14,16 +14,13 @@ def test_index_lists_every_style_by_kind(tmp_path, monkeypatch):
         meta = json.loads((tmp_path / kind / st["name"] / f"{st['name']}.json").read_text(encoding="utf-8"))
         assert meta["name"] == st["name"] and meta["bestFor"] == st["bestFor"]
         assert f'"style": "{st["name"]}"' in meta["spec"]
+        assert "realVideos" not in meta, "the repo keeps no list of finished videos (owner, 2026-12-24)"
         assert f"| **{st['name']}** |" in readme
-    golden = json.loads((tmp_path / "youtube" / "golden" / "golden.json").read_text(encoding="utf-8"))
-    assert golden["realVideos"], "the finished golden films are listed as real examples"
     yt, sh = readme.split("## Shorts")
     assert "**lumen**" in yt and "**neon**" in sh and "**neon**" not in yt
 
 
-def test_sampler_is_a_valid_docfilm_job():
+def test_sampler_names_its_chapters_and_leaves_the_style_open():
     data = json.loads(tp.SAMPLER.read_text(encoding="utf-8"))
-    ids = {s["id"] for s in data["shots"]}
-    assert set(map(str, data["reel"]["shots"])) <= ids
     assert {s["chapter"] for s in data["shots"]} <= {c["id"] for c in data["chapters"]}
     assert "style" not in data, "the style is set per template by `build`"

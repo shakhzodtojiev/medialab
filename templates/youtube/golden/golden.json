@@ -11,18 +11,13 @@
   "flagship clinic films"
  ],
  "ask": "\"golden uslubida qilamiz\"",
- "spec": "\"style\": \"golden\" in shots.json (DocFilm)",
+ "spec": "\"style\": \"golden\" in shots.json",
  "files": {
   "video": "golden.mp4",
   "cover": "golden.jpg",
   "short": "shorts/golden.mp4"
  },
- "realVideos": [
-  "Buyrak toshini lazer bilan maydalash",
-  "Простата аденомаси — эски ва замонавий даволаш усуллари",
-  "Простата аденомасини лазер билан даволаш — ХОЛЕП ва МИЛЕП"
- ],
- "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)",
+ "sample": "templates/youtube/sampler.json (16 shots, Latin)",
  "video": {
   "size": "1920x1080",
   "fps": 25,

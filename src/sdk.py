@@ -2,7 +2,7 @@
 medialab Python SDK: one import for scripts and notebooks.
 
     from src import sdk as ml
-    ml.video.probe("clip.mp4"); ml.linguistics.normalize("15-may"); ml.dub("video.mp4")
+    ml.video.probe("clip.mp4"); ml.linguistics.normalize("15-may"); ml.dub("data/jobs/clip/manifest.json")
 
 Picture work (films, reels, covers) is Remotion (studio/); this SDK covers media tools, voice and dubbing.
 """
@@ -30,24 +30,9 @@ linguistics = LinguisticsEngine
 voices = SpeakerManager
 
 
-def dub(
-    video_path: str | Path,
-    manifest_path: str | Path | None = None,
-    speaker: str | None = None,
-    output_path: str | Path | None = None,
-    burn_subtitles: bool = False,
-    resolution: str | None = None,
-    clean_watermark: bool | None = None,
-    qc_check: bool = True,
-    tts_engine: str | None = None,
-    tts_voice: str | None = None,
-) -> Path:
-    """Translate + dub a video into Uzbek (see docs/WORKFLOWS.md)."""
-    return run_pipeline(
-        input_video=video_path, manifest_path=manifest_path, speaker=speaker, output_path=output_path,
-        burn_subtitles=burn_subtitles, resolution=resolution, clean_watermark=clean_watermark,
-        qc_check=qc_check, tts_engine=tts_engine, tts_voice=tts_voice,
-    )
+def dub(manifest: str | Path, **options) -> Path:
+    """Dub the job of a manifest into Uzbek; the options are run_pipeline's (project, title, output_path, speaker, …)."""
+    return run_pipeline(manifest_path=manifest, **options)
 
 
 def status() -> None:

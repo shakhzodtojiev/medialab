@@ -8,12 +8,12 @@ into `studio/public/jobs/<name>/`, then drives `npx remotion render`. Pictograms
 `studio/src/medkit/art/icons.tsx`; Python only checks that a storyboard names existing ones.
 
     ./medialab remotion export <resolved_storyboard.json> --audio <audio.wav | finished_video.mp4> [--name N]
-    ./medialab remotion render <name> [--title T | --output out.mp4] [--draft] [--frames A-B] [--scale 2] [--lambda]
-                       [--audio-source <video>] [--cover thumbnail.jpg]   # master: QA-gated via publish()
+    ./medialab remotion render <name> --project P --title T [--draft] [--frames A-B] [--scale 2] [--lambda]
+                       [--audio-source <video>] [--cover cover.jpg]   # master: QA-gated via publish()
     ./medialab remotion lambda-deploy               # Remotion Lambda bundle (never uploads public/jobs/)
-    ./medialab remotion thumbnail [--variant question]   # the one cover -> ~/Downloads/medialab/thumbnail.jpg, embedded in the film
-Finished files go to ~/Downloads/medialab/ only (render default: ~/Downloads/medialab/<title>/<title>.mp4); pending, rejected and
-draft renders live in data/jobs/remotion/<name>/ (never in the Downloads folder, which is never cleaned or tidied).
+    ./medialab remotion thumbnail --video <film.mp4> [--variant question]   # its one cover <film>.jpg, embedded in it
+Finished films go to ~/Downloads/medialab/<project>/<title>/ only; pending, rejected and draft renders live in
+data/jobs/remotion/<name>/ (never in the Downloads folder, which is never cleaned or tidied).
 
 Templates (studio/src/medkit/scenes): illustrated, grid, flowchart, comparison, timeline,
 stat_chart, outro. A scene type without a template fails the export instead of rendering blank.
@@ -37,10 +37,9 @@ PUBLIC_DIR = STUDIO_DIR / "public"
 ICONS_TSX = STUDIO_DIR / "src" / "medkit" / "art" / "icons.tsx"
 COMPOSITION_ID = "MedExplainer"
 from src.core.config import OUTPUT_DIR  # noqa: E402  finished media only: ~/Downloads/medialab
+from src.core.projects import Project  # noqa: E402
 WORK_ROOT = ROOT_DIR / "data" / "jobs" / "remotion"  # pending/rejected/draft renders, temp stills
 MEDIA_EXTS = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".m4a", ".mp3", ".wav"}
-# every film lives in its own folder named after it: <title>/<title>.mp4 (+ <title>.jpg cover, <title>.txt
-# YouTube text, shorts/ reel): every file is named by the title only (owner, 2026-12-16)
 NEW_MARK = " (new)"  # beside an owner file that must not be overwritten
 TRANSIENT_MARKERS = (".qa_pending", ".picture", ".REJECTED", ".cover_temp", ".render", ".tmp", ".part")
 
@@ -220,18 +219,28 @@ def mux_audio(picture: str | Path, audio: str | Path, output: str | Path) -> Pat
     return Path(output)
 
 
+def job_props(name: str, project: Optional[Project] = None) -> Tuple[Path, Dict[str, Any]]:
+    """The exported props.json and its content, with the project's script and branding: the clinic's end card closes the
+    clinic's films only."""
+    path = PUBLIC_DIR / "jobs" / name / "props.json"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found: run `medialab remotion export` first")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if project:
+        payload.update(script=project.script, clinic=project.clinic)
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path, payload
+
+
 def render_job(name: str, output: str | Path, scale: float = 2.0, draft: bool = False,
                concurrency: Optional[int] = None, frames: Optional[str] = None, timeout_ms: int = 120000,
-               composition: str = COMPOSITION_ID) -> Path:
+               composition: str = COMPOSITION_ID, project: Optional[Project] = None) -> Path:
     """Render studio/public/jobs/<name>/props.json with the MedExplainer composition.
 
     The picture is rendered muted, then the job's exported audio is muxed in with stream copy, so the
     narration in the output is bit-identical to the source (Remotion never re-encodes it).
     scale 2 = 3840x2160 (master). draft = 1080p, fast x264 preset, never a master."""
-    props = PUBLIC_DIR / "jobs" / name / "props.json"
-    if not props.exists():
-        raise FileNotFoundError(f"{props} not found: run `medialab remotion export` first")
-    payload = json.loads(props.read_text(encoding="utf-8"))
+    props, payload = job_props(name, project)
     out = Path(output).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     silent = out.with_name(out.stem + ".picture.mp4")
@@ -265,20 +274,11 @@ def work_dir(name: str) -> Path:
     return d
 
 
-def film_dir(title: str, output_dir: Path = OUTPUT_DIR) -> Path:
-    """~/Downloads/medialab/<title>/: the film, its cover and its texts together."""
-    return Path(output_dir) / title.strip().replace("/", "-")
-
-
-def default_video_output(name: str, title: Optional[str] = None, output_dir: Path = OUTPUT_DIR) -> Path:
-    """Finished film path: ~/Downloads/medialab/<title>/<title>.mp4. An existing owner file is never overwritten: the new
-    render is written beside it as `<title> (new).mp4` until the owner picks."""
-    stem = (title or name).strip().replace("/", "-")
-    folder = film_dir(stem, output_dir)
-    out = folder / f"{stem}.mp4"
-    if out.exists():
-        out = folder / f"{stem}{NEW_MARK}.mp4"
-    return out
+def default_video_output(folder: Path) -> Path:
+    """<folder>/<title>.mp4, the folder (Project.film_dir) being named by the title. An existing owner file is never
+    overwritten: the new render is written beside it as `<title> (new).mp4` until the owner picks."""
+    out = folder / f"{folder.name}.mp4"
+    return folder / f"{folder.name}{NEW_MARK}.mp4" if out.exists() else out
 
 
 def in_output_dir(path: str | Path, output_dir: Path = OUTPUT_DIR) -> bool:
@@ -293,12 +293,6 @@ def has_audio(path: str | Path) -> bool:
     return bool(res.stdout.strip())
 
 
-def finished_films(output_dir: Path = OUTPUT_DIR) -> List[Path]:
-    """Finished films in ~/Downloads/medialab and its film folders: MP4s with sound (silent picture tracks are not films)."""
-    return sorted(p for p in [*Path(output_dir).glob("*.mp4"), *Path(output_dir).glob("*/*.mp4")]
-                  if not any(m in p.name for m in TRANSIENT_MARKERS) and has_audio(p))
-
-
 # ───────────────────────────── cover (thumbnail) ─────────────────────────────
 THUMB_COMPOSITION = "MedThumbnail"
 THUMB_VARIANTS: Tuple[str, ...] = ("question", "solution", "recovery", "process")  # layouts; must match studio/src/medkit/Thumbnail.tsx
@@ -306,7 +300,7 @@ THUMB_FRAME = 59  # art draw-in and icon pops have settled (SceneClock durFrames
 THUMB_MAX_BYTES = 2_000_000  # YouTube thumbnail upload limit
 
 
-def render_thumbnail(output: str | Path = OUTPUT_DIR / "thumbnail.jpg", variant: str = "question", scale: float = 2.0, brand_name: Optional[str] = None,
+def render_thumbnail(output: str | Path, variant: str = "question", scale: float = 2.0, brand_name: Optional[str] = None,
                      tag: Optional[str] = None, quality: int = 92) -> Path:
     """Render the film's one cover with the Remotion MedThumbnail template.
 
@@ -340,27 +334,20 @@ def render_thumbnail(output: str | Path = OUTPUT_DIR / "thumbnail.jpg", variant:
     return jpg
 
 
-def embed_cover(cover: str | Path, videos: Optional[Sequence[str | Path]] = None) -> List[Path]:
-    """Embed the cover into the film(s), stream copy only. Default target: the one finished film
-    in ~/Downloads/medialab; with several films, name them explicitly (returns [] and prints a hint)."""
+def embed_cover(cover: str | Path, videos: Sequence[str | Path]) -> None:
+    """Embed the cover into the film(s), stream copy only."""
     from src.media.video_builder import VideoBuilder
 
-    targets = [Path(v) for v in videos] if videos else finished_films()
-    if not videos and len(targets) != 1:
-        print(f"[MedKit] cover not embedded: {len(targets)} films in ~/Downloads/medialab, pass --video")
-        return []
-    for v in targets:
+    for v in map(Path, videos):
         before = audio_packets_md5(v) if has_audio(v) else None
         VideoBuilder.embed_cover_art(v, cover)
         if before is not None and audio_packets_md5(v) != before:
             raise RuntimeError(f"audio changed while embedding the cover into {v}")
         print(f"[MedKit] cover embedded -> {v.name}")
-    return targets
 
 
 def cover_path(film: str | Path) -> Path:
-    """Each film's cover sits beside it with the same name (`<film>.jpg`), so several films in ~/Downloads/medialab
-    never share or overwrite one `thumbnail.jpg`."""
+    """Each film's cover sits beside it with the same name (`<film>.jpg`)."""
     return Path(film).with_suffix(".jpg")
 
 
@@ -440,13 +427,13 @@ def deploy_lambda_site(region: str = LAMBDA_REGION, site: str = LAMBDA_SITE) -> 
 
 
 def render_job_lambda(name: str, output: str | Path, scale: float = 2.0, frames_per_lambda: Optional[int] = None,
-                      region: str = LAMBDA_REGION, site: str = LAMBDA_SITE, max_lambdas: int = 9) -> Path:
+                      region: str = LAMBDA_REGION, site: str = LAMBDA_SITE, max_lambdas: int = 9,
+                      project: Optional[Project] = None) -> Path:
     """Render a job on Remotion Lambda (picture only), then mux the original audio locally (bit-exact).
 
     max_lambdas keeps the split under the account's concurrency limit (new AWS accounts: 10).
     Redeploy the site with deploy_lambda_site() after any template change."""
-    props_path = PUBLIC_DIR / "jobs" / name / "props.json"
-    payload = json.loads(props_path.read_text(encoding="utf-8"))
+    _, payload = job_props(name, project)
     audio = payload.get("audio")
     payload["audio"] = None  # audio never leaves this machine
     total = int(round(payload["durationSec"] * payload.get("fps", 25)))

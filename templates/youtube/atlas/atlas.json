@@ -11,14 +11,13 @@
   "diagnostics"
  ],
  "ask": "\"atlas uslubida qilamiz\"",
- "spec": "\"style\": \"atlas\" in shots.json (DocFilm)",
+ "spec": "\"style\": \"atlas\" in shots.json",
  "files": {
   "video": "atlas.mp4",
   "cover": "atlas.jpg",
   "short": "shorts/atlas.mp4"
  },
- "realVideos": [],
- "sample": "templates/youtube/sampler.json (16 shots of the kidney-stone film, Latin)",
+ "sample": "templates/youtube/sampler.json (16 shots, Latin)",
  "video": {
   "size": "1920x1080",
   "fps": 25,

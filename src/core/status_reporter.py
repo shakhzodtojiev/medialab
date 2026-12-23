@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Status Reporter & System Health Auditor for medialab.
-Displays hardware/encoder capabilities, model weights, voice profiles, active jobs, and outputs.
+Displays hardware/encoder capabilities, model weights, voice profiles, jobs, and each project's finished videos.
 """
 
 from __future__ import annotations
@@ -14,8 +14,25 @@ import torch
 
 from src.core.config import OUTPUT_DIR, shown
 from src.core.media_utils import detect_h264_encoder, resolve_realesrgan_binary
+from src.core.projects import SHORTS, load_projects
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+SPECS = {"shots.json": "film", "short.json": "Short", "manifest.json": "dubbing", "storyboard.json": "MedKit film"}
+
+
+def jobs(folder: Path) -> list[tuple[str, str, str, str]]:
+    """(name, kind, project, title) of every job folder: the one spec file in it says what it makes."""
+    found = []
+    for spec in sorted(f for f in Path(folder).glob("*/*.json") if f.name in SPECS):
+        d = json.loads(spec.read_text(encoding="utf-8"))
+        found.append((spec.parent.name, SPECS[spec.name], d.get("project", ""), d.get("title", "")))
+    return found
+
+
+def finished_videos(output: Path = OUTPUT_DIR) -> dict[str, tuple[int, int]]:
+    """project -> (films, Shorts) in its Downloads folder."""
+    return {name: (sum(f.parent.name != SHORTS for f in p.folder(output).glob("*/*.mp4")),
+                   len(list((p.folder(output) / SHORTS).glob("*/*.mp4")))) for name, p in load_projects().items()}
 
 
 class StatusReporter:
@@ -95,56 +112,13 @@ class StatusReporter:
             print("  ❌ No voice registry found.")
 
         # 4. Jobs in data/jobs/
-        jobs_dir = ROOT_DIR / "data" / "jobs"
-        print("\n📁 Active Localization Jobs:")
-        if jobs_dir.exists():
-            jobs = [d for d in jobs_dir.iterdir() if d.is_dir() and not d.name.startswith(".")]
-            if jobs:
-                for j in jobs:
-                    m_file = j / "manifest.json"
-                    sb_file = j / "storyboard.json"
-                    seg_count = 0
-                    if sb_file.exists():
-                        try:
-                            with open(sb_file, encoding="utf-8") as f:
-                                sb = json.load(f)
-                            seg_count = len(sb.get("scenes", []))
-                        except Exception:
-                            pass
-                    elif m_file.exists():
-                        try:
-                            with open(m_file, encoding="utf-8") as f:
-                                m = json.load(f)
-                            seg_count = len(m.get("speech_segments", []))
-                        except Exception:
-                            pass
-                    stems_ready = (j / "audio" / "stems" / "no_vocals.wav").exists()
-                    navoiy_audios = list((j / "audio" / "navoiy").glob("*.wav")) if (j / "audio" / "navoiy").exists() else []
-                    print(f"  • Job '{j.name}':")
-                    if sb_file.exists():
-                        print(f"    - Storyboard: ✅ Found ({seg_count} animated scenes)")
-                    else:
-                        print(f"    - Manifest:   {'✅ Found (' + str(seg_count) + ' segments)' if m_file.exists() else '❌ Missing'}")
-                        print(f"    - Stems:      {'✅ Isolated' if stems_ready else '⏳ Not separated'}")
-                    print(f"    - Audios:     {'✅ ' + str(len(navoiy_audios)) + ' synthesized segments' if navoiy_audios else '⏳ Pending'}")
-            else:
-                print("  (No jobs in data/jobs/ yet)")
-        else:
-            print("  (Jobs directory empty)")
+        print("\n📁 Jobs (data/jobs/):")
+        for name, kind, project, title in jobs(ROOT_DIR / "data" / "jobs"):
+            print(f"  • {name} [{kind}] {project or 'no project'}: {title or 'no title'}")
 
-        # 5. Output Video
-        out_master = OUTPUT_DIR / "video.mp4"
-        out_thumb = OUTPUT_DIR / "thumbnail.jpg"
-        print(f"\n🎬 Final Outputs ({shown(OUTPUT_DIR)}/):")
-        if out_master.exists():
-            mb = out_master.stat().st_size / (1024 * 1024)
-            print(f"  • Master Video:    ✅ video.mp4 ({mb:.1f} MB)")
-        else:
-            print("  • Master Video:    ⏳ Not rendered yet")
-
-        if out_thumb.exists():
-            print("  • Master Thumbnail:✅ thumbnail.jpg")
-        else:
-            print("  • Master Thumbnail:⏳ Not generated yet")
+        # 5. Finished videos
+        print(f"\n🎬 Finished videos ({shown(OUTPUT_DIR)}/):")
+        for name, (films, shorts) in finished_videos().items():
+            print(f"  • {name}: {films} film(s), {shorts} Short(s)")
 
         print("=" * 68 + "\n")

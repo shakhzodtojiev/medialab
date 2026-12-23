@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
+from src.core.projects import load_projects
 from src.films import article as art
 from src.films import docfilm
 
@@ -64,8 +65,8 @@ def test_missing_title_or_text_is_a_clear_error():
         art.parse_html("<h1>Only a title</h1>")
 
 
-def _shots():
-    return art.build_shots(art.parse_html(PAGE, "https://yangizamon.uz/blog/prostata"))
+def _shots(project="prostataadenomasi"):
+    return art.build_shots(art.parse_html(PAGE, "https://yangizamon.uz/blog/prostata"), project)
 
 
 def test_shots_pass_the_docfilm_rules():
@@ -81,6 +82,18 @@ def test_shots_pass_the_docfilm_rules():
     assert len(ids) == len(set(ids))
 
 
+@pytest.mark.parametrize("project", sorted(load_projects()))
+def test_a_draft_passes_the_docfilm_check_of_every_project(project, tmp_path, monkeypatch):
+    """The project decides the draft's script, and only the clinic's projects end on the clinic card."""
+    monkeypatch.setattr(docfilm, "ROOT", tmp_path)
+    monkeypatch.setattr(docfilm, "STUDIO", tmp_path / "studio")
+    sb = _shots(project)
+    art.write_job({}, sb, jobs_dir=tmp_path / "data" / "jobs")
+    job = docfilm.Job(sb["name"])
+    assert docfilm.check(job)
+    assert (sb["shots"][-1]["kind"] == "clinicCall") == job.clinic
+
+
 def test_shape_hook_chapters_clinic_and_scripts():
     sb = _shots()
     kinds = [s["kind"] for s in sb["shots"]]
@@ -89,7 +102,9 @@ def test_shape_hook_chapters_clinic_and_scripts():
     assert kinds[-1] == "clinicCall"
     chapter = next(s for s in sb["shots"] if s["kind"] == "chapter")
     assert chapter["p"]["num"] == "I" and chapter["narration"].startswith("Birinchi")
-    assert sb["title"] == "Простата аденомаси: HoLEP билан даволаш"   # acronym stays Latin
+    assert sb["title"] == "Простата аденомаси"     # the topic alone, short and exact
+    assert "ХОЛЕП УСУЛИ" in json.dumps(sb, ensure_ascii=False)   # nothing Latin on a Cyrillic screen
+    assert _shots("yangizamonurologiya")["title"] == "Prostata adenomasi"
     assert sb["name"] == "article_prostata" and sb["fps"] == 30
     numbers = next(s for s in sb["shots"] if "foiz" in s["narration"] or "ellik" in s["narration"])
     assert numbers["narration"].startswith("Oltmish yoshdan")
@@ -97,14 +112,14 @@ def test_shape_hook_chapters_clinic_and_scripts():
 
 
 def test_word_budget_and_chapter_limit():
-    sb = art.build_shots(art.parse_html(PAGE), max_words=10, max_chapters=1)
+    sb = art.build_shots(art.parse_html(PAGE), "prostataadenomasi", max_words=10, max_chapters=1)
     assert sum(1 for s in sb["shots"] if s["kind"] == "chapter") == 1
     assert art.narration_words(sb) < 60
 
 
 def test_write_job_keeps_an_edited_draft(tmp_path):
     a = art.parse_markdown(MARKDOWN)
-    sb = art.build_shots(a, name="toshlar")
+    sb = art.build_shots(a, "yangizamonurologiya", name="toshlar")
     path = art.write_job(a, sb, jobs_dir=tmp_path)
     assert json.loads(path.read_text(encoding="utf-8"))["name"] == "toshlar"
     assert (tmp_path / "toshlar" / "article.json").exists()
@@ -174,7 +189,7 @@ def test_cli_article_command(tmp_path, monkeypatch, capsys):
     md = tmp_path / "toshlar.md"
     md.write_text(MARKDOWN, encoding="utf-8")
     monkeypatch.setattr(art, "JOBS_DIR", tmp_path / "jobs")
-    monkeypatch.setattr(sys, "argv", ["medialab", "article", str(md), "--job", "toshlar"])
+    monkeypatch.setattr(sys, "argv", ["medialab", "article", str(md), "--project", "yangizamonurologiya", "--job", "toshlar"])
     app.main()
-    assert (tmp_path / "jobs" / "toshlar" / "shots.json").exists()
+    assert json.loads((tmp_path / "jobs" / "toshlar" / "shots.json").read_text(encoding="utf-8"))["project"] == "yangizamonurologiya"
     assert "docfilm check  toshlar" in capsys.readouterr().out

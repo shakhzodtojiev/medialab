@@ -121,6 +121,8 @@ class AudioTranscriber:
         whisper_model: Optional[str] = None,
         language: Optional[str] = None,
         clean_watermark: bool = False,
+        project: str = "",
+        title: str = "",
     ) -> JobManifest:
         """
         One-stop helper: probes video, transcribes dialogue, and writes a complete,
@@ -140,6 +142,8 @@ class AudioTranscriber:
         manifest = JobManifest(
             name=v_path.stem,
             input_video=rel_vid,
+            project=project,
+            title=title,
             speaker=speaker,
             default_emotion="calm",
             clean_watermark=clean_watermark,

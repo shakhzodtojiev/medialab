@@ -9,14 +9,11 @@
   "myth, then fact"
  ],
  "ask": "\"paper uslubida qilamiz\"",
- "spec": "\"style\": \"paper\" in the viral spec (studio/public/viral/<name>.json)",
+ "spec": "\"style\": \"paper\" in short.json",
  "files": {
   "video": "paper.mp4",
   "cover": "paper.jpg"
  },
- "realVideos": [
-  "Простата аденомаси ҳақида 3 афсона"
- ],
  "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
  "video": {
   "size": "1080x1920",

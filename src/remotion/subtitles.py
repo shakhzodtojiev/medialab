@@ -10,8 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from src.core.config import (CARD_BG_COLOR, CARD_BORDER_COLOR, CARD_BORDER_THICKNESS, CARD_HEIGHT, CARD_TEXT_COLOR,
-                             CARD_WIDTH, SUBTITLE_CARDS_DATA, SUBTITLES_DIR)
+from src.core.config import CARD_BG_COLOR, CARD_BORDER_COLOR, CARD_BORDER_THICKNESS, CARD_HEIGHT, CARD_TEXT_COLOR, CARD_WIDTH
 from src.remotion import bridge
 
 COMPOSITION = "SubtitleCard"
@@ -41,11 +40,9 @@ def _lines(item) -> List[str]:
     return list(item.lines if hasattr(item, "lines") else item[2])
 
 
-def render_cards(cards: Optional[Iterable] = None, out_dir: Optional[str | Path] = None,
-                 layout: Optional[Any] = None) -> List[Path]:
+def render_cards(cards: Iterable, out_dir: str | Path, layout: Optional[Any] = None) -> List[Path]:
     """Render the blank base plate and one plate per card; returns their paths (blank first)."""
-    items = list(cards if cards is not None else SUBTITLE_CARDS_DATA)
-    target = Path(out_dir) if out_dir else SUBTITLES_DIR
+    items, target = list(cards), Path(out_dir)
     style = card_style(layout)
     jobs = [{"composition": COMPOSITION, "props": {**style, "lines": []}, "output": str(target / "blank_card.png")}]
     jobs += [{"composition": COMPOSITION, "props": {**style, "lines": _lines(it)}, "output": str(target / f"card_{i}.png")}

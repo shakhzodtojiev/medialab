@@ -22,8 +22,9 @@ export interface MedProps extends Record<string, unknown> {
   width?: number;
   height?: number;
   durationSec?: number;
-  /** Clinic contact end card; on unless false. */
+  /** Clinic contact end card; on unless false (the pipeline writes the project's), in the project's script. */
   clinic?: boolean;
+  script?: import("../docfilm/script").Script;
   clinicTiming?: import("./ClinicCard").ClinicTiming;
   transitionSec?: number;
   audio?: string | null;

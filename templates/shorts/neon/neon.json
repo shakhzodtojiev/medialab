@@ -10,14 +10,11 @@
   "signs and symptoms"
  ],
  "ask": "\"neon uslubida qilamiz\"",
- "spec": "\"style\": \"neon\" in the viral spec (studio/public/viral/<name>.json)",
+ "spec": "\"style\": \"neon\" in short.json",
  "files": {
   "video": "neon.mp4",
   "cover": "neon.jpg"
  },
- "realVideos": [
-  "МИЛЕП — простата аденомасини даволашнинг 3 афзаллиги"
- ],
  "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
  "video": {
   "size": "1080x1920",

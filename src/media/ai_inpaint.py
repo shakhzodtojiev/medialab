@@ -20,21 +20,6 @@ from PIL import Image, ImageFilter
 
 from src.core.media_utils import build_h264_encode_args, run_checked
 
-ASSETS_DIR = Path(__file__).resolve().parent / "assets"
-DEFAULT_MASK_PATH = ASSETS_DIR / "watermark_mask.png"
-
-# Default native crop coordinates on 1080x1920 reference short (1:1 pixel scale)
-# Width = 768 (divisible by 64), Height = 160 (divisible by 32)
-NATIVE_X0 = 156
-NATIVE_Y0 = 95
-NATIVE_X1 = 924
-NATIVE_Y1 = 255
-CROP_WIDTH = NATIVE_X1 - NATIVE_X0   # 768
-CROP_HEIGHT = NATIVE_Y1 - NATIVE_Y0  # 160
-
-# Exact known scene cut frames at 30fps for default 907-frame reference video
-KNOWN_SCENE_CUT_FRAMES = {219, 455, 686}
-
 
 def _build_bbox_mask(
     crop_box: Tuple[int, int, int, int],
@@ -90,11 +75,13 @@ class AIWatermarkRemover:
 
     def __init__(
         self,
-        model_path: str | Path | None = None,
+        bbox: Sequence[int],
         mask_path: str | Path | None = None,
+        model_path: str | Path | None = None,
         device: str | None = None,
-        bbox: Optional[Sequence[int]] = None,
     ):
+        """`bbox` is the watermark in the frame's pixels, x0 y0 x1 y1. `mask_path` (optional) repaints only the letters:
+        a picture of the crop window around the box, white where the text is."""
         if device:
             self.device = torch.device(device)
         elif torch.backends.mps.is_available():
@@ -118,35 +105,19 @@ class AIWatermarkRemover:
         self.model = torch.jit.load(str(self.model_path), map_location=self.device)
         self.model.eval()
 
-        self.use_default_bbox = bbox is None
-        self.raw_bbox: Optional[Tuple[int, int, int, int]] = None
-        if bbox is not None:
-            if len(bbox) != 4:
-                raise ValueError(f"Expected 4 coordinates [x0, y0, x1, y1] for bbox, got {bbox!r}")
-            self.raw_bbox = (int(bbox[0]), int(bbox[1]), int(bbox[2]), int(bbox[3]))
-            (self.x0, self.y0, self.x1, self.y1), custom_mask = _align_crop_and_mask(self.raw_bbox)
-            self.crop_width = self.x1 - self.x0
-            self.crop_height = self.y1 - self.y0
-        else:
-            self.x0, self.y0, self.x1, self.y1 = NATIVE_X0, NATIVE_Y0, NATIVE_X1, NATIVE_Y1
-            self.crop_width = CROP_WIDTH
-            self.crop_height = CROP_HEIGHT
-            custom_mask = None
+        if len(bbox) != 4:
+            raise ValueError(f"Expected 4 coordinates [x0, y0, x1, y1] for bbox, got {bbox!r}")
+        self.raw_bbox: Tuple[int, int, int, int] = (int(bbox[0]), int(bbox[1]), int(bbox[2]), int(bbox[3]))
+        (self.x0, self.y0, self.x1, self.y1), self.mask_np = _align_crop_and_mask(self.raw_bbox)
+        self.crop_width = self.x1 - self.x0
+        self.crop_height = self.y1 - self.y0
 
-        # Load explicit mask image if provided or using default reference region
-        m_path = Path(mask_path) if mask_path else (DEFAULT_MASK_PATH if self.use_default_bbox else None)
-        self._has_explicit_mask = bool(m_path and m_path.exists())
-        if self._has_explicit_mask:
-            assert m_path is not None
-            mask_img = Image.open(m_path).convert("L")
+        self._has_explicit_mask = mask_path is not None
+        if mask_path is not None:
+            mask_img = Image.open(mask_path).convert("L")
             if mask_img.size != (self.crop_width, self.crop_height):
                 mask_img = mask_img.resize((self.crop_width, self.crop_height), Image.Resampling.NEAREST)
             self.mask_np = np.array(mask_img) > 128
-        elif custom_mask is not None:
-            self.mask_np = custom_mask
-        else:
-            self.mask_np = np.zeros((self.crop_height, self.crop_width), dtype=bool)
-            self.mask_np[20:140, 20:740] = True
 
         self.mask_t = (
             torch.from_numpy(self.mask_np.astype(np.float32))
@@ -163,7 +134,7 @@ class AIWatermarkRemover:
         self.alpha = feather_mask[..., np.newaxis]
 
         print(
-            f"[AIWatermarkRemover] Loaded native character mask: {self.mask_np.shape} "
+            f"[AIWatermarkRemover] Watermark mask: {self.mask_np.shape} "
             f"(bbox=({self.x0}, {self.y0}, {self.x1}, {self.y1}), coverage: {self.mask_np.mean()*100:.1f}%)"
         )
 
@@ -181,12 +152,7 @@ class AIWatermarkRemover:
         """Return (mask_bool, mask_tensor, feather_alpha) aligned to the clamped frame box."""
         x0, y0, x1, y1 = box
         cw, ch = x1 - x0, y1 - y0
-        if (
-            getattr(self, "raw_bbox", None) is not None
-            and not getattr(self, "_has_explicit_mask", False)
-            and (x0 != self.x0 or y0 != self.y0 or cw != self.crop_width or ch != self.crop_height)
-        ):
-            assert self.raw_bbox is not None
+        if not self._has_explicit_mask and (x0 != self.x0 or y0 != self.y0 or cw != self.crop_width or ch != self.crop_height):
             mask_slice = _build_bbox_mask(box, self.raw_bbox)
             mask_t = (
                 torch.from_numpy(mask_slice.astype(np.float32))
@@ -370,11 +336,9 @@ class AIWatermarkRemover:
                             temporal_history,
                             prev_raw_context,
                             proc_out,
-                            processed_count,
                             box=box,
                             mask_info=(mask_slice, mask_t, alpha),
                             prev_frame_sub=prev_frame_sub,
-                            total_frames=total_frames,
                         )
                     )
                     processed_count += len(frame_buffer)
@@ -398,11 +362,9 @@ class AIWatermarkRemover:
                     temporal_history,
                     prev_raw_context,
                     proc_out,
-                    processed_count,
                     box=box,
                     mask_info=(mask_slice, mask_t, alpha),
                     prev_frame_sub=prev_frame_sub,
-                    total_frames=total_frames,
                 )
                 processed_count += len(frame_buffer)
         except BrokenPipeError:
@@ -441,11 +403,9 @@ class AIWatermarkRemover:
         temporal_history: np.ndarray | None,
         prev_raw_context: np.ndarray | None,
         proc_out: subprocess.Popen,
-        start_frame_idx: int = 0,
         box: Optional[Tuple[int, int, int, int]] = None,
         mask_info: Optional[Tuple[np.ndarray, torch.Tensor, np.ndarray]] = None,
         prev_frame_sub: np.ndarray | None = None,
-        total_frames: int = 0,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
         Inpaints a batch at 1:1 scale and applies adaptive temporal + shot-cut smoothing.
@@ -473,7 +433,6 @@ class AIWatermarkRemover:
         has_context = bool(np.any(~mask_slice))
 
         for idx, fb in enumerate(frame_buffer):
-            cur_frame_idx = start_frame_idx + idx
             pred_crop = out_np[idx]
             cur_raw_crop = crops[idx].astype(np.float32)
             cur_sub = fb[::8, ::8].astype(np.float32)
@@ -495,12 +454,7 @@ class AIWatermarkRemover:
             prev_raw_context = cur_raw_crop
             prev_frame_sub = cur_sub
 
-            known_cut = (
-                self.use_default_bbox
-                and total_frames == 907
-                and (cur_frame_idx in KNOWN_SCENE_CUT_FRAMES)
-            )
-            is_cut = known_cut or (context_diff >= 2.0) or (global_diff >= 18.0)
+            is_cut = context_diff >= 2.0 or global_diff >= 18.0
 
             gamma = 1.0 if (is_cut or temporal_history is None) else 0.85
 

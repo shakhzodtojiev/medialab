@@ -112,7 +112,7 @@ export function cuesFor(spec: ViralSpec, st: Style, fps: number, vx?: Vx): Cue[]
       case "quiz": for (let f = at(T.quizTimer[0]); f < at(T.quizTimer[1]); f += fps) add(f, "tick"); break;
       case "result": add(at(T.resultNeedle[0]), "sparkle"); add(at(T.resultPill), "result"); break;
       case "art": add(at(0.05), "sparkle"); break;
-      case "cta": add(at(T.ctaPhone), "phone"); break;
+      case "cta": if (b.phone || spec.clinic !== false) add(at(T.ctaPhone), "phone"); break; // rings with the number
     }
     wasNight = !!b.night;
   });

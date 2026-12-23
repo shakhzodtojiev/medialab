@@ -8,14 +8,13 @@ Films made in Remotion have their own covers (DocCover, MedThumbnail, viral -cov
 
 from __future__ import annotations
 
-import shutil
+import re
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Optional, Sequence, Tuple
 
 from src.media.frames import VIDEO_EXTENSIONS, Frames
 from src.remotion import bridge
 
-from src.core.config import OUTPUT_DIR, ROOT_DIR  # OUTPUT_DIR = ~/Downloads/medialab
 COMPOSITION = "DubCover"
 PLATFORMS = ("youtube", "instagram", "reels", "feed")
 ALIASES = {
@@ -26,18 +25,6 @@ ALIASES = {
 }
 MAX_BYTES = 2_000_000  # YouTube thumbnail upload limit
 
-# Headline presets of the first dubbing job (`./medialab thumbnail --variant N`).
-PRESET_VARIANTS: Dict[str, Dict] = {
-    "1": {"id": "founder", "description": "Most balanced and firm (Al-Khwarizmi, the founder of the algorithm)",
-          "t1": "ALGORITM", "t2": "ASOSCHISI BO'LGAN", "t3": "AL-XORAZMIY", "f1_size": 92, "f2_size": 68, "f3_size": 76},
-    "2": {"id": "discoverer", "description": "Closest to the original English title (the man who discovered algorithms)",
-          "t1": "ALGORITMLARNI", "t2": "KASHF ETGAN INSON", "t3": "AL-XORAZMIY", "f1_size": 68, "f2_size": 70, "f3_size": 76},
-    "3": {"id": "great_genius", "description": "Large, short words (the great genius who discovered the algorithm)",
-          "t1": "ALGORITMNI", "t2": "KASHF ETGAN", "t3": "BUYUK DAHO", "f1_size": 88, "f2_size": 82, "f3_size": 84},
-    "4": {"id": "who_discovered", "description": "Intrigue / question style (who discovered the algorithm?)",
-          "t1": "ALGORITMNI", "t2": "KIM KASHF ETGAN?", "t3": "AL-XORAZMIY", "f1_size": 88, "f2_size": 70, "f3_size": 76},
-}
-
 
 def platform_key(platform: str) -> str:
     key = ALIASES.get(platform.strip().lower())
@@ -47,14 +34,15 @@ def platform_key(platform: str) -> str:
 
 
 def derive_headline_lines(title: str) -> Tuple[str, str, str]:
-    """Split a job title or slug into 3 punchy uppercase headline lines."""
+    """Split a title into 3 punchy uppercase headline lines; a short one is filled up in its own script."""
     words = [w for w in title.replace("_", " ").replace("-", " ").strip().upper().split() if w]
+    in_uzbek, in_full = ("ЎЗБЕК ТИЛИДА", "ТЎЛИҚ ТАҲЛИЛ") if re.search(r"[\u0400-\u04FF]", title) else ("O'ZBEK TILIDA", "TO'LIQ TAHLIL")
     if not words:
         return ("O'ZBEKCHA", "MAXSUS", "SON")
     if len(words) == 1:
-        return (words[0], "O'ZBEK TILIDA", "TO'LIQ TAHLIL")
+        return (words[0], in_uzbek, in_full)
     if len(words) == 2:
-        return (words[0], words[1], "O'ZBEK TILIDA")
+        return (words[0], words[1], in_uzbek)
     third = max(1, len(words) // 3)
     two_thirds = max(third + 1, (2 * len(words)) // 3)
     return (" ".join(words[:third]), " ".join(words[third:two_thirds]), " ".join(words[two_thirds:]))
@@ -74,8 +62,7 @@ def _job(frame_rel: str, platform: str, lines: Sequence[str], sizes: Optional[Se
     return {"composition": COMPOSITION, "props": props, "output": str(png)}
 
 
-def render_cover(background: str | Path, output: str | Path, platform: str = "youtube",
-                 lines: Sequence[str] = ("ALGORITM", "ASOSCHISI BO'LGAN", "AL-XORAZMIY"),
+def render_cover(background: str | Path, output: str | Path, platform: str = "youtube", *, lines: Sequence[str],
                  sizes: Optional[Sequence[int]] = None, timestamp_sec: Optional[float] = None) -> Path:
     """One cover (JPEG, < 2 MB) from a video or image for one platform."""
     key = platform_key(platform)
@@ -91,49 +78,18 @@ def render_cover(background: str | Path, output: str | Path, platform: str = "yo
     return out
 
 
-def render_pack(background: str | Path, output_dir: Optional[str | Path] = None, variant: str = "1",
-                timestamp_sec: Optional[float] = None, lines: Optional[Sequence[Optional[str]]] = None,
-                master: Optional[Path] = OUTPUT_DIR / "thumbnail.jpg") -> Dict[str, Path]:
-    """Covers for all four platforms in one Remotion bundle; the YouTube one also becomes `master`."""
-    out_d = Path(output_dir) if output_dir else ROOT_DIR / "data" / "input" / ".social_thumbnails"
-    out_d.mkdir(parents=True, exist_ok=True)
-    frame = _frame(background, timestamp_sec, cache=out_d / f"{Path(background).stem}_frame.jpg")
-    conf = PRESET_VARIANTS.get(variant, PRESET_VARIANTS["1"])
-    given = list(lines or [None, None, None]) + [None] * 3
-    text = [given[0] or conf["t1"], given[1] or conf["t2"], given[2] or conf["t3"]]
-    results: Dict[str, Path] = {}
-    try:
-        rel = bridge.stage(frame, "covers")
-        jobs = [_job(rel, p, text, None, out_d / f"thumbnail_{p}.render.png") for p in PLATFORMS]
-        for p, png in zip(PLATFORMS, bridge.stills(jobs)):
-            results[p] = bridge.to_jpeg(png, out_d / f"thumbnail_{p}.jpg", max_bytes=MAX_BYTES)
-    finally:
-        bridge.unstage("covers")
-    if master is not None:
-        master.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(results["youtube"], master)
-        results["master"] = master
-    print(f"[Covers] {len(PLATFORMS)} covers in {out_d}")
-    return results
-
-
-def render_variants(background: str | Path, output_dir: str | Path, primary_variant: str = "1",
-                    master: Optional[Path] = OUTPUT_DIR / "thumbnail.jpg") -> List[Path]:
-    """All headline presets as YouTube covers; the chosen one also becomes `master`."""
+def render_pack(background: str | Path, output_dir: str | Path, lines: Sequence[str],
+                timestamp_sec: Optional[float] = None) -> Dict[str, Path]:
+    """The same cover for all four platforms in one Remotion bundle: <output_dir>/thumbnail_<platform>.jpg."""
     out_d = Path(output_dir)
     out_d.mkdir(parents=True, exist_ok=True)
-    frame = _frame(background)
-    names = {k: out_d / f"thumbnail_uzbek_v{k}_{c['id']}.jpg" for k, c in PRESET_VARIANTS.items()}
+    frame = _frame(background, timestamp_sec, cache=out_d / f"{Path(background).stem}_frame.jpg")
     try:
         rel = bridge.stage(frame, "covers")
-        jobs = [_job(rel, "youtube", (c["t1"], c["t2"], c["t3"]), (c["f1_size"], c["f2_size"], c["f3_size"]),
-                     names[k].with_suffix(".render.png")) for k, c in PRESET_VARIANTS.items()]
-        pngs = bridge.stills(jobs)
-        results = [bridge.to_jpeg(png, names[k], max_bytes=MAX_BYTES) for k, png in zip(PRESET_VARIANTS, pngs)]
+        jobs = [_job(rel, p, lines, None, out_d / f"thumbnail_{p}.render.png") for p in PLATFORMS]
+        results = {p: bridge.to_jpeg(png, out_d / f"thumbnail_{p}.jpg", max_bytes=MAX_BYTES)
+                   for p, png in zip(PLATFORMS, bridge.stills(jobs))}
     finally:
         bridge.unstage("covers")
-    chosen = names.get(primary_variant)
-    if master is not None and chosen and chosen.exists():
-        master.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(chosen, master)
+    print(f"[Covers] {len(PLATFORMS)} covers in {out_d}")
     return results

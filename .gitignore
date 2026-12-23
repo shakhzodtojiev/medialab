@@ -28,19 +28,19 @@ data/input/*.jpeg
 data/audio/
 data/cache/
 data/subtitle_cards/
-data/jobs/*
-!data/jobs/*/
-data/jobs/*/*
-!data/jobs/*/storyboard.json
+# Work files of the videos being made (specs, voice takes, drafts): deleted once a video is finished
+data/jobs/
 data/test_*.wav
+# Listening pairs of the local voices (real people): only for the owner's ears
+data/voices/*/sample_*.wav
 
 # Remotion Studio build/deps
 studio/node_modules/
 studio/out/
-studio/public/jobs/*/audio.*
-studio/public/jobs/*/footage.*
-# Public repo: never commit narration/voice audio or media of any job (audio_clinic.m4a etc.),
-# nor brand photos taken from the channel (the logo is not used by the templates).
+# Files a video hands to Remotion (props, narration, footage). Only the clinic end card stays: every clinic
+# film uses it. Public repo: its audio and brand photos taken from the channel are never committed either.
+studio/public/jobs/*
+!studio/public/jobs/clinic_card/
 studio/public/jobs/*/*.m4a
 studio/public/jobs/*/*.wav
 studio/public/jobs/*/*.mp3
@@ -59,10 +59,9 @@ medialab.egg-info/
 # Archived renders (large media)
 data/archive/
 
-# Viral template sound packs: generated, rebuild with `uv run python -m src.animation.viral_sfx`
+# Viral template sound packs: generated, rebuild with `uv run python -m src.audio.viral_sfx`
 studio/public/sfx/viral/
 studio/public/music/
-studio/public/jobs/_stage/
 
 # Style references (other people's pictures/clips): only to look at, never published
 references/*

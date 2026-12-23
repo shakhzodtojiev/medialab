@@ -1,29 +1,32 @@
-import io
-import sys
-import unittest
-from pathlib import Path
+import json
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
-
-from src.core.status_reporter import StatusReporter
+from src.core.status_reporter import StatusReporter, finished_videos, jobs
 
 
-class TestStatusReporter(unittest.TestCase):
-    def test_status_report_runs(self):
-        # Capture stdout
-        old_stdout = sys.stdout
-        sys.stdout = io.StringIO()
-        try:
-            StatusReporter.report()
-            output = sys.stdout.getvalue()
-        finally:
-            sys.stdout = old_stdout
-
-        self.assertIn("medialab SYSTEM STATUS & HEALTH REPORT", output)
-        self.assertIn("Compute Hardware", output)
-        self.assertIn("Neural Models", output)
-        self.assertIn("Studio Voice Profiles", output)
+def test_status_report_runs(capsys):
+    StatusReporter.report()
+    output = capsys.readouterr().out
+    for part in ("medialab SYSTEM STATUS & HEALTH REPORT", "Compute Hardware", "Neural Models", "Studio Voice Profiles", "yangizamonurologiya"):
+        assert part in output
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_a_job_shows_its_kind_project_and_title(tmp_path):
+    for job, spec, fields in [("kidney", "shots.json", {"project": "yangizamonurologiya", "title": "Buyrak toshi"}),
+                              ("viral_water", "short.json", {"project": "prostataadenomasi", "title": "Қанча сув ичиш керак?"}),
+                              ("clip", "manifest.json", {"name": "clip"})]:
+        (tmp_path / job).mkdir()
+        (tmp_path / job / spec).write_text(json.dumps(fields), encoding="utf-8")
+    (tmp_path / "remotion").mkdir()  # drafts, not a job
+    assert jobs(tmp_path) == [("clip", "dubbing", "", ""),
+                              ("kidney", "film", "yangizamonurologiya", "Buyrak toshi"),
+                              ("viral_water", "Short", "prostataadenomasi", "Қанча сув ичиш керак?")]
+
+
+def test_finished_videos_are_counted_per_project(tmp_path):
+    for f in ("Film/Film.mp4", "Film/Film.jpg", "shorts/Bir/Bir.mp4", "shorts/Ikki/Ikki.mp4", "shorts/Ikki/Ikki.txt"):
+        p = tmp_path / "tizimmuhandisi" / f
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.touch()
+    found = finished_videos(tmp_path)
+    assert found["tizimmuhandisi"] == (1, 2)
+    assert found["shakhzodtojiev"] == (0, 0)

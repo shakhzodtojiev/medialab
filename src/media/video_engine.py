@@ -151,12 +151,12 @@ class VideoEngine:
     def inpaint(
         video_path: str | Path,
         output_path: str | Path,
+        bbox: Tuple[int, int, int, int],
         mask_path: Optional[str | Path] = None,
-        bbox: Optional[Tuple[int, int, int, int]] = None,
         preserve_audio: bool = True,
     ) -> Path:
-        """Removes hardcoded text/watermarks from video with Big-LaMa neural inpainting."""
-        remover = AIWatermarkRemover(mask_path=mask_path, bbox=bbox)
+        """Removes the hardcoded text/watermark inside bbox (x0, y0, x1, y1) with Big-LaMa neural inpainting."""
+        remover = AIWatermarkRemover(bbox, mask_path=mask_path)
         return remover.inpaint_video(video_path, output_path, preserve_audio=preserve_audio)
 
     @staticmethod

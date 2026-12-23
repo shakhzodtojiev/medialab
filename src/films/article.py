@@ -1,6 +1,6 @@
 """Article -> DocFilm draft: turn a clinic article into a first `shots.json` in the golden style.
 
-    ./medialab article <article URL | file.md | file.html | file.json> [--job NAME]
+    ./medialab article <article URL | file.md | file.html | file.json> --project <project> [--job NAME]
     # -> data/jobs/<job>/shots.json (+ article.json, the text it was cut from)
     uv run python -m src.films.docfilm check  <job>    # kinds exist, no digits in speech
     uv run python -m src.films.docfilm stills <job>    # look at the frames, then pick better kinds
@@ -8,7 +8,8 @@
 
 What it writes is a DRAFT, not a script: narration is whole sentences cut from the article (Uzbek
 Latin, numbers as words), each section of the article becomes a numbered chapter, and every sentence
-gets a neutral shot (a question card for a question, a laser-written key phrase otherwise). A person
+gets a neutral shot (a question card for a question, a laser-written key phrase otherwise). On-screen
+texts are in the project's script; the clinic's projects end on the clinic card. A person
 then swaps in the right catalogue objects (studio/src/docfilm/CATALOG.md) and tightens the words.
 Python only reads and writes text here: nothing is voiced, rendered or published (Rule 0).
 
@@ -30,7 +31,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-from src.voice.uzbek_normalizer import UzbekNormalizer, cyrillic_to_latin, latin_to_cyrillic
+from src.core.projects import get_project
+from src.films.docfilm import latin_screen, to_cyr
+from src.voice.uzbek_normalizer import UzbekNormalizer, cyrillic_to_latin
 
 ROOT = Path(__file__).resolve().parents[2]
 JOBS_DIR = ROOT / "data" / "jobs"
@@ -47,8 +50,8 @@ ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
 _CYRILLIC = re.compile(r"[Ѐ-ӿ]")
 _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+(?=[\"'«“‘A-ZА-ЯЎҚҒҲO0-9])")
-# Medical acronyms keep their Latin spelling on screen (HoLEP, MiLEP, PSA, TURP).
-_KEEP_LATIN = re.compile(r"\b(?:[A-Za-z]*[A-Z][a-z]+[A-Z][A-Za-z]*|[A-Z]{2,5})\b")
+# "Prostata adenomasi: HoLEP bilan davolash" -> the topic alone names the video
+_SECOND_PART = re.compile(r"\s*[:|]\s*|\s+[—–-]\s+")
 
 
 class ArticleError(RuntimeError):
@@ -223,21 +226,14 @@ def to_speech(text: str) -> str:
     return t[:1].upper() + t[1:]
 
 
-def to_screen(text: str) -> str:
-    """On-screen text: Uzbek Cyrillic, medical acronyms kept in Latin."""
+def to_screen(text: str, latin: bool) -> str:
+    """On-screen text in the project's script (Cyrillic also writes HoLEP and MiLEP as ХОЛЕП and МИЛЕП)."""
     text = (text or "").strip()
-    if _CYRILLIC.search(text):
-        return text
-    out, pos = [], 0
-    for m in _KEEP_LATIN.finditer(text):
-        out += [latin_to_cyrillic(text[pos:m.start()]), m.group(0)]
-        pos = m.end()
-    out.append(latin_to_cyrillic(text[pos:]))
-    return "".join(out)
+    return latin_screen(to_latin(text)) if latin else to_cyr(text)
 
 
-def headline(text: str, limit: int = TITLE_CHARS) -> str:
-    t = to_screen(text).upper().rstrip(".!…")
+def headline(text: str, latin: bool, limit: int = TITLE_CHARS) -> str:
+    t = to_screen(text, latin).upper().rstrip(".!…")
     if len(t) <= limit:
         return t
     cut = t[:limit].rsplit(" ", 1)[0]
@@ -274,18 +270,21 @@ def _sentences(paragraphs: Sequence[str], limit: int, budget: int) -> List[str]:
 
 # ─────────────────────────────── shots ───────────────────────────────
 
-def _shot(sid: str, chapter: str, era: str, sentence: str) -> Dict[str, Any]:
+def _shot(sid: str, chapter: str, era: str, sentence: str, latin: bool) -> Dict[str, Any]:
     speech = to_speech(sentence)
     if sentence.rstrip().endswith("?"):
         return {"id": sid, "chapter": chapter, "era": era, "narration": speech, "kind": "question",
-                "title": headline(sentence), "p": {"text": headline(sentence)}}
+                "title": headline(sentence, latin), "p": {"text": headline(sentence, latin)}}
     return {"id": sid, "chapter": chapter, "era": era, "narration": speech, "kind": "laserWrite",
-            "title": headline(sentence), "p": {"words": [headline(key_phrase(sentence), 22)], "foot": ""}}
+            "title": headline(sentence, latin), "p": {"words": [headline(key_phrase(sentence), latin, 22)], "foot": ""}}
 
 
-def build_shots(article: Dict[str, Any], name: Optional[str] = None, max_words: int = DEFAULT_MAX_WORDS,
+def build_shots(article: Dict[str, Any], project: str, name: Optional[str] = None, max_words: int = DEFAULT_MAX_WORDS,
                 max_chapters: int = DEFAULT_MAX_CHAPTERS) -> Dict[str, Any]:
-    """Article -> draft DocFilm shots.json: a hook, one numbered chapter per section, the clinic at the end."""
+    """Article -> draft DocFilm shots.json: a hook, one numbered chapter per section, in a clinic project the clinic's
+    card at the end."""
+    owner = get_project(project, "--project")
+    latin = owner.latin
     title = str(article.get("title") or "").strip()
     if not title:
         raise ArticleError("The article has no title")
@@ -297,31 +296,34 @@ def build_shots(article: Dict[str, Any], name: Optional[str] = None, max_words: 
     if not intro and not body:
         raise ArticleError("The article has no paragraphs")
 
+    topic = _SECOND_PART.split(title)[0]
     per_part = max(20, max_words // max(1, len(body) + 1))
     chapters: List[Dict[str, str]] = [{"id": "hook", "label": ""}]
     shots: List[Dict[str, Any]] = []
 
     for j, sentence in enumerate(_sentences(intro or [title], SENTENCES_PER_CHAPTER, per_part), start=1):
-        shots.append(_shot(f"h{j}", "hook", "modern" if j % 2 else "archive", sentence))
+        shots.append(_shot(f"h{j}", "hook", "modern" if j % 2 else "archive", sentence, latin))
 
     for i, sec in enumerate(body):
         heading = str(sec["heading"]).strip()
         cid, num = ROMAN[i], ROMAN[i]
-        chapters.append({"id": cid, "label": headline(f"{num} · {to_screen(heading)}", 28)})
+        chapters.append({"id": cid, "label": headline(f"{num} · {to_screen(heading, latin)}", latin, 28)})
         shots.append({"id": f"c{i + 1}", "chapter": cid, "era": "archive", "kind": "chapter",
                       "narration": f"{ORDINALS[i].capitalize()} qism: {to_speech(heading).rstrip('.')}.",
-                      "p": {"num": num, "name": headline(heading, 26), "noTimeline": True}})
+                      "p": {"num": num, "name": headline(heading, latin, 26), "noTimeline": True}})
         for j, sentence in enumerate(_sentences(sec["paragraphs"], SENTENCES_PER_CHAPTER, per_part), start=1):
-            shots.append(_shot(f"s{i + 1}_{j}", cid, "modern" if j % 2 else "archive", sentence))
+            shots.append(_shot(f"s{i + 1}_{j}", cid, "modern" if j % 2 else "archive", sentence, latin))
 
-    chapters.append({"id": "clinic", "label": ""})
-    shots.append({"id": "end", "chapter": "clinic", "era": "modern", "kind": "clinicCall",
-                  "narration": "Savollaringiz bo'lsa, Navoiydagi Yangi Zamon tibbiyot markaziga murojaat qiling.",
-                  "p": {}})
+    if owner.clinic:
+        chapters.append({"id": "clinic", "label": ""})
+        shots.append({"id": "end", "chapter": "clinic", "era": "modern", "kind": "clinicCall",
+                      "narration": "Savollaringiz bo'lsa, Navoiydagi Yangi Zamon tibbiyot markaziga murojaat qiling.",
+                      "p": {}})
 
     return {
         "name": name or f"article_{slugify(str(article.get('slug') or title))}",
-        "title": to_screen(title),
+        "project": owner.name,
+        "title": to_latin(topic) if latin else to_cyr(topic),
         "fps": 30,
         "draft": True,
         "source": {"kind": "article", "url": article.get("url"), "slug": article.get("slug")},

@@ -1,10 +1,10 @@
 /**
- * DocReel: the Instagram reel (1080 x 1920) cut from a DocFilm. Same objects, backdrop, voice and
- * score as the film; props from src/films/docfilm.py `reel` (studio/public/jobs/<name>/reel_props.json).
+ * DocReel: a Short / Instagram reel (1080 x 1920) cut from a DocFilm. Same objects, backdrop, voice and
+ * score as the film; props from src/films/docfilm.py `reel` (studio/public/jobs/<job>/reel_<name>_props.json).
  * Vertical layout inside Instagram's safe area (top ~200 px and bottom ~420 px are covered by the app's UI):
- *   y 210-270 clinic pill (no logo coin: Instagram shows the profile picture) | y 300-550 headline
+ *   y 210-270 clinic pill, clinic projects only (no logo coin: Instagram shows the profile picture) | y 300-550 headline
  *   (≤ 2 lines) | y 620-1390 the object, zoom 1.1 | y 1345-1505 captions.
- * Captions: Cyrillic, 2-3 words, the spoken word lights up gold (reels are mostly watched without sound).
+ * Captions: the project's script, 2-3 words, the spoken word lights up gold (reels are mostly watched without sound).
  * A clinicCall line becomes the vertical clinic card (logo, name, phone, address from medkit/brand.ts).
  */
 import { Audio } from "@remotion/media";
@@ -108,7 +108,7 @@ const ClinicPill: React.FC = () => {
 };
 
 /** Vertical clinic card for the closing clinic* line. */
-const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕП — НАВОИЙНИНГ ЎЗИДА" }) => {
+const ReelEnd: React.FC<{ pill?: string }> = ({ pill }) => {
   const tx = useTx();
   const clinic = useContext(ScriptCtx) === "latin" ? CLINIC_LATIN : CLINIC;
   const frame = useCurrentFrame();
@@ -124,9 +124,11 @@ const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕ
       </div>
       <div style={{ marginTop: 46, fontFamily: F.head, fontWeight: 900, fontSize: 92, lineHeight: 1, color: L.endInk, opacity: pop(6), translate: `0 ${(1 - pop(6)) * 30}px` }}>{tx("ЯНГИ ЗАМОН")}</div>
       <div style={{ marginTop: 14, fontFamily: F.head, fontWeight: 800, fontSize: 40, letterSpacing: 3, ...(L.name === "notebook" ? { color: acc } : gradText()), opacity: pop(9) }}>{tx("УРОЛОГИЯ ТИББИЁТ МАРКАЗИ")}</div>
-      <div style={{ marginTop: 44, padding: "12px 30px", borderRadius: 999, border: `3px solid ${acc}`, fontFamily: F.head, fontWeight: 900, fontSize: 36, color: acc, opacity: pop(14), textAlign: "center", maxWidth: 940 }}>
-        {tx(pill)}
-      </div>
+      {pill ? (
+        <div style={{ marginTop: 44, padding: "12px 30px", borderRadius: 999, border: `3px solid ${acc}`, fontFamily: F.head, fontWeight: 900, fontSize: 36, color: acc, opacity: pop(14), textAlign: "center", maxWidth: 940 }}>
+          {tx(pill)}
+        </div>
+      ) : null}
       <div style={{ marginTop: 40, display: "flex", alignItems: "center", gap: 20, padding: "22px 44px", borderRadius: 24, background: L.chip, boxShadow: L.name === "golden" ? "0 0 44px rgba(255,190,60,0.6)" : "0 14px 30px rgba(0,0,0,0.25)", fontFamily: F.head, fontWeight: 900, fontSize: 76, color: L.chipInk, scale: String(0.85 + 0.15 * pop(18)), opacity: pop(18) }}>
         <svg width={44} height={70} viewBox="0 0 40 62">
           <rect x={3} y={3} width={34} height={56} rx={7} fill="none" stroke={L.chipInk} strokeWidth={5} />
@@ -143,7 +145,7 @@ const ReelEnd: React.FC<{ pill?: string }> = ({ pill = "ХОЛЕП ВА МИЛЕ
   );
 };
 
-export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], timeline = [], audio, endPill, script = "cyrillic", style }) => {
+export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], timeline = [], audio, clinic, endPill, script = "cyrillic", style }) => {
   setDocStyle(style);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -207,9 +209,11 @@ export const DocReel: React.FC<Props & { endPill?: string }> = ({ shots = [], ti
           </Sequence>
         );
       })}
-      <Sequence from={0} durationInFrames={Math.max(1, Math.round(endAt * fps))}>
-        <ClinicPill />
-      </Sequence>
+      {clinic !== false ? (
+        <Sequence from={0} durationInFrames={Math.max(1, Math.round(endAt * fps))}>
+          <ClinicPill />
+        </Sequence>
+      ) : null}
       {audio ? <Audio src={staticFile(audio)} /> : null}
     </AbsoluteFill>
     </ScriptCtx.Provider>

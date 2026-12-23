@@ -1,6 +1,8 @@
 {
   "name": "my_video_localization",
   "input_video": "data/input/my_video.mp4",
+  "project": "shakhzodtojiev",
+  "title": "Jimlik kuchi",
   "speaker": "donolik_sari",
   "default_emotion": "calm",
   "clean_watermark": false,

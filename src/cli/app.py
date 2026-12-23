@@ -74,6 +74,8 @@ def main():
     # Command: init
     p_init = subparsers.add_parser("init", help="Initialize a translation job for a new video")
     p_init.add_argument("video", help="Path to input video to translate")
+    p_init.add_argument("--project", default=None, help="Which project it is for: a folder of projects/ (e.g. shakhzodtojiev)")
+    p_init.add_argument("--title", default=None, help="Its title, the topic alone: names the folder, the video and the cover")
     p_init.add_argument("--speaker", default=None, help=f"Default voice profile (default: active or {DEFAULT_SPEAKER})")
     p_init.add_argument("--model", default=None, help="Whisper model for transcription (default: models slot 'transcriber')")
     p_init.add_argument("--lang", default=None, help="Source audio language code (e.g. en, ru, tr)")
@@ -92,7 +94,10 @@ def main():
     p_run.add_argument("--emotion", default=None, help="Override emotion preset (calm, warm, happy, etc.)")
     p_run.add_argument("--speed", type=float, default=1.0, help="Speech tempo multiplier")
     p_run.add_argument("--resolution", default=None, choices=["1080p", "4k", "2160p"], help="Target video output resolution")
-    p_run.add_argument("--output", default=None, help="Custom output MP4 path (default: ~/Downloads/medialab/video.mp4)")
+    p_run.add_argument("--project", default=None, help="Which project it is for (default: \"project\" in the manifest)")
+    p_run.add_argument("--title", default=None, help="Its title, the topic alone (default: \"title\" in the manifest)")
+    p_run.add_argument("--output", default=None,
+                       help="Another place for the MP4 (default: ~/Downloads/medialab/<project>/<title>/<title>.mp4, a vertical video in <project>/shorts/)")
     p_run.add_argument("--clean-watermark", action="store_true", default=None, help="Enable Big-LaMa watermark removal")
     p_run.add_argument("--force-tts", action="store_true", help="Force re-synthesis of speech segments")
     p_run.add_argument("--no-qc", action="store_true", help="Skip automated Whisper QC loop (not recommended)")
@@ -100,16 +105,16 @@ def main():
 
     # Command: thumbnail
     p_thumb = subparsers.add_parser("cover", aliases=["thumbnail"], help="Cover of a dubbed video (Remotion DubCover), any platform")
-    p_thumb.add_argument("target", nargs="?", default=None, help="Base image, video, or YouTube URL")
+    p_thumb.add_argument("target", help="Video, image, or YouTube URL")
     p_thumb.add_argument("--platform", default="youtube", choices=["youtube", "instagram", "reels", "shorts", "feed", "square", "all"],
                          help="youtube 16:9, instagram/square 1:1, reels/shorts 9:16, feed 4:5, or all")
     p_thumb.add_argument("--timestamp", type=float, default=None, help="Extract frame at specific timestamp from video")
     p_thumb.add_argument("--candidates", action="store_true", help="Extract candidate frames across video duration")
-    p_thumb.add_argument("--variant", default="1", choices=["1", "2", "3", "4"], help="Preset layout variant (1-4, default: 1)")
-    p_thumb.add_argument("--all", action="store_true", help="Generate all 4 preset variants")
+    p_thumb.add_argument("--title", default=None, help="Title the three lines are made from (default: the file's name)")
     p_thumb.add_argument("--text1", default=None, help="Custom text for Box 1 (Orange)")
     p_thumb.add_argument("--text2", default=None, help="Custom text for Box 2 (White)")
     p_thumb.add_argument("--text3", default=None, help="Custom text for Box 3 (Orange)")
+    p_thumb.add_argument("--output", default=None, help="Cover file, or the folder with --platform all (default: beside the video, and embedded into it)")
 
     # Command: voices
     p_v = subparsers.add_parser("voices", help="Manage multi-speaker voice profiles")
@@ -260,24 +265,8 @@ def main():
     p_ag_fd.add_argument("--output", default=None, help="Output file path")
 
     # Domain Group: image
-    p_img_group = subparsers.add_parser("image", help="Image engine: thumbnail, optimize, crop, upscale-ai")
+    p_img_group = subparsers.add_parser("image", help="Image engine: optimize, crop, upscale-ai")
     img_subs = p_img_group.add_subparsers(dest="image_cmd")
-
-    p_ig_th = img_subs.add_parser("thumbnail", help="Generate localized YouTube & social thumbnails")
-    p_ig_th.add_argument("target", nargs="?", default=None, help="Base image or video")
-    p_ig_th.add_argument(
-        "--platform",
-        default="youtube",
-        choices=["youtube", "instagram", "reels", "shorts", "feed", "square", "all"],
-        help="Target platform (youtube, instagram, reels, shorts, feed, square, all)",
-    )
-    p_ig_th.add_argument("--timestamp", type=float, default=None, help="Extract frame at specific timestamp from video")
-    p_ig_th.add_argument("--candidates", action="store_true", help="Extract candidate frames across video duration")
-    p_ig_th.add_argument("--variant", default="1", choices=["1", "2", "3", "4"], help="Preset variant")
-    p_ig_th.add_argument("--all", action="store_true", help="Generate all 4 variants")
-    p_ig_th.add_argument("--text1", default=None, help="Box 1 text")
-    p_ig_th.add_argument("--text2", default=None, help="Box 2 text")
-    p_ig_th.add_argument("--text3", default=None, help="Box 3 text")
 
     p_ig_opt = img_subs.add_parser("optimize", help="Compress and optimize image")
     p_ig_opt.add_argument("image", help="Path to input image")
@@ -311,6 +300,7 @@ def main():
     # Command: article (a clinic article -> draft DocFilm shots.json in the golden style)
     p_art = subparsers.add_parser("article", help="Draft a golden-style DocFilm (shots.json) from a clinic article")
     p_art.add_argument("source", help="Article page URL, or a local .html / .md / .json file")
+    p_art.add_argument("--project", required=True, help="Whose film it is, one of projects/: decides the script and the clinic card")
     p_art.add_argument("--job", default=None, help="Job name (default: article_<slug>) -> data/jobs/<job>/")
     p_art.add_argument("--max-words", type=int, default=450, help="Narration word budget (~450 = 3 min)")
     p_art.add_argument("--max-chapters", type=int, default=6, help="Numbered chapters, one per article section (max 8)")
@@ -326,24 +316,25 @@ def main():
     rm_exp.add_argument("--name", default=None, help="Job name (default: storyboard folder name)")
     rm_ren = rm_subs.add_parser("render", help="Render an exported job; master = 4K, QA-gated, original audio muxed bit-exact")
     rm_ren.add_argument("name", help="Job name used at export")
-    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: ~/Downloads/medialab/<title>/<title>.mp4, ' (new)' if taken)")
+    rm_ren.add_argument("--project", default=None, help="Master: whose film it is, one of projects/ (its folder in ~/Downloads/medialab)")
+    rm_ren.add_argument("--title", default=None, help="Master: the film's short title, names the folder and the files")
+    rm_ren.add_argument("--output", default=None, help="Final MP4 path (default: ~/Downloads/medialab/<project>/<title>/<title>.mp4, ' (new)' if taken)")
     rm_ren.add_argument("--composition", default="MedExplainer",
                         help="Remotion composition id (default MedExplainer, the storyboard film)")
-    rm_ren.add_argument("--title", default=None, help="Publish title = file name in ~/Downloads/medialab (default: job name)")
     rm_ren.add_argument("--scale", type=float, default=2.0, help="2 = 3840x2160 (default), 1 = 1080p")
     rm_ren.add_argument("--concurrency", type=int, default=None)
     rm_ren.add_argument("--draft", action="store_true", help="Fast 1080p preview, no QA gate")
     rm_ren.add_argument("--frames", default=None, help="Frame range preview, e.g. 3440-3475")
     rm_ren.add_argument("--audio-source", default=None, help="Video whose audio must match bit-for-bit")
-    rm_ren.add_argument("--cover", default=None, help="Cover art JPG to embed (default: ~/Downloads/medialab/thumbnail.jpg if present)")
+    rm_ren.add_argument("--cover", default=None, help="Cover art JPG to embed (default: <title>.jpg beside the film if present)")
     rm_ren.add_argument("--lambda", dest="use_lambda", action="store_true",
                         help="Render on Remotion Lambda (AWS); audio stays local and is muxed after")
     rm_ren.add_argument("--frames-per-lambda", type=int, default=None)
     rm_ren.add_argument("--max-lambdas", type=int, default=9, help="Stay under the AWS concurrency limit (new accounts: 10)")
     rm_subs.add_parser("lambda-deploy", help="Upload the studio bundle to S3 (run after any template change); job audio is never uploaded")
     rm_th = rm_subs.add_parser("thumbnail", help="Render the film's one cover in Remotion: 3840x2160 JPG under 2 MB")
-    rm_th.add_argument("--output", default=None, help="Default: beside the film (<title>/<title>.jpg) with one --video, else ~/Downloads/medialab/thumbnail.jpg")
-    rm_th.add_argument("--video", nargs="*", default=None, help="Film(s) to embed the cover into (default: the one film in ~/Downloads/medialab)")
+    rm_th.add_argument("--output", default=None, help="Default: beside the film, <film>.jpg")
+    rm_th.add_argument("--video", nargs="*", default=None, help="Film(s) to embed the cover into")
     rm_th.add_argument("--no-embed", action="store_true", help="Only write the JPG")
     rm_th.add_argument("--variant", default="question", choices=["question", "solution", "recovery", "process"],
                        help="Layout: question = symptom question (default), solution = before/after, recovery = recovery numbers, "

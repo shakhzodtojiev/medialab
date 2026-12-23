@@ -1,30 +1,30 @@
 """Viral Shorts: voice, captions synced to the voice word by word, mix, render.
 
-A Short is one spec, studio/public/viral/<name>.json (every beat's `say` is its spoken line, Latin Uzbek).
-The voice comes LAST (silent first, credits): review the silent cut, then voice, then mix and render.
+A Short is one spec, data/jobs/viral_<name>/short.json: `project` (one of projects/: it decides the script and the
+clinic's branding), `style`, `title`, `beats` (every beat's `say` is its spoken line, Latin Uzbek) and `cover`
+(studio/src/viral/TEMPLATES.md, types.ts). The voice comes LAST (silent first, credits): review the silent cut, then
+voice, then mix and render.
 
+    uv run python -m src.films.viral_voice check   <name>              # title, script, clinic rules, voice text
     uv run python -m src.films.viral_voice preview <name> [--render]   # silent: estimated timing + captions
     uv run python -m src.films.viral_voice voice   <name> [--redo 2,5] # ElevenLabs, one take per beat
     uv run python -m src.films.viral_voice mix     <name>              # real timing + word-synced captions
-    uv run python -m src.films.viral_voice render  <name> [--final [--folder "<series>"]]  # 1080p / 4K, -14 LUFS, QA
-    uv run python -m src.films.viral_voice deliver <name> [--folder "<series>"]  # the description beside the final
-    uv run python -m src.films.viral_voice cover   <name> [--folder "<series>"]  # 4K thumbnail beside it + embedded
-    uv run python -m src.films.viral_voice clean   <name>              # Short done: delete the master + render leftovers
+    uv run python -m src.films.viral_voice render  <name> [--final]    # 1080p / 4K, -14 LUFS, QA
+    uv run python -m src.films.viral_voice deliver <name>              # the text changed: copy it beside the final again
+    uv run python -m src.films.viral_voice cover   <name>              # 4K thumbnail beside it + embedded
+    uv run python -m src.films.viral_voice clean   <name> [--finished] # master + render leftovers; --finished: the whole job
 
 `voice` reuses any QC'd take of the very same sentence in the same voice from other jobs (0 credits) and stops
 before it would overdraw the account. `mix` times every beat from its take (picture first, voice after LEAD,
 then GAP), finds each word's own start and end in the take by ElevenLabs forced alignment of the known text
-(src/voice/forced_align.py, a few credits a video, cached beside the take) and writes the voiced spec with the captions: Cyrillic, 2-3 words a page, the word
-being said in the video's key colour (studio/src/viral/captions.tsx).
+(src/voice/forced_align.py, a few credits a video, cached beside the take) and writes the voiced spec with the captions:
+the project's script, 2-3 words a page, the word being said in the video's key colour (studio/src/viral/captions.tsx).
 
-Files: takes in data/jobs/viral_<name>/audio/elevenlabs_<voice>/<beat>.wav (+ .qc.json); the voiced or preview
-spec and the voice track in studio/public/jobs/viral_<name>/; drafts in data/jobs/viral_<name>/; the final in
-~/Downloads/medialab/<title>/<title>.mp4, or with --folder a series folder holding one folder per Short,
-~/Downloads/medialab/<series>/<title>/<title>.mp4 (title = the spec's Cyrillic `title`; every file is named by the
-title only). Beside it go its thumbnail <title>.jpg (also the video's first
-0.5 s and its embedded cover art) and its one description <title>.txt (for YouTube and Instagram alike, no hashtags), copied
-from the registry, projects/<series or title>/<title>.txt (written by hand).
-The final also copies the spec to the registry, projects/<series or title>/<title>.json.
+Files, all in data/jobs/viral_<name>/: short.json, <title>.txt (its one description for YouTube and Instagram alike, no
+hashtags, written by hand), takes in audio/elevenlabs_<voice>/<beat>.wav (+ .qc.json) and drafts; the voiced or preview
+spec and the voice track in studio/public/jobs/viral_<name>/. The final goes to
+~/Downloads/medialab/<project>/shorts/<title>/ with its thumbnail <title>.jpg (also the video's first 0.5 s and its
+embedded cover art) and <title>.txt; the title names every file.
 """
 from __future__ import annotations
 
@@ -34,11 +34,14 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
-from src.films.docfilm import FARRUH, ROOT, STUDIO, SYL_RATE, _flag, _reuse_takes, qa, to_cyr
+from src.core.config import OUTPUT_DIR as OUTPUT, shown  # ~/Downloads/medialab
+from src.core.projects import get_project
+from src.films.docfilm import FARRUH, ROOT, STUDIO, SYL_RATE, _flag, _reuse_takes, _size, deliver_text, kinds, latin_screen, qa, to_cyr
+from src.qa.spec_check import description_problems, screen_texts, script_problems, title_problems
 
-from src.core.config import OUTPUT_DIR as OUTPUT, shown  # noqa: E402  ~/Downloads/medialab
 FIRST_LEAD = 0.1   # the hook speaks at once: the first second decides
 LEAD = 0.3         # the next beat's picture lands, then the voice
 GAP = 0.3          # breath after a line
@@ -56,17 +59,28 @@ def _rel(p: Path) -> str:
 class Short:
     def __init__(self, name: str):
         self.name = name
-        self.src = STUDIO / "public" / "viral" / f"{name}.json"
-        if not self.src.exists():
-            raise SystemExit(f"[viral] no spec {self.src.relative_to(ROOT)}")
-        self.spec = json.loads(self.src.read_text(encoding="utf-8"))
-        self.fps = int(self.spec.get("fps", 30))
-        self.voice_id = self.spec.get("voice", FARRUH)
         self.dir = ROOT / "data" / "jobs" / f"viral_{name}"
-        self.audio = self.dir / "audio" / ("elevenlabs_farruh" if self.voice_id == FARRUH else f"elevenlabs_{self.voice_id[:8]}")
+        self.src = self.dir / "short.json"
+        if not self.src.exists():
+            raise SystemExit(f"[viral] no spec {shown(self.src)}")
+        self.spec = json.loads(self.src.read_text(encoding="utf-8"))
+        self.project = get_project(self.spec.get("project"), shown(self.src))
+        self.title = self.spec["title"]  # the topic in a few words: names the folder, the files and the upload
+        self.text = self.dir / f"{self.title}.txt"
+        self.folder = self.project.short_dir(self.title, OUTPUT)
+        self.fps = int(self.spec.get("fps", 30))
+        self.engine = "elevenlabs"
+        # Farruh speaks for the clinic only; any other project names its voice before `voice`
+        self.voice_id = self.spec.get("voice", FARRUH if self.project.clinic else None)
+        self.audio = self.dir / "audio" / ("elevenlabs_farruh" if self.voice_id == FARRUH else f"elevenlabs_{(self.voice_id or 'unset')[:8]}")
         self.takes = self.dir / "takes.json"
         self.public = STUDIO / "public" / "jobs" / f"viral_{name}"
         self.out_spec = self.public / "spec.json"
+
+    def drawn(self, **timed) -> dict:
+        """The spec as Remotion gets it, for the video and the cover. `brand` is always there: a missing one is filled
+        from the template's sample, which names the clinic."""
+        return {"brand": None, **self.spec, "script": self.project.script, "clinic": self.project.clinic, **timed}
 
     @property
     def lines(self) -> list[tuple[str, str, Path]]:
@@ -74,9 +88,59 @@ class Short:
         return [(str(i + 1), b["say"], self.audio / f"{i + 1:02d}.wav") for i, b in enumerate(self.spec["beats"]) if b.get("say")]
 
 
+# ------------------------------------------------------------------ check
+
+def _screen(sh: Short):
+    """Every text the viewer reads, with its place (`say` is the voice, always Latin; `src` a note for the writer)."""
+    yield from screen_texts({k: sh.spec.get(k) for k in ("title", "brand", "cover")}, "short")
+    for i, b in enumerate(sh.spec["beats"], 1):
+        yield from screen_texts({k: v for k, v in b.items() if k not in ("type", "say", "src")}, f"beat {i}")
+
+
+def check(sh: Short) -> bool:
+    """Before voice credits are spent or anything is published."""
+    from src.remotion.styles import load_styles
+    from src.voice.tts_lexicon import warn_hard_words
+
+    spec, beats, screen = sh.spec, sh.spec["beats"], list(_screen(sh))
+    styles, known = [st["name"] for st in load_styles() if st["system"] == "viral"], kinds()
+    bad = [f"title {sh.title!r}: {m}" for m in title_problems(sh.title)] + script_problems(screen, sh.project)
+    if spec.get("style") not in styles:
+        bad.append(f"unknown style {spec.get('style')!r}, choose one of {', '.join(styles)}")
+    bad += [f"{place}: {v!r} is not in studio/src/docfilm/CATALOG.md" for place, v in screen if place.endswith("art.kind") and v not in known]
+    if beats[0]["type"] != "hook" or not beats[0].get("art"):
+        bad.append("beat 1: a `hook` with an `art` object (the first frame decides, text alone is weak)")
+    if any("sticker" in b for b in beats):
+        bad.append("no emoji stickers")
+    if spec.get("safeZones"):
+        bad.append("`safeZones` is a test overlay, remove it")
+    if sh.project.clinic:
+        if beats[-1]["type"] != "cta" or not beats[-1].get("share"):
+            bad.append("the last beat: the clinic card (`cta`) with one `share` line")
+        if spec.get("fx") is not False:
+            bad.append('the clinic\'s Shorts are calm: "fx": false')
+        bad += [f"{place}: no open-surgery comparison ({v!r})" for place, v in screen if re.search("очиқ|ochiq", v, re.I)]
+    for i, b in enumerate(beats, 1):
+        if re.search(r"\d", b.get("say", "")):
+            bad.append(f"beat {i}: digits in `say` (write numbers as words)")
+        if warn_hard_words(b.get("say", ""), f"beat {i}: "):
+            bad.append(f"beat {i}: words the voice gets wrong (above)")
+        if b["type"] == "chat" and not sh.project.clinic and not (b.get("name") and b.get("icon")):
+            bad.append(f"beat {i}: a `chat` is answered by a urologist unless it has its own `name` and `icon`")
+    if sh.text.exists():
+        bad += [f"{shown(sh.text)}: {m}" for m in description_problems(sh.text.read_text(encoding="utf-8"), sh.title, sh.project)]
+    for msg in bad:
+        print(f"[check] {msg}")
+    print(f"[check] {sh.name}: {len(beats)} beats, {sum(len(b.get('say', '')) for b in beats)} chars of voice -> {'FIX ABOVE' if bad else 'OK'}")
+    return not bad
+
+
 # ------------------------------------------------------------------ voice
 
 def voice(sh: Short, redo: set[str]) -> None:
+    if not sh.voice_id:
+        raise SystemExit(f"[voice] name the `voice` (an ElevenLabs voice id) in {shown(sh.src)}: Farruh is the default of the "
+                         "clinic's projects only")
     import soundfile as sf
 
     from src.voice.tts.base import take_matches
@@ -146,7 +210,10 @@ def _visual_min(b: dict) -> float:
     return MIN_SEC.get(b["type"], 2.4)
 
 
-def _cyr(word: str) -> str:
+def _caption(word: str, latin: bool) -> str:
+    """A spoken word as the caption shows it, in the project's script."""
+    if latin:
+        return latin_screen(word)
     w = to_cyr(word)
     for rx, v in _CYR_FIX:
         w = rx.sub(v, w)
@@ -172,7 +239,7 @@ def _pages(words: list[dict]) -> list[dict]:
         for j in range(1, n + 1):
             for i in range(max(0, j - MAX_WORDS), j):
                 page = cl[i:j]
-                if (len(page) > 1 and chars(page) > MAX_CHARS) or (i and cl[i - 1]["w"] == "Янги" and cl[i]["w"].startswith("Замон")):
+                if (len(page) > 1 and chars(page) > MAX_CHARS) or (i and cl[i - 1]["w"] in ("Янги", "Yangi") and cl[i]["w"].startswith(("Замон", "Zamon"))):
                     continue  # too long, or it would split the clinic's name
                 cost = best[i][0] + 10 + (6 if len(page) == 1 and n > 1 else 0) + abs(chars(page) - 14) * 0.15
                 if cost < best[j][0]:
@@ -182,7 +249,7 @@ def _pages(words: list[dict]) -> list[dict]:
     return [{"start": round(max(0.0, p[0]["s"] - 0.06), 3), "end": p[-1]["e"], "words": p} for p in pages]
 
 
-def _estimated_words(text: str, t0: float, t1: float) -> list[dict]:
+def _estimated_words(text: str, t0: float, t1: float, latin: bool) -> list[dict]:
     """silent preview: words spread over the estimated speech span by their syllables"""
     from src.voice.uzbek_asr import count_syllables
 
@@ -197,7 +264,7 @@ def _estimated_words(text: str, t0: float, t1: float) -> list[dict]:
     for t, w in zip(toks, wts):
         a = t0 + (t1 - t0) * acc / tot
         acc += w
-        out.append({"w": _cyr(t), "s": round(a, 3), "e": round(t0 + (t1 - t0) * acc / tot - 0.04, 3)})
+        out.append({"w": _caption(t, latin), "s": round(a, 3), "e": round(t0 + (t1 - t0) * acc / tot - 0.04, 3)})
     return out
 
 
@@ -228,17 +295,16 @@ def build(sh: Short, silent: bool) -> dict:
         if b.get("say"):
             at = t0 + lead
             if silent:
-                words = _estimated_words(b["say"], at, at + speech)
+                words = _estimated_words(b["say"], at, at + speech, sh.project.latin)
             else:
                 from src.voice.forced_align import align
 
                 wav = sh.audio / f"{i + 1:02d}.wav"
-                words = [{"w": _cyr(w.text), "s": round(at + w.start, 3), "e": round(at + w.end, 3)} for w in align(wav, b["say"])]
+                words = [{"w": _caption(w.text, sh.project.latin), "s": round(at + w.start, 3), "e": round(at + w.end, 3)} for w in align(wav, b["say"])]
                 segs.append((at, wav))
             chunks += _pages(words)
         frame += frames
-    spec = {k: v for k, v in sh.spec.items() if k != "propsFile"}
-    spec.update(beats=beats, captions=chunks, audio=None)
+    spec = sh.drawn(beats=beats, captions=chunks, audio=None)
     if segs:
         spec["audio"] = _voice_track(sh, segs, frame / sh.fps)
     sh.public.mkdir(parents=True, exist_ok=True)
@@ -273,7 +339,7 @@ def _voice_track(sh: Short, segs: list, total: float) -> str:
 
 # ------------------------------------------------------------------ render
 
-def render(sh: Short, final: bool, folder: str | None = None) -> Path:
+def render(sh: Short, final: bool) -> Path:
     if not sh.out_spec.exists():
         raise SystemExit(f"[render] run `mix {sh.name}` (or `preview {sh.name}`) first")
     spec = json.loads(sh.out_spec.read_text(encoding="utf-8"))
@@ -298,51 +364,20 @@ def render(sh: Short, final: bool, folder: str | None = None) -> Path:
     if not qa(out):
         rej = out.with_name(out.stem + ".REJECTED.mp4")
         out.replace(rej)
-        raise SystemExit(f"[render] QA failed -> {rej.relative_to(ROOT)}")
+        raise SystemExit(f"[render] QA failed -> {_rel(rej)}")
     if not final:
-        print(f"[render] {'silent preview' if silent else 'draft'} OK -> {out.relative_to(ROOT)}")
+        print(f"[render] {'silent preview' if silent else 'draft'} OK -> {_rel(out)}")
         return out
-    title = spec["title"]
-    dst = short_folder(title, folder) / f"{title}.mp4"  # a series keeps one folder per Short
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    if dst.exists():
-        dst = dst.with_name(f"{title} (янги).mp4")
-    shutil.copyfile(out, dst)  # the master stays in data/jobs: `cover` builds the delivered file from it
-    reg = ROOT / "projects" / (folder or title)  # the registry keeps the spec, named by the video's title
-    reg.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(sh.src, reg / f"{title}.json")
-    print(f"[render] final -> {shown(dst)}  (spec -> {shown(reg / f'{title}.json')})")
-    if dst.stem == title:
-        deliver(title, folder)
-        cover(sh, folder)
-    return dst
-
-
-def short_folder(title: str, folder: str | None = None) -> Path:
-    """~/Downloads/medialab/<title>/, or <series>/<title>/ for a Short of a series."""
-    return OUTPUT / folder / title if folder else OUTPUT / title
-
-
-def deliver(title: str, folder: str | None = None) -> Path:
-    """Puts the Short's one description, <title>.txt (title, description, tags; the same text for YouTube and
-    Instagram, no hashtags), beside the final. The text is written by hand in the registry,
-    projects/<series or title>/<title>.txt; a missing text is reported, not invented."""
-    out = short_folder(title, folder)
-    if not (out / f"{title}.mp4").exists():
-        raise SystemExit(f"[deliver] no final at {shown(out / f'{title}.mp4')}")
-    src = ROOT / "projects" / (folder or title) / f"{title}.txt"
-    if src.exists():
-        shutil.copyfile(src, out / f"{title}.txt")
-        print(f"[deliver] {shown(out)}/: {title}.mp4 + {title}.txt")
-    else:
-        print(f"[deliver] no text yet: {src.relative_to(ROOT)}")
-    return out
+    cover(sh)  # builds the delivered file from this master, which stays in data/jobs until `clean`
+    deliver_text(sh.text, sh.folder, sh.project)
+    print(f"[render] final -> {shown(sh.folder)}/")
+    return sh.folder / f"{sh.title}.mp4"
 
 
 COVER_SEC = 0.5  # the thumbnail opens the Short for this long, so it can be picked as a frame of the video
 
 
-def cover(sh: Short, folder: str | None = None) -> Path:
+def cover(sh: Short) -> Path:
     """The Short's thumbnail: its style's `<style>-reelcover` still (spec `cover`) at 4K, 2160x3840, saved beside the
     final as <title>.jpg. The delivered <title>.mp4 is rebuilt from the master (data/jobs/viral_<name>/final.mp4) with
     the thumbnail as its first COVER_SEC seconds (silent; the voice follows), so YouTube's "select a frame" and
@@ -350,18 +385,19 @@ def cover(sh: Short, folder: str | None = None) -> Path:
     covers: the master stays clean."""
     from src.media.video_builder import VideoBuilder
 
-    title = sh.spec["title"]
-    out = short_folder(title, folder)
-    out.mkdir(parents=True, exist_ok=True)
-    jpg, mp4, master = out / f"{title}.jpg", out / f"{title}.mp4", sh.dir / "final.mp4"
+    sh.folder.mkdir(parents=True, exist_ok=True)
+    jpg, mp4, master = sh.folder / f"{sh.title}.jpg", sh.folder / f"{sh.title}.mp4", sh.dir / "final.mp4"
+    sh.public.mkdir(parents=True, exist_ok=True)
+    props = sh.public / "cover.json"
+    props.write_text(json.dumps(sh.drawn(), ensure_ascii=False), encoding="utf-8")
     subprocess.run(["npx", "remotion", "still", "src/index.ts", f"{sh.spec['style']}-reelcover", str(jpg),
-                    f"--props={sh.src}", "--scale=2", "--jpeg-quality=95", "--log=error"], cwd=STUDIO, check=True)
+                    f"--props={props}", "--scale=2", "--jpeg-quality=95", "--log=error"], cwd=STUDIO, check=True)
     if master.exists():
         tmp = sh.dir / "final.cover.mp4"
         prepend_cover(master, jpg, tmp, sh.fps)
         tmp.replace(mp4)
     elif mp4.exists():
-        print(f"[cover] no master {master.relative_to(ROOT)}: thumbnail embedded only, not opening the video")
+        print(f"[cover] no master {_rel(master)}: thumbnail embedded only, not opening the video")
     if mp4.exists():
         VideoBuilder.embed_cover_art(mp4, jpg)
     print(f"[cover] {shown(jpg)}{' -> ' + mp4.name if mp4.exists() else ''}")
@@ -389,29 +425,34 @@ LEFTOVERS = ("final.mp4", "final.cover.mp4", "final.raw.mp4", "draft.raw.mp4", "
              "render_audio.wav", "render_audio.norm.wav")
 
 
-def clean(sh: Short) -> int:
-    """Last step of every Short (after delivery and cover): delete the master and render leftovers in its job folder.
-    The voice takes, their QC and takes.json stay (they cost credits); `render` rebuilds the master without credits.
-    Downloads is never touched."""
-    paths = [sh.dir / f for f in LEFTOVERS if (sh.dir / f).exists()]
-    freed = sum(p.stat().st_size for p in paths)
+def clean(sh: Short, finished: bool = False) -> int:
+    """Delete the master and the render leftovers of a delivered Short; the spec, the text, the voice takes, their QC and
+    takes.json stay (takes cost credits), and `render` rebuilds the master without credits. `finished` (only once the
+    owner says the Short is done): delete the whole job, the repo keeps nothing of a finished video. Downloads is never
+    touched."""
+    paths = [p for p in ((sh.dir, sh.public) if finished else (sh.dir / f for f in LEFTOVERS)) if p.exists()]
+    freed = sum(_size(p) for p in paths)
     for p in paths:
-        p.unlink()
-        print(f"[clean] - {p.relative_to(ROOT)}")
-    print(f"[clean] {sh.dir.name}: {len(paths)} files, {freed / 1e6:.0f} MB freed")
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+        print(f"[clean] - {_rel(p)}")
+    print(f"[clean] {sh.dir.name}: {len(paths)} items, {freed / 1e6:.0f} MB freed")
     return freed
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["preview", "voice", "mix", "render", "deliver", "cover", "clean"])
-    ap.add_argument("name", help="spec name: studio/public/viral/<name>.json")
+    ap.add_argument("cmd", choices=["check", "preview", "voice", "mix", "render", "deliver", "cover", "clean"])
+    ap.add_argument("name", help="the Short's job: data/jobs/viral_<name>/short.json")
     ap.add_argument("--redo", default="", help="voice: comma-separated beat numbers to re-voice (better take kept)")
     ap.add_argument("--render", action="store_true", help="preview: also render the silent cut")
-    ap.add_argument("--final", action="store_true", help="render: 4K to ~/Downloads/medialab/<title>/ after QA")
-    ap.add_argument("--folder", default=None, help="render --final / deliver: a series folder under ~/Downloads/medialab, one folder per Short in it")
+    ap.add_argument("--final", action="store_true", help="render: 4K to ~/Downloads/medialab/<project>/shorts/<title>/ after QA")
+    ap.add_argument("--finished", action="store_true", help="clean: the owner said the Short is done, delete the whole job")
     a = ap.parse_args()
     sh = Short(a.name)
+    if a.cmd == "check":
+        sys.exit(0 if check(sh) else 1)
+    if (a.cmd == "voice" or a.final) and not check(sh):  # before credits are spent or anything is published
+        sys.exit(1)
     if a.cmd == "preview":
         build(sh, silent=True)
         if a.render:
@@ -420,14 +461,14 @@ def main() -> None:
         voice(sh, {x.strip() for x in a.redo.split(",") if x.strip()})
     elif a.cmd == "mix":
         build(sh, silent=False)
-    elif a.cmd == "cover":  # thumbnail beside the final, embedded in it
-        cover(sh, a.folder)
+    elif a.cmd == "cover":
+        cover(sh)
     elif a.cmd == "clean":
-        clean(sh)
-    elif a.cmd == "deliver":  # the text changed: copy it beside the final again
-        deliver(json.loads(sh.src.read_text(encoding="utf-8"))["title"], a.folder)
+        clean(sh, a.finished)
+    elif a.cmd == "deliver":
+        deliver_text(sh.text, sh.folder, sh.project)
     else:
-        render(sh, a.final, a.folder)
+        render(sh, a.final)
 
 
 if __name__ == "__main__":

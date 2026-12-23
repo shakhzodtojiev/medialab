@@ -27,8 +27,7 @@ def _fake_stills(jobs):
 
 
 class CoverPlanTests(unittest.TestCase):
-    def test_presets_and_headlines(self):
-        self.assertEqual(set(covers.PRESET_VARIANTS), {"1", "2", "3", "4"})
+    def test_headlines_come_from_the_title(self):
         self.assertEqual(covers.derive_headline_lines("prostata_lazer"), ("PROSTATA", "LAZER", "O'ZBEK TILIDA"))
         self.assertEqual(len(covers.derive_headline_lines("a b c d e f")), 3)
 
@@ -47,7 +46,7 @@ class CoverPlanTests(unittest.TestCase):
             Image.new("RGB", (1280, 720), (200, 200, 200)).save(frame)
             calls = []
             with patch.object(bridge, "stills", side_effect=lambda jobs: calls.extend(jobs) or _fake_stills(jobs)):
-                out = covers.render_cover(frame, tmp / "cover.jpg", "reels", ("A", "B", "C"))
+                out = covers.render_cover(frame, tmp / "cover.jpg", "reels", lines=("A", "B", "C"))
             self.assertEqual(calls[0]["composition"], "DubCover")
             self.assertEqual(calls[0]["props"]["platform"], "reels")
             self.assertTrue(calls[0]["props"]["background"].startswith("jobs/_stage/covers/"))
@@ -65,10 +64,10 @@ class CoverPlanTests(unittest.TestCase):
             Image.new("RGB", (1280, 720), (10, 120, 200)).save(frame)
             batches = []
             with patch.object(bridge, "stills", side_effect=lambda jobs: batches.append(jobs) or _fake_stills(jobs)):
-                res = covers.render_pack(frame, tmp, master=tmp / "master.jpg")
+                res = covers.render_pack(frame, tmp, ("A", "B", "C"))
             self.assertEqual(len(batches), 1)
             self.assertEqual([j["props"]["platform"] for j in batches[0]], list(covers.PLATFORMS))
-            self.assertTrue(res["master"].exists())
+            self.assertEqual({p: f.name for p, f in res.items()}, {p: f"thumbnail_{p}.jpg" for p in covers.PLATFORMS})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -99,7 +98,7 @@ class RemotionRenderTests(unittest.TestCase):
         try:
             frame = tmp / "frame.jpg"
             Image.new("RGB", (1280, 720), (30, 90, 160)).save(frame)
-            pack = covers.render_pack(frame, tmp, lines=("ЛАЗЕР", "БИЛАН", "ДАВОЛАШ"), master=None)
+            pack = covers.render_pack(frame, tmp, ("ЛАЗЕР", "БИЛАН", "ДАВОЛАШ"))
             with Image.open(pack["youtube"]) as im:
                 self.assertEqual(im.size, (1920, 1080))
             with Image.open(pack["reels"]) as im:

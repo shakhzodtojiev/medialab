@@ -1,9 +1,9 @@
 {
  "name": "template",
+ "project": "yangizamonurologiya",
  "title": "Buyrak toshini lazer bilan maydalash",
- "script": "latin",
+ "about": "Sample film for the DocFilm style templates (templates/youtube/<style>/) and the worked example for a new film: 16 shots, a cover and a Short, rendered once per style by `uv run python -m src.films.templates build`. Silent, estimated timing, the channel score under it.",
  "fps": 25,
- "about": "Sample film for the DocFilm style templates (templates/youtube/<style>/): 16 shots of the kidney-stone film, rendered once per style by `uv run python -m src.films.templates build`. Silent, estimated timing, the channel score under it.",
  "chapters": [
   {
    "id": "hook",
@@ -53,7 +53,6 @@
  ],
  "timeline": [],
  "cover": {
-  "title": "Buyrak toshini lazer bilan maydalash",
   "brand": "BUYRAK TOSHI",
   "lines": [
    "TOSH O‘ZI",
@@ -72,34 +71,72 @@
    "k": 0.6,
    "scale": 1.0,
    "x": -60,
-   "y": -30
-  }
- },
- "reel": {
-  "shots": [
-   "h1",
-   "h3b",
-   "d3",
-   "f2b",
-   "g3",
-   "d16"
-  ],
-  "endPill": "LAZER BILAN — NAVOIYDA",
-  "override": {
-   "h1": {
-    "zoom": 0.66
-   },
-   "h3b": {
-    "zoom": 0.68
-   },
-   "g3": {
-    "zoom": 0.7
-   },
-   "f2b": {
-    "zoom": 0.8
+   "y": -30,
+   "popOut": {
+    "scale": 2.0,
+    "x": 115,
+    "y": -245
    }
   }
  },
+ "reels": [
+  {
+   "name": "size",
+   "title": "Buyrak toshi o'zi tushadimi?",
+   "shots": [
+    "h1",
+    "h3b",
+    "d3",
+    "f2b",
+    "g3",
+    "d16"
+   ],
+   "endPill": "LAZER BILAN — NAVOIYDA",
+   "override": {
+    "h1": {
+     "zoom": 0.66
+    },
+    "h3b": {
+     "zoom": 0.68
+    },
+    "g3": {
+     "zoom": 0.7
+    },
+    "f2b": {
+     "zoom": 0.8
+    }
+   },
+   "cover": {
+    "brand": "BUYRAK TOSHI",
+    "lines": [
+     "TOSH O‘ZI",
+     "TUSHADIMI?"
+    ],
+    "answer": "O‘LCHAMIGA BOG‘LIQ",
+    "tag": "4 MM · 7 MM",
+    "frame": "arch",
+    "art": {
+     "kind": "sizeTease",
+     "p": {
+      "items": [
+       {
+        "mm": "4 MM",
+        "chip": "KO‘PINCHA O‘ZI TUSHADI"
+       },
+       {
+        "mm": "7 MM",
+        "chip": "DEYARLI TUSHMAYDI"
+       }
+      ],
+      "ask": "SIZNIKI QAYSI?"
+     },
+     "era": "modern",
+     "k": 0.9,
+     "scale": 0.37
+    }
+   }
+  }
+ ],
  "shots": [
   {
    "id": "h1",

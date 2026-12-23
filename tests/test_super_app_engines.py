@@ -118,21 +118,6 @@ class TestSuperAppEngines(unittest.TestCase):
         self.assertEqual(res.returncode, 0)
         self.assertIn("export-srt", res.stdout)
 
-    def test_video_derived_thumbnail(self):
-        video_sample = ROOT_DIR / "data" / "input" / "why_algorithms.mp4"
-        if not video_sample.exists():
-            return
-        out_thumb = self.temp_dir / "vid_thumb_reels.jpg"
-        ml.image.thumbnail_from_video(
-            video_path=video_sample,
-            output_path=out_thumb,
-            platform="reels",
-            variant="1",
-        )
-        self.assertTrue(out_thumb.exists())
-        with Image.open(out_thumb) as img:
-            self.assertEqual(img.size, (1080, 1920))
-
     def test_image_upscale_ai(self):
         realesr_bin = ROOT_DIR / "pretrained_models" / "realesrgan" / "realesrgan-ncnn-vulkan"
         if not realesr_bin.exists():
