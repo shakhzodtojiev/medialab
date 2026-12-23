@@ -25,7 +25,7 @@
  "engine": "voicelab",
  "voice": "voice_nAjmViMRQm1qQxVuYSdHeuKk",
  "cover": {
-  "title": "Buyrak toshini lazer bilan maydalash",
+  "title": "",
   "brand": "BUYRAK TOSHI",
   "lines": [
    "TOSH O‘ZI",
@@ -44,7 +44,12 @@
    "k": 0.6,
    "scale": 1.0,
    "x": -60,
-   "y": -30
+   "y": -30,
+   "popOut": {
+    "scale": 2.0,
+    "x": 115,
+    "y": -245
+   }
   }
  },
  "chapters": [

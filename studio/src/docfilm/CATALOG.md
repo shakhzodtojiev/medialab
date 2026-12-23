@@ -113,7 +113,7 @@ Cast (`who`): aziza (young woman), malika (woman, headscarf), rano (older woman)
 bahrom (heavy man, beard), said (older man, glasses), timur (man), doctor, doctorF (woman doctor, white headscarf).
 | kind | shows | params |
 |---|---|---|
-| colic | night room: person bent with a hand on the flank, pain pulsing, window, bed, bedside clock | `who`, `time`, `chips[]` |
+| colic | night room: person bent with a hand on the flank, pain pulsing, window, bed, bedside clock | `who`, `time`, `chips[]`, `layer` "bg" (room) / "fg" (person + pain; cover pop-out) |
 | crowd | eleven different people, one lights up with a stone badge | `n`, `mark`, `label` |
 | menWomen | a man and a woman, their shares count up | `items[{who, v, label}]`, `note` |
 | heat | sun, thermometer to 30 °C, person wiping sweat, "+N%" | `temp`, `plus`, `label`, `who` |

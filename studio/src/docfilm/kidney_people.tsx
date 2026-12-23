@@ -205,7 +205,8 @@ const Floor: React.FC<{ id: string; children: React.ReactNode }> = ({ id, childr
 
 /* ------------------------------------------------------------------ colic */
 
-/** p.who (cast name), p.time ("03:00"), p.chips[] */
+/** p.who (cast name), p.time ("03:00"), p.chips[], p.layer: "bg" = the room only, "fg" = the person and the pain only
+ *  (cover pop-out), default both */
 const Colic: Obj = ({ p }) => {
   const { P, m, ts } = useShot();
   const span = useSpan();
@@ -216,9 +217,12 @@ const Colic: Obj = ({ p }) => {
   const px = 720, py = 690;
   const flank = { x: px + (w.build === "heavy" ? 58 : 40) * s, y: py - 150 * s };
   const chips: string[] = p.chips ?? [];
+  const room = p.layer !== "fg";
+  const person = p.layer !== "bg";
   return (
     <Svg>
       <g opacity={inT}>
+        {room && (<>
         {/* night window */}
         <g transform="translate(250 110)">
           <rect x={-150} y={-90} width={300} height={260} rx={16} fill={m < 0.5 ? "#0d1830" : "#1d2c4f"} stroke={P.shine} strokeWidth={6} />
@@ -241,6 +245,8 @@ const Colic: Obj = ({ p }) => {
           <rect x={-70} y={-38} width={140} height={62} rx={12} fill="#0b0b0b" stroke={P.shine} strokeWidth={3} />
           <text x={0} y={8} textAnchor="middle" fontSize={36} fontFamily="monospace" fontWeight={800} fill="#ff4d5e" opacity={0.75 + 0.25 * pulse}>{p.time ?? "03:00"}</text>
         </g>
+        </>)}
+        {person && (<>
         {/* the person and the pain */}
         <circle cx={flank.x} cy={flank.y} r={70 + 14 * pulse} fill={P.red} opacity={0.18 + 0.12 * pulse} />
         <circle cx={flank.x} cy={flank.y} r={38 + 8 * pulse} fill={P.red} opacity={0.28 + 0.15 * pulse} />
@@ -249,7 +255,8 @@ const Colic: Obj = ({ p }) => {
           const ph = (ts * 0.9 + i / 3) % 1;
           return <path key={i} d={`M ${flank.x + 50 + ph * 60} ${flank.y - 40 - ph * 30} q 16 20 0 40 q -16 20 0 40`} fill="none" stroke={P.red} strokeWidth={6} strokeLinecap="round" opacity={(1 - ph) * span(0.15, 0.3)} />;
         })}
-        {chips.map((c, i) => <Chip key={i} x={1250} y={250 + i * 84} text={c} tone="red" o={span(0.35 + i * 0.15, 0.5 + i * 0.15)} />)}
+        </>)}
+        {room && chips.map((c, i) => <Chip key={i} x={1250} y={250 + i * 84} text={c} tone="red" o={span(0.35 + i * 0.15, 0.5 + i * 0.15)} />)}
       </g>
     </Svg>
   );

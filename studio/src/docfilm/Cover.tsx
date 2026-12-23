@@ -77,7 +77,7 @@ export const DocCover: React.FC<Props> = ({ cover: spec, title, script = "cyrill
   const lines = cover.lines;
   const arch = cover.frame === "arch";
   const W = arch ? 620 : 680, H = arch ? 760 : 680, R = W / 2;
-  const size = Math.min(vert ? 112 : 118, Math.floor((vert ? 880 : 1000) / Math.max(...lines.map((l) => l.length)) * 1.6));
+  const size = Math.min(vert ? 112 : cover.title ? 118 : 136, Math.floor((vert ? 880 : 1000) / Math.max(...lines.map((l) => l.length)) * 1.6));
   const [t1, t2] = (cover.title ?? "").toUpperCase().split(" — ");
   // horizontal: one line along the top; vertical: the first part (balanced) + " —", the part after it in gold below.
   const titleEl = cover.title ? (
