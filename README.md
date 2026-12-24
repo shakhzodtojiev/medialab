@@ -1,5 +1,7 @@
 # medialab
 
+[![CI](https://github.com/shakhzodtojiev/medialab/actions/workflows/ci.yml/badge.svg)](https://github.com/shakhzodtojiev/medialab/actions/workflows/ci.yml)
+
 Uzbek videos for four YouTube channels, of two kinds: long YouTube videos and Shorts, each with its cover and text, plus
 dubbing of foreign videos into Uzbek. Two of the channels are the Yangi Zamon urology clinic's (Navoiy).
 
@@ -34,8 +36,9 @@ viewer reads and whether the video carries the clinic's logo, contacts, end card
 Videos are made silent first and voiced last, to save credits. The clinic's voice is Farruh.
 
 **Every style has two templates**, the same story told long and short, in two folders that never mix: `templates/youtube/`
-and `templates/shorts/` ([all of them](templates/README.md)). Each holds the sample video, its cover and the complete
-spec it is made from, with sources. Watch them and name the style for a new video by its unique name.
+and `templates/shorts/` ([all of them](templates/README.md)). Each holds the sample's cover and the complete spec it is made
+from, with sources; the sample videos are not in git (`uv run python -m src.films.templates build` makes them). Watch them
+and name the style for a new video by its unique name.
 
 ## Where things live
 
@@ -110,7 +113,8 @@ uv run python -m src.audio.keynote_sfx --music   # sounds and the styles' music 
 ```
 
 ElevenLabs: install and sign in to the `elevenlabs` CLI (`elevenlabs auth login`); check credits with
-`elevenlabs user subscription get` before voicing.
+`elevenlabs user subscription get` before voicing. What else a fresh clone lacks (logos, sounds, keys, models):
+[INSTALLATION_AND_HARDWARE.md, §4.10](docs/INSTALLATION_AND_HARDWARE.md#410-what-a-fresh-clone-lacks).
 
 ### DocFilm: a long YouTube video or a Short
 
@@ -124,7 +128,7 @@ uv run python -m src.films.docfilm check  <job>                 # names and para
 uv run python -m src.films.docfilm stills <job> --k 0.5,0.9     # contact sheets: no line over text
 uv run python -m src.films.docfilm render <job>                 # silent 1080p draft (estimated timing), QA
 uv run python -m src.films.docfilm voice  <job> [--redo id,id]  # one take per line (credits), Uzbek ASR checked
-uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 LUFS, QA, with its cover and text
+uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 LUFS / -1 dBTP, QA, with its cover and text
 uv run python -m src.films.docfilm clean  <job> --finished      # the owner said it is finished: delete the job
 ```
 
@@ -179,7 +183,8 @@ DocFilm has its own entry point: `uv run python -m src.films.docfilm`. Model fla
 uv run pytest -q && (cd studio && npx tsc --noEmit)
 ```
 
-CI runs both on every push (see [docs/CI_CD.md](docs/CI_CD.md)). Tests never write into the Downloads folder.
+CI runs both on every push to `main`, with ruff, the lock file and a still of every scene in every style (see
+[docs/CI_CD.md](docs/CI_CD.md)). Tests never write into the Downloads folder.
 
 ## Documentation
 

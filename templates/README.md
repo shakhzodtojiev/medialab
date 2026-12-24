@@ -4,6 +4,9 @@ Two kinds of video, two folders that never mix: `youtube/` holds the long videos
 (1080x1920). The same 12 styles are in both. Watch them, then name the style for a new video by its **unique name**
 ("dusk uslubida qilamiz"): chosen per video, by its topic, in every project.
 
+The covers and the specs are in git, the sample videos are not: their links work on the computer where `build` (below)
+made them.
+
 | style | what it is for | its story | long | short | best for |
 |---|---|---|---|---|---|
 | **golden** | History of an idea or a method, then and now | Rentgen nuri qanday topilgan? | [long YouTube video](youtube/golden/golden.mp4) 1:38 | [Short](shorts/golden/golden.mp4) 0:35 | the history of a discovery or a method, old and modern ways compared, a flagship story |

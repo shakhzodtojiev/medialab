@@ -111,7 +111,7 @@ Map: `studio/src/medkit/` = `theme.ts` (palette, fonts), `util.ts` (easing, shap
 ## 2c. Cover and clinic end card
 **Clinic end card** (the clinic's projects only): every film ends with `ClinicCard` in the film's own theme, fully voiced by the film's voice (`src/films/clinic_card.py`), 6 s reading hold, the film's own music continuing (no new music). It follows the project, in the project's script; contact data only from `studio/src/medkit/brand.ts`.
 
-Every film has its own cover, made of its own scenes and named after it (`docfilm cover`). No A/B sets, no footage frames, no title strip. It names the topic, claims only what the film says, and stops the eye: large type, one large expressive person.
+Every video, film or Short, has its own cover, made of its own scenes and named after it (`docfilm cover`). No A/B sets, no footage frames, no title or topic line along the top. Its question names the topic, claims only what the film says, and stops the eye: large type, one large expressive person.
 A MedKit film's cover: `./medialab remotion thumbnail --variant <layout> --video <film>` → `<film>.jpg` beside it, embedded into it (`studio/src/medkit/Thumbnail.tsx`, default layout `question`). Its four layouts are written for the prostate films (Cyrillic, pill `ПРОСТАТА БЕЗИ АДЕНОМАСИ`, ribbon `HoLEP АМАЛИЁТИ`): another topic needs its own layout.
 
 ## 2d. Where things go

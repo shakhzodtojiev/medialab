@@ -17,6 +17,7 @@ where everything lives and how each kind of video is made. Details live in the l
 11. [Quality checks](#11-quality-checks)
 12. [Media tools, SDK and 4K](#12-media-tools-sdk-and-4k)
 13. [Tests](#13-tests)
+14. [Skills](#14-skills)
 
 ---
 
@@ -46,8 +47,12 @@ These come from the owner and hold for every change:
   speech model for clinic videos, and Farruh does not speak for the other projects.
 * **Calm clinic content.** No comparison with open surgery (it is not done today); only modern methods are compared
   (TURP and HoLEP, HoLEP and MiLEP). Effects only soft and pleasant: no glitch, shake, white flash or neon.
-* **The Shorts look** is a clean Apple Keynote look with soft modern motion (paper, marker, slider…). "Like X"
-  means resemble X, never copy it.
+* **The look** of every style is clean, like an Apple keynote, with soft modern motion: one soft glow at most, never a neon
+  one. The style is picked per video by its topic, never one per channel. "Like X" means resemble X, never
+  copy it.
+* **Covers name the topic** in a large question, use the video's own art and stop the eye. No line with the title along the
+  top, on films and Shorts alike.
+* **New objects per disease.** A film about a new disease gets its own animations and characters; only the house style stays.
 * **Check every render frame by frame** (flicker, stale or duplicate frames, strips over effects) before reporting
   it done.
 * **One script per project.** Everything the viewer reads is Uzbek in the project's script, Latin or Cyrillic. The checks
@@ -127,8 +132,9 @@ medialab/
   breath). Shorts captions use ElevenLabs forced alignment of the known text for each word's start and end.
 * **Sound:** a sound is loudest when its picture lands: `keynote_sfx` measures each file's loudest moment (`peak` in
   `SOURCES.json`) and `sound.tsx` starts a swell that much earlier. Every AAC encode uses `media_utils.AAC` (temporal noise
-  shaping off: it made clicks). A two-pass loudnorm brings every final to -14 LUFS / -1 dBTP. A film has the
-  channel's procedural score, a Short its style's track; both have the kit's sounds (Mixkit).
+  shaping off: it made clicks). A two-pass loudnorm brings every final to -14 LUFS; `level()` then measures the true peak of
+  the encoded file and takes off what AAC added, so it stays at or under -1 dBTP. A film has the channel's procedural score,
+  a Short its style's track; both have the kit's sounds (Mixkit).
 * **Output:** finals go to `~/Downloads/medialab/<project>/` (`OUTPUT_DIR`); drafts, pending and rejected renders
   stay in `data/jobs/`. A final is QA-gated: a failed check leaves `*.REJECTED.mp4` in the job folder. Every place in one
   table: [README, "Where things live"](../README.md#where-things-live).
@@ -152,7 +158,8 @@ uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 L
 uv run python -m src.films.docfilm clean  <job> --finished      # the owner said it is finished: delete the job
 ```
 
-* **Checks:** `[check]` lines are names, script, spelling, titles, clinic rules and voice text (`src/qa/spec_check.py`,
+* **Checks:** `[check]` lines are names, the parameters of every scene (read from the table in SCENES.md, so a mistyped one is
+  stopped before the render), script, spelling, titles, clinic rules and voice text (`src/films/kit.py`, `src/qa/spec_check.py`,
   `spec_problems`); `[craft]` lines are the rules of the video skills (`src/qa/craft_check.py`): pace, first frame, words on
   screen, empty phrases, variety of scenes, sources. Voice and final stop until both pass. What only eyes can judge is in the
   `medialab-video` skill, "All skills in every video".
@@ -259,9 +266,10 @@ reference's pixels in a video. See the medialab-video skill, §2e.
 
 * **Before voicing:** stills of every shot or beat; no line crosses text; Uzbek letters ў қ ғ ҳ render; safe zones
   for Shorts.
-* **Every render:** `qa()` runs the flicker check and `freeze_spans` (no still stretch ≥ 4 s); finals are gated on
-  it. Then look frame by frame for single-frame spikes and duplicate frames, and at a few full-size frames.
-* **Sound:** finals measure -14 LUFS integrated, true peak ≤ -1 dBTP (`ffmpeg -af ebur128=peak=true`).
+* **Every render:** `qa()` runs the flicker check, `freeze_spans` (no still stretch ≥ 4 s), the HD colour table (bt709) and the
+  sound's peak (nothing over full scale); finals are gated on it. Then look frame by frame for single-frame spikes and duplicate frames, and at a few full-size frames.
+* **Sound:** finals measure -14 LUFS integrated, true peak ≤ -1 dBTP on the finished file, not on the mix before the encode
+  (`ffmpeg -af ebur128=peak=true`).
 * **Voice:** each take gets a `.qc.json` from the Uzbek ASR; names and abbreviations flagged by the ASR are usually
   ASR limits, not voice errors; re-voice only real slips (`--redo`).
 
@@ -300,11 +308,14 @@ uv run pytest -q && (cd studio && npx tsc --noEmit)
 `tests/conftest.py` points `OUTPUT_DIR` at a temp folder, so tests never write into Downloads. Main suites:
 `test_remotion_only` (no drawing in Python), `test_projects` (settings, finished folders), `test_spec_check` (titles,
 script, spelling, texts), `test_craft_check` (the video skills' rules), `test_source_check` (cited papers, no network), `test_skills` (every skill: licence, source, its place), `test_docfilm` (both formats: checks, timing, delivery),
-`test_captions`, `test_film_kit` (names, colours), `test_keynote_sfx`, `test_dubbing`,
+`test_captions`, `test_film_kit` (names, scene parameters, colours), `test_keynote_sfx`, `test_dubbing`, `test_manifest`,
+`test_pipeline`, `test_transcriber`, `test_ai_inpaint`, `test_video_analyzer`, `test_navoiy_engine`, `test_speaker_manager`,
+`test_cyrillic_tempo` (script, tempo, stray sounds),
 `test_remotion_medkit`, `test_covers`, `test_references` (Pinterest, YouTube, playable conversion), `test_output_dir`,
 `test_style_catalog`, `test_templates`, `test_tts_registry`, `test_uzbek_asr`, `test_uzbek_normalizer`,
 `test_tts_lexicon`, `test_voice_match`, `test_visual_qa`, `test_video_editor`, `test_platforms`,
-`test_super_app_engines`, `test_status_reporter`, `test_article`. CI: [CI_CD.md](CI_CD.md).
+`test_super_app_engines`, `test_status_reporter`, `test_article`, `test_bugfixes` and `test_improvements` (faults that must
+not come back). CI: [CI_CD.md](CI_CD.md).
 
 ## 14. Skills
 

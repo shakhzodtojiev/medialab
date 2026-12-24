@@ -33,7 +33,7 @@ characters, made for it.
    around every cut. The owner reviews this one.
 8. `check: true` claims approved, engine and voice chosen by the owner → `voice <job>` (one take per line) → re-voice only
    real slips with `voice <job> --redo id,id` (names/abbreviations flagged by the ASR are usually ASR limits).
-9. `render <job> --final` (it mixes by itself): 4K behind the QA, −14 LUFS, with its cover and text, in
+9. `render <job> --final` (it mixes by itself): 4K behind the QA, −14 LUFS / −1 dBTP, with its cover and text, in
    `~/Downloads/medialab/<project>/<title>/`, a Short in `<project>/shorts/<title>/`: `<title>.mp4`, `.jpg` (embedded;
    a Short opens with it for 0.5 s), `.txt`. `mix`, `cover` and `description` redo one part.
 10. **Clean up** once the owner says the video and its Shorts are finished: `clean <job> --finished` deletes the whole job;
@@ -62,12 +62,15 @@ text in a clinic project, the sources (`sources` or RESEARCH.md), `tags`; no has
 and Instagram; written by hand in `data/jobs/<job>/shorts/<title>.txt` it wins over the generated one.
 
 ## Cover
-Each video's ONE cover, the `cover` block: `title` or `lines` (a large question), `brand` (the topic in the pill),
-`answer` chip, `tag`, `layout`, `frame`, `art` (any illustration or object). It must stop the eye: one large person whose
+Each video's ONE cover, the `cover` block: `title` or `lines` (a large question that names the topic itself: «Buyrak toshi
+kimda ko‘p uchraydi?»), `answer` chip, `tag`, `layout`, `frame`, `art` (any illustration or object). It must stop the eye: one large person whose
 face and pose show the problem, breaking out of the frame (`art.popOut`), or the topic's object; the art comes from the
-video's own scenes; no title strip.
+video's own scenes. No line with the title or the topic along the top, on films and Shorts alike (owner, 2026-12-24): leave
+`brand` out.
 
 ## Clinic
+Never promise a treatment the clinic does not offer: which methods it has, and for which sizes or stages, comes from its
+doctor, not from the papers. Ask when the notes do not say.
 Only in the clinic's projects (`check` stops the rest): the logo as a 3D coin top right in films (`"logo": null` turns it
 off; keep the top-right 160x160 px of every shot free), the voiced end card after a film, `clinic*` kinds. A clinic Short
 ends on a `clinicCall` line with its own `endPill`; it becomes the vertical clinic card. Calm and kind: no open-surgery

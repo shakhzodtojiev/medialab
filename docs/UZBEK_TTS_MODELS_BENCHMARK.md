@@ -4,9 +4,9 @@ A comparison of the Uzbek text-to-speech models that run offline: architecture, 
 Silicon/CPU), naturalness and how each fits medialab.
 
 > [!NOTE]
-> **What is used today (2026-12-16).** Clinic videos (DocFilm, Shorts, MedKit) are voiced only with the cloud engine
-> ElevenLabs `eleven_v4`, voice Farruh, by the owner's decision. This benchmark covers the offline models, which
-> serve dubbing; of them only Navoiy-TTS is integrated.
+> **What is used today (2026-12-24).** Clinic videos speak with one voice, Farruh, by the owner's decision: the cloud engine
+> ElevenLabs `eleven_v4`, or the same speaker on VoiceLab for a film when the ElevenLabs credits run out. This benchmark
+> covers the offline models, which serve dubbing; of them only Navoiy-TTS is integrated.
 
 ---
 
@@ -250,7 +250,7 @@ flowchart TD
 ```
 
 ### Recommendation Summary:
-1. **Clinic videos:** ElevenLabs `eleven_v4`, voice Farruh, only.
+1. **Clinic videos:** voice Farruh only: ElevenLabs `eleven_v4`, or VoiceLab when its credits run out.
 2. **Dubbing:** **Navoiy-TTS (`aisha-org/navoiy-tts`)** gives natural Uzbek speech in cloned voices, free and offline; ElevenLabs / VoiceLab are selectable when speed or a native catalogue voice matters (`medialab models use <engine>`).
 3. **Not supported:** `edge-tts`.
 4. **Hardware Acceleration:** Native multi-threaded inference on Apple Silicon CPU / MPS and NVIDIA CUDA GPUs.

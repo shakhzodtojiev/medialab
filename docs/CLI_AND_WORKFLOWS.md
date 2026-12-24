@@ -113,7 +113,7 @@ uv run python -m src.films.docfilm render <job> --final          # word-synced c
 uv run python -m src.films.docfilm clean  <job> --finished
 ```
 
-The final goes to `~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4` (2160×3840, -14 LUFS), `<title>.jpg` (the
+The final goes to `~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4` (2160×3840, -14 LUFS, -1 dBTP), `<title>.jpg` (the
 cover, embedded; it also opens the video for 0.5 s, so YouTube's "select a frame" and Instagram's first frame can show it)
 and `<title>.txt` (the one text for YouTube and Instagram, no hashtags; made from `description` and `tags`, or written by hand
 as `data/jobs/<job>/shorts/<title>.txt`). `cover <job>` and `description <job>` make one of them again.
@@ -183,7 +183,7 @@ scene at a normal pace, not a word-for-word translation):
 
 ```bash
 ./medialab auto-subtitles data/jobs/my_video/manifest.json     # only if subtitles are wanted
-./medialab run data/jobs/my_video/manifest.json [--resolution 4k] [--burn-subtitles]
+./medialab run data/jobs/my_video/manifest.json [--resolution 4k] [--burn-subtitles]   # --force-tts voices every segment again; --no-qc skips the ASR check (not advised)
 ./medialab cover data/input/my_video.mp4 --platform all        # optional: YouTube, 1:1, 9:16, 4:5 in data/input/covers/
 ```
 
@@ -196,7 +196,7 @@ Uzbek ASR and mastered to -14 LUFS over the original music. Details: [DUBBING.md
 ```bash
 ./medialab voices list                                           # donolik_sari (default), najot_nur, nurli_media, afzal_rafiqov
 ./medialab voices test najot_nur --text "Assalomu alaykum."       # data/audio/test_najot_nur.wav
-./medialab voices add --name "<name>" --id <id> --audio clean.wav --transcribe
+./medialab voices add --name "<name>" --id <id> --audio clean.wav --transcribe   # or --prompt-text "<its words, exactly>"; --description
 ./medialab voices from-video --video interview.mp4 --name "<name>" --start 15 --duration 6
 ./medialab voices default <id>
 ./medialab run data/jobs/<job>/manifest.json --speaker <id> [--emotion calm] [--speed 1.05]
@@ -342,7 +342,9 @@ and keep the existing narration bit for bit.
 render is muted, the narration is muxed with `-c:a copy`, and `publish()` checks flicker, freezes ≥ 4 s and that the audio
 MD5 equals the source. It writes `~/Downloads/medialab/<project>/<title>/<title>.mp4` (` (new)` beside a file of the same
 name) or leaves `*.REJECTED.mp4` in `data/jobs/remotion/<job>/`. The cover goes beside the film as `<title>.jpg`
-(3840×2160, under 2 MB) and is embedded in it; layouts `question`, `solution`, `recovery`, `process`.
+(3840×2160, under 2 MB) and is embedded in it (`--no-embed` only writes the JPG); layouts `question`, `solution`, `recovery`,
+`process`, with the channel pill and the ribbon from `--brand-name` and `--tag`. `render` and `publish` take a ready cover with
+`--cover <jpg>`.
 
 | Scene type | Template | What moves |
 |---|---|---|
@@ -373,4 +375,4 @@ cd studio && AWS_PROFILE=default npx remotion lambda functions deploy --memory=3
 Then `./medialab remotion lambda-deploy` after any template change, and `render <job> --lambda --project <project>
 --title "<title>" --audio-source "<finished film>.mp4"`. Lambda renders the picture only; the narration is muxed locally and the same
 QA runs. Measured: 30 s at 1080p in 63 s for $0.016 on 9 Lambdas. A new account allows 10 concurrent Lambdas
-(`--max-lambdas 9`), which is no faster than the Mac until the quota is raised.
+(`--max-lambdas 9`; `--frames-per-lambda` sets the split by hand), which is no faster than the Mac until the quota is raised.

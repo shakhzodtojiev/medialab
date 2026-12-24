@@ -2,7 +2,7 @@
 (1080 x 1920). Python never draws: it checks, times, voices, mixes and QA-gates; the kit in studio/src/docfilm/ draws
 (scenes: SCENES.md, objects: CATALOG.md) in any of the 12 styles of studio/styles.json.
 
-    uv run python -m src.films.docfilm check  <job>              # names, script, titles, clinic rules, craft rules, voice text
+    uv run python -m src.films.docfilm check  <job>              # names, parameters, script, titles, clinic rules, craft rules, voice text
     uv run python -m src.films.docfilm timing <job>              # silent version: timing estimated from the syllables
     uv run python -m src.films.docfilm stills <job> [--k 0.5,0.9] [--only id,id]   # contact sheets
     uv run python -m src.films.docfilm render <job> [--final]    # 1080p draft / 4K final with its cover and text

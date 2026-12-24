@@ -52,7 +52,7 @@ flowchart TD
 
     subgraph Navoiy_Checkpoint["Aisha Group Uzbek Weights"]
         Weights["emotion_600h_joint.pt<br/>(600h Uzbek Studio LLM)"]
-        Norm["UzbekNormalizer + uztts.normalize<br/>(Linguistic Normalization)"]
+        Norm["UzbekNormalizer<br/>(Linguistic Normalization)"]
     end
 
     Text["Uzbek Script"] --> Norm
@@ -66,7 +66,7 @@ flowchart TD
     HiFT --> OutWav["Synthesized Uzbek Voice"]
 ```
 
-Without the `CosyVoice/` runtime repository and base model assets (`pretrained_models/CosyVoice2-0.5B/`), **Navoiy-TTS cannot be loaded or executed.**
+Without the `CosyVoice/` runtime repository and base model assets (`pretrained_models/CosyVoice2-0.5B/`), **Navoiy-TTS cannot be loaded or executed.** How to get both: [INSTALLATION_AND_HARDWARE.md, §4.3](INSTALLATION_AND_HARDWARE.md#43-download-model-weights-only-if-using-navoiy-tts).
 
 ---
 
@@ -80,7 +80,7 @@ The local engine `navoiy` is **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` in `sr
 * **Uzbek Language Quality:** Trained on 600 hours of studio-recorded Uzbek speech by Aisha Group.
 * **Speaker Voice Cloning:** Zero-shot timbre transfer from reference audio clips (e.g. Donolik Sari).
 * **Emotion Modulation:** 10 expressive presets (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`, etc.).
-* **Text Normalization:** `uztts.normalize` + [`UzbekNormalizer`](../src/voice/uzbek_normalizer.py).
+* **Text Normalization:** medialab's own [`UzbekNormalizer`](../src/voice/uzbek_normalizer.py) (it takes the place of the model's `uztts.normalize`).
 * **Offline Operation:** 100% local, self-contained offline execution (cloud engines are optional alternatives).
 * **Speed:** CPU, ~30-40 s per sentence (Apple MPS measured 2-8x slower). Cloud engines take 4-7 s.
 

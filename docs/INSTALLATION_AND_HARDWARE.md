@@ -92,15 +92,21 @@ source .venv/bin/activate
 ```
 
 ### 4.3 Download Model Weights (Only if using Navoiy-TTS)
-If you plan to use local zero-shot voice cloning with Navoiy-TTS:
+The local voices need two runtimes beside the code (git-ignored) and the weights. The versions below are the ones medialab
+runs with; a newer one is untested:
 ```bash
-python scripts/download_models.py
+git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git        # the engine, with Matcha-TTS
+git -C CosyVoice checkout 074ca6d && git -C CosyVoice submodule update --init --recursive
+GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/aisha-org/navoiy-tts   # only emotions_40h.json is read from it
+GIT_LFS_SKIP_SMUDGE=1 git -C navoiy-tts checkout 7060e5e
+uv run python scripts/download_models.py      # about 5 GB into pretrained_models/ (--skip-lama, --skip-uz-asr leave parts out)
 ```
 The Uzbek ASR judge (`pretrained_models/whisper-small-uzbek`) is needed by **every** engine (TTS QC);
 it is downloaded by the same script or fetched from `navai-uz/whisper-small-uzbek` on first use.
 
 ### 4.4 ElevenLabs (required for clinic videos) and other cloud engines
-Clinic narration and Shorts caption timing use ElevenLabs only.
+Clinic videos speak with Farruh: ElevenLabs, or the same speaker on VoiceLab when its credits run out. A Short's captions are
+always timed by ElevenLabs.
 ```bash
 # ElevenLabs (credential stored in the macOS Keychain by the CLI)
 npm install -g @elevenlabs/cli && elevenlabs auth login
@@ -161,6 +167,20 @@ aws lambda get-account-settings --query 'AccountLimit.ConcurrentExecutions'   # 
 Finished videos are written to `~/Downloads/medialab/<project>/` (`MEDIALAB_OUTPUT_DIR` overrides it; the tests set
 it to a temp folder). Nothing needs to be created by hand: `data/jobs/`, `data/input/` and the Downloads folder are
 made when first needed.
+
+### 4.10 What a fresh clone lacks
+The repository is public, so it leaves out keys, logos, other people's sounds and everything that can be made again:
+
+| Missing | Needed for | Where it comes from |
+| :--- | :--- | :--- |
+| `studio/node_modules/` | every picture | `cd studio && npm install` (§4.6) |
+| `studio/public/sfx/keynote/*.wav`, `studio/public/music/` | the kit's sounds and the styles' music | `uv run python -m src.audio.keynote_sfx --music` (Mixkit) |
+| `studio/public/brand/logo_latin.png`, `logo_cyrillic.png` | every video of the clinic's two projects | copy them from the old computer |
+| `data/jobs/clinic_card/`, the sound in `studio/public/jobs/clinic_card/` | the clinic's voiced end card | copy them too, or the next clinic film voices the card again (credits) |
+| `.env`, the ElevenLabs sign-in | VoiceLab, Pinterest; ElevenLabs | §4.4, §4.5 |
+| `CosyVoice/`, `navoiy-tts/`, `pretrained_models/` | the local voices, the Uzbek ASR judge | §4.3 |
+| `pretrained_models/realesrgan/` | `upscale-ai` only | the macOS or Ubuntu archive of `realesrgan-ncnn-vulkan` from [Real-ESRGAN's releases](https://github.com/xinntao/Real-ESRGAN/releases): the program and its `models/`; `MEDIALAB_REALESRGAN_BIN` points to another place |
+| `templates/**/*.mp4` | watching the style samples | `uv run python -m src.films.templates build` (24 renders) |
 
 ---
 

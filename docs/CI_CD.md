@@ -52,7 +52,7 @@ failures, change the pipeline safely, and what a future CD step would have to re
 | Workflow | `CI` (`.github/workflows/ci.yml`) |
 | Triggers | `push` to `main`, `pull_request` into `main` |
 | Jobs | `python-lint`, `studio-typecheck`, `studio-smoke-render`, `python-tests` (run in parallel) |
-| Last result on GitHub | ✅ success on 2026-12-19 (`e1a070c`) |
+| Last result on GitHub | [![CI](https://github.com/shakhzodtojiev/medialab/actions/workflows/ci.yml/badge.svg)](https://github.com/shakhzodtojiev/medialab/actions/workflows/ci.yml) (live) |
 | Local suite | the whole suite passes (`uv run python -m pytest -q tests`), ruff clean |
 | Typical duration | ≈ 2 min per run |
 | Token permissions | `contents: read` (read-only) |
@@ -89,8 +89,8 @@ It catches wrong props, renamed exports, missing imports and API changes after a
 ### 3.1b Job `studio-smoke-render`
 
 `npx remotion browser ensure`, then `node scripts/ci-smoke.mjs out/ci-smoke`: from the 24 templates, the cover of every
-style in both formats and every kind of scene at least once per format, so a style or a scene that no longer renders
-shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). No video is rendered (see §4).
+style in both formats and every kind of scene at least once per format (79 stills), so a style or a scene that no longer
+renders shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). No video is rendered (see §4).
 
 ### 3.2 Job `python-tests`
 
@@ -114,7 +114,10 @@ shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). 
 
 | Test | Guard | Covered instead by |
 | :--- | :--- | :--- |
-| `test_remotion_medkit.py` ffmpeg-dependent class | `skipUnless(HAS_FFMPEG)` | runs on CI (ffmpeg is installed) |
+| `test_covers.py`: covers and plates really rendered | needs `studio/node_modules` | the studio jobs, and the full suite on the Mac |
+| `test_references.py`: a clip turned into HEVC | needs the Mac's hardware encoder | the full suite on the Mac |
+
+Tests marked "needs ffmpeg" run on CI: the job installs it.
 
 On the development Mac all of these run, because ffmpeg and the models exist there. TypeScript is checked by the `studio-typecheck` job.
 
@@ -300,6 +303,7 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-24 | The smoke render draws from the 24 templates: every style's cover in both formats and every scene. The runtime folder list is down to `data/jobs`. |
 | 2026-12-12 | `python-lint` (uv lock check + ruff) and `studio-smoke-render` (one cover and reel frame per style) added. |
 | 2026-12-09 | Hardening: `permissions: contents: read` and `concurrency` (cancel superseded runs); this document added. |
 | 2026-12-09 | `main` had been red for 3 commits (`c454fd2`, `808f4ba`, `aa6a8e6`): `torchaudio` and `yt-dlp` were not installed, `data/input` did not exist, and two tests needed `studio/node_modules`. Fixed in PR #1 (`2e9f1de`, `6153ac4`): install `torchaudio yt-dlp`, create the runtime folders, guard studio-dependent tests. CI green since (156 passed, 3 skipped). |

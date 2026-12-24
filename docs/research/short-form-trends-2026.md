@@ -1,10 +1,14 @@
 # The clinic Shorts follow the trends; voice-synced captions were missing
 
-> **Status, 2026-12-16.** This report was written on 2026-12-15. Since then the project has added voice-synced
-> word-by-word captions (item 1), the safe-zone check (3), the first-frame rule (4), the 3:4 cover check (5), the
-> share line and a 4.5 s clinic card (6), and has removed the emoji stickers (10) and the opening light leak and intro
-> hit. The clinic voices only with ElevenLabs (Farruh); local cloned voices are not used in published videos (2).
-> The rest of the list is still open. Detailed notes per topic are in `short-form-trends-2026/`.
+> **Status, 2026-12-24.** This report was written on 2026-12-15 about the Shorts of that day; names such as ViralCover are
+> from the old kit. Since then Shorts and long videos have moved to one kit with 12 styles. **Done:** word-by-word captions
+> synced to the voice (item 1), one stock voice for the clinic and no cloned voices in published videos (2), text kept clear of
+> the apps' buttons (3), a complete first frame with its object (4), the cover inside 3:4 and as the video's first 0.5 s (5), a
+> shorter clinic card (6), sources in the upload's text (part of 7), a few sounds per scene instead of one on every event
+> (8), no emoji (10), each style's own cut only where the chapter or the page changes (11), Shorts of 45-60 s (20).
+> **Decided otherwise:** no hashtags (13), one 4K file for every platform (16), no series names or numbers (5, 18),
+> one script per project instead of testing both (19). **Open:** 9, 12, 14, 15, 17 and the rest of 7. Detailed notes per topic are
+> in `short-form-trends-2026/`.
 
 In 2025–2026 the videos that do well on Reels, Shorts and TikTok win on three things. First, a clear promise in the
 first 1–3 seconds that the ending keeps; the platforms now measure exactly this window ("Skip Rate" on Instagram,

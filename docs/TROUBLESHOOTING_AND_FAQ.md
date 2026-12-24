@@ -188,6 +188,17 @@ models, Remotion, Shorts and style references.
   shown as `#1e92ff`). `studio/remotion.config.ts` sets `Config.setColorSpace("bt709")`, and the gate rejects a file without the
   tag. Videos made before 2026-12-24 have the small shift; rendering them again removes it.
 
+### Issue 33: QA says `sound peak … OVER FULL SCALE`, or a finished video is louder than -1 dBTP
+* AAC adds up to half a decibel to the peaks, so a mix that is right before the encode is not right after it.
+  `docfilm.level()` measures the encoded file and takes the excess off (up to four tries); a final from `render --final` is
+  therefore at or under -1 dBTP. A draft is not levelled: the gate only stops it above 0 dB. Lower a loud sound's own level
+  if it happens there.
+
+### Issue 34: `[check] … 'grid' has no parameter …`
+* The scene does not take that parameter or field: usually a slip such as `t` for `label`. What each scene takes is the table in
+  [SCENES.md](../studio/src/docfilm/SCENES.md), and `check` reads that same table. Added a parameter to a scene? Add it to the
+  table too.
+
 ---
 
 ## 6. Shorts
