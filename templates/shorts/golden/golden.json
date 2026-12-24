@@ -1,0 +1,27 @@
+{
+ "name": "golden",
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "golden",
+ "title": "Rentgen nuri qanday topilgan?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "k", "era": "archive", "kind": "open", "title": "Bu qo‘l surati *dunyoni o‘zgartirdi*", "p": {"kicker": "1895-yil", "art": "xrayHand"}, "narration": "Mana shu qo'l surati butun dunyoni o'zgartirdi."},
+  {"id": "ekran", "chapter": "k", "era": "archive", "kind": "picture", "title": "Ekran *o‘zidan o‘zi* yorishdi", "p": {"art": "crookes", "note": "Naycha qora qog‘ozga o‘ralgan edi"}, "narration": "Rentgen naychani qora qog'oz bilan o'radi, ammo narigi ekran baribir yorishdi."},
+  {"id": "nom", "chapter": "k", "era": "archive", "kind": "say", "title": "Noma’lum nurni *X nuri* deb atadi", "p": {"icon": "question", "note": "X matematikada noma’lum son belgisi"}, "narration": "Nurning nima ekanini bilmagani uchun uni iks nuri deb atadi."},
+  {"id": "qol", "chapter": "k", "era": "archive", "kind": "callouts", "title": "Nur etdan o‘tdi, *suyakda to‘xtadi*", "p": {"art": {"kind": "xrayHand", "p": {"scan": true}}, "parts": [{"t": "Suyak", "d": "nurni tutadi", "x": 37, "y": 46}, {"t": "Metall uzuk", "d": "nurni o‘tkazmaydi", "x": 58, "y": 47}]}, "narration": "Nur yumshoq to'qimadan o'tib ketdi, suyak va uzuk esa ko'rinib qoldi."},
+  {"id": "ming", "chapter": "k", "era": "archive", "kind": "big", "title": "Bir yilda", "p": {"n": 1000, "unit": "+", "label": "kitob va maqola chop etildi", "art": {"kind": "journal", "p": {"name": "X nurlari, 1896"}}}, "narration": "Bir yilning o'zida bu nur haqida mingdan ortiq kitob va maqola chiqdi."},
+  {"id": "farq", "chapter": "b", "era": "modern", "kind": "versus", "title": "Bitta qo‘l surati: *o‘shanda va hozir*", "p": {"a": "1896-yil", "b": "Bugun", "rows": [{"label": "Nur ostida turish vaqti", "a": "90 daqiqa", "b": "0,02 soniya"}, {"label": "Teriga tushgan doza", "a": "74 mGy", "b": "0,05 mGy"}]}, "narration": "O'shanda qo'l to'qson daqiqa nur ostida turardi. Bugun soniyaning ellikdan bir qismi yetadi."},
+  {"id": "yakun", "chapter": "b", "era": "modern", "kind": "outro", "title": "Doza *1 500 barobar* kamaydi", "p": {"icon": "shield", "ask": "Siz rentgenga qachon tushgansiz?"}, "narration": "Teriga tushadigan nur ham bir yarim ming barobar kamaydi. Siz rentgenga oxirgi marta qachon tushgansiz?"}
+ ],
+ "cover": {"title": "Rentgen nuri *qanday topilgan?*", "answer": "1895-yil, tasodifan", "art": {"kind": "xrayHand"}},
+ "description": "Bir ming sakkiz yuz to'qson beshinchi yil kuzida qorong'i xonadagi ekran o'zi yorishdi. Shu tasodif tibbiyotni butunlay o'zgartirdi. Videoda rentgen nurining topilishi va bugungi texnikadan farqi manbalar bilan.",
+ "sources": [
+  "American Physical Society, November 8, 1895: Roentgen's Discovery of X-Rays. https://www.aps.org/apsnews/2001/11/1895-roentgens-discovery-xrays",
+  "History.com, The Accidental Discovery of X-Rays. https://history.com/articles/x-ray-discovery",
+  "The Nobel Prize in Physics 1901, Wilhelm Conrad Röntgen. https://www.nobelprize.org/prizes/physics/1901/rontgen/facts/",
+  "Kemerink M. et al. Characteristics of a first-generation x-ray system. Radiology 2011. PMID 21411750",
+  "UNSCEAR 2020/2021 Report, Volume I, Annex A; Chen J. A summary of UNSCEAR's evaluation on medical exposure to ionizing radiation. Radiat Med Prot 2024. https://doaj.org/article/a15b24bdcc224d1792209508a337e54f"
+ ]
+}

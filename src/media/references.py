@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from src.core.config import ROOT_DIR, shown
+from src.core.media_utils import AAC
 
 REFS = ROOT_DIR / "references"
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic"}
@@ -207,7 +208,7 @@ def playable(clip: Path) -> bool:
     w, h = size(clip)
     mbps = 45 if max(w, h) >= 3840 else 24 if max(w, h) >= 2560 else 14 if max(w, h) >= 1920 else 6
     video = ["-c:v", "copy"] if v in PLAYS else ["-c:v", "hevc_videotoolbox", "-b:v", f"{mbps}M", "-tag:v", "hvc1"]
-    audio = [] if a is None else ["-c:a", "copy"] if a == "aac" else ["-c:a", "aac", "-b:a", "256k"]
+    audio = [] if a is None else ["-c:a", "copy"] if a == "aac" else [*AAC, "-b:a", "256k"]
     tmp = clip.with_name(f".{clip.stem}.convert.mp4")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(clip), "-map", "0:v:0", *(["-map", "0:a:0"] if a else []),
                     *video, *audio, "-movflags", "+faststart", str(tmp)], check=True)

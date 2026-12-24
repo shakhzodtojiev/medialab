@@ -226,7 +226,7 @@ def run_pipeline(
     cards_data = manifest.subtitle_cards or manifest.auto_generate_subtitle_cards()
     if burn_subtitles:
         if in_cyrillic:  # the voice text they are made from is always Latin
-            from src.films.docfilm import to_cyr
+            from src.films.captions import to_cyr
 
             cards_data = [SubtitleCard(c.start, c.end, [to_cyr(line) for line in c.lines]) for c in cards_data]
         print(f"\n[Step 3/6] Rendering {len(cards_data)} subtitle cards in Remotion...")

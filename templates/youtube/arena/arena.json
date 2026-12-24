@@ -1,0 +1,33 @@
+{
+ "name": "arena",
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "arena",
+ "title": "Choy yoki qahva?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "jang", "label": "Uch raund"},
+  {"id": "hukm", "label": "Hukm"}
+ ],
+ "shots": [
+  {"id": "hook", "chapter": "jang", "era": "archive", "kind": "open", "title": "Choy yoki qahva: *qaysi biri foydali?*", "p": {"kicker": "Uch raundlik bellashuv", "art": "cups"}, "side": 0.58, "narration": "Choy yoki qahva? Ikkalasini uch raundda solishtiramiz."},
+  {"id": "kofein", "chapter": "jang", "era": "archive", "kind": "duel", "title": "1-raund: *kofein*", "p": {"a": {"name": "Choy", "v": 47, "art": "piyola", "note": "bir stakan qora choy"}, "b": {"name": "Qahva", "v": 96, "art": "coffeeCup", "note": "bir stakan qahva"}, "unit": "mg"}, "side": "a", "narration": "Birinchi raund: kofein. Bir stakan choyda qirq yetti milligramm, qahvada esa to'qson olti milligramm bor."},
+  {"id": "chegara", "chapter": "jang", "era": "archive", "kind": "columns", "title": "Kunlik chegara *400 mg*", "p": {"items": [{"label": "Choy", "v": 8, "text": "8 stakan"}, {"label": "Qahva", "v": 4, "text": "4 stakan"}], "note": "Sog‘lom kattalar uchun, taxminiy hisob"}, "narration": "Sog'lom kattalarga kuniga to'rt yuz milligrammgacha mumkin. Bu sakkiz stakan choy yoki to'rt stakan qahva degani."},
+  {"id": "tosh", "chapter": "jang", "era": "archive", "kind": "duel", "title": "2-raund: *buyrak toshi*", "p": {"a": {"name": "Choy", "v": 11, "art": "piyola", "note": "xavf shuncha kam"}, "b": {"name": "Qahva", "v": 26, "art": "coffeeCup", "note": "xavf shuncha kam"}, "unit": "%", "win": "b", "pre": "−"}, "side": "b", "narration": "Ikkinchi raund: buyrak toshi. Ko'p qahva ichganlarda xavf yigirma olti foiz, choy ichganlarda o'n bir foiz kam bo'lgan."},
+  {"id": "shakar", "chapter": "jang", "era": "archive", "kind": "say", "title": "Shirin gazli ichimlik esa xavfni *23 foizga oshirgan*", "p": {"icon": "alert", "tone": "bad", "note": "194 095 kishi, 8 yildan ortiq kuzatuv"}, "narration": "Shirin gazli ichimlik esa aksincha: xavf yigirma uch foizga yuqori chiqqan."},
+  {"id": "umr", "chapter": "jang", "era": "modern", "kind": "duel", "title": "3-raund: *erta o‘lim xavfi*", "p": {"a": {"name": "Choy", "v": 13, "art": "piyola", "note": "kuniga 2-3 piyola"}, "b": {"name": "Qahva", "v": 17, "art": "coffeeCup", "note": "kuniga 3-4 finjon"}, "unit": "%", "pre": "−"}, "side": "both", "narration": "Uchinchi raund: umr. Choy ichganlarda erta o'lim xavfi o'n uch foiz, qahva ichganlarda o'n yetti foiz kam chiqqan."},
+  {"id": "ehtiyot", "chapter": "hukm", "era": "modern", "kind": "say", "title": "Bu bog‘liqlik, *isbot emas*", "p": {"icon": "scale", "note": "Bular ikki xil tadqiqot: ularni to‘g‘ridan-to‘g‘ri solishtirib bo‘lmaydi"}, "narration": "Lekin ehtiyot bo'ling. Bu kuzatuvlar, isbot emas, ustiga ustak ular ikki xil tadqiqot."},
+  {"id": "hisob", "chapter": "hukm", "era": "modern", "kind": "score", "title": "Yakuniy *hisob*", "p": {"a": "Choy", "b": "Qahva", "rounds": [{"t": "Kofeini yumshoqroq", "win": "a"}, {"t": "Buyrak toshi xavfi", "win": "b"}, {"t": "Uzoq umr bilan bog‘liqlik", "win": "both"}]}, "side": "both", "narration": "Kofein bo'yicha choy yumshoqroq, tosh bo'yicha qahva oldinda, umr bo'yicha esa teng. Demak, durang."},
+  {"id": "yakun", "chapter": "hukm", "era": "modern", "kind": "outro", "title": "Qaysi biri bo‘lsa ham, *shakarsiz iching*", "p": {"icon": "coffee", "ask": "Siz qaysi tarafdasiz: choymi yoki qahva?"}, "narration": "Qaysi biri bo'lsa ham, shakarsiz iching. Siz qaysi tarafdasiz: choymi yoki qahva?"}
+ ],
+ "cover": {"title": "Choy yoki *qahva?*", "answer": "3 raund, 1 hukm", "art": {"kind": "cups"}},
+ "description": "Choy va qahva kofein, buyrak toshi xavfi va umr bo'yicha uch raundda solishtiriladi. Videoda yirik tadqiqotlar raqamlari va nega ular hali isbot emasligi manbalar bilan.",
+ "sources": [
+  "Mayo Clinic, Caffeine content for coffee, tea, soda and more. https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/caffeine/art-20049372",
+  "FDA, Spilling the Beans: How Much Caffeine is Too Much? https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much",
+  "Ferraro P. M. et al. Soda and other beverages and the risk of kidney stones. Clin J Am Soc Nephrol 2013. PMID 23676355",
+  "Poole R. et al. Coffee consumption and health: umbrella review. BMJ 2017. PMID 29167102",
+  "Inoue-Choi M. et al. Tea consumption and all-cause and cause-specific mortality in the UK Biobank. Ann Intern Med 2022. PMID 36037472"
+ ]
+}

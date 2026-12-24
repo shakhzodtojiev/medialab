@@ -1,17 +1,16 @@
 /**
  * Every picture of the project is a composition here (Remotion only):
- *   <name>-*        7 viral styles, each by its unique name: <name>-reel 9:16, <name>-film 16:9,
- *                  <name>-cover, <name>-reelcover (src/viral, TEMPLATES.md; all names: studio/styles.json)
- *   DocFilm        style "golden": documentary films, their reel and covers        (src/docfilm, CATALOG.md)
- *   MedKit         explainer films, clinic end card, thumbnails, icon library    (src/medkit)
- *   Dubbing        cover of a dubbed video, subtitle plates                       (src/dubbing)
+ *   DocFilm, DocCover          a long YouTube video and its cover, 1920x1080    (src/docfilm: SCENES.md, CATALOG.md)
+ *   DocShort, DocShortCover    a Short and its cover, 1080x1920: the same scenes in the same 12 styles (studio/styles.json)
+ *   MedKit                     explainer films, clinic end card, thumbnails, icon library    (src/medkit)
+ *   Dubbing                    cover of a dubbed video, subtitle plates                       (src/dubbing)
  * Render 4K with --scale 2.
  */
 import React from "react";
 import { Composition, Folder, Still } from "remotion";
-import { DocCover, coverCalculateMetadata } from "./docfilm/Cover";
-import { DocFilm, docCalculateMetadata } from "./docfilm/DocFilm";
-import { DocReel, reelCalculateMetadata } from "./docfilm/DocReel";
+import { DocCover, coverMetadata } from "./docfilm/Cover";
+import { DocFilm, filmMetadata } from "./docfilm/DocFilm";
+import { DocShort, shortMetadata } from "./docfilm/DocShort";
 import { DubCover, dubCoverMetadata, type DubCoverProps } from "./dubbing/DubCover";
 import { SubtitleCard, subtitleCardMetadata, type SubtitleCardProps } from "./dubbing/SubtitleCard";
 import { ClinicCard, clinicCalculateMetadata, type ClinicCardProps } from "./medkit/ClinicCard";
@@ -19,29 +18,14 @@ import { IconSheet } from "./medkit/IconSheet";
 import { MedExplainer, medCalculateMetadata } from "./medkit/MedExplainer";
 import { MedThumbnail, type ThumbProps } from "./medkit/Thumbnail";
 import type { MedProps } from "./medkit/types";
-import { ViralCover, ViralVideo, viralCalculateMetadata } from "./viral/ViralTemplate";
-import { SAMPLES } from "./viral/samples";
-import { TEMPLATE_IDS } from "./viral/styles";
-import type { ViralSpec } from "./viral/types";
 
 export const RemotionRoot: React.FC = () => (
   <>
-    {TEMPLATE_IDS.map((id, i) => {
-      const n = String(i + 1).padStart(2, "0");
-      return (
-        <Folder key={id} name={`Viral-${n}-${id}`}>
-          <Composition<any, ViralSpec> id={`${id}-reel`} component={ViralVideo} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
-          <Composition<any, ViralSpec> id={`${id}-film`} component={ViralVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={SAMPLES[id]} calculateMetadata={viralCalculateMetadata} />
-          <Still<any, ViralSpec> id={`${id}-cover`} component={ViralCover} width={1920} height={1080} defaultProps={SAMPLES[id]} />
-          <Still<any, ViralSpec> id={`${id}-reelcover`} component={ViralCover} width={1080} height={1920} defaultProps={SAMPLES[id]} />
-        </Folder>
-      );
-    })}
     <Folder name="DocFilm">
-      <Composition<any, any> id="DocFilm" component={DocFilm} durationInFrames={250} fps={25} width={1920} height={1080} defaultProps={{}} calculateMetadata={docCalculateMetadata} />
-      <Composition<any, any> id="DocReel" component={DocReel} durationInFrames={250} fps={25} width={1080} height={1920} defaultProps={{}} calculateMetadata={reelCalculateMetadata} />
-      <Composition<any, any> id="DocCover" component={DocCover} durationInFrames={100} fps={30} width={1920} height={1080} defaultProps={{}} calculateMetadata={coverCalculateMetadata} />
-      <Composition<any, any> id="DocReelCover" component={DocCover} durationInFrames={100} fps={30} width={1080} height={1920} defaultProps={{}} calculateMetadata={coverCalculateMetadata} />
+      <Composition<any, any> id="DocFilm" component={DocFilm} durationInFrames={250} fps={30} width={1920} height={1080} defaultProps={{}} calculateMetadata={filmMetadata} />
+      <Composition<any, any> id="DocShort" component={DocShort} durationInFrames={250} fps={30} width={1080} height={1920} defaultProps={{}} calculateMetadata={shortMetadata} />
+      <Composition<any, any> id="DocCover" component={DocCover} durationInFrames={100} fps={30} width={1920} height={1080} defaultProps={{}} calculateMetadata={coverMetadata} />
+      <Composition<any, any> id="DocShortCover" component={DocCover} durationInFrames={100} fps={30} width={1080} height={1920} defaultProps={{}} calculateMetadata={coverMetadata} />
     </Folder>
     <Folder name="MedKit">
       <Composition<any, MedProps> id="MedExplainer" component={MedExplainer} durationInFrames={250} fps={25} width={1920} height={1080} defaultProps={{}} calculateMetadata={medCalculateMetadata} />

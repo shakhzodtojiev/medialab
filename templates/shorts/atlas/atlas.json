@@ -1,0 +1,29 @@
+{
+ "name": "atlas",
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "atlas",
+ "title": "Orol dengizi nega qurigan?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "d", "era": "archive", "kind": "open", "title": "Bu kema *nega qumda* turibdi?", "p": {"kicker": "Orol dengizi", "art": "ship"}, "narration": "Bu kema nega qumda turibdi? Bir paytlar bu yer dengiz edi."},
+  {"id": "xarita", "chapter": "d", "era": "archive", "kind": "map", "title": "Dunyodagi *to‘rtinchi ko‘l*", "p": {"geo": "aral", "layers": [{"id": "amu", "c": "water", "w": 7}, {"id": "syr", "c": "water", "w": 7}, {"id": "sea1960", "c": "water"}], "places": ["Mo‘ynoq", "Orolsk"], "tags": [{"t": "Orol dengizi", "at": [59.85, 45.05]}], "big": {"n": 68000, "unit": "km²", "label": "suv yuzasi, 1960-yil"}}, "narration": "Orol dunyodagi to'rtinchi ko'l edi."},
+  {"id": "daryolar", "chapter": "d", "era": "archive", "kind": "map", "title": "Daryolar *paxtaga burildi*", "p": {"geo": "aral", "view": [56, 40.2, 70.5, 47.4], "layers": [{"id": "uz", "c": "line", "w": 3}, {"id": "kz", "c": "line", "w": 3}, {"id": "tm", "c": "line", "w": 3}, {"id": "sea1960", "c": "water"}, {"id": "amu", "c": "accent", "w": 11, "at": 0.14}, {"id": "syr", "c": "accent", "w": 11, "at": 0.3}], "places": ["Toshkent"], "tags": [{"t": "Amudaryo", "at": [62.7, 41.55], "from": 0.2, "size": 40}, {"t": "Sirdaryo", "at": [66.6, 44.55], "from": 0.36, "size": 40}]}, "narration": "Uni to'ldirgan Amudaryo va Sirdaryo suvi paxta dalalariga burildi."},
+  {"id": "bugun", "chapter": "d", "era": "archive", "kind": "map", "title": "Suvning *88 foizi* yo‘qoldi", "p": {"geo": "aral", "layers": [{"id": "amu", "c": "water", "w": 7}, {"id": "syr", "c": "water", "w": 7}, {"id": "sea1960", "c": "dry"}, {"id": "south", "c": "water"}, {"id": "north", "c": "water"}, {"id": "sea1960", "c": "water", "out": 0.18}], "places": ["Mo‘ynoq", "Orolsk"], "tags": [{"t": "Qurigan tub", "at": [60.15, 44.95], "from": 0.5, "c": "ink"}]}, "narration": "Ikki ming to'qqizinchi yilga kelib suv yuzasining sakson sakkiz foizi yo'qoldi."},
+  {"id": "tuz", "chapter": "d", "era": "archive", "kind": "columns", "title": "Okeandan *4 barobar* sho‘r", "p": {"items": [{"label": "Orol, 1960", "v": 10, "text": "10 g/l", "hi": true}, {"label": "Okean", "v": 35, "text": "35 g/l", "hi": false}, {"label": "Orol, 2010", "v": 130, "text": "130 g/l", "hi": true}]}, "narration": "Qolgan suv esa okeandan qariyb to'rt barobar sho'r bo'lib qoldi."},
+  {"id": "togon", "chapter": "d", "era": "modern", "kind": "map", "title": "Shimolni *to‘g‘on qutqardi*", "p": {"geo": "aral", "view": [57.6, 43.4, 62.9, 47.2], "to": [59.5, 45.75, 62.1, 47.05], "layers": [{"id": "syr", "c": "water", "w": 7}, {"id": "sea1960", "c": "dry"}, {"id": "south", "c": "water"}, {"id": "north", "c": "water"}, {"id": "dam", "c": "red", "w": 16, "at": 0.5}], "places": ["Orolsk"], "tags": [{"t": "Shimoliy Orol", "at": [60.72, 46.42], "from": 0.3}, {"t": "Ko‘korol to‘g‘oni", "at": [60.77, 45.99], "from": 0.56, "c": "ink"}]}, "narration": "Lekin ikki ming beshinchi yilda qurilgan to'g'on shimolga suvni qaytardi."},
+  {"id": "baliq", "chapter": "d", "era": "modern", "kind": "columns", "title": "Baliq ovi *40 barobar* oshdi", "p": {"items": [{"label": "2004-yil", "v": 50, "text": "50 t", "hi": false}, {"label": "2007-yil", "v": 2000, "text": "2 000 t", "hi": true}], "jump": "×40"}, "narration": "Uch yilda baliq ovi qirq barobar oshdi."},
+  {"id": "yakun", "chapter": "d", "era": "modern", "kind": "outro", "title": "Suv qaytsa, *hayot ham qaytadi*", "p": {"icon": "fish", "ask": "Siz Mo‘ynoqda bo‘lganmisiz?"}, "narration": "Suv qaytgan joyga hayot ham qaytadi. Siz Mo'ynoqda bo'lganmisiz?"}
+ ],
+ "cover": {"title": "Orol dengizi *nega qurigan?*", "answer": "88 foizi yo‘qolgan", "art": {"kind": "ship"}},
+ "description": "Bir paytlar dunyodagi to'rtinchi ko'l bo'lgan Orol dengizi ellik yilda suv yuzasining sakson sakkiz foizini yo'qotdi. Videoda buning sababi, sho'rlik va shimolga suv qanday qaytgani xaritalar va manbalar bilan.",
+ "sources": [
+  "NASA Earth Observatory, World of Change: Shrinking Aral Sea. https://science.nasa.gov/earth/earth-observatory/world-of-change/aral-sea/",
+  "Micklin P. The Aral Sea crisis and its future (area, volume and salinity since 1960). https://www.zin.ru/conferences/Aral2009/ppt/Micklin.pdf",
+  "Changes in water volume of the Aral Sea after 1960. Applied Water Science 2012. https://link.springer.com/article/10.1007/s13201-012-0048-z",
+  "World Bank, Saving a corner of the Aral Sea (Kok-Aral dam, fish catch). https://documents1.worldbank.org/curated/en/888771468089960580/pdf/462360BRI0Box31e0no0FS231Kazakhstan.pdf",
+  "NOAA, Why is the ocean salty? https://oceanservice.noaa.gov/facts/whysalty.html",
+  "Map data: Natural Earth (public domain). https://www.naturalearthdata.com"
+ ]
+}

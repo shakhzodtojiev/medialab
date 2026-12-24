@@ -11,7 +11,7 @@ import { staticFile } from "remotion";
 import { clamp, useShot, useSpan } from "./kit";
 import { BEARD, SKIN } from "./life";
 import { H, Obj, Svg, T, W } from "./objects";
-import { headFont } from "./theme";
+import { headFont, onInk } from "./theme";
 
 const S = { fill: "none", strokeWidth: 7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -97,7 +97,7 @@ const Icons: Obj = ({ p }) => {
       {p.banner ? (
         <g opacity={span(0.6, 0.72)}>
           <rect x={800 - 360} y={596} width={720} height={74} rx={37} fill={p.tone === "red" ? P.red : p.tone === "green" ? P.green : P.card} stroke={P.shine} strokeWidth={p.tone ? 0 : 5} />
-          <T x={800} y={645} s={38} c={p.tone ? "#ffffff" : P.ink} f={headFont(m)} w={900} ls={2}>{p.banner}</T>
+          <T x={800} y={645} s={38} c={p.tone ? onInk(p.tone === "red" ? P.red : P.green) : P.ink} f={headFont(m)} w={900} ls={2}>{p.banner}</T>
         </g>
       ) : null}
     </Svg>
@@ -239,7 +239,7 @@ const Travel: Obj = ({ p }) => {
             <T x={d.x} y={d.y - 34} s={40} c={P.ink} f={headFont(m)} w={900} o={draw}>{d.label}</T>
             <g opacity={span(0.3 + i * 0.12, 0.42 + i * 0.12)}>
               <rect x={mx - 110} y={my - 40} width={220} height={60} rx={30} fill={home ? P.card : P.red} opacity={0.95} />
-              <T x={mx} y={my + 2} s={34} c={home ? P.muted : "#ffffff"} f={headFont(m)} w={900}>{d.km}</T>
+              <T x={mx} y={my + 2} s={34} c={home ? P.muted : onInk(P.red)} f={headFont(m)} w={900}>{d.km}</T>
             </g>
             {home ? (
               <path d={`M ${mx - 46} ${my - 44} L ${mx + 46} ${my + 34} M ${mx + 46} ${my - 44} L ${mx - 46} ${my + 34}`} stroke={P.red} strokeWidth={10} strokeLinecap="round" opacity={span(0.3, 0.45)} />

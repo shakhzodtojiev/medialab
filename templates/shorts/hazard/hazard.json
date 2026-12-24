@@ -1,24 +1,27 @@
 {
  "name": "hazard",
- "kind": "Short (vertical, 45-60 s)",
- "system": "viral",
- "label": "3 хато",
- "use": "Mistakes to avoid",
- "look": "Keynote (default): black stage, Inter, widget cards, red key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Near-black with glowing hazard tape, Oswald, slam words, 3D tape highlight",
- "bestFor": [
-  "mistakes to avoid"
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "hazard",
+ "title": "Bosim o‘lchashdagi 5 ta xato",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "x", "era": "archive", "kind": "open", "title": "Bosimni *noto‘g‘ri* o‘lchayapsizmi?", "p": {"kicker": "Diqqat", "art": {"kind": "bpSeat", "p": {"err": "legs", "plus": 8}}}, "narration": "Bosimni noto'g'ri o'lchayapsizmi? Mana, beshta xato."},
+  {"id": "gap", "chapter": "x", "era": "archive", "kind": "mistake", "title": "Gaplashish", "p": {"num": "1", "art": {"kind": "bpSeat", "p": {"err": "talk", "plus": 10}}, "text": "+10", "unit": "mm gacha oshiradi", "right": "Jim turing"}, "narration": "Gaplashish o'n birlik qo'shadi."},
+  {"id": "kiyim", "chapter": "x", "era": "archive", "kind": "mistake", "title": "Kiyim ustidan", "p": {"num": "2", "art": {"kind": "bpSeat", "p": {"err": "cloth", "plus": 50}}, "text": "+50", "unit": "mm gacha oshiradi", "right": "Yalang‘och qo‘lga taqing"}, "narration": "Kiyim ustidan o'lchash ellik birlikkacha oshiradi."},
+  {"id": "oyoq", "chapter": "x", "era": "archive", "kind": "mistake", "title": "Oyoq chalishgan", "p": {"num": "3", "art": {"kind": "bpSeat", "p": {"err": "legs", "plus": 8}}, "text": "+8", "unit": "mm gacha oshiradi", "right": "Oyoqlar yerda bo‘lsin"}, "narration": "Chalishgan oyoq sakkiz birlik qo'shadi."},
+  {"id": "qol", "chapter": "x", "era": "archive", "kind": "mistake", "title": "Qo‘l osilgan", "p": {"num": "4", "art": {"kind": "bpSeat", "p": {"err": "arm", "plus": 10}}, "text": "+10", "unit": "mm gacha oshiradi", "right": "Qo‘lni stolga qo‘ying"}, "narration": "Osilib turgan qo'l yana o'n birlik."},
+  {"id": "qovuq", "chapter": "x", "era": "archive", "kind": "mistake", "title": "To‘la qovuq", "p": {"num": "5", "art": {"kind": "bpSeat", "p": {"err": "bladder", "plus": 10}}, "text": "+10", "unit": "mm gacha oshiradi", "right": "Avval hojatga boring"}, "narration": "To'la qovuq ham o'n birlik qo'shadi."},
+  {"id": "holat", "chapter": "x", "era": "modern", "kind": "callouts", "title": "To‘g‘ri *holat*", "p": {"art": {"kind": "bpSeat", "p": {"plus": 0}}, "parts": [{"t": "Orqa suyangan", "x": 22, "y": 44}, {"t": "Manjet yalang‘och qo‘lda", "x": 47, "y": 50}, {"t": "Qo‘l stolda, yurak balandligida", "x": 72, "y": 54}, {"t": "Ikki oyoq yerda", "x": 56, "y": 91}]}, "narration": "To'g'risi bunday: orqa suyangan, qo'l stolda, oyoqlar yerda."},
+  {"id": "qadam", "chapter": "x", "era": "modern", "kind": "steps", "title": "To‘g‘ri *o‘lchash*", "p": {"items": [{"icon": "timer", "t": "5 daqiqa jim o‘tiring"}, {"icon": "pressure", "t": "2 marta o‘lchang", "d": "orasi bir daqiqa"}, {"icon": "calendar", "t": "Yozib boring"}]}, "narration": "Besh daqiqa jim o'tirib, ikki marta o'lchang."},
+  {"id": "yakun", "chapter": "x", "era": "modern", "kind": "outro", "title": "Avval *to‘g‘ri o‘lchang*", "p": {"icon": "check", "ask": "Siz qaysi xatoni qilgansiz?"}, "narration": "Siz qaysi xatoni qilgansiz?"}
  ],
- "ask": "\"hazard uslubida qilamiz\"",
- "spec": "\"style\": \"hazard\" in short.json",
- "files": {
-  "video": "hazard.mp4",
-  "cover": "hazard.jpg"
- },
- "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
- "video": {
-  "size": "1080x1920",
-  "fps": 30,
-  "durationSec": 16.3
- },
- "rendered": "2026-12-19"
+ "cover": {"title": "Bosim o‘lchashdagi *5 ta xato*", "answer": "+50 gacha farq", "art": {"kind": "bpSeat", "p": {"err": "legs", "plus": 8}}},
+ "description": "Bir xil odamning bosimi noto'g'ri o'lchansa, ellik birlikkacha yuqori chiqishi mumkin. Videoda beshta xato, ularning har biri nechchi birlik qo'shishi va to'g'ri o'lchash tartibi manbalar bilan.",
+ "sources": [
+  "Million Hearts (CDC/CMS), 7 Simple Tips To Get an Accurate Blood Pressure Reading. https://millionhearts.hhs.gov/files/MH_7_Simple_Tips_BP-508.pdf",
+  "Liu H. et al. Arm Position and Blood Pressure Readings: The ARMS Crossover Randomized Clinical Trial. JAMA Intern Med 2024. PMID 39373998",
+  "American Heart Association, Home Blood Pressure Monitoring. https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home"
+ ]
 }

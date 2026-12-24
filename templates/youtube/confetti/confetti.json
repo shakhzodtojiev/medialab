@@ -1,0 +1,33 @@
+{
+ "name": "confetti",
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "confetti",
+ "title": "Tanangizni bilasizmi?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "suyak", "label": "Suyaklar"},
+  {"id": "sir", "label": "Tana sirlari"},
+  {"id": "natija", "label": "Natija"}
+ ],
+ "shots": [
+  {"id": "hook", "chapter": "suyak", "era": "archive", "kind": "open", "title": "Tanangizni *bilasizmi?*", "p": {"kicker": "4 ta savol, 1 ta daqiqa", "art": {"kind": "skeleton", "p": {"ask": true}}}, "narration": "Tanangizni yaxshi bilasizmi? To'rtta savolga javob bering va ballingizni sanang."},
+  {"id": "savol1", "chapter": "suyak", "era": "archive", "kind": "quiz", "title": "Katta odamda *nechta suyak* bor?", "p": {"kicker": "1-savol", "options": ["106 ta", "206 ta", "306 ta"], "right": 1, "fact": "Chaqaloqda esa qariyb 270 ta suyak bor"}, "narration": "Birinchi savol: katta odamda nechta suyak bor? O'ylab ko'ring. To'g'ri javob: ikki yuz oltita."},
+  {"id": "chaqaloq", "chapter": "suyak", "era": "archive", "kind": "columns", "title": "Chaqaloqda suyak *ko‘proq*", "p": {"items": [{"label": "Chaqaloq", "v": 270, "text": "270"}, {"label": "Katta odam", "v": 206, "text": "206"}], "note": "O‘sish davomida ba’zi suyaklar qo‘shilib ketadi"}, "narration": "Chaqaloqda esa suyak ko'proq, qariyb ikki yuz yetmishta. Bola o'sgani sari ba'zilari qo'shilib ketadi."},
+  {"id": "savol2", "chapter": "suyak", "era": "archive", "kind": "quiz", "title": "Eng kichik suyak *qayerda?*", "p": {"kicker": "2-savol", "options": ["Barmoqda", "Quloqda", "Burunda"], "right": 1, "fact": "Uzangi suyakchasi, bor-yo‘g‘i 3,5 mm"}, "narration": "Ikkinchi savol: eng kichik suyak qayerda? Javob: quloqda. U guruch donasidan ham kichik."},
+  {"id": "savol3", "chapter": "sir", "era": "archive", "kind": "quiz", "title": "Miya energiyaning *qanchasini* oladi?", "p": {"kicker": "3-savol", "options": ["2 foizini", "20 foizini", "50 foizini"], "right": 1, "fact": "Vazni esa tananing atigi 2 foizi"}, "narration": "Uchinchi savol: miya tananing qancha energiyasini oladi? Javob: yigirma foizini. Vazni esa atigi ikki foiz."},
+  {"id": "miya", "chapter": "sir", "era": "archive", "kind": "share", "title": "Kichik miya, *katta ishtaha*", "p": {"v": 20, "unit": "%", "label": "energiyani miya oladi", "rest": "qolgan butun tana"}, "narration": "Ya'ni yegan ovqatingizning beshdan bir qismi o'ylashga ketadi, uxlayotganingizda ham."},
+  {"id": "savol4", "chapter": "sir", "era": "archive", "kind": "quiz", "title": "Bo‘yingiz *qachon uzunroq?*", "p": {"kicker": "4-savol", "options": ["Ertalab", "Tushda", "Kechqurun"], "right": 0, "fact": "Ertalab bo‘y o‘rtacha 19 mm uzunroq"}, "narration": "To'rtinchi savol: bo'yingiz qachon uzunroq? Javob: ertalab. Kun davomida umurtqa disklari siqiladi."},
+  {"id": "boy", "chapter": "sir", "era": "modern", "kind": "big", "title": "Kun davomida bo‘y", "p": {"n": 19, "unit": "mm", "label": "qisqaradi, yarmidan ko‘pi birinchi soatda", "art": {"kind": "stature", "p": {"text": "19 mm"}}}, "narration": "Kun davomida bo'y o'rtacha o'n to'qqiz millimetr qisqaradi. Yarmidan ko'pi turgandan keyingi birinchi soatda."},
+  {"id": "natija", "chapter": "natija", "era": "modern", "kind": "recap", "title": "To‘g‘ri *javoblar*", "p": {"items": [{"t": "206 ta suyak", "icon": "bone"}, {"t": "Eng kichik suyak quloqda", "icon": "ear"}, {"t": "Miya 20 foiz energiya oladi", "icon": "brain"}, {"t": "Ertalab bo‘y uzunroq", "icon": "ruler"}]}, "narration": "Mana javoblar: ikki yuz oltita suyak, eng kichigi quloqda, miyaga yigirma foiz energiya, bo'y esa ertalab uzunroq."},
+  {"id": "yakun", "chapter": "natija", "era": "modern", "kind": "outro", "title": "Nechta savolga *to‘g‘ri javob* berdingiz?", "p": {"icon": "trophy", "ask": "Natijangizni izohda yozing"}, "narration": "Nechta savolga to'g'ri javob berdingiz? Natijangizni izohda yozing."}
+ ],
+ "cover": {"title": "Tanangizni *bilasizmi?*", "answer": "4 ta savol", "art": {"kind": "skeleton", "p": {"ask": true}}},
+ "description": "Katta odamda nechta suyak bor, eng kichigi qayerda va bo'yimiz qachon uzunroq? Videoda tanangiz haqida to'rtta savol va manbalarga asoslangan javoblar.",
+ "sources": [
+  "Cleveland Clinic, Bones: Anatomy and Function. https://my.clevelandclinic.org/health/body/25176-bones",
+  "Raichle M. E., Gusnard D. A. Appraising the brain's energy budget. Proc Natl Acad Sci USA 2002. PMID 12149485",
+  "Reilly T. et al. Circadian variation in human stature. Chronobiol Int 1984. PMID 4002039"
+ ]
+}

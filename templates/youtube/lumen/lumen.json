@@ -1,32 +1,34 @@
 {
  "name": "lumen",
- "kind": "YouTube film (long, horizontal)",
- "system": "docfilm",
- "label": "Lumen keynote",
- "use": "Long YouTube film in a clean Apple keynote look",
- "look": "Graphite (old era) to white (modern era), Inter, one blue accent, soft blue/teal/violet light pools, no glow or particles; accent bar under the headline, frosted chapter pill",
- "bestFor": [
-  "how a treatment works",
-  "what happens in surgery",
-  "step-by-step explainers"
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "lumen",
+ "title": "Buyrak qonni qanday tozalaydi?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "filtr", "label": "Mitti filtrlar"},
+  {"id": "kun", "label": "Bir kunlik ish"},
+  {"id": "salomat", "label": "Buyrak salomatligi"}
  ],
- "ask": "\"lumen uslubida qilamiz\"",
- "spec": "\"style\": \"lumen\" in shots.json",
- "files": {
-  "video": "lumen.mp4",
-  "cover": "lumen.jpg",
-  "short": "shorts/lumen.mp4"
- },
- "sample": "templates/youtube/sampler.json (16 shots, Latin)",
- "video": {
-  "size": "1920x1080",
-  "fps": 25,
-  "durationSec": 107.6
- },
- "rendered": "2026-12-19",
- "short": {
-  "size": "1080x1920",
-  "fps": 25,
-  "durationSec": 37.5
- }
+ "shots": [
+  {"id": "hook", "chapter": "filtr", "era": "archive", "kind": "open", "title": "Buyrak qonni *qanday tozalaydi?*", "p": {"kicker": "Tanangizdagi filtr", "art": "kidney"}, "narration": "Buyraklaringiz hozir ham to'xtovsiz ishlayapti. Ular qonni qanday tozalashini bilasizmi?"},
+  {"id": "million", "chapter": "filtr", "era": "archive", "kind": "big", "title": "Har bir buyrakda qariyb", "p": {"n": 1000000, "label": "mitti filtr bor, ular nefron deb ataladi", "art": {"kind": "dots", "p": {"n": 1000, "note": "1 nuqta = 1 000 ta filtr"}}}, "narration": "Har bir buyrakda qariyb bir millionta mitti filtr bor. Ular nefron deb ataladi."},
+  {"id": "nefron", "chapter": "filtr", "era": "archive", "kind": "callouts", "title": "Nefron *ichida nima bor?*", "p": {"art": "nephron", "parts": [{"t": "Koptokcha", "d": "qonni suzadi", "x": 29, "y": 31}, {"t": "Naycha", "d": "keraklisini qonga qaytaradi", "x": 66, "y": 36}, {"t": "Yig‘uvchi nay", "d": "qolgani siydik bo‘ladi", "x": 86, "y": 86}]}, "narration": "Nefron boshidagi koptokcha qonni suzadi. Naycha kerakli moddalarni qonga qaytaradi, qolgani esa siydikka aylanadi."},
+  {"id": "yurak", "chapter": "kun", "era": "archive", "kind": "share", "title": "Yurak haydagan qonning *chorak qismigacha*", "p": {"v": 25, "unit": "%", "label": "buyraklarga boradi", "rest": "qolgan a’zolarga"}, "narration": "Yurak haydagan qonning chorak qismigacha to'g'ri shu ikki a'zoga boradi."},
+  {"id": "kun", "chapter": "kun", "era": "archive", "kind": "big", "title": "Buyraklar *bir kunda* suzadi", "p": {"n": 180, "unit": "litr", "label": "bu yigirma litrli 9 ta idish degani", "art": {"kind": "bottles", "p": {"n": 9, "text": "20 l"}}}, "narration": "Bir kunda buyraklar bir yuz sakson litr suyuqlikni suzib chiqadi. Bu yigirma litrli to'qqizta idish degani."},
+  {"id": "chiqadi", "chapter": "kun", "era": "archive", "kind": "columns", "title": "Shundan atigi *1,5 litri* chiqadi", "p": {"items": [{"label": "Suziladi", "v": 180, "text": "180 l", "hi": false}, {"label": "Siydik bo‘ladi", "v": 1.5, "text": "1,5 l", "hi": true}]}, "narration": "Shuncha suyuqlikdan atigi bir yarim litri siydik bo'lib chiqadi."},
+  {"id": "qaytadi", "chapter": "kun", "era": "modern", "kind": "share", "title": "Qolgani *qonga qaytadi*", "p": {"v": 99, "unit": "%", "label": "suv yana qonga qaytadi", "rest": "siydikka aylanadi"}, "narration": "Qolgan to'qson to'qqiz foizi yana qonga qaytadi. Shuning uchun tanamiz suvsiz qolmaydi."},
+  {"id": "boshqa", "chapter": "salomat", "era": "modern", "kind": "grid", "title": "Buyrak *yana nimalar* qiladi?", "p": {"items": [{"icon": "pressure", "t": "Qon bosimini boshqaradi"}, {"icon": "drop", "t": "Qizil qon hujayralariga yordam beradi"}, {"icon": "bone", "t": "Suyakni mustahkam saqlaydi"}, {"icon": "scale", "t": "Suv va tuz muvozanatini ushlaydi"}]}, "narration": "Buyrak faqat filtr emas. U qon bosimini boshqaradi, qizil qon hujayralari hosil bo'lishiga yordam beradi, suyakni mustahkam saqlaydi, suv va tuz muvozanatini ushlaydi."},
+  {"id": "belgi", "chapter": "salomat", "era": "modern", "kind": "say", "title": "Kasallik boshida *belgi bermaydi*", "p": {"icon": "alert", "tone": "bad", "note": "Buyrak holatini faqat tahlil ko‘rsatadi"}, "narration": "Buyrak kasalligi boshida odatda hech qanday belgi bermaydi. Uning holatini faqat tahlil ko'rsatadi."},
+  {"id": "kimga", "chapter": "salomat", "era": "modern", "kind": "recap", "title": "Kim *tekshirtirishi kerak?*", "p": {"items": [{"t": "Qandli diabeti borlar", "icon": "drops"}, {"t": "Qon bosimi yuqori odamlar", "icon": "pressure"}, {"t": "Yurak kasalligi borlar", "icon": "heart"}, {"t": "Oilasida buyrak yetishmovchiligi bo‘lganlar", "icon": "users"}]}, "narration": "Qandli diabet, yuqori qon bosimi yoki yurak kasalligi bo'lsa, oilada buyrak yetishmovchiligi uchragan bo'lsa, tekshiruvdan o'tish kerak."},
+  {"id": "yakun", "chapter": "salomat", "era": "modern", "kind": "outro", "title": "Buyragingiz siz uchun *kechayu kunduz ishlaydi*", "p": {"ask": "Buyrak tahlilini oxirgi marta qachon topshirgansiz?"}, "narration": "Buyragingiz siz uchun kechayu kunduz ishlaydi. Uning tahlilini oxirgi marta qachon topshirgansiz?"}
+ ],
+ "cover": {"title": "Buyrak qonni *qanday tozalaydi?*", "answer": "Kuniga 180 litr", "art": {"kind": "kidney"}},
+ "description": "Buyraklar bir kunda bir yuz sakson litr suyuqlikni suzadi, ammo undan atigi bir yarim litri siydik bo'lib chiqadi. Videoda mitti filtrlar qanday ishlashi va kim tekshiruvdan o'tishi kerakligi manbalar bilan.",
+ "sources": [
+  "NIDDK, Your Kidneys & How They Work. https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work",
+  "NIDDK, Chronic Kidney Disease Tests & Diagnosis. https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/tests-diagnosis",
+  "Dalal R. et al. Physiology, Renal Blood Flow and Filtration. StatPearls. https://www.ncbi.nlm.nih.gov/books/NBK482248/"
+ ]
 }

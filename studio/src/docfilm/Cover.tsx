@@ -1,147 +1,157 @@
 /**
- * DocCover: the film's ONE cover in the DocFilm premium look, driven by `cover` in shots.json:
- *   { "lines": ["КЕЧАЮ КУНДУЗ", "ҲОЖАТГА", "БОРАСИЗМИ?"],   // huge question, last line gold
- *     "answer": "…", "tag": "…" (ribbon on the art), "brand": pill above the question (the topic; none = no pill),
- *     "art": { "kind": <any catalogue kind>, "p": {...}, "scale": 0.5, "x": 0, "y": 0, "era": "modern" } }
- * The still is taken at frame 90 of 100 = the object at 90 % of its animation (`k` in the spec moves it).
- * Audience-first (older men): one question they recognise, one answer, art from the film itself. No logo, and the video's
- * title is not written on it (owner, 2026-12-24).
- * Render: uv run python -m src.films.docfilm cover <job>
+ * DocCover: the one cover of a film (1920 x 1080) or of a Short (1080 x 1920), from `cover` in shots.json:
+ *   { "title": "Rentgen nuri *qanday topilgan?*",   // the question in huge type; *key words* marked the style's way
+ *     "answer": "1895-yil", "art": { "kind": "xrayHand", "p": {} } }
+ * `art` is an illustration of the scenes (SCENES.md), drawn large on the style's page, or any object of the catalogue
+ * (CATALOG.md) in a disc or an arch (`frame`); `popOut` lets a person of the catalogue break out of the frame.
+ * The still is taken at frame 90 of 100 = the art at 90 % of its animation (`k` in the spec moves it).
+ * One question the viewer recognises, one answer, art from the video itself. The video's title is not written on it
+ * and there is no logo (owner, 2026-12-24).
  */
-import { ScriptCtx } from "./script";
-import React from "react";
+import React, { useMemo } from "react";
 import { AbsoluteFill, CalculateMetadataFunction, staticFile, useVideoConfig } from "remotion";
+import { OBJECTS } from "./catalogue";
 import { DocProps, EraBackdrop, GoldDefs, ShotClock } from "./kit";
-import { LIFE_OBJECTS } from "./life";
-import { STONE_OBJECTS } from "./stone";
-import { KIDNEY_OBJECTS } from "./kidney";
-import { KIDNEY_PEOPLE_OBJECTS } from "./kidney_people";
-import { KIDNEY_MORE_OBJECTS } from "./kidney_more";
-import { OBJECTS as BASE_OBJECTS } from "./objects";
-import { F, Look, pal, setDocStyle } from "./theme";
+import { SceneryCtx } from "./scenery";
+import { ART_KINDS, Art } from "./scenes/art";
+import { Kicker, Text, fitText, titleType, useBeat } from "./scenes/ui";
+import { ScriptCtx, useTx } from "./script";
+import { F, look, pal, setDocStyle } from "./theme";
+import { FontGate } from "./video";
 
-const OBJECTS = { ...BASE_OBJECTS, ...LIFE_OBJECTS, ...STONE_OBJECTS, ...KIDNEY_OBJECTS, ...KIDNEY_PEOPLE_OBJECTS, ...KIDNEY_MORE_OBJECTS };
-const ART_FRAMES = 100;
-const POP_UP = 260; // room above the disc for a pop-out head
+const FRAMES = 100;
+const POP_UP = 260; // room above the disc for a head that breaks out of it
 
 export type CoverSpec = {
-  lines: string[]; answer?: string; tag?: string; brand?: string;
-  art?: { kind: string; p?: Record<string, any>; k?: number; scale?: number; x?: number; y?: number; era?: "archive" | "modern";
-    /** 3D pop-out: the object's `layer: "fg"` (the person) drawn again on top, bigger, breaking out of the ring's
-     *  upper half; the disc then shows `layer: "bg"` only. */
-    popOut?: { scale: number; x?: number; y?: number } };
-  /** "artLeft" puts the art left of the text (default right); `frame` "arch" = tall arch instead of the disc.
-   *  Use a different layout/frame/scene per film so covers never look alike. */
+  title?: string;
+  /** the question line by line, the last line is the key (instead of `title`) */
+  lines?: string[];
+  answer?: string;
+  /** ribbon under a framed object */
+  tag?: string;
+  /** the topic in small type above the question */
+  brand?: string;
+  art?: {
+    kind: string; p?: Record<string, any>; k?: number; scale?: number; x?: number; y?: number; era?: "archive" | "modern";
+    /** the object's `layer: "fg"` (the person) drawn again on top, bigger, breaking out of the frame's upper half; the
+     *  frame then shows `layer: "bg"` only */
+    popOut?: { scale: number; x?: number; y?: number };
+  };
   layout?: "artRight" | "artLeft"; frame?: "disc" | "arch";
+  /** era of the page (default: the style's), hour of the dusk sky, scene colour of confetti */
+  era?: "archive" | "modern"; hour?: number; scene?: number;
 };
 type Props = DocProps & { cover?: CoverSpec };
 
-export const coverCalculateMetadata: CalculateMetadataFunction<Props> = async ({ props }) => {
-  if (props.propsFile && !props.cover) {
-    const res = await fetch(staticFile(props.propsFile));
-    return { props: { ...props, ...(await res.json()) } };
-  }
-  return { props };
+export const coverMetadata: CalculateMetadataFunction<Props> = async ({ props }) => {
+  if (!props.propsFile || props.cover) return { props };
+  const res = await fetch(staticFile(props.propsFile));
+  return { props: { ...props, ...(await res.json()) } };
 };
 
-/** The cover's key line: gradient-clipped on a dark cover, the accent colour on a light one. */
-const keyText = (L: Look): React.CSSProperties =>
-  L.coverEra === 1
-    ? { color: pal(1).accent, textShadow: "none" }
-    : {
-        color: "transparent",
-        backgroundImage: L.textGrad,
-        WebkitBackgroundClip: "text",
-        backgroundClip: "text",
-        textShadow: "none", // a dark text-shadow would show through the transparent, gradient-clipped glyphs
-        filter: L.name === "golden" ? "drop-shadow(0 0 18px rgba(255,190,60,0.55))" : `drop-shadow(0 0 16px ${pal(0).glow}66)`,
-      };
+/** The question, as large as its place allows: its lines and their height. */
+function useQuestion(cover: CoverSpec, w: number, h: number) {
+  const { m } = useBeat();
+  const tx = useTx();
+  const L = look();
+  const type = useMemo(() => ({ ...titleType(m), upper: L.name !== "notebook" && L.name !== "messenger", lead: L.name === "notebook" ? 0.96 : 1.08 }), [m, L]);
+  const max = 190 * L.skin.max;
+  const rows = useMemo(() => {
+    if (cover.title) return [fitText(tx(cover.title), { w, h, lines: 5, max, type })];
+    const src = (cover.lines ?? []).map((l, i, a) => (i === a.length - 1 ? `*${tx(l)}*` : tx(l)));
+    const size = Math.min(h / (src.length * type.lead), ...src.map((l) => fitText(l, { w, lines: 1, max, type }).size));
+    return src.map((l) => fitText(l, { w, lines: 1, max: size, type }));
+  }, [cover.title, cover.lines, w, h, max, type, tx]);
+  return { rows, h: rows.reduce((s, r) => s + r.h, 0) };
+}
 
-export const DocCover: React.FC<Props> = ({ cover, script = "cyrillic", style }) => {
-  const L = setDocStyle(style);
-  const CP = pal(L.coverEra);
-  const dark = L.coverEra === 0;
-  const glow = L.name === "golden" ? "rgba(255,190,60,0.55)" : `${CP.glow}66`;
-  // Vertical (Instagram reel cover, 1080x1920): question on top, art below, answer under it, all inside the
-  // centre 3:4 band (y 240..1680) that the Instagram profile grid keeps.
-  const { width, height } = useVideoConfig();
-  const vert = height > width;
-  if (!cover) return <AbsoluteFill style={{ background: "#060403" }} />;
-  const art = cover.art;
-  const Obj = art ? OBJECTS[art.kind] : null;
-  const artEra = art?.era === "archive" ? 0 : 1;
-  const lines = cover.lines;
-  const arch = cover.frame === "arch";
-  const W = arch ? 620 : 680, H = arch ? 760 : 680, R = W / 2;
-  const size = Math.min(vert ? 112 : 136, Math.floor((vert ? 880 : 1000) / Math.max(...lines.map((l) => l.length)) * 1.6));
+const Chip: React.FC<{ text: string; x: number; y: number; size: number; centre: boolean }> = ({ text, x, y, size, centre }) => {
+  const L = look();
+  const tx = useTx();
+  const S = L.skin.surface(L.coverEra);
   return (
-    <ScriptCtx.Provider value={script}>
-    <AbsoluteFill>
-      <GoldDefs />
-      <EraBackdrop m={L.coverEra} />
-      <AbsoluteFill style={{ display: "flex", flexDirection: vert ? "column" : cover.layout === "artLeft" ? "row-reverse" : "row", alignItems: "center", justifyContent: "center", gap: vert ? 0 : 70, transform: vert ? "scale(0.93)" : undefined }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 34, maxWidth: 980, alignItems: vert ? "center" : undefined, textAlign: vert ? "center" : undefined }}>
-          {cover.brand ? (
-          <div style={{ alignSelf: vert ? "center" : "flex-start", padding: "12px 28px", borderRadius: 999, border: `3px solid ${CP.accent}`, background: CP.faint, boxShadow: dark ? `0 0 24px ${glow}` : "none", fontFamily: F.head, fontWeight: 900, fontSize: 32, letterSpacing: 2, color: CP.accent }}>
-            {cover.brand}
-          </div>
-          ) : null}
-          <div style={{ fontFamily: L.name === "notebook" ? L.titleFont(1) : L.name === "editorial" ? L.titleFont(1) : F.head, fontWeight: L.name === "notebook" ? 700 : 900, fontSize: L.name === "notebook" ? Math.round(size * 1.15) : L.name === "editorial" ? Math.round(size * 0.9) : size, lineHeight: 1.04, textTransform: "uppercase", whiteSpace: "nowrap", color: CP.ink, textShadow: dark ? "0 6px 28px rgba(0,0,0,0.6)" : "none" }}>
-            {lines.map((l, i) => (
-              <div key={i} style={i === lines.length - 1 ? keyText(L) : undefined}>
-                {l}
-              </div>
-            ))}
-          </div>
-          {cover.answer && !vert ? (
-            <div style={{ alignSelf: "flex-start", padding: "18px 34px", borderRadius: 18, background: L.chip, boxShadow: dark ? `0 0 34px ${glow}` : "0 10px 24px rgba(0,0,0,0.15)", fontFamily: F.head, fontWeight: 900, fontSize: 52, lineHeight: 1, color: L.chipInk }}>
-              {cover.answer}
-            </div>
-          ) : null}
-        </div>
-        {Obj ? (
-          <div style={{ position: "relative", flex: "none", width: W, height: H, marginTop: vert ? (art?.popOut ? 120 : 60) : arch ? 60 : 0 }}>
-            <div style={{ position: "absolute", inset: 0, borderRadius: arch ? `${R}px ${R}px 44px 44px` : "50%", overflow: "hidden", background: L.disc, border: `14px solid ${L.ring}`, boxShadow: dark ? `0 0 60px ${glow}, 0 30px 60px -20px rgba(0,0,0,0.6)` : "0 30px 60px -20px rgba(0,0,0,0.35)" }}>
-              <div style={{ position: "absolute", left: R - 800 * (art?.scale ?? 0.5) + (art?.x ?? 0), top: H / 2 - 350 * (art?.scale ?? 0.5) + (art?.y ?? 0), width: 1600, height: 700, transform: `scale(${art?.scale ?? 0.5})`, transformOrigin: "0 0" }}>
-                <ShotClock.Provider value={{ durFrames: ART_FRAMES, from: 0, eraAt: () => artEra, timeline: [] }}>
-                  <Obj p={art?.popOut ? { ...(art.p ?? {}), layer: "bg" } : art?.p ?? {}} />
-                </ShotClock.Provider>
-              </div>
-            </div>
-            {art?.popOut ? (
-              <div
-                style={{
-                  position: "absolute", left: 0, top: -POP_UP, width: W, height: H + POP_UP, overflow: "hidden",
-                  // disc: inside the disc + above its centre line. arch: below the arch's centre the frame is full width,
-                  // so only the bottom (container) clips; above it the head and shoulders break out.
-                  ...(arch ? {} : {
-                    WebkitMaskImage: `radial-gradient(circle ${R}px at ${R}px ${R + POP_UP}px, #000 99.6%, transparent 100%), linear-gradient(to bottom, #000 ${R + POP_UP}px, transparent ${R + POP_UP}px)`,
-                    maskImage: `radial-gradient(circle ${R}px at ${R}px ${R + POP_UP}px, #000 99.6%, transparent 100%), linear-gradient(to bottom, #000 ${R + POP_UP}px, transparent ${R + POP_UP}px)`,
-                  }),
-                }}
-              >
-                <div style={{ position: "absolute", left: R - 800 * art.popOut.scale + (art.popOut.x ?? 0), top: POP_UP + H / 2 - 350 * art.popOut.scale + (art.popOut.y ?? 0), width: 1600, height: 700, transform: `scale(${art.popOut.scale})`, transformOrigin: "0 0", filter: "drop-shadow(0 18px 22px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(255,190,60,0.35))" }}>
-                  <ShotClock.Provider value={{ durFrames: ART_FRAMES, from: 0, eraAt: () => artEra, timeline: [] }}>
-                    <Obj p={{ ...(art.p ?? {}), layer: "fg" }} />
-                  </ShotClock.Provider>
-                </div>
-              </div>
-            ) : null}
-            {cover.tag ? (
-              <div style={{ position: "absolute", left: "50%", bottom: -26, transform: "translateX(-50%)", padding: "14px 34px", borderRadius: 14, background: dark ? "#0a0806" : CP.ink, border: `3px solid ${dark ? CP.accent : CP.ink}`, fontFamily: F.head, fontWeight: 900, fontSize: 40, color: dark ? CP.accent : "#ffffff", whiteSpace: "nowrap", boxShadow: dark ? `0 0 26px ${glow}` : "0 10px 22px rgba(0,0,0,0.2)" }}>
-                {cover.tag}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-        {cover.answer && vert ? (
-          <div style={{ marginTop: cover.tag ? 64 : 40, padding: "18px 34px", borderRadius: 18, background: L.chip, boxShadow: dark ? `0 0 34px ${glow}` : "0 10px 24px rgba(0,0,0,0.15)", fontFamily: F.head, fontWeight: 900, fontSize: 52, lineHeight: 1, color: L.chipInk, whiteSpace: "nowrap" }}>
-            {cover.answer}
-          </div>
-        ) : null}
-      </AbsoluteFill>
-    </AbsoluteFill>
-    </ScriptCtx.Provider>
+    <div style={{ position: "absolute", left: x, top: y, translate: centre ? "-50% 0" : undefined, padding: `${size * 0.3}px ${size * 0.62}px`, borderRadius: Math.min(size, S.radius), background: L.chip, boxShadow: "0 14px 30px rgba(0,0,0,0.26)", fontFamily: F.head, fontWeight: 800, fontSize: size, lineHeight: 1.1, whiteSpace: "nowrap", color: L.chipInk, textTransform: L.skin.upper ? "uppercase" : undefined }}>
+      {tx(text)}
+    </div>
   );
 };
 
+/** An object of the catalogue in a disc or an arch. */
+const Framed: React.FC<{ cover: CoverSpec; x: number; y: number }> = ({ cover, x, y }) => {
+  const L = look();
+  const tx = useTx();
+  const art = cover.art!;
+  const Obj = OBJECTS[art.kind];
+  if (!Obj) throw new Error(`cover: no art '${art.kind}'. Illustrations: ${ART_KINDS.join(", ")}, or any kind of CATALOG.md`);
+  const P = pal(L.coverEra);
+  const dark = L.coverEra === 0;
+  const glow = L.name === "golden" ? "rgba(255,190,60,0.55)" : `${P.glow}66`;
+  const arch = cover.frame === "arch";
+  const W = arch ? 620 : 680, H = arch ? 760 : 680, R = W / 2;
+  const era = art.era === "archive" ? 0 : 1;
+  const clock = { durFrames: FRAMES, from: 0, eraAt: () => era, timeline: [] };
+  const mask = `radial-gradient(circle ${R}px at ${R}px ${R + POP_UP}px, #000 99.6%, transparent 100%), linear-gradient(to bottom, #000 ${R + POP_UP}px, transparent ${R + POP_UP}px)`;
+  const stage = (s: number, dx = 0, dy = 0, top = 0): React.CSSProperties => ({ position: "absolute", left: R - 800 * s + dx, top: top + H / 2 - 350 * s + dy, width: 1600, height: 700, scale: String(s), transformOrigin: "0 0" });
+  return (
+    <div style={{ position: "absolute", left: x - W / 2, top: y - H / 2, width: W, height: H }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: arch ? `${R}px ${R}px 44px 44px` : "50%", overflow: "hidden", background: L.disc, border: `14px solid ${L.ring}`, boxShadow: dark ? `0 0 60px ${glow}, 0 30px 60px -20px rgba(0,0,0,0.6)` : "0 30px 60px -20px rgba(0,0,0,0.35)" }}>
+        <div style={stage(art.scale ?? 0.5, art.x, art.y)}><ShotClock.Provider value={clock}><Obj p={art.popOut ? { ...art.p, layer: "bg" } : art.p ?? {}} /></ShotClock.Provider></div>
+      </div>
+      {art.popOut ? (
+        // disc: inside the disc and above its centre line; arch: below the arch's centre the frame is full width, only the bottom clips
+        <div style={{ position: "absolute", left: 0, top: -POP_UP, width: W, height: H + POP_UP, overflow: "hidden", ...(arch ? {} : { WebkitMaskImage: mask, maskImage: mask }) }}>
+          <div style={{ ...stage(art.popOut.scale, art.popOut.x, art.popOut.y, POP_UP), filter: "drop-shadow(0 18px 22px rgba(0,0,0,0.55))" }}><ShotClock.Provider value={clock}><Obj p={{ ...art.p, layer: "fg" }} /></ShotClock.Provider></div>
+        </div>
+      ) : null}
+      {cover.tag ? <div style={{ position: "absolute", left: "50%", bottom: -26, translate: "-50% 0", padding: "14px 34px", borderRadius: 14, background: dark ? "#0a0806" : P.ink, border: `3px solid ${dark ? P.accent : P.ink}`, fontFamily: F.head, fontWeight: 900, fontSize: 40, color: dark ? P.accent : "#ffffff", whiteSpace: "nowrap", boxShadow: "0 10px 22px rgba(0,0,0,0.25)" }}>{tx(cover.tag)}</div> : null}
+    </div>
+  );
+};
+
+const Page: React.FC<{ cover: CoverSpec }> = ({ cover }) => {
+  const { width, height } = useVideoConfig();
+  const L = look();
+  const v = height > width; // everything inside the middle 3:4 band (y 240-1680) that the profile grid keeps
+  const own = cover.art && ART_KINDS.includes(cover.art.kind);
+  const flip = !v && cover.layout === "artLeft";
+  const centre = L.skin.align === "center";
+  const size = v ? 66 : 62;
+  const brand = cover.brand ? 82 : 0;
+  const chip = cover.answer ? size * 1.7 + 44 : 0;
+  // arena: the border between the two sides leans, the words stay on their own side of it
+  const T = v ? { x: 80, y: 262, w: 920, h: 520 } : { x: flip ? 960 : 100, y: 100, w: L.name === "arena" ? 780 : 860, h: 880 };
+  const q = useQuestion(cover, T.w, T.h - brand - (v ? 0 : chip));
+  const ty = T.y + brand + (v ? 0 : Math.max(0, (T.h - brand - chip - q.h) / 2));
+  // a Short: the picture takes all the room between the question and the answer, and ends above the answer
+  const chipY = 1560;
+  const top = ty + q.h + 56;
+  const A = v ? { x: 60, y: top, w: 960, h: (cover.answer ? chipY - 34 : 1640) - top } : { x: flip ? 40 : 1010, y: 80, w: 870, h: 920 };
+  let y = ty;
+  return (
+    <>
+      {cover.art ? (own ? <Art a={{ kind: cover.art.kind, p: cover.art.p, s: cover.art.scale, x: cover.art.x, y: cover.art.y }} {...A} at={-1} /> : <Framed cover={cover} x={A.x + A.w / 2} y={A.y + A.h / 2 + (cover.art.popOut ? 60 : 0)} />) : null}
+      <Kicker text={cover.brand} x={T.x} y={ty - brand} w={T.w} at={-1} />
+      {q.rows.map((r, i) => { const at = y; y += r.h; return <Text key={i} fit={r} x={T.x} y={at} w={T.w} at={-1} align={L.skin.align} />; })}
+      {cover.answer ? <Chip text={cover.answer} x={v ? width / 2 : centre ? T.x + T.w / 2 : T.x} y={v ? chipY : ty + q.h + 40} size={size} centre={v || centre} /> : null}
+    </>
+  );
+};
+
+export const DocCover: React.FC<Props> = ({ cover, script = "cyrillic", style }) => {
+  const L = setDocStyle(style);
+  if (!cover) return <AbsoluteFill style={{ background: L.archive.bg1 }} />;
+  const m = cover.era ? (cover.era === "modern" ? 1 : 0) : L.coverEra;
+  return (
+    <ScriptCtx.Provider value={script}>
+      <FontGate>
+        <SceneryCtx.Provider value={{ i: cover.scene ?? 0, prev: cover.scene ?? 0, into: 1, hour: cover.hour ?? 22, side: 0.5 }}>
+          <AbsoluteFill>
+            <GoldDefs />
+            <EraBackdrop m={m} />
+            <ShotClock.Provider value={{ durFrames: FRAMES, from: 0, eraAt: () => m, timeline: [] }}><Page cover={cover} /></ShotClock.Provider>
+          </AbsoluteFill>
+        </SceneryCtx.Provider>
+      </FontGate>
+    </ScriptCtx.Provider>
+  );
+};

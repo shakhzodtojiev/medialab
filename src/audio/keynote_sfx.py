@@ -1,14 +1,15 @@
-"""
-Keynote sound pack for the viral Shorts (studio/src/viral, look "keynote" + vfx): real recorded sounds from Mixkit
-(free Mixkit Sound Effects licence: commercial use, no attribution, no resale of the sounds as such), one per role,
-trimmed, faded and levelled to a -3 dBFS peak. Remotion places every role on its animation event (fx.tsx).
+"""Sound pack of the DocFilm kit, for Shorts and long videos alike: real recorded sounds from Mixkit (free Mixkit Sound
+Effects licence: commercial use, no attribution, no redistribution of the sounds as such, so the files are git-ignored),
+one per role, trimmed, faded and levelled to a -3 dBFS peak. Remotion plays them on the scenes' `cues`
+(studio/src/docfilm/sound.tsx).
 
-    uv run python -m src.audio.keynote_sfx              # pack -> studio/public/sfx/viral/keynote/<role>.wav
-    uv run python -m src.audio.keynote_sfx --audition   # every candidate -> data/jobs/sfx_audition/index.html
-    uv run python -m src.audio.keynote_sfx --music 175   # a background track -> studio/public/music/mixkit_175.mp3
+    uv run python -m src.audio.keynote_sfx               # the pack -> studio/public/sfx/keynote/<role>.wav
+    uv run python -m src.audio.keynote_sfx --music       # and every style's track -> studio/public/music/mixkit_<id>.mp3
+    uv run python -m src.audio.keynote_sfx --music 175   # and this track
+    uv run python -m src.audio.keynote_sfx --audition    # every candidate -> data/jobs/sfx_audition/index.html
 
-Background music comes from Mixkit too (Stock Music Free License: YouTube, social media and ads, no attribution);
-MUSIC lists the candidates for the Shorts. A spec uses one with "music": "music/mixkit_<id>.mp3".
+Background music comes from Mixkit too (Stock Music Free License: YouTube, social media and ads, no attribution). Each
+style has its own track (STYLE_MUSIC in sound.tsx); a video can choose another of MUSIC: "music": "music/mixkit_<id>.mp3".
 
 The owner picks by ear: the first id in CANDIDATES[role] is the one used; reorder to change it.
 Downloads are cached in data/cache/mixkit/.
@@ -24,9 +25,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "cache" / "mixkit"
-OUT = ROOT / "studio" / "public" / "sfx" / "viral" / "keynote"
+OUT = ROOT / "studio" / "public" / "sfx" / "keynote"
 AUDITION = ROOT / "data" / "jobs" / "sfx_audition"
 URL = "https://assets.mixkit.co/active_storage/sfx/{id}/{id}.wav"
 MUSIC_URL = "https://assets.mixkit.co/music/{id}/{id}.mp3"
@@ -90,6 +93,17 @@ def _peak_db(f: Path) -> float:
     return float(re.search(r"max_volume: (-?[\d.]+) dB", r).group(1))
 
 
+def peak_at(f: Path) -> float:
+    """Seconds from the start of a sound to its loudest moment: a swell starts that much before the picture it belongs to.
+    Of several equally loud moments (the notes of a chat message) the first counts."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "48000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32)
+    step, win = 480, 2400  # a 50 ms window every 10 ms
+    level = np.array([np.sqrt(np.mean(x[i:i + win] ** 2)) for i in range(0, max(1, len(x) - win), step)])
+    first = int(np.argmax(level >= level.max() * 0.89))  # within 1 dB of the loudest
+    return round((first * step + win / 2) / 48000 if first else 0.0, 2)
+
+
 def prepare(i: int, max_sec: float, out: Path) -> Path:
     """leading silence off, cut to max_sec with a short fade, 48 kHz stereo, peak -3 dBFS"""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -114,16 +128,31 @@ def fetch_music(i: int) -> Path:
     return out
 
 
+def style_tracks() -> list[int]:
+    """The Mixkit ids of the styles' own tracks."""
+    from src.films import kit
+    from src.remotion.styles import load_styles
+
+    return sorted({int(re.search(r"mixkit_(\d+)", kit.style_music(st["name"])).group(1)) for st in load_styles()})
+
+
 def build_pack() -> None:
     chosen = {r: prepare(ids[0], sec, CACHE / "pack" / f"{r}.wav") for r, (_, sec, ids) in CANDIDATES.items()}
     OUT.mkdir(parents=True, exist_ok=True)
     for role, src in ROLE_FILE.items():
         shutil.copyfile(chosen[src], OUT / f"{role}.wav")
-    (OUT / "SOURCES.json").write_text(json.dumps(
+    write_sources()
+    print(f"[keynote_sfx] {len(ROLE_FILE)} roles -> {OUT}")
+
+
+def write_sources() -> Path:
+    """Where every sound comes from, which file each role plays, and when it is loudest (sound.tsx starts it by that)."""
+    out = OUT / "SOURCES.json"
+    out.write_text(json.dumps(
         {"licence": "Mixkit Sound Effects Free License (https://mixkit.co/license/)",
          "roles": {r: {"mixkit_id": ids[0], "url": URL.format(id=ids[0])} for r, (_, _, ids) in CANDIDATES.items()},
-         "play": ROLE_FILE}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[keynote_sfx] {len(ROLE_FILE)} roles -> {OUT}")
+         "play": ROLE_FILE, "peak": {r: peak_at(OUT / f"{r}.wav") for r in ROLE_FILE}}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
 
 
 def build_audition() -> None:
@@ -163,9 +192,9 @@ h1{{font-weight:700;letter-spacing:-.02em}}h2{{font-size:18px;font-weight:600;ma
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--audition", action="store_true", help="also build the audition page with every candidate")
-    ap.add_argument("--music", type=int, nargs="*", help="Mixkit music ids to put into studio/public/music/")
+    ap.add_argument("--music", type=int, nargs="*", help="Mixkit music ids to put into studio/public/music/; none = every style's track")
     a = ap.parse_args()
-    for i in a.music or []:
+    for i in a.music or ([] if a.music is None else style_tracks()):
         print(f"[keynote_sfx] music -> {fetch_music(i)}")
     build_pack()
     if a.audition:

@@ -9,7 +9,7 @@ import React from "react";
 import { random } from "remotion";
 import { clamp, useShot, useSpan } from "./kit";
 import { Glow, Obj, Svg, T } from "./objects";
-import { headFont } from "./theme";
+import { headFont, onInk } from "./theme";
 
 type Pt = { x: number; y: number };
 const bz = (a: Pt, b: Pt, c: Pt, d: Pt, t: number): Pt => {
@@ -225,7 +225,7 @@ const UrinaryTract: Obj = ({ p }) => {
           return (
             <g key={i} opacity={ct} transform={`translate(1330 ${470 + i * 78})`}>
               <rect x={-215} y={-34} width={430} height={60} rx={30} fill={p.tone === "red" ? P.red : p.tone === "green" ? P.green : "#111"} stroke={P.shine} strokeWidth={p.tone ? 0 : 4} />
-              <T x={0} y={8} s={28} c="#ffffff" f={headFont(m)} w={900} ls={2}>{c}</T>
+              <T x={0} y={8} s={28} c={onInk(p.tone === "red" ? P.red : p.tone === "green" ? P.green : "#111")} f={headFont(m)} w={900} ls={2}>{c}</T>
             </g>
           );
         })}
@@ -341,7 +341,7 @@ const StoneLaser: Obj = ({ p }) => {
           return (
             <g key={i} opacity={ct} transform={`translate(${VX} 560)`}>
               <rect x={-250} y={-34} width={500} height={60} rx={30} fill={p.tone === "red" ? P.red : p.tone === "green" ? P.green : "#111"} stroke={P.shine} strokeWidth={p.tone ? 0 : 4} />
-              <T x={0} y={8} s={30} c="#ffffff" f={headFont(m)} w={900} ls={2}>{c}</T>
+              <T x={0} y={8} s={30} c={onInk(p.tone === "red" ? P.red : p.tone === "green" ? P.green : "#111")} f={headFont(m)} w={900} ls={2}>{c}</T>
             </g>
           );
         })}

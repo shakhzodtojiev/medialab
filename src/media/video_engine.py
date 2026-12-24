@@ -13,7 +13,7 @@ from typing import List, Optional, Tuple
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 from src.media.ai_inpaint import AIWatermarkRemover
-from src.core.media_utils import build_h264_encode_args, resolve_realesrgan_binary, run_checked
+from src.core.media_utils import AAC, build_h264_encode_args, resolve_realesrgan_binary, run_checked
 from src.media.frames import Frames
 from src.media.video_analyzer import VideoAnalyzer, VideoMetadata
 from src.media.video_builder import VideoBuilder
@@ -141,7 +141,7 @@ class VideoEngine:
                 cmd.extend(["-vf", res_map[target_resolution]])
 
         cmd.extend(build_h264_encode_args(b_rate))
-        cmd.extend(["-c:a", "aac", "-b:a", "192k", str(v_out)])
+        cmd.extend([*AAC, "-b:a", "192k", str(v_out)])
 
         print(f"[VideoEngine] Compressing {v_in.name} ({quality}) to {v_out.name}...")
         run_checked(cmd, label="VideoEngine.compress")
@@ -247,7 +247,7 @@ class VideoEngine:
 
             mux_cmd.extend([
                 *build_h264_encode_args(bitrate, is_4k=True),
-                "-c:a", "aac",
+                *AAC,
                 "-b:a", "320k",
                 "-ar", "48000",
                 "-shortest",

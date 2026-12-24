@@ -1,25 +1,25 @@
 {
  "name": "neon",
- "kind": "Short (vertical, 45-60 s)",
- "system": "viral",
- "label": "Топ-3",
- "use": "Top-3 list counting down",
- "look": "Keynote (default): black stage, Inter, widget cards, green key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark synthwave grid and neon sun, Tektur, cyan/magenta gradient, whip cut, giant neon numerals 3-2-1",
- "bestFor": [
-  "top-3 lists",
-  "signs and symptoms"
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "neon",
+ "title": "Eng xavfli 3 ta parol xatosi",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "x", "era": "archive", "kind": "open", "title": "Parolingiz *15 daqiqada* ochiladi", "p": {"kicker": "Tekshirib ko‘ring", "art": {"kind": "lock", "p": {"open": true}}}, "narration": "Parolingiz sakkizta raqam bo'lsa, u o'n besh daqiqada ochiladi."},
+  {"id": "vaqt", "chapter": "x", "era": "archive", "kind": "crack", "title": "Parol *qancha turadi?*", "p": {"items": [{"pw": "123456", "note": "eng mashhur parol", "text": "darhol", "tone": "bad"}, {"pw": "90210745", "note": "8 ta raqam", "text": "15 daqiqa", "tone": "bad"}, {"pw": "shaftoli", "note": "8 ta kichik harf", "text": "3 hafta", "tone": "mid"}, {"pw": "Choy+Non7Osh!", "note": "13 ta aralash belgi", "text": "56 mlrd yil", "tone": "good"}]}, "narration": "Kichik harflar uch hafta turadi. O'n uchta aralash belgi esa milliardlab yil."},
+  {"id": "xato1", "chapter": "x", "era": "archive", "kind": "mistake", "title": "Mashhur parol", "p": {"num": "1", "art": {"kind": "login", "p": {"pw": "123456", "level": 1, "tag": "Dunyoda 1-o‘rin"}}, "text": "123456", "unit": "eng ko‘p ishlatiladi", "right": "O‘zingiz biladigan ibora"}, "narration": "Birinchi xato: mashhur parol. U ro'yxatda bor va darhol topiladi."},
+  {"id": "xato2", "chapter": "x", "era": "archive", "kind": "mistake", "title": "Qisqa parol", "p": {"num": "2", "art": {"kind": "login", "p": {"pw": "90210745", "level": 1, "need": 13, "tag": "13 tadan 8 tasi"}}, "text": "8 ta", "unit": "belgi endi kam", "right": "Kamida 13 ta belgi"}, "narration": "Ikkinchi xato: qisqa parol. Kamida o'n uchta belgi yozing."},
+  {"id": "xato3", "chapter": "x", "era": "archive", "kind": "mistake", "title": "Ikkinchi qulf yo‘q", "p": {"num": "3", "art": {"kind": "phoneMsg", "p": {"name": "Pochta", "sub": "hozir", "head": "Bu sizmisiz?", "lines": ["Yangi qurilmadan", "kirishga urinish"], "cta": "Ha, bu men"}}, "text": "1", "unit": "ta parol yetarli emas", "right": "Ikki bosqichli tasdiq"}, "narration": "Uchinchi xato: faqat parolga ishonish."},
+  {"id": "mfa", "chapter": "x", "era": "modern", "kind": "big", "title": "Ikki bosqichli tasdiq", "p": {"n": 99, "unit": "%", "label": "xavfni shuncha kamaytirgan", "art": {"kind": "dots", "p": {"n": 100, "hi": 1, "note": "qolgan xavf: qariyb 100 dan 1"}}}, "narration": "Ikki bosqichli tasdiq buzilish xavfini to'qson to'qqiz foizga kamaytirgan."},
+  {"id": "yakun", "chapter": "x", "era": "modern", "kind": "outro", "title": "Bugun *bitta parolni* almashtiring", "p": {"icon": "key", "ask": "Qaysi biridan boshlaysiz?"}, "narration": "Bugun bitta parolni almashtiring. Qaysi biridan boshlaysiz?"}
  ],
- "ask": "\"neon uslubida qilamiz\"",
- "spec": "\"style\": \"neon\" in short.json",
- "files": {
-  "video": "neon.mp4",
-  "cover": "neon.jpg"
- },
- "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
- "video": {
-  "size": "1080x1920",
-  "fps": 30,
-  "durationSec": 15.9
- },
- "rendered": "2026-12-19"
+ "cover": {"title": "Eng xavfli *3 ta parol xatosi*", "answer": "15 daqiqada ochiladi", "art": {"kind": "lock", "p": {"open": true}}},
+ "description": "Sakkizta raqamdan iborat parolni kuchli kompyuter o'n besh daqiqada topadi. Videoda eng xavfli uchta parol xatosi va o'zingizni uch daqiqada himoya qilish yo'li manbalar bilan.",
+ "sources": [
+  "Hive Systems, Are Your Passwords in the Green? 2025 password table (12 x RTX 5090, bcrypt). https://www.hivesystems.com/blog/are-your-passwords-in-the-green-2025",
+  "NordPass, Top 200 Most Common Passwords. https://nordpass.com/most-common-passwords-list/",
+  "Meyer L. A. et al. How effective is multifactor authentication at deterring cyberattacks? Microsoft 2023. https://arxiv.org/abs/2305.00945"
+ ]
 }

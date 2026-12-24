@@ -1,32 +1,37 @@
 {
  "name": "atlas",
- "kind": "YouTube film (long, horizontal)",
- "system": "docfilm",
- "label": "Medical atlas",
- "use": "Long YouTube film styled as a medical atlas plate",
- "look": "Deep navy (old era) to a pale plate (modern era), Manrope capitals, cyan accent, corner grid, ruler ticks, crop marks, a turning reticle, cyan motes, plate rule under the headline",
- "bestFor": [
-  "anatomy: how an organ works",
-  "how a disease develops",
-  "diagnostics"
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "atlas",
+ "title": "Orol dengizi nega qurigan?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "dengiz", "label": "Dengiz bor edi"},
+  {"id": "qurish", "label": "Qurish"},
+  {"id": "qaytish", "label": "Qaytgan suv"}
  ],
- "ask": "\"atlas uslubida qilamiz\"",
- "spec": "\"style\": \"atlas\" in shots.json",
- "files": {
-  "video": "atlas.mp4",
-  "cover": "atlas.jpg",
-  "short": "shorts/atlas.mp4"
- },
- "sample": "templates/youtube/sampler.json (16 shots, Latin)",
- "video": {
-  "size": "1920x1080",
-  "fps": 25,
-  "durationSec": 107.6
- },
- "rendered": "2026-12-19",
- "short": {
-  "size": "1080x1920",
-  "fps": 25,
-  "durationSec": 37.5
- }
+ "shots": [
+  {"id": "hook", "chapter": "dengiz", "era": "archive", "kind": "open", "title": "Orol dengizi *nega qurigan?*", "p": {"kicker": "1960-yildan bugungacha", "art": "ship"}, "narration": "Kemalar qum ustida qolib ketgan. Orol dengizi nega qurigan?"},
+  {"id": "xarita", "chapter": "dengiz", "era": "archive", "kind": "map", "title": "Dunyodagi *to‘rtinchi ko‘l* edi", "p": {"geo": "aral", "layers": [{"id": "amu", "c": "water", "w": 7}, {"id": "syr", "c": "water", "w": 7}, {"id": "sea1960", "c": "water"}], "places": ["Mo‘ynoq", "Orolsk"], "tags": [{"t": "Orol dengizi", "at": [59.85, 45.05]}], "big": {"n": 68000, "unit": "km²", "label": "suv yuzasi, 1960-yil"}}, "narration": "Bir ming to'qqiz yuz oltmishinchi yilda Orol maydoni bo'yicha dunyodagi to'rtinchi ko'l edi."},
+  {"id": "daryolar", "chapter": "qurish", "era": "archive", "kind": "map", "title": "Ikki daryo suvi *paxtaga burildi*", "p": {"geo": "aral", "view": [56, 40.2, 70.5, 47.4], "layers": [{"id": "uz", "c": "line", "w": 3}, {"id": "kz", "c": "line", "w": 3}, {"id": "tm", "c": "line", "w": 3}, {"id": "sea1960", "c": "water"}, {"id": "amu", "c": "accent", "w": 11, "at": 0.14}, {"id": "syr", "c": "accent", "w": 11, "at": 0.3}], "places": ["Toshkent"], "tags": [{"t": "Amudaryo", "at": [62.7, 41.55], "from": 0.2, "size": 40}, {"t": "Sirdaryo", "at": [66.6, 44.55], "from": 0.36, "size": 40}]}, "narration": "Uni Amudaryo bilan Sirdaryo to'ldirardi. Oltmishinchi yillardan boshlab ikkala daryoning suvi paxta dalalariga burildi."},
+  {"id": "maydon", "chapter": "qurish", "era": "archive", "kind": "line", "title": "Suv yuzasi *88 foizga* kamaydi", "p": {"points": [[1960, 67.5], [1987, 40.5], [2009, 8.4]], "x0": 1960, "x1": 2010, "xt": [1960, 1987, 2009], "min": 0, "max": 80, "yt": [0, 40, 80], "unit": "ming km²", "marks": [{"x": 1987, "t": "40 foizi yo‘qoldi", "c": "bad", "up": true}]}, "narration": "Yigirma yetti yilda suv yuzasining qirq foizi yo'qoldi. Ikki ming to'qqizinchi yilga kelib esa sakson sakkiz foizi."},
+  {"id": "bugun", "chapter": "qurish", "era": "archive", "kind": "map", "title": "Dengiz tubi *tuzli cho‘lga* aylandi", "p": {"geo": "aral", "layers": [{"id": "amu", "c": "water", "w": 7}, {"id": "syr", "c": "water", "w": 7}, {"id": "sea1960", "c": "dry"}, {"id": "south", "c": "water"}, {"id": "north", "c": "water"}, {"id": "sea1960", "c": "water", "out": 0.18}], "places": ["Mo‘ynoq", "Orolsk"], "tags": [{"t": "Qurigan tub", "at": [60.15, 44.95], "from": 0.5, "c": "ink"}]}, "narration": "Dengiz bo'laklarga bo'lindi, tubi tuzli cho'lga aylandi. Port shahar Mo'ynoq suvdan uzoqda qoldi."},
+  {"id": "tuz", "chapter": "qurish", "era": "archive", "kind": "columns", "title": "Suv okeandan qariyb *4 barobar* sho‘r", "p": {"items": [{"label": "Orol, 1960", "v": 10, "text": "10 g/l", "hi": true}, {"label": "Okean", "v": 35, "text": "35 g/l", "hi": false}, {"label": "Orol, 2010", "v": 130, "text": "130 g/l", "hi": true}]}, "narration": "Suv kamaygan sari sho'rlik oshdi. Ikki ming o'ninchi yilda Orol suvi okean suvidan qariyb to'rt barobar sho'r edi."},
+  {"id": "qism", "chapter": "qaytish", "era": "modern", "kind": "part", "title": "Shimolda esa *suv qaytdi*", "p": {"num": "2", "note": "Bitta to‘g‘on nimani o‘zgartirdi?"}, "narration": "Lekin hikoya shu bilan tugamadi. Dengizning shimolida suv qaytdi."},
+  {"id": "togon", "chapter": "qaytish", "era": "modern", "kind": "map", "title": "Ko‘korol to‘g‘oni *suvni ushlab qoldi*", "p": {"geo": "aral", "view": [57.6, 43.4, 62.9, 47.2], "to": [59.5, 45.75, 62.1, 47.05], "layers": [{"id": "syr", "c": "water", "w": 7}, {"id": "sea1960", "c": "dry"}, {"id": "south", "c": "water"}, {"id": "north", "c": "water"}, {"id": "dam", "c": "red", "w": 16, "at": 0.5}], "places": ["Orolsk"], "tags": [{"t": "Shimoliy Orol", "at": [60.72, 46.42], "from": 0.3}, {"t": "Ko‘korol to‘g‘oni", "at": [60.77, 45.99], "from": 0.56, "c": "ink"}]}, "narration": "Ikki ming beshinchi yilda Ko'korol to'g'oni qurib bitkazildi. Endi Sirdaryo suvi shimoliy dengizda qoladi."},
+  {"id": "baliq", "chapter": "qaytish", "era": "modern", "kind": "columns", "title": "Baliq ovi *40 barobar* oshdi", "p": {"items": [{"label": "2004-yil", "v": 50, "text": "50 t", "hi": false}, {"label": "2007-yil", "v": 2000, "text": "2 000 t", "hi": true}], "note": "Shimoliy Orolda bir yillik ov", "jump": "×40"}, "narration": "Suv ortidan baliq ham qaytdi. Uch yilda ov ellik tonnadan ikki ming tonnagacha oshdi."},
+  {"id": "xulosa", "chapter": "qaytish", "era": "modern", "kind": "recap", "title": "Eslab *qoling*", "p": {"items": [{"t": "Daryolar suvi paxtaga burilgan", "icon": "leaf"}, {"t": "Suv yuzasining 88 foizi yo‘qolgan", "icon": "waves"}, {"t": "Bitta to‘g‘on shimolga hayot qaytardi", "icon": "fish"}]}, "narration": "Eslab qoling. Dengiz daryo suvi burilgani uchun qurigan, bitta to'g'on esa shimolga hayot qaytargan."},
+  {"id": "yakun", "chapter": "qaytish", "era": "modern", "kind": "outro", "title": "Suv qaytgan joyga *hayot ham qaytadi*", "p": {"ask": "Siz Mo‘ynoqda bo‘lganmisiz?"}, "narration": "Suv qaytgan joyga hayot ham qaytadi. Siz Mo'ynoqda bo'lganmisiz?"}
+ ],
+ "cover": {"title": "Orol dengizi *nega qurigan?*", "answer": "88 foizi yo‘qolgan", "art": {"kind": "ship"}},
+ "description": "Bir paytlar dunyodagi to'rtinchi ko'l bo'lgan Orol dengizi ellik yilda suv yuzasining sakson sakkiz foizini yo'qotdi. Videoda buning sababi, sho'rlik va shimolga suv qanday qaytgani xaritalar va manbalar bilan.",
+ "sources": [
+  "NASA Earth Observatory, World of Change: Shrinking Aral Sea. https://science.nasa.gov/earth/earth-observatory/world-of-change/aral-sea/",
+  "Micklin P. The Aral Sea crisis and its future (area, volume and salinity since 1960). https://www.zin.ru/conferences/Aral2009/ppt/Micklin.pdf",
+  "Changes in water volume of the Aral Sea after 1960. Applied Water Science 2012. https://link.springer.com/article/10.1007/s13201-012-0048-z",
+  "World Bank, Saving a corner of the Aral Sea (Kok-Aral dam, fish catch). https://documents1.worldbank.org/curated/en/888771468089960580/pdf/462360BRI0Box31e0no0FS231Kazakhstan.pdf",
+  "NOAA, Why is the ocean salty? https://oceanservice.noaa.gov/facts/whysalty.html",
+  "Map data: Natural Earth (public domain). https://www.naturalearthdata.com"
+ ]
 }

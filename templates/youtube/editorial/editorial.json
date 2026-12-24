@@ -1,32 +1,34 @@
 {
  "name": "editorial",
- "kind": "YouTube film (long, horizontal)",
- "system": "docfilm",
- "label": "Editorial magazine",
- "use": "Long YouTube film styled as a magazine feature",
- "look": "Black print (old era) to newsprint (modern era), Merriweather headlines, red press bar and red chapter tag, double rules top and bottom, halftone corners",
- "bestFor": [
-  "research and numbers",
-  "history and stories",
-  "news-like reports"
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "editorial",
+ "title": "Inson umri qanday uzaydi?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "ikki", "label": "Ikki barobar"},
+  {"id": "sabab", "label": "Asosiy sabab"},
+  {"id": "bugun", "label": "Bugun"}
  ],
- "ask": "\"editorial uslubida qilamiz\"",
- "spec": "\"style\": \"editorial\" in shots.json",
- "files": {
-  "video": "editorial.mp4",
-  "cover": "editorial.jpg",
-  "short": "shorts/editorial.mp4"
- },
- "sample": "templates/youtube/sampler.json (16 shots, Latin)",
- "video": {
-  "size": "1920x1080",
-  "fps": 25,
-  "durationSec": 107.6
- },
- "rendered": "2026-12-19",
- "short": {
-  "size": "1080x1920",
-  "fps": 25,
-  "durationSec": 37.5
- }
+ "shots": [
+  {"id": "hook", "chapter": "ikki", "era": "archive", "kind": "open", "title": "Inson umri *qanday uzaydi?*", "p": {"kicker": "123 yillik statistika", "art": {"kind": "newspaper", "p": {"name": "Asr xabarlari", "date": "1900-yil", "right": "2023-yil", "head": "Umr uzaydi", "big": "73", "unit": "yosh"}}}, "narration": "Bir ming to'qqiz yuzinchi yilda odam o'rtacha o'ttiz ikki yil yashagan. Bugun esa yetmish uch yil. Nima o'zgardi?"},
+  {"id": "chiziq", "chapter": "ikki", "era": "archive", "kind": "line", "title": "Ikki asrlik *o‘rtacha umr*", "p": {"points": [[1800, 28.5], [1900, 32], [1950, 46.4], [1960, 47.8], [1970, 56.3], [1980, 60.5], [1990, 64.0], [2000, 66.4], [2010, 70.1], [2019, 72.6], [2021, 70.9], [2023, 73.2]], "xt": [1800, 1900, 1950, 2023], "min": 20, "max": 80, "yt": [20, 40, 60, 80], "unit": "yosh", "d": 0, "marks": [{"x": 1900, "t": "32 yosh", "up": true}, {"x": 1950, "t": "46 yosh"}]}, "narration": "Yuz yil davomida umr deyarli o'zgarmagan. Yigirmanchi asrda esa o'rtacha umr ikki barobardan ko'proq uzaydi."},
+  {"id": "afsona", "chapter": "sabab", "era": "archive", "kind": "myth", "title": "Demak, odamlar *32 yoshda qarib* o‘lganmi?", "p": {"myth": "Qadimda odam 32 yoshda qarib qolgan", "fact": "32 o‘rtacha son: uni bolalar o‘limi pasaytirgan"}, "narration": "Bu odamlar o'ttiz ikki yoshda qarigan degani emas. O'rtacha sonni bolalar o'limi pasaytirgan."},
+  {"id": "bolalar", "chapter": "sabab", "era": "archive", "kind": "people", "title": "Besh yoshgacha *omon qolish*", "p": {"groups": [{"label": "bola besh yoshga yetmagan, 1900-yil", "total": 100, "mark": 41, "text": "41/100"}, {"label": "bola besh yoshga yetmaydi, 2023-yil", "total": 100, "mark": 4, "text": "4/100", "good": true}]}, "narration": "O'sha paytda yuzta boladan qirq bittasi besh yoshga yetmagan. Bugun esa yuztadan to'rttasi."},
+  {"id": "qism", "chapter": "sabab", "era": "modern", "kind": "part", "title": "Bolalarni *nima qutqardi?*", "p": {"num": "II", "note": "Eng katta hissalardan biri vaksinalarniki"}, "narration": "Bolalarni nima qutqardi? Eng katta hissalardan biri vaksinalarga tegishli."},
+  {"id": "vaksina", "chapter": "sabab", "era": "modern", "kind": "big", "title": "1974-yildan beri *vaksinalar*", "p": {"n": 154, "unit": "million", "label": "odamning hayotini saqlab qoldi", "art": {"kind": "persons", "p": {"n": 154, "note": "1 belgi = 1 million odam"}}}, "narration": "Ellik yil ichida vaksinalar bir yuz ellik to'rt million odamning hayotini saqlab qoldi."},
+  {"id": "lancet", "chapter": "sabab", "era": "modern", "kind": "study", "p": {"icon": "syringe", "where": "The Lancet", "year": "2024-yil, 50 yillik hisob", "result": "Go‘daklar o‘limi kamayishining 40 foizi vaksinalar hisobiga", "facts": [["146 mln", "besh yoshgacha bolalar"], ["40 %", "vaksinalar hissasi"]]}, "narration": "Lancet jurnalidagi hisobga ko'ra, go'daklar o'limi kamayishining qirq foizi aynan vaksinalar hisobiga to'g'ri keladi."},
+  {"id": "uzb", "chapter": "bugun", "era": "modern", "kind": "line", "title": "O‘zbekistonda ham *19 yosh* qo‘shildi", "p": {"points": [[1950, 53.3], [1960, 56.5], [1970, 60.1], [1980, 63.0], [1990, 65.8], [2000, 65.5], [2010, 69.8], [2019, 72.1], [2020, 71.5], [2023, 72.4]], "xt": [1950, 1980, 2000, 2023], "min": 40, "max": 80, "yt": [40, 60, 80], "unit": "yosh", "d": 0, "marks": [{"x": 1950, "t": "53 yosh"}]}, "narration": "O'zbekistonda ham o'rtacha umr bir ming to'qqiz yuz ellikinchi yildagi ellik uch yoshdan yetmish ikki yoshga yetdi."},
+  {"id": "pandemiya", "chapter": "bugun", "era": "modern", "kind": "line", "title": "Pandemiya umrni *qisqa orqaga* tortdi", "p": {"points": [[2019, 72.6], [2020, 71.9], [2021, 70.9], [2022, 72.6], [2023, 73.2]], "xt": [2019, 2021, 2023], "min": 69, "max": 75, "yt": [69, 72, 75], "unit": "yosh", "marks": [{"x": 2021, "t": "eng past nuqta", "c": "bad"}]}, "narration": "Pandemiya dunyoda umrni ikki yilda deyarli ikki yoshga qisqartirdi. Keyin ko'rsatkich yana tiklandi."},
+  {"id": "xulosa", "chapter": "bugun", "era": "modern", "kind": "recap", "title": "Eslab *qoling*", "p": {"items": [{"t": "O‘rtacha umr 32 dan 73 yoshga uzaydi", "icon": "users"}, {"t": "Asosiy sabab: bolalar kamroq nobud bo‘ladi", "icon": "baby"}, {"t": "Vaksinalar 154 million hayotni saqladi", "icon": "shield"}]}, "narration": "Eslab qoling. Umr asosan bolalar hayoti saqlangani uchun uzaydi, bunda vaksinalarning hissasi juda katta."},
+  {"id": "yakun", "chapter": "bugun", "era": "modern", "kind": "outro", "title": "Uzoq umr *bolalikdan boshlanadi*", "p": {"ask": "Oilangizdagi eng keksa odam necha yoshda?"}, "narration": "Uzoq umr bolalikdan boshlanadi. Oilangizdagi eng keksa odam necha yoshda?"}
+ ],
+ "cover": {"title": "Inson umri *qanday uzaydi?*", "answer": "32 yoshdan 73 yoshga", "art": {"kind": "newspaper", "p": {"name": "Asr xabarlari", "date": "1900-yil", "right": "2023-yil", "head": "Umr uzaydi", "big": "73", "unit": "yosh"}}},
+ "description": "Yuz yigirma yilda dunyoda o'rtacha umr o'ttiz ikki yoshdan yetmish uch yoshga uzaydi. Videoda buning asosiy sababi, vaksinalarning hissasi va O'zbekiston raqamlari manbalar bilan.",
+ "sources": [
+  "Our World in Data, Life expectancy at birth (world and Uzbekistan). https://ourworldindata.org/grapher/life-expectancy",
+  "Our World in Data, Global child mortality; Child mortality, Uzbekistan. https://ourworldindata.org/grapher/global-child-mortality-timeseries",
+  "Shattock A. et al. Contribution of vaccination to improved survival and health: modelling 50 years of the Expanded Programme on Immunization. Lancet 2024. PMID 38705159"
+ ]
 }

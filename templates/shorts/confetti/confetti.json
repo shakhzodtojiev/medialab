@@ -1,24 +1,24 @@
 {
  "name": "confetti",
- "kind": "Short (vertical, 45-60 s)",
- "system": "viral",
- "label": "Ўзингизни текширинг",
- "use": "Self-test quiz with a score",
- "look": "Keynote (default): black stage, Inter, widget cards, cyan key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark violet with neon light pools and glowing confetti, Nunito, bounce cut, glass quiz card",
- "bestFor": [
-  "self-test quizzes"
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "confetti",
+ "title": "Tanangizni bilasizmi?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "s", "era": "archive", "kind": "open", "title": "Tanangizni *bilasizmi?*", "p": {"kicker": "4 ta savol", "art": {"kind": "skeleton", "p": {"ask": true}}}, "narration": "Tanangizni bilasizmi? To'rtta savol, ballingizni sanang."},
+  {"id": "savol1", "chapter": "s", "era": "archive", "kind": "quiz", "title": "Katta odamda *nechta suyak* bor?", "p": {"kicker": "1-savol", "options": ["106 ta", "206 ta", "306 ta"], "right": 1, "fact": "Chaqaloqda esa qariyb 270 ta suyak bor"}, "narration": "Katta odamda nechta suyak bor? Javob: ikki yuz oltita."},
+  {"id": "savol2", "chapter": "s", "era": "archive", "kind": "quiz", "title": "Eng kichik suyak *qayerda?*", "p": {"kicker": "2-savol", "options": ["Barmoqda", "Quloqda", "Burunda"], "right": 1, "fact": "Uzangi suyakchasi, bor-yo‘g‘i 3,5 mm"}, "narration": "Eng kichik suyak qayerda? Javob: quloqda."},
+  {"id": "savol3", "chapter": "s", "era": "archive", "kind": "quiz", "title": "Miya energiyaning *qanchasini* oladi?", "p": {"kicker": "3-savol", "options": ["2 foizini", "20 foizini", "50 foizini"], "right": 1, "fact": "Vazni esa tananing atigi 2 foizi"}, "narration": "Miya energiyaning qanchasini oladi? Javob: yigirma foizini."},
+  {"id": "savol4", "chapter": "s", "era": "archive", "kind": "quiz", "title": "Bo‘yingiz *qachon uzunroq?*", "p": {"kicker": "4-savol", "options": ["Ertalab", "Tushda", "Kechqurun"], "right": 0, "fact": "Ertalab bo‘y o‘rtacha 19 mm uzunroq"}, "narration": "Bo'yingiz qachon uzunroq? Javob: ertalab."},
+  {"id": "yakun", "chapter": "s", "era": "modern", "kind": "outro", "title": "Nechta savolga *to‘g‘ri javob* berdingiz?", "p": {"icon": "trophy", "ask": "Natijani izohda yozing"}, "narration": "Nechta savolga to'g'ri javob berdingiz? Izohda yozing."}
  ],
- "ask": "\"confetti uslubida qilamiz\"",
- "spec": "\"style\": \"confetti\" in short.json",
- "files": {
-  "video": "confetti.mp4",
-  "cover": "confetti.jpg"
- },
- "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
- "video": {
-  "size": "1080x1920",
-  "fps": 30,
-  "durationSec": 35.4
- },
- "rendered": "2026-12-19"
+ "cover": {"title": "Tanangizni *bilasizmi?*", "answer": "4 ta savol", "art": {"kind": "skeleton", "p": {"ask": true}}},
+ "description": "Katta odamda nechta suyak bor, eng kichigi qayerda va bo'yimiz qachon uzunroq? Videoda tanangiz haqida to'rtta savol va manbalarga asoslangan javoblar.",
+ "sources": [
+  "Cleveland Clinic, Bones: Anatomy and Function. https://my.clevelandclinic.org/health/body/25176-bones",
+  "Raichle M. E., Gusnard D. A. Appraising the brain's energy budget. Proc Natl Acad Sci USA 2002. PMID 12149485",
+  "Reilly T. et al. Circadian variation in human stature. Chronobiol Int 1984. PMID 4002039"
+ ]
 }

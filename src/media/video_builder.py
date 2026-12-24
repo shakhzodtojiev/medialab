@@ -5,7 +5,7 @@ from typing import List, Optional, Tuple
 import numpy as np
 import soundfile as sf
 from src.core.config import CARD_OVERLAY_X, CARD_OVERLAY_Y
-from src.core.media_utils import build_h264_encode_args, run_checked
+from src.core.media_utils import AAC, build_h264_encode_args, run_checked
 
 
 def _build_retime_chain(
@@ -128,7 +128,7 @@ class VideoBuilder:
             *extra_args,
             "-map", v_map,
             "-map", "1:a:0",
-            "-c:a", "aac",
+            *AAC,
             "-b:a", audio_bitrate,
             "-ar", "48000",
             "-shortest",
@@ -270,7 +270,7 @@ class VideoBuilder:
             "-map", f"[{prev_v}]",
             "-map", "1:a:0",
             *build_h264_encode_args(video_bitrate, is_4k=is_4k),
-            "-c:a", "aac",
+            *AAC,
             "-b:a", audio_bitrate,
             "-ar", "48000",
             "-shortest",

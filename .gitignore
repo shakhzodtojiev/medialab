@@ -51,13 +51,13 @@ medialab.egg-info/
 .env
 .env.*
 
-# Viral template sound packs: generated, rebuild with `uv run python -m src.audio.viral_sfx`
-studio/public/sfx/viral/
+# Sounds and music from Mixkit (free to use, not to pass on): rebuild with `uv run python -m src.audio.keynote_sfx --music`
+studio/public/sfx/**/*.wav
 studio/public/music/
 
 # Style references (other people's pictures/clips): only to look at, never published
 references/*
 !references/README.md
 
-# Style template samples: videos are local (uv run python -m src.films.templates build)
+# Template samples: videos are local (uv run python -m src.films.templates build)
 templates/**/*.mp4

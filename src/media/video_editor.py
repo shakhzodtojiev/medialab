@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from src.core.media_utils import build_h264_encode_args, run_checked
+from src.core.media_utils import AAC, build_h264_encode_args, run_checked
 from src.core.platforms import resolve_platform
 from src.media.video_analyzer import VideoAnalyzer
 
@@ -252,7 +252,7 @@ class VideoEditor:
 
         cmd = ["ffmpeg", "-y", "-i", str(a_in), "-i", str(b_in), "-filter_complex", vf_complex, "-map", "[vout]"]
         if _has_audio_stream(a_in):
-            cmd.extend(["-map", "0:a:0", "-c:a", "aac", "-b:a", "320k"])
+            cmd.extend(["-map", "0:a:0", *AAC, "-b:a", "320k"])
         else:
             cmd.append("-an")
         cmd.extend(build_h264_encode_args(bitrate))
@@ -356,7 +356,7 @@ class VideoEditor:
 
         cmd = ["ffmpeg", "-y", "-i", str(v_in), "-filter_complex", ";".join(parts), "-map", "[vout]"]
         if has_a:
-            cmd.extend(["-map", "[aout]", "-c:a", "aac", "-b:a", "320k"])
+            cmd.extend(["-map", "[aout]", *AAC, "-b:a", "320k"])
         else:
             cmd.append("-an")
         cmd.extend(build_h264_encode_args(bitrate))
@@ -410,7 +410,7 @@ class VideoEditor:
 
         cmd.extend(["-filter_complex", ";".join(filters), "-map", "[vout]"])
         if all_audio:
-            cmd.extend(["-map", "[aout]", "-c:a", "aac", "-b:a", "320k"])
+            cmd.extend(["-map", "[aout]", *AAC, "-b:a", "320k"])
         else:
             cmd.append("-an")
         cmd.extend(build_h264_encode_args(bitrate))
@@ -468,7 +468,7 @@ class VideoEditor:
         has_a = _has_audio_stream(v_in)
         cmd = ["ffmpeg", "-y", "-i", str(v_in), "-filter:v", f"setpts={1.0/f:.5f}*PTS"]
         if has_a:
-            cmd.extend(["-filter:a", _chain_atempo(f), "-c:a", "aac", "-b:a", "320k"])
+            cmd.extend(["-filter:a", _chain_atempo(f), *AAC, "-b:a", "320k"])
         else:
             cmd.append("-an")
         cmd.extend(build_h264_encode_args(bitrate))
@@ -550,7 +550,7 @@ class VideoEditor:
         is_video_out = out.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm")
         cmd = ["ffmpeg", "-y", "-i", str(in_p), "-af", af]
         if is_video_out:
-            cmd.extend(["-c:v", "copy", "-c:a", "aac", "-b:a", "320k"])
+            cmd.extend(["-c:v", "copy", *AAC, "-b:a", "320k"])
         elif out.suffix.lower() == ".mp3":
             cmd.extend(["-vn", "-c:a", "libmp3lame", "-b:a", "320k"])
         else:
@@ -589,7 +589,7 @@ class VideoEditor:
         is_video_out = out.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm")
         cmd = ["ffmpeg", "-y", "-i", str(in_p), "-af", af]
         if is_video_out:
-            cmd.extend(["-c:v", "copy", "-c:a", "aac", "-b:a", "320k"])
+            cmd.extend(["-c:v", "copy", *AAC, "-b:a", "320k"])
         else:
             cmd.extend(["-vn", "-ar", "48000", "-c:a", "pcm_s16le"])
         cmd.append(str(out))

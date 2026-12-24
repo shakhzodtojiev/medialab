@@ -1,0 +1,27 @@
+{
+ "name": "notebook",
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "notebook",
+ "title": "Kuniga 8 stakan suv shartmi?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "q", "era": "archive", "kind": "open", "title": "Kuniga *8 stakan suv* shartmi?", "p": {"kicker": "Mashhur maslahat", "art": {"kind": "glasses", "p": {"n": 8}}}, "narration": "Kuniga sakkiz stakan suv ichish shartmi?"},
+  {"id": "afsona", "chapter": "q", "era": "archive", "kind": "myth", "p": {"myth": "Hamma 8 stakan suv ichishi shart", "fact": "Buni tasdiqlagan tadqiqot topilmagan"}, "narration": "Olimlar bu qoidani tasdiqlaydigan birorta tadqiqot topa olmadi."},
+  {"id": "meyor", "chapter": "q", "era": "archive", "kind": "columns", "title": "Kuniga *umumiy suv* me’yori", "p": {"items": [{"label": "Ayollar", "v": 2.0, "text": "2 l"}, {"label": "Erkaklar", "v": 2.5, "text": "2,5 l"}], "note": "Ichimlik va ovqatdagi suv birga"}, "narration": "Ayollarga kuniga ikki litr, erkaklarga ikki yarim litr umumiy suv yetadi."},
+  {"id": "ovqat", "chapter": "q", "era": "archive", "kind": "grid", "title": "Suv *faqat stakanda emas*", "p": {"items": [{"icon": "coffee", "t": "Choy va qahva"}, {"icon": "soup", "t": "Sho‘rva"}, {"icon": "apple", "t": "Meva"}, {"icon": "leaf", "t": "Sabzavot"}]}, "narration": "Choy, sho'rva, meva va sabzavotdagi suv ham hisobga kiradi."},
+  {"id": "dunyo", "chapter": "q", "era": "archive", "kind": "study", "title": "Ehtiyoj *har kimda har xil*", "p": {"icon": "globe", "where": "Science jurnali", "year": "2022-yil", "n": 5604, "nUnit": "kishi", "dots": 144, "result": "Yosh, harakat va ob-havo ehtiyojni o‘zgartiradi"}, "narration": "Yigirma uch mamlakatdagi tadqiqotda ehtiyoj har kimda har xil chiqdi."},
+  {"id": "tosh", "chapter": "q", "era": "modern", "kind": "versus", "title": "Buyragida tosh bo‘lganlarda *natija har xil*", "p": {"a": "Odatdagidek", "b": "Ko‘proq suv", "rows": [{"label": "1996-yil: tosh qaytalashi", "a": "27 %", "b": "12 %"}, {"label": "2026-yil: tosh qaytalashi", "a": "20 %", "b": "19 %"}]}, "narration": "Buyragida tosh bo'lganlarga ko'p suv eski tadqiqotda foyda bergan, yangisida esa farq chiqmagan."},
+  {"id": "yakun", "chapter": "q", "era": "modern", "kind": "outro", "title": "Stakan sanamang, *tanangizni tinglang*", "p": {"icon": "drop", "ask": "Kuniga necha stakan ichasiz?"}, "narration": "Stakan sanamang, tanangizni tinglang. Siz kuniga necha stakan suv ichasiz?"}
+ ],
+ "cover": {"title": "Kuniga *8 stakan suv* shartmi?", "answer": "Fan javobi", "art": {"kind": "glasses", "p": {"n": 8}}},
+ "description": "Kuniga sakkiz stakan suv haqidagi qoida qayerdan chiqqan va fan bu haqda nima deydi? Videoda haqiqiy me'yorlar, yigirma uch mamlakatdagi tadqiqot va buyragida tosh bo'lganlarga ko'p suv haqida eski va yangi tadqiqot manbalar bilan.",
+ "sources": [
+  "Valtin H. \"Drink at least eight glasses of water a day.\" Really? Am J Physiol Regul Integr Comp Physiol 2002. PMID 12376390",
+  "EFSA, Scientific Opinion on Dietary Reference Values for water, 2010. https://www.efsa.europa.eu/en/efsajournal/pub/1459",
+  "Yamada Y. et al. Variation in human water turnover associated with environmental and lifestyle factors. Science 2022. PMID 36423296",
+  "Borghi L. et al. Urinary volume, water and recurrences in idiopathic calcium nephrolithiasis: a 5-year randomized prospective study. J Urol 1996. PMID 8583588",
+  "Desai AC et al. Prevention of urinary stones with hydration: a randomised clinical trial of an adherence intervention. Lancet 2026. PMID 41864748"
+ ]
+}

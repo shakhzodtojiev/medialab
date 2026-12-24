@@ -2,12 +2,11 @@
   "name": "medialab-motion-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Remotion studio: every picture of medialab (viral templates, DocFilm, MedKit)",
+  "description": "Remotion studio: every picture of medialab (DocFilm for long videos and Shorts, MedKit, dubbing)",
   "scripts": {
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
-    "preview:viral": "node scripts/viral-preview.mjs out/viral-preview",
-    "render:viral-reel": "remotion render src/index.ts neon-reel out/neon-reel.mp4 --scale 2"
+    "smoke": "node scripts/ci-smoke.mjs out/ci-smoke"
   },
   "dependencies": {
     "@remotion/captions": "4.0.549",

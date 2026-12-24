@@ -1,7 +1,7 @@
 # medialab
 
-Uzbek videos for four YouTube channels: documentary films, Shorts/Reels, explainers and covers, plus dubbing of
-foreign videos into Uzbek. Two of the channels are the Yangi Zamon urology clinic's (Navoiy).
+Uzbek videos for four YouTube channels, of two kinds: long YouTube videos and Shorts, each with its cover and text, plus
+dubbing of foreign videos into Uzbek. Two of the channels are the Yangi Zamon urology clinic's (Navoiy).
 
 **One idea shapes the code:** every picture (motion, text, covers) is made in **Remotion** (`studio/`).
 **Python** voices the script, times it, mixes the sound, renders through Remotion and QA-checks the result. It never
@@ -26,26 +26,25 @@ viewer reads and whether the video carries the clinic's logo, contacts, end card
 
 | Workflow | Where | Output |
 | :--- | :--- | :--- |
-| **DocFilm**: documentaries, one sentence per animated scene, in 5 styles | `src/films/docfilm.py` + `studio/src/docfilm/` ([CATALOG.md](studio/src/docfilm/CATALOG.md)) | 4K film, cover, YouTube text, Shorts cut from it |
-| **Viral Shorts**: 7 story formats (top 3, myth/fact, the patient asks, one day, 3 mistakes, A or B, quiz) in a clean Apple Keynote look, voiced, with word-synced captions | `src/films/viral_voice.py` + `studio/src/viral/` ([TEMPLATES.md](studio/src/viral/TEMPLATES.md)) | 4K vertical Short, thumbnail, text |
+| **DocFilm**: long YouTube videos (1920x1080) and Shorts (1080x1920), one sentence per animated scene, in 12 styles that all make both | `src/films/docfilm.py` + `studio/src/docfilm/` ([SCENES.md](studio/src/docfilm/SCENES.md), [CATALOG.md](studio/src/docfilm/CATALOG.md)) | 4K video, cover, upload text; the Shorts cut from a film |
 | **MedKit**: an explainer storyboard rebuilt in Remotion, its original voice kept bit-exact | `src/films/remotion_medkit.py` + `studio/src/medkit/` | 4K film, cover |
 | **Dubbing**: a foreign video translated and voiced in Uzbek | `src/dubbing/` ([docs/DUBBING.md](docs/DUBBING.md)) | Dubbed video with the original music and effects, cover |
 | **Style references**: pictures and clips to resemble (your folders, Pinterest boards, YouTube) | `src/media/references.py`, `references/` | Only to look at; the look is rebuilt in Remotion |
 
 Videos are made silent first and voiced last, to save credits. The clinic's voice is Farruh.
 
-**Every style has a sample video** in [templates/](templates/README.md): the film styles in `templates/youtube/`, the
-Shorts styles in `templates/shorts/`. Watch them and name the style for a new video by its unique name.
+**Every style has two templates**, the same story told long and short, in two folders that never mix: `templates/youtube/`
+and `templates/shorts/` ([all of them](templates/README.md)). Each holds the sample video, its cover and the complete
+spec it is made from, with sources. Watch them and name the style for a new video by its unique name.
 
 ## Where things live
 
 | What | Where | Kept |
 | :--- | :--- | :--- |
 | The projects' settings | `projects/<project>/project.json` | in git |
-| A film being made | `data/jobs/<job>/`: `shots.json` (the spec), `SCRIPT.md`, `RESEARCH.md`, `shorts/<Short title>.txt`, `audio/` (voice takes) | on this Mac until the film is finished |
-| A Short being made | `data/jobs/viral_<name>/`: `short.json` (the spec), `<title>.txt`, `audio/` | same |
+| A video being made, long or Short | `data/jobs/<job>/`: `shots.json` (the spec), `SCRIPT.md`, `RESEARCH.md`, `shorts/<Short title>.txt`, `audio/` (voice takes) | on this Mac until it is finished |
 | A dubbing being made | `data/jobs/<video name>/`: `manifest.json`, `audio/` (stems, takes, mix); the source in `data/input/` | same |
-| Drafts, stills, rejected renders | `data/jobs/remotion/<job>/` for films, the job folder for Shorts | same |
+| Drafts, stills, rejected renders | `data/jobs/remotion/<job>/` | same |
 | What Remotion reads for one video | `studio/public/jobs/<job>/` (props, sound) | same |
 | The clinic's voiced end card | `data/jobs/clinic_card/`, `studio/public/jobs/clinic_card/` | always: every clinic film uses it |
 | **A finished film** | `~/Downloads/medialab/<project>/<title>/`: `<title>.mp4`, `.jpg`, `.txt` | the owner's folder |
@@ -70,29 +69,30 @@ medialab/
 │   ├── cli/                 # ./medialab: app.py (parser) + commands/{system,media,dubbing,voice,films}
 │   ├── sdk.py               # Python SDK: `from src import sdk as ml`
 │   ├── core/                # config (paths, OUTPUT_DIR), projects, model settings, platforms, manifest, status
-│   ├── films/               # docfilm, viral_voice (Shorts), remotion_medkit, clinic_card, article (article -> shots.json),
-│   │                        #   templates (the style samples)
+│   ├── films/               # docfilm (long videos and Shorts), captions, kit (what the Remotion kit offers), templates,
+│   │                        #   article (article -> shots.json), remotion_medkit, clinic_card
 │   ├── voice/               # TTS engines (tts/: navoiy, elevenlabs, voicelab), ElevenLabs forced alignment,
 │   │                        #   Uzbek normaliser + lexicon, Uzbek ASR judge, word aligner, voice match, speakers
-│   ├── audio/               # mixer + mastering (-14 LUFS), score, stem separation, Shorts sound packs (Mixkit)
+│   ├── audio/               # mixer + mastering (-14 LUFS), score, stem separation, the kit's sounds and music (Mixkit)
 │   ├── remotion/            # bridge to Remotion (stills, render), dubbing covers, subtitle plates, style catalogue
 │   ├── media/               # footage tools (probe, frames, edit, encode, upscale, inpaint), YouTube download,
 │   │                        #   style references (Pinterest, YouTube)
 │   ├── dubbing/             # dubbing pipeline, transcriber
-│   └── qa/                  # visual QA (flicker, freezes), spec checks (titles, script, descriptions)
+│   └── qa/                  # visual QA (flicker, freezes), spec checks (titles, script, spelling, texts), craft
+│                            #   checks (pace, first frame, words), source checks (cited papers, PubMed)
 ├── studio/                  # Remotion 4 (React): every picture of the project
-│   ├── src/Root.tsx         # every composition: DocFilm, <style>-reel/-film/-cover/-reelcover, MedKit, dubbing
-│   ├── src/docfilm/         # DocFilm kit and its catalogue of 60+ animated objects
-│   ├── src/viral/           # 7 viral templates: styles, beats, motion (vfx), sound cues, captions
+│   ├── src/Root.tsx         # every composition: DocFilm, DocShort, their covers, MedKit, dubbing
+│   ├── src/docfilm/         # the kit: 12 looks, backdrops, cuts, sounds, scenes (SCENES.md), objects (CATALOG.md)
 │   ├── src/medkit/          # MedKit templates, SVG pictograms, clinic card, cover; brand.ts (clinic contacts)
 │   ├── src/dubbing/         # DubCover and SubtitleCard
 │   ├── src/shared/FxKit.tsx # shared effects: Lottie, light leak, draw-path, noise, annotations
 │   ├── styles.json          # every style by its unique name (golden, lumen, neon, paper, …); samples in templates/
 │   ├── public/              # brand, lottie, sfx/music (generated), jobs/<job> (props, sound)
-│   └── scripts/             # stills and smoke renders (viral-preview, viral-stills, docfilm-stills, ci-smoke)
-├── templates/               # one sample video of every style (youtube/, shorts/), metadata, README
+│   └── scripts/             # stills and the CI smoke render (docfilm-stills, render-stills, ci-smoke)
+├── templates/               # every style twice: youtube/<style>/ and shorts/<style>/ (spec, sample, cover), README
 ├── references/              # style references (git-ignored except README)
 ├── examples/dubbing/        # dubbing job manifest template
+├── .claude/skills/          # how videos are made here, and the borrowed skills for story, motion, charts, UI, editing
 ├── docs/                    # guides (docs/INDEX.md)
 ├── tests/                   # pytest (+ `npx tsc --noEmit` in studio/)
 ├── data/                    # jobs/, cache/, input/ stay on this Mac; voices/, lexicon/, config/ are in git
@@ -105,45 +105,31 @@ medialab/
 uv sync                                   # Python 3.11 .venv from uv.lock (+ pytest, ruff)
 (cd studio && npm install)                # Remotion
 ./medialab status                         # hardware, models, voices, jobs, finished videos per project
-uv run python -m src.audio.keynote_sfx    # Shorts sound pack (Mixkit) -> studio/public/sfx/viral/keynote/
-uv run python -m src.audio.keynote_sfx --music 175 480 440 443 160 173   # the Shorts' background tracks
+uv run python -m src.audio.keynote_sfx --music   # sounds and the styles' music (Mixkit) -> studio/public/{sfx,music}/
 (cd studio && npx remotion studio)        # preview every composition at http://localhost:3000
 ```
 
 ElevenLabs: install and sign in to the `elevenlabs` CLI (`elevenlabs auth login`); check credits with
 `elevenlabs user subscription get` before voicing.
 
-### DocFilm
+### DocFilm: a long YouTube video or a Short
 
-A film is only `data/jobs/<job>/shots.json`. See [.claude/skills/docfilm/SKILL.md](.claude/skills/docfilm/SKILL.md) and
-the sample film [templates/youtube/sampler.json](templates/youtube/sampler.json). `./medialab article <url | file>
+A video is only `data/jobs/<job>/shots.json`; `"format"` says which kind. It starts as a copy of the template in its style
+and format. See [.claude/skills/docfilm/SKILL.md](.claude/skills/docfilm/SKILL.md). `./medialab article <url | file>
 --project <project>` drafts one from a clinic article.
 
 ```bash
-uv run python -m src.films.docfilm check  <job>     # kinds, title, script, clinic rules, no digits or hard words in speech
-uv run python -m src.films.docfilm stills <job>     # contact sheets to check the layout
-uv run python -m src.films.docfilm voice  <job>     # one take per line, Uzbek ASR checked
-uv run python -m src.films.docfilm mix    <job>     # vocals + score (+ clinic card), real timing, -14 LUFS
-uv run python -m src.films.docfilm render <job> --final   # 4K, QA-gated
-uv run python -m src.films.docfilm cover  <job>     # the one cover, embedded in the film
-uv run python -m src.films.docfilm description <job>      # <title>.txt: title, description, chapters, tags
-uv run python -m src.films.docfilm reel   <job> --final   # its Shorts, 4K -> <project>/shorts/<Short title>/
-uv run python -m src.films.docfilm clean  <job> --finished   # the owner said it is finished: delete the job
+uv run python -m src.qa.source_check check <job>                # the cited papers are real (PubMed)
+uv run python -m src.films.docfilm check  <job>                 # names and parameters, title, script, spelling, clinic rules, voice text, craft rules
+uv run python -m src.films.docfilm stills <job> --k 0.5,0.9     # contact sheets: no line over text
+uv run python -m src.films.docfilm render <job>                 # silent 1080p draft (estimated timing), QA
+uv run python -m src.films.docfilm voice  <job> [--redo id,id]  # one take per line (credits), Uzbek ASR checked
+uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 LUFS, QA, with its cover and text
+uv run python -m src.films.docfilm clean  <job> --finished      # the owner said it is finished: delete the job
 ```
 
-### Viral Shorts
-
-A Short is only `data/jobs/viral_<name>/short.json`. Build and review it silent, then voice it.
-
-```bash
-uv run python -m src.films.viral_voice check   <name>            # title, script, clinic rules, voice text
-uv run python -m src.films.viral_voice preview <name> --render   # silent draft: estimated timing + captions
-uv run python -m src.films.viral_voice voice   <name>            # ElevenLabs, one take per beat
-uv run python -m src.films.viral_voice mix     <name>            # real timing + word-synced captions
-uv run python -m src.films.viral_voice render  <name> --final    # 4K, -14 LUFS, QA, thumbnail and text beside it
-uv run python -m src.films.viral_voice clean   <name> --finished # the owner said it is finished: delete the job
-(cd studio && node scripts/viral-stills.mjs --safe out/<name> <name>)   # after `preview`: one still per beat, safe zones
-```
+The Shorts cut from a film are its spec's `shorts` list; the same commands work on them with `--short <name>` or
+`--short all`. Also: `timing`, `mix`, `cover`, `description` (one part again), plain `clean` (drafts and mixes only).
 
 ### MedKit
 
@@ -184,8 +170,7 @@ uv run python -m src.films.viral_voice clean   <name> --finished # the owner sai
 | `remotion` | MedKit: `icons`, `export`, `render` (local or Lambda), `thumbnail`, `publish`, `lambda-deploy` |
 | `article` | A clinic article (URL or .html / .md / .json) -> draft DocFilm `shots.json` |
 
-DocFilm and Shorts have their own entry points: `uv run python -m src.films.docfilm` and
-`uv run python -m src.films.viral_voice`. Model flags work on any `./medialab` command: `--tts-engine`, `--tts-voice`,
+DocFilm has its own entry point: `uv run python -m src.films.docfilm`. Model flags work on any `./medialab` command: `--tts-engine`, `--tts-voice`,
 `--tts-model`, `--use-model slot=model`. See [docs/MODEL_SELECTION.md](docs/MODEL_SELECTION.md).
 
 ## Tests
@@ -204,4 +189,5 @@ CI runs both on every push (see [docs/CI_CD.md](docs/CI_CD.md)). Tests never wri
 
 * Code: Apache 2.0. CosyVoice2 runtime: Apache 2.0. Big-LaMa weights: Apache 2.0.
 * Navoiy-TTS checkpoint: research and commercial use under Aisha Group guidelines.
-* Shorts sounds and music: Mixkit (free licence, commercial use, no attribution).
+* Sounds and music: Mixkit (free licence, commercial use, no attribution, not passed on: git-ignored). Map data: Natural
+  Earth (public domain).

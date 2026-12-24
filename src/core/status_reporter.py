@@ -17,7 +17,7 @@ from src.core.media_utils import detect_h264_encoder, resolve_realesrgan_binary
 from src.core.projects import SHORTS, load_projects
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-SPECS = {"shots.json": "film", "short.json": "Short", "manifest.json": "dubbing", "storyboard.json": "MedKit film"}
+SPECS = {"shots.json": "YouTube video", "manifest.json": "dubbing", "storyboard.json": "MedKit film"}
 
 
 def jobs(folder: Path) -> list[tuple[str, str, str, str]]:
@@ -25,7 +25,8 @@ def jobs(folder: Path) -> list[tuple[str, str, str, str]]:
     found = []
     for spec in sorted(f for f in Path(folder).glob("*/*.json") if f.name in SPECS):
         d = json.loads(spec.read_text(encoding="utf-8"))
-        found.append((spec.parent.name, SPECS[spec.name], d.get("project", ""), d.get("title", "")))
+        kind = "Short" if d.get("format") == "short" else SPECS[spec.name]
+        found.append((spec.parent.name, kind, d.get("project", ""), d.get("title", "")))
     return found
 
 

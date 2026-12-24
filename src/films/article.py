@@ -2,15 +2,16 @@
 
     ./medialab article <article URL | file.md | file.html | file.json> --project <project> [--job NAME]
     # -> data/jobs/<job>/shots.json (+ article.json, the text it was cut from)
-    uv run python -m src.films.docfilm check  <job>    # kinds exist, no digits in speech
-    uv run python -m src.films.docfilm stills <job>    # look at the frames, then pick better kinds
-    uv run python -m src.films.docfilm voice  <job>    # ... the usual DocFilm path from here
+    uv run python -m src.films.docfilm check  <job>    # what the draft still needs: pictures, variety
+    uv run python -m src.films.docfilm stills <job>    # look at the frames, then pick better scenes
+    uv run python -m src.films.docfilm render <job>    # ... the usual DocFilm path from here
 
 What it writes is a DRAFT, not a script: narration is whole sentences cut from the article (Uzbek
 Latin, numbers as words), each section of the article becomes a numbered chapter, and every sentence
-gets a neutral shot (a question card for a question, a laser-written key phrase otherwise). On-screen
-texts are in the project's script; the clinic's projects end on the clinic card. A person
-then swaps in the right catalogue objects (studio/src/docfilm/CATALOG.md) and tightens the words.
+gets a neutral shot (a question card for a question, a strong sentence otherwise). On-screen texts are
+in the project's script; the clinic's projects end on the clinic card. The writer then shows something:
+scenes, illustrations, charts and maps (studio/src/docfilm/SCENES.md) or catalogue objects (CATALOG.md),
+and tightens the words; `check` lists what is missing.
 Python only reads and writes text here: nothing is voiced, rendered or published (Rule 0).
 
 Sources it reads:
@@ -32,18 +33,17 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from src.core.projects import get_project
-from src.films.docfilm import latin_screen, to_cyr
+from src.films.captions import latin_screen, to_cyr
 from src.voice.uzbek_normalizer import UzbekNormalizer, cyrillic_to_latin
 
 ROOT = Path(__file__).resolve().parents[2]
 JOBS_DIR = ROOT / "data" / "jobs"
 
 DEFAULT_MAX_WORDS = 450       # about three minutes at the DocFilm tempo
-DEFAULT_MAX_CHAPTERS = 6      # numbered chapters (the docfilm check knows ordinals up to eight)
+DEFAULT_MAX_CHAPTERS = 6      # numbered chapters (the check knows ordinals up to eight)
 MAX_CHAPTERS = 8
 SENTENCES_PER_CHAPTER = 4
 TITLE_CHARS = 34              # CATALOG.md: headline at most 34 characters
-PHRASE_WORDS = 3
 
 ORDINALS = ["birinchi", "ikkinchi", "uchinchi", "to'rtinchi", "beshinchi", "oltinchi", "yettinchi", "sakkizinchi"]
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
@@ -218,7 +218,7 @@ def to_latin(text: str) -> str:
 
 
 def to_speech(text: str) -> str:
-    """Narration: Uzbek Latin with every number written as words (the docfilm check rejects digits)."""
+    """Narration: Uzbek Latin with every number written as words (the check rejects digits)."""
     t = to_latin(text)
     t = UzbekNormalizer.expand_all_numbers(UzbekNormalizer.expand_percentages(t)).strip()
     if t and t[-1] not in ".!?…":
@@ -245,12 +245,6 @@ def split_sentences(text: str) -> List[str]:
     return [s.strip() for s in _SENTENCE_END.split(text) if s.strip()] if text else []
 
 
-def key_phrase(sentence: str, words: int = PHRASE_WORDS) -> str:
-    """The first clause of a sentence, at most `words` words: what the laser writes."""
-    first = re.split(r"[:;—–]|,\s", sentence)[0].strip().rstrip(".!?…")
-    return " ".join(first.split()[:words])
-
-
 def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", to_latin(text).lower()).strip("_")[:40] or "article"
 
@@ -275,8 +269,7 @@ def _shot(sid: str, chapter: str, era: str, sentence: str, latin: bool) -> Dict[
     if sentence.rstrip().endswith("?"):
         return {"id": sid, "chapter": chapter, "era": era, "narration": speech, "kind": "question",
                 "title": headline(sentence, latin), "p": {"text": headline(sentence, latin)}}
-    return {"id": sid, "chapter": chapter, "era": era, "narration": speech, "kind": "laserWrite",
-            "title": headline(sentence, latin), "p": {"words": [headline(key_phrase(sentence), latin, 22)], "foot": ""}}
+    return {"id": sid, "chapter": chapter, "era": era, "narration": speech, "kind": "say", "title": headline(sentence, latin), "p": {}}
 
 
 def build_shots(article: Dict[str, Any], project: str, name: Optional[str] = None, max_words: int = DEFAULT_MAX_WORDS,
@@ -326,6 +319,7 @@ def build_shots(article: Dict[str, Any], project: str, name: Optional[str] = Non
         "title": to_latin(topic) if latin else to_cyr(topic),
         "fps": 30,
         "draft": True,
+        "sources": [article["url"]] if article.get("url") else [],
         "source": {"kind": "article", "url": article.get("url"), "slug": article.get("slug")},
         "chapters": chapters,
         "timeline": [],

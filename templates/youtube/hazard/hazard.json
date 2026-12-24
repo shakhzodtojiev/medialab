@@ -1,0 +1,33 @@
+{
+ "name": "hazard",
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "hazard",
+ "title": "Bosim o‘lchashdagi 5 ta xato",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "xato", "label": "Beshta xato"},
+  {"id": "togri", "label": "To‘g‘ri o‘lchash"}
+ ],
+ "shots": [
+  {"id": "hook", "chapter": "xato", "era": "archive", "kind": "open", "title": "Bosimni *noto‘g‘ri* o‘lchayapsizmi?", "p": {"kicker": "Diqqat", "art": {"kind": "bpSeat", "p": {"err": "legs", "plus": 8}}}, "narration": "Bosimingiz yuqori chiqdimi? Balki uni noto'g'ri o'lchagandirsiz. Beshta xatoni ko'ramiz."},
+  {"id": "gap", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "Gaplashib o‘tirish", "p": {"num": "1", "art": {"kind": "bpSeat", "p": {"err": "talk", "plus": 10}}, "text": "+10", "unit": "mm gacha oshirib ko‘rsatadi", "right": "O‘lchov tugaguncha jim turing"}, "narration": "Birinchi xato: gaplashish. U ko'rsatkichni o'n birlikkacha oshirib yuboradi."},
+  {"id": "kiyim", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "Kiyim ustidan o‘lchash", "p": {"num": "2", "art": {"kind": "bpSeat", "p": {"err": "cloth", "plus": 50}}, "text": "+50", "unit": "mm gacha oshirib ko‘rsatadi", "right": "Manjetni yalang‘och qo‘lga taqing"}, "narration": "Ikkinchi xato: manjetni kiyim ustidan taqish. Farq beshdan ellik birlikkacha chiqadi."},
+  {"id": "oyoq", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "Oyoqni chalishtirish", "p": {"num": "3", "art": {"kind": "bpSeat", "p": {"err": "legs", "plus": 8}}, "text": "+8", "unit": "mm gacha oshirib ko‘rsatadi", "right": "Ikkala oyoqni yerga qo‘ying"}, "narration": "Uchinchi xato: oyoqni chalishtirish. Bu sakkiz birlikkacha qo'shadi."},
+  {"id": "qol", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "Qo‘l osilib turishi", "p": {"num": "4", "art": {"kind": "bpSeat", "p": {"err": "arm", "plus": 10}}, "text": "+10", "unit": "mm gacha oshirib ko‘rsatadi", "right": "Qo‘lni stolga, yurak balandligida qo‘ying"}, "narration": "To'rtinchi xato: qo'l osilib turadi. Tayanchsiz qo'l o'n birlikkacha qo'shadi."},
+  {"id": "qovuq", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "To‘la qovuq", "p": {"num": "5", "art": {"kind": "bpSeat", "p": {"err": "bladder", "plus": 10}}, "text": "+10", "unit": "mm gacha oshirib ko‘rsatadi", "right": "Avval hojatga borib keling"}, "narration": "Beshinchi xato: to'la qovuq. U ham o'n birlikkacha oshiradi."},
+  {"id": "reyting", "chapter": "xato", "era": "archive", "kind": "bars", "title": "Qaysi xato *ko‘proq aldaydi?*", "p": {"items": [{"label": "Kiyim ustidan", "v": 50, "text": "+50 gacha", "hi": true}, {"label": "Gaplashish", "v": 10, "text": "+10", "hi": false}, {"label": "Osilgan qo‘l", "v": 10, "text": "+10", "hi": false}, {"label": "To‘la qovuq", "v": 10, "text": "+10", "hi": false}, {"label": "Chalishgan oyoq", "v": 8, "text": "+8 gacha", "hi": false}]}, "narration": "Solishtiring: eng katta aldov kiyim ustidan o'lchash ekan."},
+  {"id": "jama", "chapter": "togri", "era": "modern", "kind": "study", "title": "Qo‘lning holati *isbotlangan*", "p": {"icon": "microscope", "where": "JAMA Internal Medicine", "year": "2024-yil", "n": 133, "nUnit": "kishi", "result": "Qo‘l noto‘g‘ri tursa, bosim yuqori chiqadi", "facts": [["+4", "qo‘l tizzada"], ["+6,5", "qo‘l osilgan"]]}, "narration": "Ikki ming yigirma to'rtinchi yilda bir yuz o'ttiz uch kishida tekshirildi. Osilgan qo'l bosimni olti yarim birlikka oshirib ko'rsatgan."},
+  {"id": "holat", "chapter": "togri", "era": "modern", "kind": "callouts", "title": "To‘g‘ri *o‘tirish*", "p": {"art": {"kind": "bpSeat", "p": {"plus": 0}}, "parts": [{"t": "Orqa suyangan", "x": 22, "y": 44}, {"t": "Manjet yalang‘och qo‘lda", "x": 47, "y": 50}, {"t": "Qo‘l stolda, yurak balandligida", "x": 72, "y": 54}, {"t": "Ikki oyoq yerda", "x": 56, "y": 91}]}, "narration": "To'g'ri holat bunday: orqa suyangan, manjet yalang'och qo'lda, qo'l stolda yurak balandligida, ikki oyoq yerda."},
+  {"id": "qadam", "chapter": "togri", "era": "modern", "kind": "steps", "title": "To‘g‘ri *o‘lchash tartibi*", "p": {"items": [{"icon": "timer", "t": "5 daqiqa jim o‘tiring", "d": "telefonsiz va suhbatsiz"}, {"icon": "pressure", "t": "Ikki marta o‘lchang", "d": "orasi bir daqiqa"}, {"icon": "calendar", "t": "Natijani yozib boring", "d": "har kuni bir vaqtda"}]}, "narration": "Avval besh daqiqa jim o'tiring. Keyin bir daqiqa oralab ikki marta o'lchang va natijani yozib boring."},
+  {"id": "yakun", "chapter": "togri", "era": "modern", "kind": "outro", "title": "Avval *to‘g‘ri o‘lchang*, keyin xavotir oling", "p": {"icon": "check", "ask": "Siz qaysi xatoni qilgansiz?"}, "narration": "Avval to'g'ri o'lchang, keyin xavotir oling. Siz qaysi xatoni qilgansiz?"}
+ ],
+ "cover": {"title": "Bosim o‘lchashdagi *5 ta xato*", "answer": "+50 gacha farq", "art": {"kind": "bpSeat", "p": {"err": "legs", "plus": 8}}},
+ "description": "Bir xil odamning bosimi noto'g'ri o'lchansa, ellik birlikkacha yuqori chiqishi mumkin. Videoda beshta xato, ularning har biri nechchi birlik qo'shishi va to'g'ri o'lchash tartibi manbalar bilan.",
+ "sources": [
+  "Million Hearts (CDC/CMS), 7 Simple Tips To Get an Accurate Blood Pressure Reading. https://millionhearts.hhs.gov/files/MH_7_Simple_Tips_BP-508.pdf",
+  "Liu H. et al. Arm Position and Blood Pressure Readings: The ARMS Crossover Randomized Clinical Trial. JAMA Intern Med 2024. PMID 39373998",
+  "American Heart Association, Home Blood Pressure Monitoring. https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home"
+ ]
+}

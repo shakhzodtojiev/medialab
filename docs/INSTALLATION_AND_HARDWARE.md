@@ -127,7 +127,7 @@ See [MODEL_SELECTION.md](MODEL_SELECTION.md).
 ```bash
 cd studio && npm install          # Remotion 4.0.549; every @remotion/* is pinned to the same version
 npx tsc --noEmit                  # type check
-npx remotion studio               # preview: Viral-01..07 templates, DocFilm, MedKit
+npx remotion studio               # preview: DocFilm, DocShort, MedKit, dubbing
 cd .. && ./medialab remotion icons   # list MedKit's SVG pictograms (studio/src/medkit/art/icons.tsx)
 ```
 * Node 18+ and Chrome Headless Shell (downloaded by Remotion on first render). `remotion.config.ts` sets the ANGLE GL renderer.
@@ -137,7 +137,7 @@ cd .. && ./medialab remotion icons   # list MedKit's SVG pictograms (studio/src/
 
 ### 4.7 Claude Code tooling (optional, for AI-assisted video work)
 * Remotion plugin (`remotion@remotion`, user scope): best-practices, markup, render, studio, elements ... skills.
-* Skills in the repo: `.claude/skills/medialab-video/` (how video work is done here), `.claude/skills/docfilm/` (new documentaries) and `.claude/skills/motion-design/` (LottieFiles, MIT).
+* Skills in the repo (`.claude/skills/`, loaded by themselves): `medialab-video`, `docfilm` and `uzbek-writing` (how work is done here) and the borrowed ones with their licences; the list is in [DEVELOPER_MANUAL.md, §14](DEVELOPER_MANUAL.md#14-skills).
 * LottieFiles `creator-mcp` (local scope): `claude mcp add --transport http --scope local creator-mcp https://creator.mcp.lottiefiles.com/mcp`, then sign in with `/mcp`. Used to make the MedKit Lottie objects.
 
 ### 4.8 Optional: Remotion Lambda (AWS cloud rendering)

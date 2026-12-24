@@ -14,7 +14,7 @@ import { clamp, usePopAt, useShot, useSpan } from "./kit";
 
 /** getPointAtLength that never returns null (paths here are static and non-empty). */
 export const ptAt = (d: string, len: number) => getPointAtLength(d, len) ?? { x: 0, y: 0 };
-import { F, Pal, headFont, look } from "./theme";
+import { DARK_INK, F, Pal, headFont, look, onInk } from "./theme";
 import { txChildren, useTx } from "./script";
 
 export type P = Record<string, any>;
@@ -80,7 +80,7 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const T: React.FC<{ x: number; y: number; s: number; c: string; w?: number; a?: "start" | "middle" | "end"; f?: string; o?: number; ls?: number; halo?: boolean; children: React.ReactNode }> = ({ x, y, s, c, w = 700, a = "middle", f, o = 1, ls = 0, halo, children }) => {
   const { P } = useShot();
   const tx = useTx();
-  const onChip = c === "#fff" || c === "#ffffff" || c === P.card || c === P.bg1 || c === "none";
+  const onChip = c === "#fff" || c === "#ffffff" || c === DARK_INK || c === P.card || c === P.bg1 || c === "none";
   const h = halo ?? !onChip;
   return (
     <text x={x} y={y} fontSize={s} fill={c} fontWeight={w} textAnchor={a} fontFamily={f} opacity={o} letterSpacing={ls} {...(h ? { stroke: P.bg0, strokeWidth: Math.min(12, Math.max(5, s * 0.16)), strokeLinejoin: "round" as const, strokeOpacity: 0.92, paintOrder: "stroke" } : {})}>
@@ -1024,66 +1024,10 @@ const Fluid: Obj = () => {
       </T>
       <g opacity={clamp(chip)} transform={`translate(1360 160) scale(${0.6 + 0.4 * clamp(chip)})`}>
         <rect x={-130} y={-60} width={260} height={110} rx={20} fill={P.red} />
-        <T x={0} y={18} s={60} c="#fff" f={headFont(m)} w={900}>
+        <T x={0} y={18} s={60} c={onInk(P.red)} f={headFont(m)} w={900}>
           1,4%
         </T>
       </g>
-    </Svg>
-  );
-};
-
-const Bars: Obj = ({ p }) => {
-  const { P, m } = useShot();
-  const span = useSpan();
-  const bars: { label: string; v: number; hi?: boolean }[] = p.bars;
-  const max = Number(p.max);
-  const oneIn = Number(p.oneIn ?? 0);
-  const left = oneIn ? 120 : 300;
-  const right = oneIn ? 1080 : 1300;
-  const base = 560;
-  const hMax = 430;
-  const bw = Math.min(170, ((right - left) / bars.length) * 0.6);
-  const hiCol = p.hiColor === "red" ? P.red : m < 0.5 ? P.red : P.green;
-  return (
-    <Svg>
-      <line x1={left - 30} y1={base} x2={right + 30} y2={base} stroke={P.line} strokeWidth={4} />
-      {bars.map((b, i) => {
-        const cx = lerp(left, right, (i + 0.5) / bars.length);
-        const t = span(0.1 + i * 0.14, 0.3 + i * 0.14);
-        const h = (b.v / max) * hMax * t;
-        const col = b.hi ? hiCol : P.muted;
-        return (
-          <g key={i}>
-            <rect x={cx - bw / 2} y={base - h} width={bw} height={h} rx={10} fill={col} opacity={b.hi ? 1 : 0.7} />
-            <T x={cx} y={base - h - 20} s={48} c={b.hi ? hiCol : P.ink} f={headFont(m)} w={900} o={clamp((t - 0.85) / 0.15)}>
-              {dec(b.v)}
-              {p.unit}
-            </T>
-            <T x={cx} y={base + 50} s={30} c={P.ink} f={F.head} w={800}>
-              {b.label}
-            </T>
-          </g>
-        );
-      })}
-      {bars.map((b, i) =>
-        b.hi ? <Annot key={`an${i}`} x={lerp(left, right, (i + 0.5) / bars.length)} y={base - (b.v / max) * hMax - 40} rx={118} ry={40} at={0.2 + i * 0.14 + 0.15} seed={`b${i}`} /> : null,
-      )}
-      {p.note ? (
-        <T x={(left + right) / 2} y={base + 100} s={26} c={P.muted} f={F.mono} w={400}>
-          {p.note}
-        </T>
-      ) : null}
-      {oneIn
-        ? Array.from({ length: oneIn }, (_, i) => {
-            const on = i === 3 && span(0.68, 0.78) > 0;
-            return <Person key={i} x={1200 + (i % 4) * 90} y={300 + Math.floor(i / 4) * 150} s={42} fill={on ? P.red : P.muted} o={span(0.55, 0.65) * (on ? 1 : 0.6)} sc={on ? 1.15 : 1} />;
-          })
-        : null}
-      {oneIn ? (
-        <T x={1335} y={600} s={40} c={P.red} f={headFont(m)} w={900} o={span(0.72, 0.82)}>
-          {oneIn} ТАДАН 1
-        </T>
-      ) : null}
     </Svg>
   );
 };
@@ -1711,7 +1655,7 @@ const Dots1000: Obj = ({ p }) => {
       })}
       <g opacity={clamp(chip)} transform={`translate(1360 300) scale(${0.6 + 0.4 * clamp(chip)})`}>
         <rect x={-120} y={-70} width={240} height={130} rx={24} fill={P.green} />
-        <T x={0} y={22} s={76} c="#fff" f={headFont(m)} w={900}>
+        <T x={0} y={22} s={76} c={onInk(P.green)} f={headFont(m)} w={900}>
           −20
         </T>
       </g>
@@ -1846,7 +1790,7 @@ const Tanks: Obj = ({ p }) => {
       })}
       <g opacity={clamp(chip)} transform={`translate(1360 250) scale(${0.6 + 0.4 * clamp(chip)})`}>
         <rect x={-110} y={-62} width={220} height={116} rx={22} fill={P.green} />
-        <T x={0} y={20} s={64} c="#fff" f={headFont(m)} w={900}>
+        <T x={0} y={20} s={64} c={onInk(P.green)} f={headFont(m)} w={900}>
           −8 Л
         </T>
       </g>
@@ -1878,7 +1822,6 @@ export const OBJECTS: Record<string, Obj> = {
   clinics: Clinics,
   counter: Counter,
   fluid: Fluid,
-  bars: Bars,
   orange: Orange,
   morcellation: MorcellationObj,
   ring: Ring,

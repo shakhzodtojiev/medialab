@@ -12,14 +12,14 @@ def test_status_report_runs(capsys):
 
 def test_a_job_shows_its_kind_project_and_title(tmp_path):
     for job, spec, fields in [("kidney", "shots.json", {"project": "yangizamonurologiya", "title": "Buyrak toshi"}),
-                              ("viral_water", "short.json", {"project": "prostataadenomasi", "title": "Қанча сув ичиш керак?"}),
+                              ("water", "shots.json", {"project": "prostataadenomasi", "title": "Қанча сув ичиш керак?", "format": "short"}),
                               ("clip", "manifest.json", {"name": "clip"})]:
         (tmp_path / job).mkdir()
         (tmp_path / job / spec).write_text(json.dumps(fields), encoding="utf-8")
     (tmp_path / "remotion").mkdir()  # drafts, not a job
     assert jobs(tmp_path) == [("clip", "dubbing", "", ""),
-                              ("kidney", "film", "yangizamonurologiya", "Buyrak toshi"),
-                              ("viral_water", "Short", "prostataadenomasi", "Қанча сув ичиш керак?")]
+                              ("kidney", "YouTube video", "yangizamonurologiya", "Buyrak toshi"),
+                              ("water", "Short", "prostataadenomasi", "Қанча сув ичиш керак?")]
 
 
 def test_finished_videos_are_counted_per_project(tmp_path):

@@ -10,7 +10,7 @@ import { clamp, useShot, useSpan, usePopAt } from "./kit";
 import { Obj, Svg, T, Text3D, fmt } from "./objects";
 import { Stone } from "./stone";
 import { Human, who } from "./kidney_people";
-import { headFont, pal } from "./theme";
+import { headFont, pal, onInk } from "./theme";
 
 
 /* ------------------------------------------------------------------ shared bits */
@@ -38,7 +38,7 @@ export const Chip: React.FC<{ x: number; y: number; text: string; tone?: string;
   return (
     <g opacity={o} transform={`translate(${x} ${y})`}>
       <rect x={-width / 2} y={-s * 1.1} width={width} height={s * 2.1} rx={s * 1.05} fill={fill} stroke={P.shine} strokeWidth={tone ? 0 : 4} />
-      <T x={0} y={s * 0.32} s={s} c="#ffffff" f={headFont(m)} w={900} ls={2}>{text}</T>
+      <T x={0} y={s * 0.32} s={s} c={onInk(fill)} f={headFont(m)} w={900} ls={2}>{text}</T>
     </g>
   );
 };
@@ -185,7 +185,7 @@ const Crystals: Obj = ({ p }) => {
         return (
           <g key={i} opacity={0.2 + 0.8 * on}>
             <circle cx={1010} cy={200 + i * 150} r={30} fill={on > 0.5 ? (i === 2 ? P.red : P.gold) : P.faint} />
-            <T x={1010} y={212 + i * 150} s={32} c="#ffffff" w={900} f={headFont(m)} halo={false}>{String(i + 1)}</T>
+            <T x={1010} y={212 + i * 150} s={32} c={onInk(i === 2 ? P.red : P.gold)} w={900} f={headFont(m)} halo={false}>{String(i + 1)}</T>
             <T x={1070} y={212 + i * 150} s={40} c={P.ink} a="start" w={900} f={headFont(m)}>{c}</T>
           </g>
         );
@@ -485,7 +485,7 @@ const Diagnosis: Obj = ({ p }) => {
           <g key={i} opacity={a} transform={`translate(0 ${(1 - a) * 24})`}>
             <rect x={x - 145} y={110} width={290} height={330} rx={34} fill={card.fill} stroke={card.stroke} strokeWidth={4} />
             <circle cx={x - 110} cy={145} r={22} fill={P.gold} />
-            <T x={x - 110} y={155} s={26} c="#fff" w={900} halo={false}>{String(i + 1)}</T>
+            <T x={x - 110} y={155} s={26} c={onInk(P.gold)} w={900} halo={false}>{String(i + 1)}</T>
             <g transform={`translate(${x} 280)`}><DiagArt k={it.k} t={span(0.1 + i * 0.17, 0.45 + i * 0.17)} /></g>
             <Lines x={x} y={510} text={it.label} s={34} c={P.ink} w={900} />
           </g>
@@ -993,7 +993,7 @@ const SizeGuide: Obj = ({ p }) => {
             <T x={320} y={y + 12} s={34} c={P.ink} a="start" w={900} f={headFont(m)}>{r.size}</T>
             <T x={990} y={y + 11} s={30} c={P.ink} w={800} f={headFont(m)}>{r.method}</T>
             <rect x={1170} y={y - 30} width={260} height={60} rx={30} fill={col} />
-            <T x={1300} y={y + 11} s={28} c="#ffffff" w={900} f={headFont(m)} halo={false}>{r.skin}</T>
+            <T x={1300} y={y + 11} s={28} c={onInk(col)} w={900} f={headFont(m)} halo={false}>{r.skin}</T>
           </g>
         );
       })}

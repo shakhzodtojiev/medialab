@@ -1,0 +1,25 @@
+{
+ "name": "lumen",
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "lumen",
+ "title": "Buyrak qonni qanday tozalaydi?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "f", "era": "archive", "kind": "open", "title": "Buyrak qonni *qanday tozalaydi?*", "p": {"kicker": "Tanangizdagi filtr", "art": "kidney"}, "narration": "Buyrak qonni qanday tozalashini bilasizmi?"},
+  {"id": "million", "chapter": "f", "era": "archive", "kind": "big", "title": "Har bir buyrakda qariyb", "p": {"n": 1000000, "label": "mitti filtr ishlaydi", "art": {"kind": "dots", "p": {"n": 1000, "note": "1 nuqta = 1 000 ta filtr"}}}, "narration": "Har bir buyrakda qariyb bir millionta mitti filtr ishlaydi."},
+  {"id": "nefron", "chapter": "f", "era": "archive", "kind": "callouts", "title": "Filtr *ichida nima bor?*", "p": {"art": "nephron", "parts": [{"t": "Koptokcha", "d": "qonni suzadi", "x": 29, "y": 31}, {"t": "Naycha", "d": "keraklisini qonga qaytaradi", "x": 66, "y": 36}, {"t": "Yig‘uvchi nay", "d": "qolgani siydik bo‘ladi", "x": 86, "y": 86}]}, "narration": "Koptokcha qonni suzadi, naycha kerakli moddalarni qaytaradi, qolgani siydikka aylanadi."},
+  {"id": "kun", "chapter": "f", "era": "archive", "kind": "big", "title": "Bir kunda", "p": {"n": 180, "unit": "litr", "label": "suyuqlik suziladi", "art": {"kind": "bottles", "p": {"n": 9, "text": "20 l"}}}, "narration": "Bir kunda bir yuz sakson litr suyuqlik suziladi. Bu to'qqizta katta idish degani."},
+  {"id": "qaytadi", "chapter": "f", "era": "modern", "kind": "share", "title": "Qolgani *qonga qaytadi*", "p": {"v": 99, "unit": "%", "label": "suv qonga qaytadi", "rest": "siydikka aylanadi"}, "narration": "To'qson to'qqiz foizi yana qonga qaytadi, atigi bir yarim litri siydik bo'ladi."},
+  {"id": "belgi", "chapter": "f", "era": "modern", "kind": "say", "title": "Kasallik boshida *belgi bermaydi*", "p": {"icon": "alert", "tone": "bad", "note": "Buni faqat tahlil ko‘rsatadi"}, "narration": "Buyrak kasalligi boshida odatda belgi bermaydi. Uni faqat tahlil ko'rsatadi."},
+  {"id": "yakun", "chapter": "f", "era": "modern", "kind": "outro", "title": "Buyragingizni *tekshirtiring*", "p": {"icon": "check", "ask": "Oxirgi marta qachon tahlil topshirgansiz?"}, "narration": "Siz buyrak tahlilini oxirgi marta qachon topshirgansiz?"}
+ ],
+ "cover": {"title": "Buyrak qonni *qanday tozalaydi?*", "answer": "Kuniga 180 litr", "art": {"kind": "kidney"}},
+ "description": "Buyraklar bir kunda bir yuz sakson litr suyuqlikni suzadi, ammo undan atigi bir yarim litri siydik bo'lib chiqadi. Videoda mitti filtrlar qanday ishlashi va kim tekshiruvdan o'tishi kerakligi manbalar bilan.",
+ "sources": [
+  "NIDDK, Your Kidneys & How They Work. https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work",
+  "NIDDK, Chronic Kidney Disease Tests & Diagnosis. https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/tests-diagnosis",
+  "Dalal R. et al. Physiology, Renal Blood Flow and Filtration. StatPearls. https://www.ncbi.nlm.nih.gov/books/NBK482248/"
+ ]
+}

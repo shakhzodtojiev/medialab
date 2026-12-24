@@ -10,7 +10,7 @@ import { Obj, Svg, T, Text3D } from "./objects";
 import { Stone } from "./stone";
 import { Human, who } from "./kidney_people";
 import { Chip, Lines, beanPath, useCard } from "./kidney";
-import { headFont } from "./theme";
+import { headFont, onInk } from "./theme";
 
 const poly = (pts: { x: number; y: number }[]) => pts.map((q, i) => `${i ? "L" : "M"} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(" ") + " Z";
 
@@ -122,8 +122,8 @@ const AgeSex: Obj = ({ p }) => {
             <rect x={W0} y={y} width={BW} height={96} rx={48} fill={P.faint} />
             <rect x={W0} y={y} width={fw * f} height={96} rx={48} fill={FC} />
             <rect x={W1 - (BW - fw) * f} y={y} width={(BW - fw) * f} height={96} rx={48} fill={MC} opacity={0.85} />
-            <T x={W0 + 40} y={y + 66} s={58} c="#ffffff" w={900} a="start" f={headFont(m)} halo={false}>{`${Math.round(g.f * f)}%`}</T>
-            <T x={W1 - 40} y={y + 66} s={44} c="#ffffff" w={900} a="end" f={headFont(m)} halo={false} o={f}>{`${Math.round((100 - g.f) * f)}%`}</T>
+            <T x={W0 + 40} y={y + 66} s={58} c={onInk(FC)} w={900} a="start" f={headFont(m)} halo={false}>{`${Math.round(g.f * f)}%`}</T>
+            <T x={W1 - 40} y={y + 66} s={44} c={onInk(MC)} w={900} a="end" f={headFont(m)} halo={false} o={f}>{`${Math.round((100 - g.f) * f)}%`}</T>
           </g>
         );
       })}
@@ -343,7 +343,7 @@ const MythCard: Obj = ({ p }) => {
     <g opacity={o * dim} transform={`translate(${dx} 0)`}>
       <rect x={x} y={70} width={620} height={520} rx={34} fill={card.fill} stroke={tone} strokeWidth={6} />
       <path d={`M ${x} 140 L ${x} 104 Q ${x} 70 ${x + 34} 70 L ${x + 586} 70 Q ${x + 620} 70 ${x + 620} 104 L ${x + 620} 140 Z`} fill={tone} />
-      <T x={x + 310} y={118} s={32} c="#ffffff" w={900} ls={4} f={headFont(m)} halo={false}>{head}</T>
+      <T x={x + 310} y={118} s={32} c={onInk(tone)} w={900} ls={4} f={headFont(m)} halo={false}>{head}</T>
       <g transform={`translate(${x + 310} 290) scale(0.95)`}><MythIcon k={icon} /></g>
       <Lines x={x + 310} y={460} text={text} s={36} c={P.ink} w={900} />
     </g>

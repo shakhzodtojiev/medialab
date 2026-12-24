@@ -64,6 +64,26 @@ def script_problems(texts: Iterable[tuple[str, str]], project: Project) -> list[
     return bad
 
 
+# The state's spelling rules (Cabinet of Ministers, 24.08.1995 No. 339, https://lex.uz/docs/1625271), where a program can be sure
+_MARKS = ((re.compile(r"[oOgG]['ʻʼ’`´]"), "o‘ and g‘ are written with ‘ (U+2018)"),
+          (re.compile(r"(?<![oOgG])(?<=[A-Za-z])['ʻʼ‘`´](?=[a-z])"), "the tutuq is ’ (U+2019)"))
+_SPELLING = (
+    (re.compile(r"[a-z‘’']kg(?:a|acha|an|ach|uncha|ina|udek)\b"), "after k the suffix is -ka, -kacha, -kan (rule 37)"),
+    (re.compile(r"[a-z‘’']qg(?:a|acha|an|ach|uncha|ina|udek)\b"), "after q the suffix is -qa, -qacha, -qan (rule 37)"),
+    (re.compile(r"[а-яўқғҳё]кг(?:а|ача|ан|ач|унча|ина|удек)\b"), "after к the suffix is -ка, -кача, -кан (rule 37)"),
+    (re.compile(r"[а-яўқғҳё]қг(?:а|ача|ан|ач|унча|ина|удек)\b"), "after қ the suffix is -қа, -қача, -қан (rule 37)"),
+    (re.compile(r"\b(?:1[5-9]|20)\d\d (?:yil|йил)"), "a year takes a hyphen: 2024-yil, 2024-йил (rule 56)"),
+    (re.compile(r"\b[IVXLC]+-(?:asr|sinf|bob|аср|синф|боб)"), "no hyphen after a Roman numeral: XX asr (rule 56)"),
+    (re.compile(r"\w (?:mi|ми)\b(?! )", re.I), "-mi is joined to its word: zararlimi (rule 55)"),
+)
+
+
+def spelling_problems(texts: Iterable[tuple[str, str]], screen: bool = True) -> list[str]:
+    """Spelling mistakes that cannot be anything else. `screen=False`: the voice text, where any apostrophe will do."""
+    rules = (*_MARKS, *_SPELLING) if screen else _SPELLING
+    return [f"{place}: {text!r}: {why}" for place, text in texts for rule, why in rules if rule.search(_LINK.sub(" ", text))]
+
+
 def description_problems(text: str, title: str, project: Project) -> list[str]:
     """A Short's one description (YouTube and Instagram alike): its title, text and tags, no hashtags, one script."""
     head, body, tags = HEADINGS[project.latin]

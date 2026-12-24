@@ -29,15 +29,14 @@ def cmd_formats(args):
         )
         print("-" * 82)
     print("Namuna buyruqlar:")
-    print("  • DocFilm (16:9, 4K):       uv run python -m src.films.docfilm render <job> --final")
-    print("  • Viral Short (9:16, 4K):   uv run python -m src.films.viral_voice render <name> --final")
-    print("  • Barcha uslublar:          ./medialab styles\n")
+    print("  • YouTube video yoki Short: uv run python -m src.films.docfilm render <job> --final   (4K, `format` in shots.json)")
+    print("  • Barcha uslublar:          ./medialab styles")
     print("  • Dublyaj:                  ./medialab init video.mp4 --project <loyiha> --title \"<nomi>\" && ./medialab run data/jobs/<job>/manifest.json\n")
 
 
 def cmd_styles(args):
     """Lists every video style by its unique name, or shows one style and how to render it."""
-    from src.remotion.styles import StyleError, get_style, load_styles, render_commands
+    from src.remotion.styles import FORMATS, StyleError, get_style, load_styles, render_commands
 
     if getattr(args, "name", None):
         try:
@@ -45,13 +44,11 @@ def cmd_styles(args):
         except StyleError as exc:
             print(f"❌ {exc}")
             raise SystemExit(1)
-        print(f"\n🎨 {st['name']}  ({st['label']}, {st['system']})")
+        print(f"\n🎨 {st['name']}  ({st['label']})")
         print(f"  Use:        {st['use']}")
         print(f"  Look:       {st['look']}")
-        print("  Studio id:  " + ", ".join(f"{k} = {v}" for k, v in st["compositions"].items()))
-        if st.get("bestFor"):
-            print("  Best for:   " + ", ".join(st["bestFor"]))
-        print(f"  Sample:     templates/{'shorts' if st['system'] == 'viral' else 'youtube'}/{st['name']}/")
+        print("  Best for:   " + ", ".join(st["bestFor"]))
+        print("  Samples:    " + ", ".join(f"templates/{kind}/{st['name']}/ ({f['what']})" for kind, f in FORMATS.items()))
         print("  Use it (from the project root):")
         for line in render_commands(st):
             print(f"    {line}")
@@ -59,9 +56,9 @@ def cmd_styles(args):
         return
     styles = load_styles()
     print("\n" + "=" * 82)
-    print(f"🎨 medialab styles ({len(styles)}, each with its own unique name)")
+    print(f"🎨 medialab styles ({len(styles)}, each makes long YouTube videos and Shorts)")
     print("=" * 82)
     for st in styles:
-        print(f"• {st['name']:<10s} {st['system']:<8s} {st['label']:<22s} {st['use']}")
+        print(f"• {st['name']:<10s} {st['label']:<22s} {st['use']}")
     print("-" * 82)
     print("Details of one style: ./medialab styles <name>   (e.g. ./medialab styles neon)\n")

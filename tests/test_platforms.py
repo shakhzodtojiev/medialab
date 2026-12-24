@@ -1,4 +1,3 @@
-import re
 import subprocess
 import sys
 import unittest
@@ -44,14 +43,6 @@ class TestYouTubeAndInstagramPlatforms(unittest.TestCase):
         self.assertEqual(detect_platform_from_dimensions(720, 1280).id, "instagram")
         self.assertEqual(detect_platform_from_dimensions(1080, 1350).id, "feed")
         self.assertEqual(detect_platform_from_dimensions(1080, 1080).id, "square")
-
-
-    def test_remotion_root_registers_the_viral_templates(self):
-        root_tsx = (ROOT_DIR / "studio" / "src" / "Root.tsx").read_text(encoding="utf-8")
-        for comp_id in ("DocFilm", "DocReel", "DocCover", "MedExplainer", "ClinicCard", "ViralVideo", "ViralCover"):
-            self.assertIn(comp_id, root_tsx)
-        styles = (ROOT_DIR / "studio" / "src" / "viral" / "styles.ts").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r" cw: \d", styles)), 7)
 
 
     def test_cli_formats_command(self):

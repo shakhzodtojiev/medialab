@@ -5,7 +5,7 @@ Exact word timing of a voiced take: ElevenLabs forced alignment of the known tex
 The text is known (we wrote it), so this is alignment, not recognition: every word gets the moment the voice
 says it, within a frame or two, even names and numbers the Uzbek ASR mishears. The answer is kept beside the take
 (`<take>.align.json`, tied to the text), so mixing again costs nothing. Used for captions that follow the voice
-word by word (src/films/viral_voice.py).
+word by word (src/films/captions.py).
 """
 
 from __future__ import annotations

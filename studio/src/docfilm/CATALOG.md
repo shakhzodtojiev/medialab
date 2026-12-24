@@ -1,28 +1,31 @@
 # DocFilm object catalogue
 
-Read this, not the TSX, when writing a new film's `shots.json`. One shot = one narrated sentence = one `kind`.
-A worked example with a cover and a Short: `templates/youtube/sampler.json`.
-Stage 1600 × 700 under the headline. Labels default to the first film (prostate, old vs modern surgery); pass params to change them.
+Objects: drawings that stand under the shot's title. Whole scenes (hooks, charts, chats, maps, quizzes, steps) are in
+[SCENES.md](SCENES.md): look there first, they lay themselves out in both formats. Read these two pages, not the TSX, when
+writing a video's `shots.json`. One shot = one spoken sentence = one `kind`.
+Stage 1600 × 700 under the headline; in a Short the stage is scaled (`zoom`, `dx`, `dy`). Labels default to the first film
+(prostate, old vs modern surgery); pass params to change them.
 Text: on screen in the project's script (`"project"` in shots.json, see `projects/README.md`). In a Latin project the
 Cyrillic default labels turn Latin by themselves (`T`/`Text3D`; raw `<text>` uses `<Tx>`). Narration is always Latin.
 Motion comes from shot progress (draws in while the voice speaks).
 
 ## Styles
-`"style"` at the top of shots.json picks the look; every kind below works in every style: `golden` (default) · `lumen`
-· `notebook` · `atlas` · `editorial` (studio/styles.json, samples in templates/youtube/). A style changes palettes,
-fonts, glow, backdrop, headline, chapter label, 3D numerals, cover and reel; objects take their colours from `P`
-(the palette), so never hard-code a colour that should follow the style.
+`"style"` at the top of shots.json picks one of the 12 looks (studio/styles.json, samples of each in both formats:
+templates/); every kind below works in all of them. A style changes palettes, fonts, backdrop, headline, cards, cuts,
+sound and cover; objects take their colours from `P` (the palette), so never hard-code a colour that should follow the
+style.
 
 ## Shot fields
-`id` (unique, any string) · `chapter` (an id from `chapters`) · `era`: `archive` (premium black) | `modern` (warm ivory)
-· `narration` (Latin, numbers as words) · `kind` · `title` (headline in the project's script, ≤ 34 chars; skipped for chapter,
-titleTimeline, laserWrite, calendar) · `p` (params below) · optional `lottie` (file in studio/public/lottie, max one,
-only when it means something) + `lottiePos: "left"` · `src` (source, goes to the YouTube description, never on screen)
-· `check: true` (the claim must be approved).
-Top level: `name` (= the folder data/jobs/<name>/), `project`, `title` (the topic alone, at most 50 characters; it names the
-folder and the files), `fps: 30`, `chapters: [{id, label, yt}]` (`label` shown in the pill, e.g. "II · ТУР", "" = none;
-`yt` = its name in the YouTube text), `timeline: [{year, label}]` for the mini timeline, `cover`, `reels` (the Shorts),
-`description` + `tags` (YouTube), optional `style`, `engine`, `voice`. `cover` and `reels`: the docfilm skill.
+`id` (unique, any string) · `chapter` (an id from `chapters`) · `era`: `archive` (the style's dark or old page) | `modern`
+· `narration` (Latin, numbers as words) · `kind` · `title` (headline in the project's script, at most 60 characters in a
+film and 45 in a Short, `*key words*` marked; skipped for chapter, titleTimeline, laserWrite, calendar) · `p` (params
+below) · optional `lottie` (file in studio/public/lottie, max one, only when it means something) + `lottiePos: "left"` ·
+`src` (source, goes to the YouTube description, never on screen) · `check: true` (the claim must be approved).
+Top level: `name` (= the folder data/jobs/<name>/), `format` ("youtube" default, or "short"), `project`, `title` (the
+topic alone, at most 50 characters; it names the folder and the files), `style`, `fps: 30`, `chapters: [{id, label, yt}]`
+(`label` shown in the pill, "" = none; `yt` = its name in the YouTube text), `timeline: [{year, label}]` for the mini
+timeline, `cover`, `shorts` (the Shorts cut from a film), `description` + `tags`, `sources`, optional `music`, `sfx`,
+`engine`, `voice`. The whole list: `src/films/docfilm.py`; how to use them: the docfilm skill.
 
 ## Structure
 | kind | what you see | p |
@@ -47,7 +50,6 @@ folder and the files), `fps: 30`, `chapters: [{id, label, yt}]` (`label` shown i
 | twoGrids | two person grids side by side | `left`/`right`: `{label, total, mark}` |
 | splitGrid | a group split into two arms | `total`, `labels[2]` |
 | dots1000 | 1000 dots, some red, some fade away | `red`, `fade` |
-| bars | bar chart, highlighted bar + oval note | `bars[{label, v, hi}]`, `max`, `unit`, `note`, `oneIn`, `hiColor` "red" |
 | ring | progress ring to a %, green/red legend | `value`, `labels[2]` (legend; default reoperation) |
 | gauge | dial with threshold | `max`, `value`, `threshold`, `unit` |
 | scale | balance scale, two pans | `labels[2]`, `drops[2]`, `tilt` |

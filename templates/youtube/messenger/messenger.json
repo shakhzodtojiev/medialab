@@ -1,0 +1,33 @@
+{
+ "name": "messenger",
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "messenger",
+ "title": "Yutuq xabari nega xavfli?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "xabar", "label": "Xabar keldi"},
+  {"id": "zarar", "label": "Zarar"},
+  {"id": "himoya", "label": "Himoya"}
+ ],
+ "shots": [
+  {"id": "hook", "chapter": "xabar", "era": "archive", "kind": "open", "title": "Yutuq xabari *nega xavfli?*", "p": {"kicker": "Telefoningizga xabar keldi", "art": {"kind": "phoneMsg", "p": {"name": "Aksiya markazi", "sub": "noma’lum raqam", "head": "Tabriklaymiz!", "lines": ["Siz 5 000 000 so‘m", "yutib oldingiz"], "cta": "Olish"}}}, "narration": "Telefoningizga xabar keldi: siz besh million so'm yutdingiz. Nega bu xavfli?"},
+  {"id": "yozishma", "chapter": "xabar", "era": "archive", "kind": "chat", "title": "Firibgar *shunday yozadi*", "p": {"name": "Aksiya markazi", "status": "noma’lum raqam", "icon": "gift", "msgs": [{"t": "Tabriklaymiz! Siz 5 000 000 so‘m yutdingiz", "time": "14:02"}, {"t": "yutuq-sovga.example", "link": true, "time": "14:02"}, {"me": true, "t": "Qaysi aksiya?", "time": "14:03"}, {"t": "15 daqiqa qoldi! Karta raqami va SMS kodni yuboring", "bad": true, "time": "14:03"}]}, "narration": "Avval tabriklashadi, keyin havola yuborishadi. Savol bersangiz, shoshiltirib, karta raqami va SMS kodni so'rashadi."},
+  {"id": "belgi", "chapter": "xabar", "era": "archive", "kind": "grid", "title": "Uni *4 ta belgi* ochib beradi", "p": {"items": [{"icon": "clock", "t": "Shoshiltiradi"}, {"icon": "link", "t": "Havola yuboradi"}, {"icon": "card", "t": "Karta va SMS kod so‘raydi"}, {"icon": "gift", "t": "O‘ynamagan yutuqni beradi"}]}, "narration": "Firibgarni to'rtta belgi ochib beradi. U shoshiltiradi, havola yuboradi, karta va kod so'raydi, siz qatnashmagan yutuqni va'da qiladi."},
+  {"id": "soniya", "chapter": "xabar", "era": "archive", "kind": "big", "title": "Odam havolani *o‘ylamay* bosadi", "p": {"n": 21, "unit": "soniya", "label": "sinov xatlarida o‘rtacha shuncha vaqt ketgan", "art": {"kind": "dial", "p": {"v": 21, "max": 60, "unit": "soniya"}}}, "narration": "Sinov xatlarida odamlar xavfli havolani o'rtacha yigirma bir soniyada bosgan. O'ylashga ham ulgurmagan."},
+  {"id": "jinoyat", "chapter": "zarar", "era": "archive", "kind": "columns", "title": "O‘zbekistonda *kiberjinoyatlar*", "p": {"items": [{"label": "2021-yil", "v": 4865, "text": "4 865", "hi": false}, {"label": "2025-yil", "v": 62440, "text": "62 440", "hi": true}], "jump": "×13"}, "narration": "O'zbekistonda besh yil ichida kiberjinoyatlar soni to'rt ming sakkiz yuzdan oltmish ikki mingdan oshib ketdi."},
+  {"id": "pul", "chapter": "zarar", "era": "archive", "kind": "big", "title": "2025-yilning 11 oyida", "p": {"n": 1.89, "unit": "trln so‘m", "label": "fuqarolar hisobidan o‘g‘irlandi", "art": {"kind": "cardOut"}}, "narration": "Birgina o'tgan yilning o'n bir oyida fuqarolar bir trillion sakkiz yuz to'qson milliard so'm yo'qotdi."},
+  {"id": "karta", "chapter": "zarar", "era": "archive", "kind": "share", "title": "Pul deyarli har doim *kartadan ketadi*", "p": {"v": 98, "unit": "%", "label": "bank kartalari orqali", "rest": "boshqa yo‘llar"}, "narration": "Bunday jinoyatlarning to'qson sakkiz foizi bank kartalari bilan bog'liq."},
+  {"id": "qadam", "chapter": "himoya", "era": "modern", "kind": "steps", "title": "Xabar kelsa, *shunday qiling*", "p": {"items": [{"icon": "link", "t": "Havolani bosmang", "d": "yutuqni rasmiy saytdan tekshiring"}, {"icon": "lock", "t": "SMS kodni hech kimga aytmang", "d": "u hisobingizning kaliti"}, {"icon": "card", "t": "Kod ketib qoldimi?", "d": "kartani darhol bloklang"}]}, "narration": "Bunday xabar kelsa, havolani bosmang va SMS kodni hech kimga aytmang. Kod ketib qolgan bo'lsa, kartani darhol bloklang."},
+  {"id": "xulosa", "chapter": "himoya", "era": "modern", "kind": "recap", "title": "Eslab *qoling*", "p": {"items": [{"t": "Shoshiltirgan odamga shoshilmang", "icon": "clock"}, {"t": "SMS kod hisobingizning kaliti", "icon": "key"}, {"t": "Shubhali xabarni o‘chiring", "icon": "shield"}]}, "narration": "Eslab qoling. Sizni shoshiltirgan odamga shoshilmang, chunki SMS kod hisobingizning kaliti."},
+  {"id": "yakun", "chapter": "himoya", "era": "modern", "kind": "outro", "title": "Bu videoni *ota-onangizga* yuboring", "p": {"icon": "message", "ask": "Sizga ham shunday xabar kelganmi?"}, "narration": "Bu videoni ota-onangizga yuboring. Sizga ham shunday xabar kelganmi?"}
+ ],
+ "cover": {"title": "Yutuq xabari *nega xavfli?*", "answer": "21 soniyada aldanish", "art": {"kind": "phoneMsg", "p": {"name": "Aksiya markazi", "sub": "noma’lum raqam", "head": "Tabriklaymiz!", "lines": ["Siz 5 000 000 so‘m", "yutib oldingiz"], "cta": "Olish"}}},
+ "description": "Yutuq haqidagi soxta xabar qanday ishlaydi va uni qanday tanish mumkin? Videoda firibgarning to'rtta belgisi, O'zbekistondagi raqamlar va kod ketib qolganda nima qilish kerakligi manbalar bilan.",
+ "sources": [
+  "Verizon, 2024 Data Breach Investigations Report: median time to click a phishing link. https://verizon.com/business/resources/reports/dbir/2024/summary-of-findings/",
+  "Spot.uz, kiberjinoyatlar statistikasi (Ichki ishlar vazirligi), 23.12.2025. https://www.spot.uz/oz/2025/12/23/cyber-crime/",
+  "Kursiv Uzbekistan, 24.12.2025. https://uz.kursiv.media/uz/2025-12-24/ozbekistonliklar-bir-yilda-kiberjinoyatlar-tufayli-qanchaga-chuv-tushdi/"
+ ]
+}

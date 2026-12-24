@@ -39,8 +39,7 @@ and rejected renders stay in `data/jobs/` until the video is finished. The full 
 | `remotion` | MedKit: rebuild a voiced explainer in Remotion (Recipe 14). | `icons \| export \| render \| lambda-deploy \| publish \| thumbnail` |
 | `models` | TTS engine, voice and every other model slot. | `list \| use \| voices \| add-voice \| test \| slots \| set \| reset` |
 
-DocFilm and Shorts have their own entry points (`uv run python -m src.films.docfilm …`,
-`uv run python -m src.films.viral_voice …`), because they work on one job at a time.
+DocFilm has its own entry point (`uv run python -m src.films.docfilm …`), because it works on one job at a time.
 
 **Model flags** (any command, before or after it): `--tts-engine NAME`, `--tts-voice VOICE`, `--tts-model MODEL`,
 `--use-model SLOT=MODEL` (repeatable). Without them the choice saved in `data/config/models.json` is used.
@@ -88,86 +87,59 @@ DocFilm and Shorts have their own entry points (`uv run python -m src.films.docf
 
 ## 3. Recipes
 
-### Recipe 1: a viral Short
+### Recipe 1: a Short
 
-A Short is one spec, `data/jobs/viral_<name>/short.json`, in one of 7 templates (`neon` top 3, `paper` myth and fact,
-`messenger` the patient asks, `dusk` one day, `hazard` 3 mistakes, `arena` A or B, `confetti` quiz). The Keynote look
-with soft motion is the default. Catalogue, spec fields and the rules for every Short:
-[TEMPLATES.md](../studio/src/viral/TEMPLATES.md).
+A Short is `data/jobs/<job>/shots.json` with `"format": "short"`, in any of the 12 styles. It starts as a copy of its
+style's template; the scenes are in [SCENES.md](../studio/src/docfilm/SCENES.md), the rules for every Short and for
+publishing in the `docfilm` skill.
 
 ```bash
-# 1. silent first: check the texts, estimated timing and captions, then look at the stills and the draft
-uv run python -m src.films.viral_voice check <name>                    # title, script, clinic rules, voice text
-uv run python -m src.films.viral_voice preview <name> --render
-(cd studio && node scripts/viral-stills.mjs --safe out/<name> <name>)   # a still of every beat, safe zones tinted
+./medialab styles                                                # the 12 styles; watch templates/shorts/
+mkdir -p data/jobs/<job> && cp templates/shorts/<style>/<style>.json data/jobs/<job>/shots.json   # then write the story
+
+# 1. silent first
+uv run python -m src.qa.source_check search "kidney stone recurrence water" --max 8   # papers for the story
+uv run python -m src.qa.source_check check <job>                 # every cited PMID is real, named rightly, not retracted
+uv run python -m src.films.docfilm check  <job>                  # names and parameters, title, script, spelling, clinic rules, voice text, craft rules
+uv run python -m src.films.docfilm stills <job>                  # contact sheets at 0.5 and 0.9 of every scene
+uv run python -m src.films.docfilm render <job>                  # 1080p draft: estimated timing, captions, music, QA
 
 # 2. only when the silent cut is approved: ask which voice, check credits, then voice
 elevenlabs user subscription get
-uv run python -m src.films.viral_voice voice <name> [--redo 2,5]   # one ElevenLabs take per beat
+uv run python -m src.films.docfilm voice  <job> [--redo id,id]   # one take per line, Uzbek ASR checked
+uv run python -m src.films.docfilm render <job> --final          # word-synced captions, 4K, cover, text
 
-# 3. real timing from the takes + word-synced captions (ElevenLabs forced alignment)
-uv run python -m src.films.viral_voice mix <name>
-
-# 4. 1080p draft with QA, then the 4K final
-uv run python -m src.films.viral_voice render <name>
-uv run python -m src.films.viral_voice render <name> --final
-
-# 5. only when the owner says the Short is finished: delete its spec, text, takes and renders
-uv run python -m src.films.viral_voice clean <name> --finished
+# 3. only when the owner says it is finished
+uv run python -m src.films.docfilm clean  <job> --finished
 ```
 
-The final goes to `~/Downloads/medialab/<project>/shorts/<title>/`:
+The final goes to `~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4` (2160×3840, -14 LUFS), `<title>.jpg` (the
+cover, embedded; it also opens the video for 0.5 s, so YouTube's "select a frame" and Instagram's first frame can show it)
+and `<title>.txt` (the one text for YouTube and Instagram, no hashtags; made from `description` and `tags`, or written by hand
+as `data/jobs/<job>/shorts/<title>.txt`). `cover <job>` and `description <job>` make one of them again.
 
-* `<title>.mp4`: 2160×3840, -14 LUFS, QA-gated.
-* `<title>.jpg`: the thumbnail (the style's `<style>-reelcover` still from the spec's `cover`, 2160×3840). It also opens
-  the video for 0.5 s (silent, the voice follows), so YouTube's "select a frame" and Instagram's first frame can show it,
-  and it is embedded as cover art.
-* `<title>.txt`: the one text for YouTube and Instagram, no hashtags, in the project's script (SARLAVHA, TAVSIF, TEGLAR
-  or САРЛАВҲА, ТАВСИФ, ТЕГЛАР). It is written by hand as `data/jobs/viral_<name>/<title>.txt`; after editing it,
-  `viral_voice deliver <name>` copies it again.
+### Recipe 2: a long YouTube video
 
-The delivered MP4 is rebuilt from the clean master `data/jobs/viral_<name>/final.mp4`, so `viral_voice cover <name>` can be
-re-run without stacking covers (after a plain `viral_voice clean <name>`, which deletes the master and render leftovers,
-re-render first). YouTube chooses its three suggested frames itself; the YouTube app lets you pick any frame, and the JPG
-can also be uploaded. Sounds: the keynote pack comes from Mixkit (`uv run python -m src.audio.keynote_sfx`, cached in
-`data/cache/mixkit/`); the classic look uses synthesised packs (`uv run python -m src.audio.viral_sfx`).
-
-In Remotion Studio (`cd studio && npx remotion studio`) the templates are the folders `Viral-01-neon` …
-`Viral-07-confetti`, each as `<name>-reel`, `<name>-film`, `<name>-cover` and `<name>-reelcover`.
-
-### Recipe 2: a DocFilm documentary
-
-A film is `data/jobs/<job>/shots.json` (+ `SCRIPT.md`, `RESEARCH.md`); the shot kinds are in
-[CATALOG.md](../studio/src/docfilm/CATALOG.md), the worked example is
-[templates/youtube/sampler.json](../templates/youtube/sampler.json), and the full workflow is the `docfilm` skill.
+The same file and commands without `"format"` (or `"youtube"`), from `templates/youtube/<style>/<style>.json`. It has chapters,
+the channel's score, the corner logo and the end card in the clinic's projects; the final goes to
+`~/Downloads/medialab/<project>/<title>/`. The full workflow is the `docfilm` skill.
 
 ```bash
-uv run python -m src.films.docfilm check  <job>                  # kinds, title, script, clinic rules, voice text
-uv run python -m src.films.docfilm timing <job>
-uv run python -m src.films.docfilm stills <job> --k 0.5,0.9      # contact sheets before voicing
-uv run python -m src.films.docfilm voice  <job> [--redo id,id]   # one take per line, Uzbek ASR checked
-uv run python -m src.films.docfilm mix    <job>                  # vocals + score (+ the clinic's end card), real timing
-uv run python -m src.films.docfilm render <job>                  # 1080p draft + QA
-uv run python -m src.films.docfilm render <job> --final          # 4K -> <project>/<title>/<title>.mp4
-uv run python -m src.films.docfilm cover  <job>                  # <title>.jpg, embedded in the film
-uv run python -m src.films.docfilm description <job>             # <title>.txt: YouTube title, text, chapters, tags
+uv run python -m src.films.docfilm render <job> [--final]        # 2-3 min per minute of film for a draft; run it in the background
+uv run python -m src.films.docfilm mix <job>                     # the voice track alone: vocals + score (+ end card)
 
-# the film's Shorts (the spec's `reels` list), only after the film is approved
-uv run python -m src.films.docfilm reel   <job> --stills [--reel a,b]   # one still per line; no --reel = every Short
-uv run python -m src.films.docfilm reel   <job>                  # 1080p drafts + QA
-uv run python -m src.films.docfilm reel   <job> --final          # 4K -> <project>/shorts/<Short title>/, one folder each
+# the Shorts cut from it (the spec's `shorts` list), only after the film is approved
+uv run python -m src.films.docfilm stills <job> --short all
+uv run python -m src.films.docfilm render <job> --short size,water            # drafts + QA
+uv run python -m src.films.docfilm render <job> --short all --final           # -> <project>/shorts/<Short title>/, one folder each
 
 uv run python -m src.films.docfilm clean  <job>                  # drafts, stills, mix wavs (spec and takes stay)
-uv run python -m src.films.docfilm clean  <job> --finished       # the owner said it is finished: delete the whole job
-uv run python -m src.films.templates build [--only <style>]      # sample video of every style -> templates/ (README, metadata)
 ```
-
-Each Short's text is `data/jobs/<job>/shorts/<Short title>.txt`; it is copied beside the finished Short.
 
 **From a clinic article.** `./medialab article` turns a yangizamon.uz page (or a local `.html`, `.md`, `.json`) into a
 draft `shots.json`: the opening paragraphs become the hook, each section a chapter, each sentence one shot (Latin
 narration with numbers in words, headlines in the project's script) and, in the clinic's projects, the clinic call at the
-end. Shots start as neutral `question` / `laserWrite` cards: swap in the right catalogue kinds before voicing. An edited
+end. Shots start as neutral `question` / `say` scenes: swap in the right scenes and objects before voicing. An edited
 draft is only replaced with `--force`.
 
 ```bash
@@ -324,21 +296,20 @@ A job manifest can carry `"tts_engine"` and `"tts_voice"`. Each engine and voice
 
 ### Recipe 12: Remotion toolkit
 
-Claude Code has the Remotion plugin skills, the LottieFiles `motion-design` skill (`.claude/skills/motion-design/`),
-the project skills `medialab-video` and `docfilm`, and the LottieFiles `creator-mcp` server (sign in once with
-`/mcp`).
+Claude Code has the Remotion plugin skills, the skills in `.claude/skills/` (the project's `medialab-video`, `docfilm` and
+`uzbek-writing`, and borrowed ones for facts, story, voice, motion, charts, UI and footage, see [DEVELOPER_MANUAL.md, §14](DEVELOPER_MANUAL.md#14-skills)), and
+the LottieFiles `creator-mcp` server (sign in once with `/mcp`).
 
 ```bash
 cd studio
 npx remotion studio                                               # live preview, Elements browser included
-node scripts/viral-preview.mjs out/preview [neon,arena]           # stills of the viral templates
+node scripts/ci-smoke.mjs out/ci-smoke                            # every style's cover and every scene, both formats
 npx remotion elements use <element-page-url> --composition <id>   # a ready component (Remotion Elements, Remocn, snapcn)
 npx remotion upgrade                                              # keeps every @remotion/* on one version
 ```
 
 Shared effects (`studio/src/shared/FxKit.tsx`): `LottieAsset` (files in `studio/public/lottie/`),
-`LightLeakOverlay`, `DrawPath`, `NoiseDrift`, `HandUnderline` / `HandHighlight` / `HandCircle`. Shorts motion is in
-`studio/src/viral/vfx.tsx`. Every animation is driven by `useCurrentFrame()`; fonts load with the `cyrillic-ext`
+`LightLeakOverlay`, `DrawPath`, `NoiseDrift`, `HandUnderline` / `HandHighlight` / `HandCircle`. Every animation is driven by `useCurrentFrame()`; fonts load with the `cyrillic-ext`
 subset for ў қ ғ ҳ. Keep effects soft: no glitch, shake, white flash or neon in clinic videos.
 
 ### Recipe 13: the clinic end card

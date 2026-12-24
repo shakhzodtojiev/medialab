@@ -145,8 +145,8 @@ lowest penalty is kept and its scores go to `<take>.qc.json`.
   past the end of its scene. So one long line never shifts the rest of the video.
 * **`sequential=True`** (the function's default): segments follow each other with `min_gap` seconds between them.
 
-Shorts work the other way round: the picture follows the voice. Each beat lasts at least as long as its line plus 0.3 s
-(`src/films/viral_voice.py`).
+DocFilm works the other way round, long videos and Shorts alike: the picture follows the voice. Each scene lasts as long as
+its line plus a short lead and rest (`pace()` in `src/films/docfilm.py`).
 
 `AudioMixer.trim_silence` cuts dead air, clicks and breaths at both ends of a take, and the segments are levelled to about
 the same loudness (-18.5 dB RMS).

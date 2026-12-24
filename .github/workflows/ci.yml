@@ -42,8 +42,8 @@ jobs:
       - run: npm run typecheck
 
   studio-smoke-render:
-    # One cover and one reel frame of every style (studio/styles.json), so a style that no
-    # longer renders shows up here. The stills are kept as the "style-stills" artifact.
+    # From the templates: the cover of every style in both formats and every kind of scene, so a style or a
+    # scene that no longer renders shows up here. The stills are kept as the "style-stills" artifact.
     runs-on: ubuntu-latest
     defaults:
       run:

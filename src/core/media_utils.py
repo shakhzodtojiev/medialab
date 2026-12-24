@@ -10,6 +10,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
+# Every AAC encode of the project starts with these. FFmpeg's own encoder has temporal noise shaping on by default, which
+# put a click 2.3 dB over full scale into a film mixed to -1 dB (2026-12-24); without it the peak stays at -0.8 dB.
+AAC = ["-c:a", "aac", "-aac_tns", "0"]
+
 _MACHO_MAGICS = (
     b"\xcf\xfa\xed\xfe",
     b"\xfe\xed\xfa\xcf",

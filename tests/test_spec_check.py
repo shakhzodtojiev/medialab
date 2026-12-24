@@ -3,7 +3,7 @@ are not on the screen); a Short's one description is complete."""
 import pytest
 
 from src.core.projects import get_project
-from src.qa.spec_check import description_problems, screen_texts, script_problems, title_problems
+from src.qa.spec_check import description_problems, screen_texts, script_problems, spelling_problems, title_problems
 
 LATIN, CYRILLIC = get_project("yangizamonurologiya"), get_project("prostataadenomasi")
 
@@ -65,3 +65,36 @@ def test_a_short_has_one_description_with_title_text_and_tags(project, title):
     assert description_problems(GOOD[not project.latin], title, project), "headings in the other script"
     assert description_problems(text + "#tosh\n", title, project), "no hashtags (owner, 2026-12-18)"
     assert description_problems(text, "Tosh", project), "one title everywhere: the folder, the files and the text"
+
+
+@pytest.mark.parametrize("text, says", [
+    ("So'g'lom buyrak", "U+2018"),
+    ("Soʻgʻlom buyrak", "U+2018"),
+    ("sog’lom", "U+2018"),
+    ("ma'lumot", "U+2019"),
+    ("ma‘lumot", "U+2019"),
+    ("buyrakga bosim", "-ka"),
+    ("tikgan", "-ka"),
+    ("sovuqga chidaydi", "-qa"),
+    ("2024 yil", "2024-yil"),
+    ("XX-asr", "XX asr"),
+    ("Kofe zararli mi?", "mi"),
+    ("буйракга босим", "-ка"),
+    ("2024 йилда", "2024-йил"),
+])
+def test_a_spelling_mistake_is_named(text, says):
+    assert says in "\n".join(spelling_problems([("shot a", text)]))
+
+
+@pytest.mark.parametrize("text", [
+    "Sog‘lom buyrak, ma’lumot, mo‘jiza, she’r, san’at", "buyrakka, qishloqqa, tog‘ga, bargga", "2024-yilda, 5 yil, 15 yil ichida",
+    "XX asr", "Kofe zararlimi?", "Is’hoq", "буйракка босим, қишлоққа", "5 kg, 10 kGy", "John’s", "do‘st-u dushman", "",
+])
+def test_right_spelling_passes(text):
+    assert spelling_problems([("shot a", text)]) == []
+
+
+def test_the_voice_text_may_use_any_apostrophe():
+    """The normalizer makes them one; its suffixes still have to be right."""
+    assert spelling_problems([("shot a", "Sog'lom ma'lumot")], screen=False) == []
+    assert spelling_problems([("shot a", "buyrakga")], screen=False)

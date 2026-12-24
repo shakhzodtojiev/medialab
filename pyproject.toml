@@ -180,7 +180,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
-exclude = ["CosyVoice", "navoiy-tts", "studio", "pretrained_models", ".venv"]
+# ffmpeg-skill is another project's code, kept as it came (.claude/skills/ffmpeg-skill/SOURCE.md)
+exclude = ["CosyVoice", "navoiy-tts", "studio", "pretrained_models", ".venv", ".claude/skills/ffmpeg-skill"]
 
 [tool.ruff.lint]
 # Real errors only (syntax, undefined names, unused imports). E402 is off: tests and a few

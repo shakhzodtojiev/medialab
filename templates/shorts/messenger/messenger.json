@@ -1,24 +1,25 @@
 {
  "name": "messenger",
- "kind": "Short (vertical, 45-60 s)",
- "system": "viral",
- "label": "Бемор сўрайди",
- "use": "Patient asks, doctor answers",
- "look": "Keynote (default): black stage, Inter, widget cards, blue key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark-mode messenger, neon blue/green light pools, Inter, glowing bubbles type in, typing dots",
- "bestFor": [
-  "patient questions, doctor answers"
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "messenger",
+ "title": "Yutuq xabari nega xavfli?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "x", "era": "archive", "kind": "open", "title": "Siz *5 million* yutdingizmi?", "p": {"kicker": "Xabar keldi", "art": {"kind": "phoneMsg", "p": {"name": "Aksiya markazi", "sub": "noma’lum raqam", "head": "Tabriklaymiz!", "lines": ["Siz 5 000 000 so‘m", "yutib oldingiz"], "cta": "Olish"}}}, "narration": "Siz besh million so'm yutdingiz. Shunday xabar keldimi? To'xtang."},
+  {"id": "yozishma", "chapter": "x", "era": "archive", "kind": "chat", "title": "Firibgar *shunday yozadi*", "p": {"name": "Aksiya markazi", "status": "noma’lum raqam", "icon": "gift", "msgs": [{"t": "Tabriklaymiz! Siz 5 000 000 so‘m yutdingiz", "time": "14:02"}, {"t": "yutuq-sovga.example", "link": true, "time": "14:02"}, {"me": true, "t": "Qaysi aksiya?", "time": "14:03"}, {"t": "15 daqiqa qoldi! Karta raqami va SMS kodni yuboring", "bad": true, "time": "14:03"}]}, "narration": "Avval havola yuborishadi, keyin shoshiltirib, karta raqami va SMS kodni so'rashadi."},
+  {"id": "belgi", "chapter": "x", "era": "archive", "kind": "grid", "title": "Uni *4 ta belgi* ochadi", "p": {"items": [{"icon": "clock", "t": "Shoshiltiradi"}, {"icon": "link", "t": "Havola yuboradi"}, {"icon": "card", "t": "Karta va SMS kod so‘raydi"}, {"icon": "gift", "t": "O‘ynamagan yutuqni beradi"}]}, "narration": "Shoshiltirsa, havola yuborsa, kod so'rasa, bu firibgar."},
+  {"id": "soniya", "chapter": "x", "era": "archive", "kind": "big", "title": "Odam havolani bosadi", "p": {"n": 21, "unit": "soniya", "label": "sinovlarda o‘rtacha vaqt", "art": {"kind": "dial", "p": {"v": 21, "max": 60, "unit": "soniya"}}}, "narration": "Odamlar bunday havolani o'rtacha yigirma bir soniyada bosib yuboradi."},
+  {"id": "pul", "chapter": "x", "era": "archive", "kind": "big", "title": "O‘zbekistonda, 11 oyda", "p": {"n": 1.89, "unit": "trln", "label": "so‘m shunday o‘g‘irlandi", "art": {"kind": "cardOut"}}, "narration": "O'zbekistonda o'n bir oyda bir trillion sakkiz yuz to'qson milliard so'm o'g'irlandi."},
+  {"id": "qadam", "chapter": "x", "era": "modern", "kind": "steps", "title": "Xabar kelsa, *shunday qiling*", "p": {"items": [{"icon": "link", "t": "Havolani bosmang", "d": "yutuqni rasmiy saytdan tekshiring"}, {"icon": "lock", "t": "SMS kodni hech kimga aytmang", "d": "u hisobingizning kaliti"}, {"icon": "card", "t": "Kod ketib qoldimi?", "d": "kartani darhol bloklang"}]}, "narration": "Havolani bosmang, kodni aytmang. Kod ketgan bo'lsa, kartani darhol bloklang."},
+  {"id": "yakun", "chapter": "x", "era": "modern", "kind": "outro", "title": "Videoni *ota-onangizga* yuboring", "p": {"icon": "message", "ask": "Sizga ham shunday xabar kelganmi?"}, "narration": "Bu videoni ota-onangizga yuboring."}
  ],
- "ask": "\"messenger uslubida qilamiz\"",
- "spec": "\"style\": \"messenger\" in short.json",
- "files": {
-  "video": "messenger.mp4",
-  "cover": "messenger.jpg"
- },
- "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
- "video": {
-  "size": "1080x1920",
-  "fps": 30,
-  "durationSec": 27.4
- },
- "rendered": "2026-12-19"
+ "cover": {"title": "Yutuq xabari *nega xavfli?*", "answer": "21 soniyada aldanish", "art": {"kind": "phoneMsg", "p": {"name": "Aksiya markazi", "sub": "noma’lum raqam", "head": "Tabriklaymiz!", "lines": ["Siz 5 000 000 so‘m", "yutib oldingiz"], "cta": "Olish"}}},
+ "description": "Yutuq haqidagi soxta xabar qanday ishlaydi va uni qanday tanish mumkin? Videoda firibgarning to'rtta belgisi, O'zbekistondagi raqamlar va kod ketib qolganda nima qilish kerakligi manbalar bilan.",
+ "sources": [
+  "Verizon, 2024 Data Breach Investigations Report: median time to click a phishing link. https://verizon.com/business/resources/reports/dbir/2024/summary-of-findings/",
+  "Spot.uz, kiberjinoyatlar statistikasi (Ichki ishlar vazirligi), 23.12.2025. https://www.spot.uz/oz/2025/12/23/cyber-crime/",
+  "Kursiv Uzbekistan, 24.12.2025. https://uz.kursiv.media/uz/2025-12-24/ozbekistonliklar-bir-yilda-kiberjinoyatlar-tufayli-qanchaga-chuv-tushdi/"
+ ]
 }

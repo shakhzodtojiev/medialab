@@ -56,7 +56,7 @@ models, Remotion, Shorts and style references.
 * Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the Downloads folder.
 
 ### Q3: `[project] …: "project" is None, it must be one of …`
-* Every video names its project: `"project"` in `shots.json`, `short.json` or `manifest.json`, or `--project`. The four are in [projects/README.md](../projects/README.md).
+* Every video names its project: `"project"` in `shots.json` or `manifest.json`, or `--project`. The four are in [projects/README.md](../projects/README.md).
 
 ### Q4: The check stops my title or my text
 * **Title:** the topic alone, at most 50 characters, no `:`, `/`, `|` and nothing added after a dash: «Buyrak toshi va siydik rangi».
@@ -183,27 +183,32 @@ models, Remotion, Shorts and style references.
 ### Issue 24: Is my narration uploaded to AWS?
 * No. `lambda-deploy` skips `studio/public/jobs/` and `render --lambda` sends props with `audio: null`; the voice is muxed locally.
 
+### Issue 32: QA says `colours NOT TAGGED bt709`, or colours look a little off on YouTube and phones
+* Remotion 4 writes the old bt601 colour table without a tag; HD players assume bt709 and shift the colours (`#2997ff` was
+  shown as `#1e92ff`). `studio/remotion.config.ts` sets `Config.setColorSpace("bt709")`, and the gate rejects a file without the
+  tag. Videos made before 2026-12-24 have the small shift; rendering them again removes it.
+
 ---
 
 ## 6. Shorts
 
 ### Issue 25: `alignment words do not match the text`
-* `forced_align.align()` needs one aligned word per written word. A beat whose `say` has symbols or digits that are
+* `forced_align.align()` needs one aligned word per written word. A line whose `narration` has symbols or digits that are
   spoken as several words breaks this: write numbers and abbreviations as they are spoken. The result is cached as
   `<take>.align.json`; it is redone when the take or the text changes.
 
 ### Issue 26: A caption page splits a name or leaves one word alone
 * Pages hold 2-3 words (at most 20 characters), a clause end closes a page, a lone last word joins the page before,
-  and "Янги Замон" is never split (`viral_voice._pages`). Check with `viral_voice preview <name> --render` before
-  voicing.
+  and "Янги Замон" is never split (`src/films/captions.py`). Look at the silent draft (`docfilm render <job>`)
+  before voicing.
 
 ### Issue 27: Text or the phone number sits under the app buttons
-* Keep key text inside x 120-960, y 270-1250 of 1080×1920; captions use the band y 1335-1435. Check with
-  `node scripts/viral-stills.mjs --safe <dir> <name>` (after `preview`), which tints the covered areas.
+* Scenes keep their text inside x 80-1000, y 156-1296 of 1080×1920 by themselves; captions use the band y 1345-1505. Only a
+  catalogue object can leave it: give the shot a smaller `zoom`, or `dx` / `dy`, and look at `docfilm stills <job>`.
 
-### Issue 28: A beat feels rushed after voicing
-* A beat never runs shorter than its picture needs (`MIN_SEC`: quiz 3.6 s, slider and split 5 s, clinic card 4.5 s,
-  …), and the voice starts 0.3 s after the cut. If a line still feels fast, shorten the line; do not speed up the take.
+### Issue 28: A scene feels rushed after voicing
+* A scene never runs shorter than 2.6 s, and a Short's voice starts 0.25 s after the cut. `docfilm check` stops scenes that
+  speak too long or show more words than can be read. If a line still feels fast, shorten the line; do not speed up the take.
 
 ---
 

@@ -10,7 +10,7 @@ import pytest
 
 from src.core.projects import load_projects
 from src.films import article as art
-from src.films import docfilm
+from src.films import docfilm, kit
 
 PAGE = """<!doctype html><html><head><title>Prostata adenomasi | Yangi Zamon</title>
 <script>window.x = "<p>not text</p>";</script></head><body>
@@ -69,9 +69,9 @@ def _shots(project="prostataadenomasi"):
     return art.build_shots(art.parse_html(PAGE, "https://yangizamon.uz/blog/prostata"), project)
 
 
-def test_shots_pass_the_docfilm_rules():
+def test_shots_keep_the_kits_rules():
     sb = _shots()
-    known = docfilm.kinds()
+    known = kit.kinds()
     for s in sb["shots"]:
         assert s["kind"] in known, s
         assert not re.search(r"\d", s["narration"]), s["narration"]
@@ -83,14 +83,18 @@ def test_shots_pass_the_docfilm_rules():
 
 
 @pytest.mark.parametrize("project", sorted(load_projects()))
-def test_a_draft_passes_the_docfilm_check_of_every_project(project, tmp_path, monkeypatch):
-    """The project decides the draft's script, and only the clinic's projects end on the clinic card."""
+def test_a_draft_needs_only_pictures_in_every_project(project, tmp_path, monkeypatch, capsys):
+    """The project decides the draft's script, only the clinic's projects end on the clinic card, and what `check` still
+    asks for is the writer's part: pictures instead of words."""
     monkeypatch.setattr(docfilm, "ROOT", tmp_path)
     monkeypatch.setattr(docfilm, "STUDIO", tmp_path / "studio")
     sb = _shots(project)
     art.write_job({}, sb, jobs_dir=tmp_path / "data" / "jobs")
     job = docfilm.Job(sb["name"])
-    assert docfilm.check(job)
+    assert docfilm.spec_problems(job) == []
+    assert not docfilm.check(job)
+    asked = [line for line in capsys.readouterr().out.splitlines() if line.startswith("[c")][:-1]
+    assert asked and all(line.startswith("[craft]") for line in asked)
     assert (sb["shots"][-1]["kind"] == "clinicCall") == job.clinic
 
 

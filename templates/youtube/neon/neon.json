@@ -1,0 +1,32 @@
+{
+ "name": "neon",
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "neon",
+ "title": "Eng xavfli 3 ta parol xatosi",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "xato", "label": "Uch xato"},
+  {"id": "himoya", "label": "Himoya"}
+ ],
+ "shots": [
+  {"id": "hook", "chapter": "xato", "era": "archive", "kind": "open", "title": "Eng xavfli *3 ta parol xatosi*", "p": {"kicker": "Kiberxavfsizlik", "art": {"kind": "lock", "p": {"open": true}}}, "narration": "Parolingiz qancha vaqtda ochiladi? Eng xavfli uchta xatoni ko'ramiz."},
+  {"id": "vaqt", "chapter": "xato", "era": "archive", "kind": "crack", "title": "Kompyuter parolni *qancha vaqtda* topadi?", "p": {"items": [{"pw": "123456", "note": "eng mashhur parol", "text": "darhol", "tone": "bad"}, {"pw": "90210745", "note": "8 ta raqam", "text": "15 daqiqa", "tone": "bad"}, {"pw": "shaftoli", "note": "8 ta kichik harf", "text": "3 hafta", "tone": "mid"}, {"pw": "Choy+Non7Osh!", "note": "13 ta aralash belgi", "text": "56 mlrd yil", "tone": "good"}]}, "narration": "Kuchli kompyuter sakkizta raqamni o'n besh daqiqada topadi. O'n uchta aralash belgiga esa milliardlab yil kerak."},
+  {"id": "xato1", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "Mashhur parol", "p": {"num": "1", "art": {"kind": "login", "p": {"pw": "123456", "level": 1, "tag": "Dunyoda 1-o‘rin"}}, "text": "123456", "unit": "dunyoda eng ko‘p ishlatilgan parol", "right": "Faqat o‘zingiz biladigan ibora tanlang"}, "narration": "Birinchi xato: mashhur parol. Birdan oltigacha raqamlar dunyoda hali ham eng ko'p ishlatiladi."},
+  {"id": "xato2", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "Qisqa parol", "p": {"num": "2", "art": {"kind": "login", "p": {"pw": "90210745", "level": 1, "need": 13, "tag": "13 tadan 8 tasi"}}, "text": "15 daq", "unit": "8 ta raqam uchun yetadi", "right": "Kamida 13 ta belgi: harf, raqam va ishora"}, "narration": "Ikkinchi xato: qisqa parol. Sakkizta raqam choragi soatda ochiladi, shuning uchun kamida o'n uchta belgi yozing."},
+  {"id": "yillar", "chapter": "xato", "era": "archive", "kind": "bars", "title": "Har bir belgi *yillar qo‘shadi*", "p": {"log": true, "items": [{"label": "8 ta raqam", "v": 15, "text": "15 daqiqa", "hi": false}, {"label": "8 ta kichik harf", "v": 30240, "text": "3 hafta", "hi": false}, {"label": "8 ta aralash belgi", "v": 86700000, "text": "165 yil", "hi": true}, {"label": "13 ta aralash belgi", "v": 29400000000000000, "text": "56 mlrd yil", "hi": true}]}, "narration": "Farqni ko'ring. Sakkizta aralash belgi bir yuz oltmish besh yil turadi, o'n uchtasi esa ellik olti milliard yil."},
+  {"id": "xato3", "chapter": "xato", "era": "archive", "kind": "mistake", "title": "Ikkinchi qulf yo‘q", "p": {"num": "3", "art": {"kind": "phoneMsg", "p": {"name": "Pochta", "sub": "hozir", "head": "Bu sizmisiz?", "lines": ["Yangi qurilmadan", "kirishga urinish"], "cta": "Ha, bu men"}}, "text": "1", "unit": "ta parol yetarli himoya emas", "right": "Ikki bosqichli tasdiqni yoqing"}, "narration": "Uchinchi xato: faqat parolga ishonish. Parol o'g'irlansa, sizni ikkinchi bosqich himoya qiladi."},
+  {"id": "mfa", "chapter": "himoya", "era": "modern", "kind": "big", "title": "Ikki bosqichli tasdiq xavfni", "p": {"n": 99, "unit": "%", "label": "kamaytirgan, Microsoft tadqiqoti", "art": {"kind": "dots", "p": {"n": 100, "hi": 1, "note": "qolgan xavf: qariyb 100 dan 1"}}}, "narration": "Microsoft tadqiqotida ikki bosqichli tasdiq akkaunt buzilishi xavfini to'qson to'qqiz foizga kamaytirgan."},
+  {"id": "qadam", "chapter": "himoya", "era": "modern", "kind": "steps", "title": "Uch daqiqada *himoyalaning*", "p": {"items": [{"icon": "key", "t": "Parolni uzaytiring", "d": "13 ta belgidan kam bo‘lmasin"}, {"icon": "lock", "t": "Har saytga alohida parol", "d": "ularni parol menejeri eslab qoladi"}, {"icon": "smartphone", "t": "Ikki bosqichni yoqing", "d": "Telegram, pochta va bank ilovasida"}]}, "narration": "Uch daqiqa vaqt ajrating. Parolni uzaytiring, har saytga alohida parol qo'ying va ikki bosqichli tasdiqni yoqing."},
+  {"id": "xulosa", "chapter": "himoya", "era": "modern", "kind": "recap", "title": "Eslab *qoling*", "p": {"items": [{"t": "Mashhur parol darhol topiladi", "icon": "alert", "tone": "bad"}, {"t": "Uzun parol milliard yil turadi", "icon": "lock"}, {"t": "Ikkinchi bosqich xavfni 99 foiz kamaytiradi", "icon": "shield"}]}, "narration": "Eslab qoling. Mashhur parol darhol topiladi, uzun parol milliard yil turadi, ikkinchi bosqich esa deyarli har doim qutqaradi."},
+  {"id": "yakun", "chapter": "himoya", "era": "modern", "kind": "outro", "title": "Bugun *bitta parolni* almashtiring", "p": {"icon": "key", "ask": "Qaysi biridan boshlaysiz?"}, "narration": "Bugun kamida bitta parolni almashtiring. Qaysi biridan boshlaysiz?"}
+ ],
+ "cover": {"title": "Eng xavfli *3 ta parol xatosi*", "answer": "15 daqiqada ochiladi", "art": {"kind": "lock", "p": {"open": true}}},
+ "description": "Sakkizta raqamdan iborat parolni kuchli kompyuter o'n besh daqiqada topadi. Videoda eng xavfli uchta parol xatosi va o'zingizni uch daqiqada himoya qilish yo'li manbalar bilan.",
+ "sources": [
+  "Hive Systems, Are Your Passwords in the Green? 2025 password table (12 x RTX 5090, bcrypt). https://www.hivesystems.com/blog/are-your-passwords-in-the-green-2025",
+  "NordPass, Top 200 Most Common Passwords. https://nordpass.com/most-common-passwords-list/",
+  "Meyer L. A. et al. How effective is multifactor authentication at deterring cyberattacks? Microsoft 2023. https://arxiv.org/abs/2305.00945"
+ ]
+}

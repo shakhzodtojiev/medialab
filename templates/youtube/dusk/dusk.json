@@ -1,0 +1,36 @@
+{
+ "name": "dusk",
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "dusk",
+ "title": "Tunda tanangizda nima bo‘ladi?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "kech", "label": "Kech"},
+  {"id": "tun", "label": "Tun"},
+  {"id": "tong", "label": "Tong"}
+ ],
+ "shots": [
+  {"id": "hook", "chapter": "kech", "era": "archive", "kind": "open", "title": "Tunda tanangizda *nima bo‘ladi?*", "p": {"kicker": "Kechki o‘ndan tongacha", "art": "sleeper"}, "hour": 22, "narration": "Siz uxlaysiz, tanangiz esa ishlaydi. Tunda ichingizda nima bo'lishini kuzatamiz."},
+  {"id": "gormon", "chapter": "kech", "era": "archive", "kind": "clock", "title": "Birinchi *chuqur uyqu*", "p": {"hour": 24.5, "from": 23, "label": "o‘sish gormoni", "note": "Kattalarda ham eng kuchli to‘lqin shu payt keladi", "marks": [{"h": 23, "icon": "bed"}, {"h": 7, "icon": "sunrise"}]}, "hour": 23.5, "narration": "Uyquga ketgach, birinchi chuqur uyquda o'sish gormonining eng kuchli to'lqini keladi. Kattalarda ham."},
+  {"id": "miya", "chapter": "tun", "era": "archive", "kind": "picture", "title": "Miya *o‘zini yuvadi*", "p": {"art": "brainWash", "note": "Sichqonlarda hujayralar orasi 60 foizga kengaygan"}, "hour": 1.5, "narration": "Keyin miya o'zini yuva boshlaydi. Sichqonlar uxlaganda hujayralar orasi oltmish foizga kengaygan va suyuqlik chiqindini olib ketgan."},
+  {"id": "harorat", "chapter": "tun", "era": "archive", "kind": "picture", "title": "Tana *soviydi*", "p": {"art": {"kind": "curve", "p": {"icon": "temperature", "pts": [[0, 78], [22, 62], [48, 26], [66, 12], [82, 30], [100, 60]], "xt": [[0, "20"], [28, "24"], [57, "04"], [86, "08"]], "mark": {"x": 66, "t": "eng past nuqta"}}}, "note": "Harorat tunda eng past nuqtaga tushadi"}, "hour": 3.5, "narration": "Tana harorati asta pasayib, tunda eng past nuqtaga tushadi."},
+  {"id": "tadqiqot", "chapter": "tun", "era": "archive", "kind": "study", "title": "Kam uyqu *immunitetga* uradi", "p": {"icon": "microscope", "where": "Sleep jurnali", "year": "2015-yil", "n": 164, "nUnit": "kishi", "result": "Hammaga burun orqali virus yuborildi va kim shamollashi kuzatildi"}, "hour": 4.5, "narration": "Bir tajribada bir yuz oltmish to'rt kishiga shamollash virusi yuborildi va uyqusi o'lchandi."},
+  {"id": "shamol", "chapter": "tun", "era": "archive", "kind": "columns", "title": "Kam uxlagan *4,5 barobar ko‘p* shamolladi", "p": {"items": [{"label": "7 soatdan ko‘p", "v": 1, "text": "odatdagi", "hi": false}, {"label": "5 soatdan kam", "v": 4.5, "text": "4,5 barobar", "hi": true}]}, "hour": 5, "narration": "Besh soatdan kam uxlaganlar to'rt yarim barobar ko'p shamolladi."},
+  {"id": "kortizol", "chapter": "tong", "era": "modern", "kind": "picture", "title": "Uyg‘onish *gormoni* ko‘tariladi", "p": {"art": {"kind": "curve", "p": {"icon": "sunrise", "pts": [[0, 20], [14, 34], [46, 84], [70, 74], [100, 56]], "xt": [[0, "0"], [46, "30 daq"], [92, "60 daq"]], "mark": {"x": 46, "t": "eng baland"}}}, "note": "Kortizol uyg‘ongandan keyingi 30 daqiqada tez oshadi"}, "hour": 6.2, "narration": "Ertalab esa kortizol ishga tushadi. Uyg'ongandan keyingi o'ttiz daqiqada u tez ko'tariladi."},
+  {"id": "yetti", "chapter": "tong", "era": "modern", "kind": "big", "title": "Kattalarga kerak", "p": {"n": 7, "unit": "soat", "label": "yoki undan ko‘proq uyqu, har kecha", "art": {"kind": "dial", "p": {"v": 7, "max": 12, "unit": "soat", "watch": false}}}, "hour": 6.6, "narration": "Mutaxassislar kattalarga har kecha yetti soat yoki undan ko'p uxlashni tavsiya qiladi."},
+  {"id": "odat", "chapter": "tong", "era": "modern", "kind": "grid", "title": "Yaxshi uyquning *4 ta sharti*", "p": {"items": [{"icon": "clock", "t": "Har kuni bir vaqtda yoting"}, {"icon": "moon", "t": "Xona qorong‘i, salqin va jim bo‘lsin"}, {"icon": "coffee", "t": "Qahva 8 soatgacha ta’sir qiladi"}, {"icon": "smartphone", "t": "Yotishdan oldin ekranni qo‘ying"}]}, "hour": 7, "narration": "Har kuni bir vaqtda yoting, xona qorong'i va salqin bo'lsin. Kechki qahva sakkiz soatgacha ta'sir qilishini unutmang."},
+  {"id": "yakun", "chapter": "tong", "era": "modern", "kind": "outro", "title": "Uyqu bekor ketgan *vaqt emas*", "p": {"icon": "sun", "ask": "Bu kecha necha soat uxladingiz?"}, "hour": 7.6, "narration": "Uyqu bekor ketgan vaqt emas. Siz bu kecha necha soat uxladingiz?"}
+ ],
+ "cover": {"title": "Tunda tanangizda *nima bo‘ladi?*", "answer": "Miya o‘zini yuvadi", "art": {"kind": "sleeper"}, "hour": 23},
+ "description": "Uxlaganingizda tana dam olmaydi: gormonlar ajraladi, miya o'zini tozalaydi, harorat pasayadi. Videoda tunda soatma-soat nima bo'lishi va kam uyqu nimaga olib kelishi tadqiqotlar bilan.",
+ "sources": [
+  "Van Cauter E., Plat L. Physiology of growth hormone secretion during sleep. J Pediatr 1996. PMID 8627466",
+  "Xie L. et al. Sleep drives metabolite clearance from the adult brain. Science 2013. PMID 24136970",
+  "Prather A. A. et al. Behaviorally assessed sleep and susceptibility to the common cold. Sleep 2015. PMID 26118561",
+  "Pruessner J. C. et al. The cortisol response to awakening. Life Sci 1999. PMID 10328525",
+  "Watson N. F. et al. Recommended amount of sleep for a healthy adult. Sleep 2015. PMID 26039963",
+  "NHLBI, Healthy Sleep Habits. https://www.nhlbi.nih.gov/health/sleep-deprivation/healthy-sleep-habits"
+ ]
+}

@@ -18,7 +18,7 @@ import torch.nn.functional as F
 from huggingface_hub import hf_hub_download
 from PIL import Image, ImageFilter
 
-from src.core.media_utils import build_h264_encode_args, run_checked
+from src.core.media_utils import AAC, build_h264_encode_args, run_checked
 
 
 def _build_bbox_mask(
@@ -293,7 +293,7 @@ class AIWatermarkRemover:
             "-i", "-",
         ]
         if preserve_audio:
-            audio_codec_args = ["-c:a", "copy"] if in_p.suffix.lower() == out_p.suffix.lower() else ["-c:a", "aac", "-b:a", "192k"]
+            audio_codec_args = ["-c:a", "copy"] if in_p.suffix.lower() == out_p.suffix.lower() else [*AAC, "-b:a", "192k"]
             cmd_out.extend([
                 "-i", str(in_p),
                 "-map", "0:v:0",

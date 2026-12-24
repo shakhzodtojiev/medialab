@@ -9,7 +9,7 @@ This document provides a comprehensive technical overview of the architecture, m
 medialab is built on a clean layered architecture:
 1. **Interface Layer:** Unified CLI (`./medialab`, `src/cli/`: `app.py` parser + `commands/` per area) and Python SDK (`src/sdk.py`, `from src import sdk as ml`).
 2. **Domain Engine Layer:** Four specialized processing engines (`VideoEngine`, `AudioEngine`, `ImageEngine`, `LinguisticsEngine`).
-3. **Renderers:** Remotion is the only picture/motion/cover renderer: the 7 viral Shorts templates (`studio/src/viral/`, Stage 6), `DocFilm` and MedKit (`MedExplainer`, `ClinicCard`, `MedThumbnail`, `MedIcons`; Stage 7), dubbing covers and subtitle plates (`DubCover`, `SubtitleCard`; Stage 3, `src/remotion/`). Python voices, times, mixes, exports props and QA-checks.
+3. **Renderers:** Remotion is the only picture/motion/cover renderer: `DocFilm` and `DocShort` (long YouTube videos and Shorts, Stage 6) and MedKit (`MedExplainer`, `ClinicCard`, `MedThumbnail`, `MedIcons`; Stage 7), dubbing covers and subtitle plates (`DubCover`, `SubtitleCard`; Stage 3, `src/remotion/`). Python voices, times, mixes, exports props and QA-checks.
 4. **Core Processing & Neural Pipeline Layer:** Neural networks and broadcast DSP algorithms (Big-LaMa, Meta Demucs, Navoiy-TTS CosyVoice2 or cloud ElevenLabs/VoiceLab, OpenAI Whisper, Uzbek ASR judge, Real-ESRGAN, Pillow, FFmpeg EBU R128). No model is hard-wired: each is resolved through the model registry / model slots (§1.1).
 
 ```mermaid
@@ -227,16 +227,16 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](../sr
 
 ---
 
-### Stage 6: Remotion picture side: viral templates, DocFilm, shared FX ([`studio/`](../studio/))
-* **Viral templates (`studio/src/viral/`):** 7 styles (`neon`, `paper`, `messenger`, `dusk`, `hazard`, `arena`, `confetti`), each registered as a reel (9:16), film (16:9), cover and reel cover. A `ViralSpec` (template, beats, look, optional voice track and captions) drives `ViralVideo`. The default `look` is `keynote` (black stage, Inter, widget cards, one key colour) with soft modern motion from `vfx.tsx` (paper sweep, zoom/whip/mask cuts, marker, slider, light leaks); `look: "classic"` keeps the original neon designs and their `fx.tsx` effects. `timing.ts` holds the shared constants that place both the animation and the sound cues (`cuesFor`), so they land on the same frame. Captions (`captions.tsx`) are word-synced pages on a dark pill. Catalogue: [`TEMPLATES.md`](../studio/src/viral/TEMPLATES.md).
+### Stage 6: Remotion picture side: DocFilm for long videos and Shorts, shared FX ([`studio/`](../studio/))
+* **One kit, two formats (`studio/src/docfilm/`):** a video is a list of shots, one spoken sentence each. `DocFilm` (1920x1080) and `DocShort` (1080x1920, with captions) draw the same shots: scenes (`scenes/`, [`SCENES.md`](../studio/src/docfilm/SCENES.md)) lay themselves out for the frame they are in, catalogue objects ([`CATALOG.md`](../studio/src/docfilm/CATALOG.md)) are framed. `DocCover` and `DocShortCover` draw the covers.
+* **12 styles (`looks.ts`, `backdrops.tsx`, `cuts.tsx`, `sound.tsx`, [`studio/styles.json`](../studio/styles.json)):** a style is two palettes (the past or the problem, the present or the answer), typefaces, a skin (titles, key words, cards, entrances, cut), a backdrop and a music track. Each has a worked example in both formats in `templates/youtube/` and `templates/shorts/`.
 * **Projects (`src/core/projects.py`, `src/qa/spec_check.py`):** every spec names its project. The project gives the script of the on-screen texts, the clinic's branding (logo, end card, contacts, default voice; off for the other projects) and the folder in Downloads. A title that is too long, a text in the wrong script or a clinic kind in another project stops the job before anything is voiced or rendered.
-* **Shorts voice and timing (`src/films/viral_voice.py`):** the spec is `data/jobs/viral_<name>/short.json`. One ElevenLabs take per beat (Farruh for the clinic), ElevenLabs forced alignment of the known text (`src/voice/forced_align.py`) for each word's start and end, beat lengths from the real takes, then the voiced spec and voice in `studio/public/jobs/viral_<name>/`. A `--final` render goes to `~/Downloads/medialab/<project>/shorts/<title>/<title>.mp4` with its thumbnail `<title>.jpg` (the `<style>-reelcover` still: the video's first 0.5 s and its embedded cover art, built from the clean master in `data/jobs/viral_<name>/final.mp4`) and its one description `<title>.txt`, the same for YouTube and Instagram, copied from the job folder.
-* **Shorts sounds:** the keynote look uses a soft pack from Mixkit (`src/audio/keynote_sfx.py`, downloads cached in `data/cache/`); the classic look uses synthesized packs (`src/audio/viral_sfx.py`, built on `SFXGenerator`). Both write `studio/public/sfx/viral/<pack>/<role>.wav` (git-ignored).
+* **Pipeline (`src/films/docfilm.py`):** `data/jobs/<job>/shots.json` → checks (`src/qa/spec_check.py`, the video skills' craft rules in `src/qa/craft_check.py`, and the cited papers in `src/qa/source_check.py`) → timing from the takes, or estimated for a silent draft → props in `studio/public/jobs/<job>/` → render behind the gate (flicker, freezes, HD colours, sound peak) → delivery with cover and text. A Short's captions follow the voice word by word (`src/films/captions.py`, ElevenLabs forced alignment in `src/voice/forced_align.py`). The Shorts cut from a film are the spec's `shorts` list and reuse its takes.
+* **Sounds and music:** every scene names its few sound moments (`cues`), and a sound is loudest exactly then: a swell starts earlier by the `peak` measured from its file; the files come from Mixkit (`src/audio/keynote_sfx.py`, cached in `data/cache/`) into `studio/public/sfx/keynote/` and `studio/public/music/` (git-ignored). A film's score is generated (`src/audio/audio_score.py`).
 * **Style references (`src/media/references.py`, `src/media/youtube.py`):** looks the owner likes, kept in `references/<set>/` (git-ignored): YouTube videos up to 4K SDR made playable in QuickTime (HEVC + AAC), Pinterest boards through the official API at full size, and stills from any clip. They are studied and rebuilt in Remotion, never put in a video.
-* **DocFilm (`src/films/docfilm.py`, `studio/src/docfilm/`):** one `shots.json` per film; Python checks, voices, mixes and QA-gates, Remotion renders the film, its Shorts (the spec's `reels`, delivered to `<project>/shorts/<Short title>/`) and covers from a 60+ object catalogue ([`CATALOG.md`](../studio/src/docfilm/CATALOG.md)).
 * **Shared FX (`studio/src/shared/FxKit.tsx`):** Lottie, light leak, draw-path, noise drift, hand-drawn annotations; used by DocFilm and MedKit.
 * **Formats ([`src/core/platforms.py`](../src/core/platforms.py)):** `youtube` 16:9 `1920x1080` / 4K, `instagram` / `reels` / `shorts` 9:16 `1080x1920` / 4K, `feed` 4:5 `1080x1350`, `square` 1:1 `1080x1080`; Remotion renders 4K with `--scale 2`.
-* **QA:** `VideoBuilder.detect_video_flicker()` and freeze checks (`src/qa/visual_qa.py`, `docfilm` `qa()`), EBU R128 loudness.
+* **QA:** `VideoBuilder.detect_video_flicker()` and freeze checks (`src/qa/visual_qa.py`, `docfilm` `qa()`), the HD colour table (bt709, set in `studio/remotion.config.ts`), EBU R128 loudness.
 
 ---
 
@@ -255,7 +255,7 @@ pictograms ───────────────► SVG components in st
           mux_audio (-c:v copy -c:a copy, no -shortest) ──► *.qa_pending.mp4
                                    │
                                    ▼
-          publish(): flicker audit · freeze >= 4 s · audio MD5 == source ──► cover art ──► final (or *.REJECTED.mp4)
+          publish(): flicker audit · freeze >= 4 s · bt709 · audio MD5 == source ──► cover art ──► final (or *.REJECTED.mp4)
 ```
 
 * **Composition `MedExplainer`** (`MedExplainer.tsx`): `calculateMetadata` loads `propsFile` (Studio) or takes inline props (render); each scene is a `<Sequence>` at its narration `start`/`end`; `SceneClock` gives templates scene progress, so every `at` cue lands on the spoken word. Laid out at 1920×1080, rendered `--scale=2` for 4K.
@@ -287,24 +287,23 @@ medialab/
 │   │   └── <id>/                          #   each may hold sample_original.wav + sample_clone.wav (listening pair, git-ignored)
 │   ├── input/                             # Downloaded source videos (git-ignored; made by `./medialab download`)
 │   ├── jobs/<job>/                        # One workspace per video being made (git-ignored; deleted once it is finished):
-│   │                                      #   shots.json, viral_<name>/short.json, manifest.json or storyboard.json,
+│   │                                      #   shots.json, manifest.json or storyboard.json,
 │   │                                      #   its texts, audio/ (takes, stems, mixes), drafts and rejected renders
 │   └── cache/                             # Mixkit sound and music downloads (git-ignored)
 │                                          # (finished videos are not here: ~/Downloads/medialab/<project>/)
 ├── projects/<project>/project.json    # The four projects: script and clinic branding (README.md explains the rules)
-├── templates/                         # A sample of every video style; youtube/sampler.json = the worked example of a film
+├── templates/                         # Every style twice: youtube/<style>/ and shorts/<style>/ (worked example, sample, cover)
 ├── references/                        # Style references (git-ignored except README.md)
 ├── examples/dubbing/job_manifest.template.json   # Universal dubbing manifest schema
 ├── studio/                            # Remotion: every picture of the project
-│   ├── src/Root.tsx                   # All compositions (<style>-reel/-film/-cover/-reelcover, DocFilm, MedKit, dubbing stills)
-│   ├── src/viral/                     # 7 viral templates: styles, beats, timing, FX, vfx, captions, samples
-│   ├── src/docfilm/                   # DocFilm kit and object catalogue
+│   ├── src/Root.tsx                   # All compositions (DocFilm, DocShort, their covers, MedKit, dubbing stills)
+│   ├── src/docfilm/                   # The kit: looks, backdrops, cuts, sound, scenes/ (SCENES.md), objects (CATALOG.md)
 │   ├── src/medkit/                    # MedKit: MedExplainer.tsx, ClinicCard.tsx, Thumbnail.tsx, IconSheet.tsx, brand.ts,
 │   │                                  #   theme.ts, util.ts, types.ts, ui/kit.tsx, art/{heroes,icons}.tsx, scenes/templates.tsx
 │   ├── src/dubbing/                   # DubCover and SubtitleCard stills for dubbing jobs
 │   ├── src/shared/FxKit.tsx           # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
 │   ├── styles.json                    # Named video styles (src/remotion/styles.py, `./medialab styles`)
-│   ├── scripts/                       # ci-smoke.mjs, render-stills.mjs, viral-preview.mjs, viral-stills.mjs, docfilm-stills.cjs
+│   ├── scripts/                       # ci-smoke.mjs, render-stills.mjs, docfilm-stills.cjs
 │   └── public/                        # brand/, lottie/, sfx/, music/, jobs/<job>/ (what one video reads), jobs/_stage/
 ├── src/
 │   ├── cli/                               # ./medialab: app.py (parser, dispatch) + commands/{system,media,dubbing,voice,films}.py
@@ -315,16 +314,17 @@ medialab/
 │   │                                      #   forced_align (ElevenLabs), uzbek_normalizer, tts_lexicon, uzbek_asr,
 │   │                                      #   linguistics_engine, speaker_manager, word_aligner
 │   ├── audio/                             # audio_mixer (EBU R128, ducking), audio_engine, vocal_separator (Demucs),
-│   │                                      #   sfx (procedural SFX), keynote_sfx (Mixkit pack), viral_sfx (classic packs), audio_score
-│   ├── films/                             # docfilm, viral_voice (Shorts), article (clinic article -> DocFilm draft),
-│   │                                      #   remotion_medkit, clinic_card, templates (style samples)
+│   │                                      #   keynote_sfx (sounds and music from Mixkit), audio_score
+│   ├── films/                             # docfilm (long videos and Shorts), captions, kit, templates (style samples),
+│   │                                      #   article (clinic article -> draft), remotion_medkit, clinic_card
 │   ├── media/                             # video_analyzer, video_builder, video_editor, video_engine, image_engine,
 │   │                                      #   ai_inpaint (Big-LaMa), frames (pick / extract real frames), youtube (yt-dlp),
 │   │                                      #   references (style references)
 │   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard),
 │   │                                      #   styles (style catalogue from studio/styles.json)
 │   ├── dubbing/                           # pipeline (multi-video orchestrator), transcriber (Whisper)
-│   └── qa/                                # visual_qa (flicker and freeze audit), spec_check (title, script, Short's text)
+│   └── qa/                                # visual_qa (flicker and freeze audit), spec_check (title, script, spelling, Short's text),
+│                                              #   craft_check (the video skills' rules), source_check (cited papers)
 ├── tests/                                 # pytest suite
 └── docs/                                  # Technical documentation suite
 ```

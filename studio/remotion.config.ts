@@ -2,6 +2,8 @@ import { Config } from "@remotion/cli/config";
 
 Config.setVideoImageFormat("png");
 Config.setOverwriteOutput(true);
+// Remotion 4's default is the old bt601 table without a tag: players and YouTube then show shifted colours
+Config.setColorSpace("bt709");
 Config.setConcurrency(2);
 Config.setDisableSharedMemoryCapture(true);
 Config.setChromiumOpenGlRenderer("angle");

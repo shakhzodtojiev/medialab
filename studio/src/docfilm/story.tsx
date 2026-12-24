@@ -10,7 +10,7 @@ import { clamp, useShot, useSpan } from "./kit";
 import { Doc } from "./clinic";
 import { Man } from "./life";
 import { Obj, Svg, T } from "./objects";
-import { headFont } from "./theme";
+import { headFont, onInk } from "./theme";
 
 const toneC = (P: Record<string, string>, t?: string) => (t === "good" ? P.green : t === "bad" ? P.red : t === "muted" ? P.muted : P.accent);
 
@@ -170,7 +170,7 @@ const Endoscope: Obj = ({ p }) => {
           return (
             <g key={i} opacity={ct} transform={`translate(${VX} ${560 - (chips.length - 1 - i) * 0})`}>
               <rect x={-250} y={-34} width={500} height={60} rx={30} fill={p.tone === "red" ? P.red : p.tone === "green" ? P.green : "#111"} stroke={P.shine} strokeWidth={p.tone ? 0 : 4} />
-              <T x={0} y={8} s={30} c="#ffffff" f={headFont(m)} w={900} ls={2}>{c}</T>
+              <T x={0} y={8} s={30} c={onInk(p.tone === "red" ? P.red : p.tone === "green" ? P.green : "#111")} f={headFont(m)} w={900} ls={2}>{c}</T>
             </g>
           );
         })}

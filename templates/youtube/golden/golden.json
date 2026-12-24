@@ -1,32 +1,38 @@
 {
  "name": "golden",
- "kind": "YouTube film (long, horizontal)",
- "system": "docfilm",
- "label": "Golden documentary",
- "use": "Long YouTube film: history, old vs modern methods, premium clinic story",
- "look": "Premium black with polished gold for the old era, warm ivory with rich gold for the modern era; 3D numerals, laser writing, gold shine",
- "bestFor": [
-  "old vs modern treatment",
-  "history of a method",
-  "flagship clinic films"
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "golden",
+ "title": "Rentgen nuri qanday topilgan?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "kashfiyot", "label": "Kashfiyot"},
+  {"id": "dunyo", "label": "Dunyo bo‘ylab"},
+  {"id": "bugun", "label": "Bugun"}
  ],
- "ask": "\"golden uslubida qilamiz\"",
- "spec": "\"style\": \"golden\" in shots.json",
- "files": {
-  "video": "golden.mp4",
-  "cover": "golden.jpg",
-  "short": "shorts/golden.mp4"
- },
- "sample": "templates/youtube/sampler.json (16 shots, Latin)",
- "video": {
-  "size": "1920x1080",
-  "fps": 25,
-  "durationSec": 107.6
- },
- "rendered": "2026-12-19",
- "short": {
-  "size": "1080x1920",
-  "fps": 25,
-  "durationSec": 37.5
- }
+ "shots": [
+  {"id": "hook", "chapter": "kashfiyot", "era": "archive", "kind": "open", "title": "Rentgen nuri *qanday topilgan?*", "p": {"kicker": "1895-yil, 8-noyabr", "art": "xrayHand"}, "narration": "Rentgen nuri qanday topilgan? Hammasi bir ming sakkiz yuz to'qson beshinchi yil, kuz oqshomida boshlangan."},
+  {"id": "ekran", "chapter": "kashfiyot", "era": "archive", "kind": "picture", "title": "Qorong‘i xonada ekran *o‘zi yorishdi*", "p": {"art": "crookes", "note": "Naycha qora qog‘ozga o‘ralgan, ekran esa qariyb 3 metr narida edi"}, "narration": "Vilgelm Rentgen shisha naychani qora qog'oz bilan o'radi. Ammo qariyb uch metr naridagi ekran baribir yorishdi."},
+  {"id": "nom", "chapter": "kashfiyot", "era": "archive", "kind": "say", "title": "Noma’lum nurni u *X nuri* deb atadi", "p": {"icon": "question", "note": "X matematikada noma’lum son belgisi"}, "narration": "Bu nurning nima ekanini hech kim bilmasdi. Shuning uchun u matematikadagi noma'lum belgi, iks nomini oldi."},
+  {"id": "qol", "chapter": "kashfiyot", "era": "archive", "kind": "callouts", "title": "Nur etdan o‘tdi, *suyakda to‘xtadi*", "p": {"art": {"kind": "xrayHand", "p": {"scan": true}}, "parts": [{"t": "Yumshoq to‘qima", "d": "nur deyarli to‘siqsiz o‘tadi", "x": 63, "y": 78}, {"t": "Suyak", "d": "nurni tutib qoladi, shuning uchun oq", "x": 37, "y": 46}, {"t": "Metall uzuk", "d": "nurni umuman o‘tkazmaydi", "x": 58, "y": 47}]}, "narration": "Nur yumshoq to'qimadan o'tib ketdi, suyak va metall esa ko'rinib qoldi. Ilk suratlardan biri rafiqasi Bertaning uzukli qo'li edi."},
+  {"id": "kunlar", "chapter": "kashfiyot", "era": "archive", "kind": "epochs", "title": "Kashfiyotdan maqolagacha *50 kun*", "p": {"items": [{"year": "8-noyabr", "t": "Ekran yorishdi"}, {"year": "22-dekabr", "t": "Bertaning qo‘li suratga olindi"}, {"year": "28-dekabr", "t": "Birinchi maqola topshirildi"}, {"year": "1901-yil", "t": "Fizika bo‘yicha ilk Nobel mukofoti", "hi": true}]}, "narration": "Kashfiyotdan birinchi maqolagacha bor-yo'g'i ellik kun o'tdi. Olti yildan keyin Rentgen fizika bo'yicha tarixdagi birinchi Nobel mukofotini oldi."},
+  {"id": "ming", "chapter": "dunyo", "era": "archive", "kind": "big", "title": "Butun dunyo *rentgenga shoshildi*", "p": {"n": 1000, "unit": "+", "label": "kitob va maqola 1896-yilning o‘zida chop etildi", "art": {"kind": "journal", "p": {"name": "X nurlari, 1896"}}}, "narration": "Xabar butun dunyoga yoyildi. Bir ming sakkiz yuz to'qson oltinchi yilning o'zida bu nur haqida mingdan ortiq kitob va maqola chiqdi."},
+  {"id": "patent", "chapter": "dunyo", "era": "archive", "kind": "say", "title": "U kashfiyotini *patentlamadi*", "p": {"icon": "gift", "note": "Nobel mukofoti pulini ham universitetiga berdi"}, "narration": "Rentgen boylikka intilmadi. U kashfiyotini patentlamadi, mukofot pulini esa universitetiga berdi."},
+  {"id": "qism", "chapter": "bugun", "era": "modern", "kind": "part", "title": "Nur o‘sha, *texnika boshqa*", "p": {"num": "II", "note": "Olimlar 1896-yilgi apparatni bugungisi bilan solishtirdi"}, "narration": "O'sha davr apparati bugungisidan qanchalik farq qiladi? Olimlar ikkalasini solishtirib ko'rishdi."},
+  {"id": "farq", "chapter": "bugun", "era": "modern", "kind": "versus", "title": "Bitta qo‘l surati: *o‘shanda va hozir*", "p": {"a": "1896-yil", "b": "Bugun", "rows": [{"label": "Nur ostida turish vaqti", "a": "90 daqiqa", "b": "0,02 soniya"}, {"label": "Teriga tushgan doza", "a": "74 mGy", "b": "0,05 mGy"}]}, "narration": "Birinchi apparatda bitta surat uchun qo'l to'qson daqiqa nur ostida turishi kerak edi. Bugun soniyaning ellikdan bir qismi yetadi."},
+  {"id": "doza", "chapter": "bugun", "era": "modern", "kind": "big", "title": "Teriga tushadigan nur", "p": {"n": 1500, "unit": "barobar", "label": "kamaydi, surat esa ancha aniq", "art": {"kind": "dots", "p": {"n": 1500, "hi": 1, "note": "Hammasi: 1896-yil. Yorug‘ nuqta: bugun"}}}, "narration": "Teriga tushadigan nur miqdori qariyb bir yarim ming barobar kamaydi, surat esa ancha aniq bo'ldi."},
+  {"id": "yiliga", "chapter": "bugun", "era": "modern", "kind": "big", "title": "Har yili dunyoda", "p": {"n": 4.2, "unit": "mlrd", "label": "marta tibbiy nur tekshiruvi o‘tkaziladi"}, "narration": "Bugun dunyoda har yili to'rt milliarddan ortiq tibbiy nur tekshiruvi o'tkaziladi."},
+  {"id": "xulosa", "chapter": "bugun", "era": "modern", "kind": "recap", "title": "Eslab *qoling*", "p": {"items": [{"t": "Kashfiyot tasodifiy yorug‘likdan boshlangan", "icon": "spark"}, {"t": "Ilk suratlardan birida uzukli qo‘l bor", "icon": "hand"}, {"t": "Bugungi doza 1 500 barobar kam", "icon": "shield"}]}, "narration": "Eslab qoling. Kashfiyot tasodifiy yorug'likdan boshlangan, ilk suratda uzukli qo'l bor edi, bugungi doza esa bir yarim ming barobar kam."},
+  {"id": "yakun", "chapter": "bugun", "era": "modern", "kind": "outro", "title": "Tasodifni *kuzatuvchan odam* kashfiyotga aylantiradi", "p": {"ask": "Siz rentgenga oxirgi marta qachon tushgansiz?"}, "narration": "Tasodifni kuzatuvchan odam kashfiyotga aylantiradi. Siz rentgenga oxirgi marta qachon tushgansiz?"}
+ ],
+ "cover": {"title": "Rentgen nuri *qanday topilgan?*", "answer": "1895-yil, tasodifan", "art": {"kind": "xrayHand"}},
+ "description": "Bir ming sakkiz yuz to'qson beshinchi yil kuzida qorong'i xonadagi ekran o'zi yorishdi. Shu tasodif tibbiyotni butunlay o'zgartirdi. Videoda rentgen nurining topilishi va bugungi texnikadan farqi manbalar bilan.",
+ "sources": [
+  "American Physical Society, November 8, 1895: Roentgen's Discovery of X-Rays. https://www.aps.org/apsnews/2001/11/1895-roentgens-discovery-xrays",
+  "History.com, The Accidental Discovery of X-Rays. https://history.com/articles/x-ray-discovery",
+  "The Nobel Prize in Physics 1901, Wilhelm Conrad Röntgen. https://www.nobelprize.org/prizes/physics/1901/rontgen/facts/",
+  "Kemerink M. et al. Characteristics of a first-generation x-ray system. Radiology 2011. PMID 21411750",
+  "UNSCEAR 2020/2021 Report, Volume I, Annex A; Chen J. A summary of UNSCEAR's evaluation on medical exposure to ionizing radiation. Radiat Med Prot 2024. https://doaj.org/article/a15b24bdcc224d1792209508a337e54f"
+ ]
 }

@@ -37,6 +37,7 @@ PUBLIC_DIR = STUDIO_DIR / "public"
 ICONS_TSX = STUDIO_DIR / "src" / "medkit" / "art" / "icons.tsx"
 COMPOSITION_ID = "MedExplainer"
 from src.core.config import OUTPUT_DIR  # noqa: E402  finished media only: ~/Downloads/medialab
+from src.core.media_utils import AAC  # noqa: E402
 from src.core.projects import Project  # noqa: E402
 WORK_ROOT = ROOT_DIR / "data" / "jobs" / "remotion"  # pending/rejected/draft renders, temp stills
 MEDIA_EXTS = {".mp4", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".m4a", ".mp3", ".wav"}
@@ -213,7 +214,7 @@ def mux_audio(picture: str | Path, audio: str | Path, output: str | Path) -> Pat
     copy = audio.suffix.lower() in (".m4a", ".aac", ".mp4")
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(picture), "-i", str(audio),
            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy"]
-    cmd += ["-c:a", "copy"] if copy else ["-c:a", "aac", "-b:a", "320k"]
+    cmd += ["-c:a", "copy"] if copy else [*AAC, "-b:a", "320k"]
     cmd += ["-movflags", "+faststart", str(output)]
     subprocess.run(cmd, check=True)
     return Path(output)
@@ -368,12 +369,28 @@ def freeze_spans(path: str | Path, min_sec: float = 4.0) -> List[Tuple[float, fl
     return list(zip(starts, ends + [float("nan")] * (len(starts) - len(ends))))
 
 
+def hd_colours(path: str | Path) -> bool:
+    """Whether the video carries the HD colour table (bt709). Without it YouTube and phones guess and shift the colours."""
+    res = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_space",
+                          "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    return res.stdout.strip() == "bt709"
+
+
+def true_peak(path: str | Path) -> float:
+    """The loudest point of the finished file's sound in dB of full scale, between the samples too; -inf without sound.
+    Measured after the encode: a mix at -1 dB can still come out of the encoder with a click over 0."""
+    res = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-map", "0:a:0?", "-af", "ebur128=peak=true:framelog=quiet",
+                          "-f", "null", "-"], capture_output=True, text=True)
+    peaks = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", res.stderr)
+    return float(peaks[-1]) if peaks else float("-inf")
+
+
 def publish(pending: str | Path, final: str | Path, audio_source: Optional[str | Path] = None,
             cover: Optional[str | Path] = None, allow_freeze: bool = False) -> Dict[str, Any]:
     """QA a rendered `*.qa_pending.mp4`, then embed cover art and move it to `final`.
 
     Gates: (1) full-timeline flicker audit, (2) no frozen stretch >= 4 s (unless allow_freeze),
-    (3) if `audio_source` is given, the audio packets must be bit-identical to it (no re-voicing,
+    (3) the HD colour table is written into the file, (4) if `audio_source` is given, the audio packets must be bit-identical to it (no re-voicing,
     no re-encode). On failure the file becomes `*.REJECTED.mp4` and nothing is written to `final`."""
     from src.qa.visual_qa import audit_overlay_video_all_frames
 
@@ -382,9 +399,10 @@ def publish(pending: str | Path, final: str | Path, audio_source: Optional[str |
     qa = audit_overlay_video_all_frames(pending, [], None, border_px=None)
     report["flickers"] = qa.get("flickers", [])
     report["freezes"] = [] if allow_freeze else freeze_spans(pending)
+    report["hd_colours"] = hd_colours(pending)
     if audio_source:
         report["audio_identical"] = audio_packets_md5(pending) == audio_packets_md5(audio_source)
-    passed = not report["flickers"] and not report["freezes"] and report.get("audio_identical", True)
+    passed = not report["flickers"] and not report["freezes"] and report["hd_colours"] and report.get("audio_identical", True)
     report["passed"] = passed
     if not passed:
         rejected = pending.with_name(pending.name.replace(".qa_pending", "").replace(".mp4", ".REJECTED.mp4"))

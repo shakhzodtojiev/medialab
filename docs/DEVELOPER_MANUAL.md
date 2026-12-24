@@ -8,8 +8,8 @@ where everything lives and how each kind of video is made. Details live in the l
 2. [The owner's rules](#2-the-owners-rules)
 3. [Codebase map](#3-codebase-map)
 4. [How the pieces fit](#4-how-the-pieces-fit)
-5. [DocFilm: documentaries](#5-docfilm-documentaries)
-6. [Viral Shorts](#6-viral-shorts)
+5. [DocFilm: long YouTube videos and Shorts](#5-docfilm-long-youtube-videos-and-shorts)
+6. [Styles and templates](#6-styles-and-templates)
 7. [MedKit: explainers rebuilt in Remotion](#7-medkit-explainers-rebuilt-in-remotion)
 8. [Dubbing foreign videos](#8-dubbing-foreign-videos)
 9. [Style references](#9-style-references)
@@ -74,36 +74,38 @@ medialab/
 │   ├── core/                    # config (paths, OUTPUT_DIR, shown()), projects (project.json, finished folders),
 │   │                            #   model_settings (models.json, .env), platforms, manifest (dubbing jobs),
 │   │                            #   media_utils, status_reporter
-│   ├── films/                   # docfilm (DocFilm pipeline), viral_voice (Shorts: check, voice, captions, render),
-│   │                            #   remotion_medkit (MedKit), clinic_card (voiced end card), article,
-│   │                            #   templates (the style samples)
+│   ├── films/                   # docfilm (the pipeline of long videos and Shorts), captions (a Short's pages), kit (names
+│   │                            #   and music the Remotion kit offers), templates (the style samples), article,
+│   │                            #   remotion_medkit (MedKit), clinic_card (voiced end card)
 │   ├── voice/                   # tts/ (registry, base, navoiy, elevenlabs, voicelab), forced_align (ElevenLabs),
 │   │                            #   uzbek_normalizer, tts_lexicon, uzbek_asr (CER/WER judge), word_aligner,
 │   │                            #   voice_match, speaker_manager, linguistics_engine
 │   ├── audio/                   # audio_mixer (loudnorm -14 LUFS, ducking), audio_score (DocFilm music),
-│   │                            #   keynote_sfx (Shorts sounds + music from Mixkit), viral_sfx (classic synthesised
-│   │                            #   packs), sfx, vocal_separator (Demucs), audio_engine
+│   │                            #   keynote_sfx (the kit's sounds + music from Mixkit), vocal_separator (Demucs),
+│   │                            #   audio_engine
 │   ├── remotion/                # bridge (stills, render), covers (DubCover), subtitles (SubtitleCard), styles
 │   ├── media/                   # video_engine, video_editor, video_builder, video_analyzer, image_engine, frames,
 │   │                            #   ai_inpaint (Big-LaMa), youtube (yt-dlp, up to 4K), references (style refs)
 │   ├── dubbing/                 # pipeline, transcriber (Whisper)
-│   └── qa/                      # visual_qa (flicker, freezes, foreign-text audit), spec_check (title, script, text)
+│   └── qa/                      # visual_qa (flicker, freezes, foreign-text audit), spec_check (title, script, spelling,
+│                                #   text), craft_check (the video skills' rules a program can judge), source_check
+│                                #   (are the cited papers real, PubMed)
 ├── studio/                      # Remotion 4.0.549 (all @remotion/* pinned to the same version)
 │   ├── src/Root.tsx             # every composition
-│   ├── src/docfilm/             # DocFilm, DocReel, DocCover kit + CATALOG.md (shot kinds)
-│   ├── src/viral/               # 7 viral templates + TEMPLATES.md
+│   ├── src/docfilm/             # DocFilm, DocShort, DocCover: looks, backdrops, cuts, sound, scenes/ (SCENES.md),
+│   │                            #   objects (CATALOG.md)
 │   ├── src/medkit/              # MedExplainer, ClinicCard, MedThumbnail, MedIcons; brand.ts (clinic contacts)
 │   ├── src/dubbing/             # DubCover, SubtitleCard
 │   ├── src/shared/FxKit.tsx     # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
 │   ├── styles.json              # every style by its unique name
 │   ├── public/                  # brand, lottie, sfx + music (generated), jobs/<job>/ (props, voiced specs, sound;
 │   │                            #   git-ignored except clinic_card/)
-│   └── scripts/                 # render-stills, viral-preview, viral-stills (--safe), docfilm-stills, ci-smoke
+│   └── scripts/                 # render-stills, docfilm-stills, ci-smoke
 ├── projects/                    # the four projects: <project>/project.json (script, clinic)
-├── templates/                   # a sample of every style; youtube/sampler.json = the worked example of a film
+├── templates/                   # every style twice, youtube/<style>/ and shorts/<style>/: worked example, sample, cover
 ├── references/                  # style references (git-ignored except README)
 ├── examples/dubbing/            # dubbing manifest template
-├── .claude/skills/              # docfilm, medialab-video (project skills), motion-design (LottieFiles, MIT)
+├── .claude/skills/              # docfilm, medialab-video, uzbek-writing (the project's own) and 14 borrowed (§14)
 ├── docs/                        # these documents
 ├── tests/                       # pytest
 ├── data/                        # voices/<id>/ (reference, match.json), lexicon/, config/models.json; not committed:
@@ -121,71 +123,71 @@ medialab/
 * **Voice:** clinic videos use ElevenLabs `eleven_v4` with voice Farruh (`9TwIsobDB8LwfbmaVTlt`); the other projects name
   their `voice` in the spec. A take of the very same sentence in the same voice from another job is reused for free.
   Every engine goes through `create_tts_engine()`, and every take is scored by an Uzbek ASR judge.
-* **Timing:** DocFilm and Shorts time each scene from its take (picture first, the voice after a short lead, then a
+* **Timing:** each scene is timed from its take (picture first, the voice after a short lead, then a
   breath). Shorts captions use ElevenLabs forced alignment of the known text for each word's start and end.
-* **Sound:** a two-pass loudnorm brings every final to -14 LUFS / -1 dBTP. DocFilm uses the channel's procedural
-  score; Shorts use Mixkit sounds and music.
+* **Sound:** a sound is loudest when its picture lands: `keynote_sfx` measures each file's loudest moment (`peak` in
+  `SOURCES.json`) and `sound.tsx` starts a swell that much earlier. Every AAC encode uses `media_utils.AAC` (temporal noise
+  shaping off: it made clicks). A two-pass loudnorm brings every final to -14 LUFS / -1 dBTP. A film has the
+  channel's procedural score, a Short its style's track; both have the kit's sounds (Mixkit).
 * **Output:** finals go to `~/Downloads/medialab/<project>/` (`OUTPUT_DIR`); drafts, pending and rejected renders
   stay in `data/jobs/`. A final is QA-gated: a failed check leaves `*.REJECTED.mp4` in the job folder. Every place in one
   table: [README, "Where things live"](../README.md#where-things-live).
 * **End card (the clinic's projects):** films end with `ClinicCard` (contacts from `studio/src/medkit/brand.ts`), voiced
-  by the same voice; Shorts end with their own clinic card (`cta` beat).
+  by the same voice; Shorts end with their own vertical clinic card (`clinicCall`).
 
-## 5. DocFilm: documentaries
+## 5. DocFilm: long YouTube videos and Shorts
 
-A film is only `data/jobs/<job>/shots.json` (+ `SCRIPT.md`, `RESEARCH.md` for people); one sentence = one animated
-shot of a catalogue kind (`studio/src/docfilm/CATALOG.md`), in one of 5 styles (`golden`, `lumen`, `notebook`, `atlas`,
-`editorial`). In the clinic's projects the logo is a 3D coin top right. The worked example is
-[templates/youtube/sampler.json](../templates/youtube/sampler.json); full steps:
-[.claude/skills/docfilm/SKILL.md](../.claude/skills/docfilm/SKILL.md).
+There are two kinds of video, made the same way: `"format": "youtube"` (default, 1920×1080) or `"short"` (1080×1920). A
+video is only `data/jobs/<job>/shots.json` (+ `SCRIPT.md`, `RESEARCH.md` for people); one sentence = one animated shot,
+a scene ([SCENES.md](../studio/src/docfilm/SCENES.md)) or a catalogue object
+([CATALOG.md](../studio/src/docfilm/CATALOG.md)), in one of 12 styles. In the clinic's projects the logo is a 3D coin top
+right in films. Full steps: [.claude/skills/docfilm/SKILL.md](../.claude/skills/docfilm/SKILL.md).
 
 ```bash
-uv run python -m src.films.docfilm check  <job>                 # kinds, title, script, clinic rules, voice text
-uv run python -m src.films.docfilm timing <job>                 # estimated timing (silent preview)
+uv run python -m src.films.docfilm check  <job>                 # names and parameters, title, script, spelling, clinic rules, voice text, craft rules
 uv run python -m src.films.docfilm stills <job> --k 0.5,0.9     # contact sheets: no line over text
-uv run python -m src.films.docfilm voice  <job> [--redo id,id]  # one take per line
-uv run python -m src.films.docfilm mix    <job>                 # vocals + score (+ clinic card), real timing
-uv run python -m src.films.docfilm render <job> [--final]       # 1080p draft / 4K final, QA
-uv run python -m src.films.docfilm cover  <job>                 # the one cover, embedded in the film
-uv run python -m src.films.docfilm description <job>            # <title>.txt: title, text, chapters, tags
-uv run python -m src.films.docfilm reel   <job> [--reel a,b] [--silent | --stills | --final]   # its Shorts, 45-60 s each
-uv run python -m src.films.docfilm clean  <job> [--finished]    # drafts, stills, mix wavs; --finished: the whole job
-uv run python -m src.films.templates build [--only <style>]     # one sample video per style -> templates/<youtube|shorts>/<style>/
+uv run python -m src.films.docfilm render <job>                 # silent 1080p draft (estimated timing), QA
+uv run python -m src.films.docfilm voice  <job> [--redo id,id]  # one take per line (credits), Uzbek ASR checked
+uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 LUFS, QA, with its cover and text
+uv run python -m src.films.docfilm clean  <job> --finished      # the owner said it is finished: delete the job
 ```
 
-Output: the film in `~/Downloads/medialab/<project>/<title>/` (`<title>.mp4`, `.jpg`, `.txt`), each Short from the spec's
-`reels` in `~/Downloads/medialab/<project>/shorts/<Short title>/`. In Cyrillic texts HoLEP/MiLEP are written ХОЛЕП/МИЛЕП. A
-7-minute film costs about 6,000 ElevenLabs credits plus about 600 for redos.
+* **Checks:** `[check]` lines are names, script, spelling, titles, clinic rules and voice text (`src/qa/spec_check.py`,
+  `spec_problems`); `[craft]` lines are the rules of the video skills (`src/qa/craft_check.py`): pace, first frame, words on
+  screen, empty phrases, variety of scenes, sources. Voice and final stop until both pass. What only eyes can judge is in the
+  `medialab-video` skill, "All skills in every video".
+* **Sources:** `uv run python -m src.qa.source_check check <job>` asks PubMed whether every cited PMID exists, names the right
+  author and year, is not retracted, and has the numbers of our fact in its abstract; `search "<words>"` and `show <pmid>`
+  help find and read papers. Only the search words and the PMIDs leave the computer.
+* **Timing:** a film's picture lands 0.35 s before its line and rests 0.55 s after it; a Short speaks after 0.1 s and runs
+  tighter (0.25 / 0.3 s). `ready()` makes the props again whenever the spec or a take changed.
+* **Captions (Shorts):** in the project's script, 2-3 words a page (at most 20 characters; a clause end closes a page; no
+  lone words; "Yangi Zamon" never split), y 1345-1505; the spoken word lights up. Silent drafts estimate the word times.
+* **Shorts cut from a film:** the spec's `shorts` list; every command takes `--short <name>[,<name>]` or `--short all`. The
+  film's takes are reused; a Short's own `lines` are voiced once and never enter the film.
+* **Output:** `~/Downloads/medialab/<project>/<title>/`, a Short in `<project>/shorts/<title>/`: `<title>.mp4` (4K), `.jpg` (the
+  cover, embedded; a Short opens with it for 0.5 s), `.txt` (title, description with a film's chapters, sources, tags).
+  In Cyrillic texts HoLEP/MiLEP are written ХОЛЕП/МИЛЕП. A 7-minute film costs about 6,000 ElevenLabs credits plus about
+  600 for redos.
 
-## 6. Viral Shorts
+## 6. Styles and templates
 
-A Short is one spec, `data/jobs/viral_<name>/short.json`, rendered by one of 7 templates (`neon` top 3, `paper` myth
-and fact, `messenger` the patient asks, `dusk` one day, `hazard` 3 mistakes, `arena` A or B, `confetti` quiz) in the
-Keynote look with soft motion. See [TEMPLATES.md](../studio/src/viral/TEMPLATES.md).
+12 styles ([styles.json](../studio/styles.json), `./medialab styles`): golden, lumen, notebook, atlas, editorial, neon, paper,
+messenger, dusk, hazard, arena, confetti. A style is a `Look` in `looks.ts` (two palettes, typefaces, how titles, key words,
+cards, entrances and cuts look), a backdrop in `backdrops.tsx` and a track in `sound.tsx`; every scene works in all of
+them, wide and tall. The style is chosen per video by its topic, never one per channel.
+
+[templates/](../templates/README.md) holds each style twice, in two folders that never mix: `youtube/<style>/` and
+`shorts/<style>/`, the same sourced story told long and short. `<style>.json` is the worked example a new video is copied
+from, `<style>.mp4` (local) and `<style>.jpg` the sample made from it.
 
 ```bash
-uv run python -m src.films.viral_voice check   <name>            # title, script, clinic rules, voice text
-uv run python -m src.films.viral_voice preview <name> --render   # silent draft with estimated captions
-uv run python -m src.films.viral_voice voice   <name> [--redo 2,5]
-uv run python -m src.films.viral_voice mix     <name>            # real timing + word-synced captions
-uv run python -m src.films.viral_voice render  <name> [--final]  # 1080p draft / 4K final with thumbnail and text
-uv run python -m src.films.viral_voice deliver <name>            # the text changed: copy it beside the final again
-uv run python -m src.films.viral_voice cover   <name>            # 4K thumbnail beside it, as the first 0.5 s, embedded
-uv run python -m src.films.viral_voice clean   <name> [--finished]   # master + render leftovers; --finished: the whole job
+uv run python -m src.films.templates build [--only <style>] [--kind youtube|shorts]   # render samples (no voice, no credits)
+uv run python -m src.films.templates index                                            # templates/README.md
 ```
 
-* **Timing:** the hook speaks at once (0.1 s); later beats wait 0.3 s after the cut, then a 0.3 s breath; a beat
-  never runs shorter than its picture needs (quiz 3.6 s, slider and split 5 s, clinic card 4.5 s, …).
-* **Captions:** in the project's script, 2-3 words a page (at most 20 characters; a clause end closes a page; no lone words; "Янги
-  Замон" never split), on a dark pill in the band y 1335-1435; the spoken word lights up in the key colour; the
-  beats are scaled to 0.9 above the band.
-* **Files:** the spec, the text `<title>.txt`, the takes (`audio/elevenlabs_<voice>/`, + `.qc.json`, `.align.json`) and the
-  clean master `final.mp4` in `data/jobs/viral_<name>/`; the voiced spec and voice in `studio/public/jobs/viral_<name>/`;
-  the final in `~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4` (4K, 2160×3840), its thumbnail
-  `<title>.jpg` (also the first 0.5 s and the embedded cover art) and its text `<title>.txt`, the same for YouTube and
-  Instagram.
-* **Safe zones:** key text and the phone inside x 120-960, y 270-1250 of 1080×1920; check with
-  `node scripts/viral-stills.mjs --safe <dir> <name>` (after `preview`).
+A new style needs all of it: look, backdrop, track, `styles.json` entry and both templates (`tests/test_style_catalog.py`,
+`tests/test_templates.py`, and `ci-smoke` renders every scene in every style's templates).
 
 ## 7. MedKit: explainers rebuilt in Remotion
 
@@ -297,8 +299,64 @@ uv run pytest -q && (cd studio && npx tsc --noEmit)
 
 `tests/conftest.py` points `OUTPUT_DIR` at a temp folder, so tests never write into Downloads. Main suites:
 `test_remotion_only` (no drawing in Python), `test_projects` (settings, finished folders), `test_spec_check` (titles,
-script, texts), `test_docfilm`, `test_viral_voice` (checks, captions, timing, delivery), `test_dubbing`,
+script, spelling, texts), `test_craft_check` (the video skills' rules), `test_source_check` (cited papers, no network), `test_skills` (every skill: licence, source, its place), `test_docfilm` (both formats: checks, timing, delivery),
+`test_captions`, `test_film_kit` (names, colours), `test_keynote_sfx`, `test_dubbing`,
 `test_remotion_medkit`, `test_covers`, `test_references` (Pinterest, YouTube, playable conversion), `test_output_dir`,
 `test_style_catalog`, `test_templates`, `test_tts_registry`, `test_uzbek_asr`, `test_uzbek_normalizer`,
 `test_tts_lexicon`, `test_voice_match`, `test_visual_qa`, `test_video_editor`, `test_platforms`,
 `test_super_app_engines`, `test_status_reporter`, `test_article`. CI: [CI_CD.md](CI_CD.md).
+
+## 14. Skills
+
+Claude Code loads the skills in `.claude/skills/`. Three are the project's own: `medialab-video` and `docfilm` say how a
+video is made and hold the table that gives every skill its step and its check ("All skills in every video");
+`uzbek-writing` is Uzbek for the ear and the state's spelling rules. The others are borrowed,
+MIT, each with its `LICENSE`; `SOURCE.md` names the commit and what was changed, and an "In medialab" note at the top says
+which of our rules win. `tests/test_skills.py` guards this.
+
+| skill | from | what it adds |
+| :--- | :--- | :--- |
+| `motion-design` | [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | duration, easing, stagger, layers, weight; the copy is the latest version (commit `d77a9fc`) |
+| `motion-art-direction` | [iart-ai](https://github.com/iart-ai/motion-skills) | one motion language per style, one hero per frame, what stays still |
+| `explainer-video` | iart-ai | story to scenes: one idea, one stage, the subject fills the frame |
+| `chart-animation` | iart-ai | how numbers move: the shape of the data picks the chart, slow down on the turning point |
+| `animated-infographic` | iart-ai | scenes of several parts: the finished frame first, revealed by importance |
+| `animation-vocabulary` | [Emil Kowalski](https://github.com/emilkowalski/skills) | the exact name of an effect described in loose words |
+| `apple-design` | Emil Kowalski | the Keynote look: screens in a video, covers, type, depth |
+| `ffmpeg-skill` | [kajisho5](https://github.com/kajisho5/ffmpeg-skill) | editing real footage: cut, pauses, 9:16, microphone sync, HDR, checks |
+| `scriptwriting` | [salomonMuriel](https://github.com/salomonMuriel/media-production-skills) | the story: hook, promise, turns, ending; reading a script as an editor |
+| `voice-direction` | salomonMuriel | how a line should be spoken, and listening for faults |
+| `long-form-youtube` | [yaxeen](https://github.com/yaxeen/storytelling-skills) | the shape of a long video: first 30 seconds, chapters, open questions |
+| `titles-and-thumbnails` | yaxeen | title and cover as one promise the video keeps |
+| `retention-audit` | yaxeen | after publishing: where viewers leave and why |
+| `medical-fact-check` | [kgraph57](https://github.com/kgraph57/evidentia) | every claim against its source, level of evidence, what a wrong reading could do |
+
+Installed for the user, not in the repo: the Remotion plugin (its skills have no licence to pass them on), `dataviz`,
+`ui-ux-pro-max`, `frontend-design`, `superpowers`, LottieFiles' Creator.
+
+Looked at on 2026-12-24 and not added:
+
+* [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): product adverts, 98 MB, in Chinese. Its
+  best judged rules are in `medialab-video` in our words.
+* [impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0): websites and apps; it downloads a ready-made program and
+  runs it.
+* [taste-skill](https://github.com/Leonxlnx/taste-skill), [hallmark](https://github.com/Nutlope/hallmark),
+  [design-motion-principles](https://github.com/kylezantos/design-motion-principles): websites and app screens only.
+* [apple-design-skill](https://github.com/dickwu/apple-design-skill): carries Apple's own guideline pages word for word, which
+  a public repo may not pass on.
+* [reav](https://github.com/kunchenguid/reav), [rea-video](https://github.com/JuneYaooo/rea-video): taking a reference video
+  apart. `./medialab refs` already fetches it and makes the stills; these fetch more programs from the network.
+* [elevenlabs/skills](https://github.com/elevenlabs/skills) (MIT): how to call their API; our engine does it, and their sound
+  and music cost credits.
+* [science-skills](https://github.com/google-deepmind/science-skills) (Apache-2.0): its PubMed skill is a program that asks for
+  an e-mail or a key. `src/qa/source_check.py` does the part we need with neither.
+* [medsci-skills](https://github.com/Aperivue/medsci-skills): 63 MB for writing scientific papers.
+* [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill),
+  [claude-youtube](https://github.com/AgriciDaniel/claude-youtube),
+  [youtube-skills](https://github.com/sergebulaev/youtube-skills): short texts around programs, paid data or a publishing
+  service; the three texts above cover the craft.
+* [bullshit-detector](https://github.com/SerhiiKorniienko/bullshit-detector): general claims, not medicine.
+* `sound-design` of salomonMuriel: a sound for every event and 11 programs; ours is a calm track with few sounds. Its rule that
+  a sound peaks on the picture is built in (`sound.tsx`).
+* Vercel's [agent-skills](https://github.com/vercel-labs/agent-skills): no licence file. GSAP's skills: GSAP does not follow
+  the frame, so it cannot be used in renders.

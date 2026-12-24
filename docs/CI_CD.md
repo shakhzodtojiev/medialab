@@ -82,14 +82,14 @@ the older run (`concurrency`).
 | `actions/checkout@v4` | Checks out the commit. |
 | `actions/setup-node@v4` (Node 20, npm cache keyed on `studio/package-lock.json`) | Installs Node and restores the npm cache. |
 | `npm ci` (in `studio/`) | Installs the exact versions from `package-lock.json` (fails if the lock file and `package.json` disagree). |
-| `npm run typecheck` → `tsc --noEmit` | Type-checks every composition: `MedExplainer`, `DocFilm`, `ClinicCard`, `MedThumbnail`, FxKit, the viral templates. |
+| `npm run typecheck` → `tsc --noEmit` | Type-checks every composition: `DocFilm`, `DocShort`, `DocCover`, `MedExplainer`, `ClinicCard`, `MedThumbnail`, FxKit. |
 
 It catches wrong props, renamed exports, missing imports and API changes after a Remotion upgrade.
 
 ### 3.1b Job `studio-smoke-render`
 
-`npx remotion browser ensure`, then `node scripts/ci-smoke.mjs out/ci-smoke`: one cover and one reel frame of every
-style in `studio/styles.json` (the 5 DocFilm styles and the 7 viral templates), so a style that no longer renders
+`npx remotion browser ensure`, then `node scripts/ci-smoke.mjs out/ci-smoke`: from the 24 templates, the cover of every
+style in both formats and every kind of scene at least once per format, so a style or a scene that no longer renders
 shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). No video is rendered (see §4).
 
 ### 3.2 Job `python-tests`

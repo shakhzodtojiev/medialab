@@ -1,33 +1,40 @@
-"""DocFilm pipeline: one shots.json -> voiced, timed, QA'd documentary in the premium gold DocFilm style.
+"""DocFilm pipeline: one shots.json -> a checked, timed, voiced and QA'd video, long (YouTube, 1920 x 1080) or a Short
+(1080 x 1920). Python never draws: it checks, times, voices, mixes and QA-gates; the kit in studio/src/docfilm/ draws
+(scenes: SCENES.md, objects: CATALOG.md) in any of the 12 styles of studio/styles.json.
 
-A film is ONLY `data/jobs/<job>/shots.json` (+ SCRIPT.md / RESEARCH.md for people). Everything else is
-this module and the Remotion kit in studio/src/docfilm/ (object catalogue: studio/src/docfilm/CATALOG.md).
-Python never draws: it checks, times, voices, mixes and QA-gates; Remotion renders.
+    uv run python -m src.films.docfilm check  <job>              # names, script, titles, clinic rules, craft rules, voice text
+    uv run python -m src.films.docfilm timing <job>              # silent version: timing estimated from the syllables
+    uv run python -m src.films.docfilm stills <job> [--k 0.5,0.9] [--only id,id]   # contact sheets
+    uv run python -m src.films.docfilm render <job> [--final]    # 1080p draft / 4K final with its cover and text
+    uv run python -m src.films.docfilm voice  <job> [--redo id,id]   # one take per line (credits), silent review comes first
+    uv run python -m src.films.docfilm mix    <job>              # real timing from the takes, voice track
+    uv run python -m src.films.docfilm cover  <job>              # the cover alone (again), embedded into the finished video
+    uv run python -m src.films.docfilm description <job>         # the upload's text alone (again)
+    uv run python -m src.films.docfilm clean  <job> [--finished] # drafts, stills, mix wavs; --finished: the whole job
 
-    uv run python -m src.films.docfilm check  <job>            # kinds, script, clinic rules, no digits / hard words in speech
-    uv run python -m src.films.docfilm timing <job>            # estimated timing -> props.json (silent preview)
-    uv run python -m src.films.docfilm stills <job> [--k 0.5,0.9] [--only k1,k2]   # contact sheet(s)
-    uv run python -m src.films.docfilm voice  <job> [--redo id,id]   # 1 take per line (credit saving)
-    uv run python -m src.films.docfilm mix    <job>            # vocals (+ clinic card) -> audio.m4a, real timing
-    uv run python -m src.films.docfilm render <job> [--final]  # 1080p draft / 4K
-    uv run python -m src.films.docfilm cover  <job>            # the film's cover, embedded too
-    uv run python -m src.films.docfilm description <job>       # YouTube text: chapters, sources, clinic
-    uv run python -m src.films.docfilm reel   <job> [--reel <name>,<name>] [--silent|--stills|--final]   # Shorts (default: all)
-    uv run python -m src.films.docfilm clean  <job> [--finished]   # drafts, stills, mix wavs; --finished: the whole job
+Finished files: ~/Downloads/medialab/<project>/<title>/ for a film, <project>/shorts/<title>/ for a Short: video, cover
+(<title>.jpg, embedded too) and text (<title>.txt).
 
-Finished files: ~/Downloads/medialab/<project>/<title>/ (film, cover, text) and <project>/shorts/<Short title>/.
+A video is ONLY `data/jobs/<job>/shots.json` (+ SCRIPT.md / RESEARCH.md for people); a new one starts as a copy of the
+worked example in its style, templates/<youtube|shorts>/<style>/<style>.json. Its keys: name (= the folder), format
+("youtube" default, or "short"), project (one of projects/: it decides the script and the clinic's branding), title,
+style, shots, cover, description, tags, sources, chapters; optional fps (30), music ("score" = the channel's own score,
+default of films; "style" = the style's track, default of Shorts; a file in studio/public; false), sfx (false = no
+sounds), engine ("elevenlabs" default, or "voicelab"), voice (that engine's voice id; the clinic's projects default to
+Farruh), endPill (a clinic Short's last line), timeline, logo. Each shot: id, kind, title, p, narration (Latin, numbers
+in words), chapter, era; the rest is in SCENES.md.
 
-`<job>` is the folder name under data/jobs/ and the spec's `name`. shots.json keys: name, project (one of projects/: it
-decides the script and the clinic's branding), title, fps, chapters, timeline, shots, cover, reels and optionally `engine`
-("elevenlabs" default, or "voicelab") and `voice` (that engine's voice id; the clinic's projects default to Farruh).
-Each shot: id, chapter, era ("archive" | "modern"), narration (Latin, numbers in words), kind, title
-(headline), p (object params), optional lottie / lottiePos / src / check.
-Credit saving: every line is voiced once; unchanged lines are reused free; only lines the
-Uzbek ASR really flags are re-voiced with --redo, and the better take is kept.
+A film may bring Shorts cut from it: `shorts` [{name, title, shots: [ids], lines: [its own sentences], style, cover,
+description, tags, endPill, zoom, override: {id: {zoom, dx, dy}}}]. `--short <name>[,<name>]` or `--short all` makes a
+command work on them instead of the film; their film lines are not voiced twice.
+
+Credit saving: every line is voiced once; unchanged lines are reused free, from any job; only lines the Uzbek ASR really
+flags are re-voiced with --redo, and the better take is kept.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -41,51 +48,95 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 STUDIO = ROOT / "studio"
-KIT = STUDIO / "src" / "docfilm"
 WORK = ROOT / "data" / "jobs" / "remotion"
 BRAND = STUDIO / "src" / "medkit" / "brand.ts"  # the clinic's contact text
 from src.core.config import OUTPUT_DIR as OUTPUT, shown  # noqa: E402  ~/Downloads/medialab
-from src.core.projects import Project, get_project  # noqa: E402
-from src.qa.spec_check import description_problems, screen_texts, script_problems, title_problems  # noqa: E402
+from src.core.media_utils import AAC  # noqa: E402
+from src.core.projects import get_project  # noqa: E402
+from src.films import kit  # noqa: E402
+from src.films.captions import aligned_words, estimated_words, latin_screen, pages, to_cyr  # noqa: E402
+from src.qa.craft_check import SYL_RATE, craft_problems  # noqa: E402
+from src.qa.spec_check import HEADINGS, description_problems, screen_texts, script_problems, spelling_problems, title_problems  # noqa: E402
 
-SYL_RATE = 5.75      # the films' even tempo
-LEAD = 0.35          # picture settles before the voice starts
-BREATH = 0.55        # pause after each sentence
-CHAPTER_HOLD = 1.0   # chapter cards breathe a little longer
 MIN_SHOT = 2.6
+CHAPTER_HOLD = 1.0   # chapter cards breathe a little longer
+LAST_HOLD = 1.2      # the last picture stays after the last word
+CARD_HOLD = 2.6      # a Short's clinic card: time to read the phone number
+COVER_SEC = 0.5      # a Short opens with its cover this long, so YouTube's and Instagram's cover pickers can find it
 FARRUH = "9TwIsobDB8LwfbmaVTlt"  # ElevenLabs "Farruh - Confident", the clinic's voice
 RENDER_FLAGS = ["--concurrency=7", "--timeout=90000", "--gl=angle", "--disable-shared-memory-capture"]
 
 
-def docfilm_style(name: str) -> str:
-    """A DocFilm style name from studio/styles.json (system "docfilm"); anything else stops with the list."""
+def pace(short: bool, first: bool) -> tuple[float, float]:
+    """Seconds before and after a line: a film's picture settles before the voice, a Short speaks at once and runs tighter."""
+    return (0.1 if first else 0.25, 0.3) if short else (0.35, 0.55)
+
+
+def style_name(name: str) -> str:
+    """A style of studio/styles.json; anything else stops with the list."""
     from src.remotion.styles import load_styles
 
-    names = [st["name"] for st in load_styles() if st["system"] == "docfilm"]
+    names = [st["name"] for st in load_styles()]
     if name not in names:
-        raise SystemExit(f"[docfilm] unknown style {name!r}. DocFilm styles: {', '.join(names)}")
+        raise SystemExit(f"[docfilm] unknown style {name!r}. Styles: {', '.join(names)}")
     return name
+
+
+class Cut:
+    """One finished video of a job: the job itself (a film or a Short), or a Short cut from the film's lines."""
+
+    def __init__(self, job: Job, spec: dict, short: bool, name: str = ""):
+        self.job, self.spec, self.short, self.name = job, spec, short, name
+        self.title = spec["title"]  # the topic in a few words: names the folder, the files and the upload
+        self.style = style_name(spec["style"]) if spec.get("style") else job.style
+        self.comp, self.cover_comp = ("DocShort", "DocShortCover") if short else ("DocFilm", "DocCover")
+        stem = f"short_{name}_" if name else ""
+        self.props = job.public / f"{stem}props.json"
+        self.props_rel = f"jobs/{job.name}/{stem}props.json"
+        self.audio_rel = f"jobs/{job.name}/{stem}audio.m4a"
+        self.work = job.work / "shorts" / name if name else job.work
+        self.master = self.work / "final.mp4"  # a Short without its opening cover, kept until `clean`
+        self.folder = (job.project.short_dir if short else job.project.film_dir)(self.title, OUTPUT)
+        self.text = job.dir / "shorts" / f"{self.title}.txt"  # a Short's text written by hand (else made from its keys)
+
+    def __str__(self) -> str:
+        return f"{self.job.name}{f' / {self.name}' if self.name else ''}"
+
+    def get(self, key: str, default=None):
+        """A Short cut from a film falls back to the film for what the whole job shares."""
+        return self.spec.get(key, self.job.data.get(key, default))
+
+    @property
+    def shots(self) -> list[dict]:
+        """The shots in playing order, each framed for this video."""
+        if not self.name:
+            return [{k: v for k, v in s.items() if k != "shortOverride"} for s in self.job.shots]
+        lines = {str(s["id"]): s for s in self.job.lines}
+        return [{**{k: v for k, v in s.items() if k != "shortOverride"}, **self._framing(s)} for s in (lines[str(x)] for x in self.spec["shots"] if str(x) in lines)]
+
+    def _framing(self, s: dict) -> dict:
+        """What a film's line gets in one Short: the Short's `zoom` (film objects are 1600 px wide; never on the clinic
+        card), then the line's own `shortOverride`, then the Short's `override` for it (later ones win)."""
+        out = {"zoom": self.spec["zoom"]} if "zoom" in self.spec and s["kind"] != "clinicCall" else {}
+        return {**out, **s.get("shortOverride", {}), **self.spec.get("override", {}).get(str(s["id"]), {})}
 
 
 class Job:
     def __init__(self, name: str):
-        self.dir = ROOT / "data" / "jobs" / name
+        self.name, self.dir = name, ROOT / "data" / "jobs" / name
         spec = self.dir / "shots.json"
         self.data = json.loads(spec.read_text(encoding="utf-8"))
         if self.data["name"] != name:
             raise SystemExit(f"[docfilm] {shown(spec)}: `name` is {self.data['name']!r}, its folder is {name!r}: make them the same")
+        if self.data.get("format", "youtube") not in ("youtube", "short"):
+            raise SystemExit(f"[docfilm] {shown(spec)}: `format` is \"youtube\" (a long video) or \"short\"")
         self.project = get_project(self.data.get("project"), shown(spec))
         if self.data.get("script", self.project.script) != self.project.script:
             raise SystemExit(f"[docfilm] {shown(spec)}: remove `script`, {self.project.name} is always {self.project.script}")
         self.latin, self.clinic = self.project.latin, self.project.clinic
-        self.title = self.data.get("title", name)  # the topic in a few words: names the folder, the files and the upload
-        self.public_name = name
         self.public = STUDIO / "public" / "jobs" / name
-        self.props = self.public / "props.json"
-        self.props_rel = f"jobs/{name}/props.json"
-        self.logo = f"brand/logo_{self.project.script}.png" if self.clinic else None
-        # look: golden (default) | lumen | notebook | atlas | editorial (studio/styles.json, templates/youtube/)
-        self.style = docfilm_style(self.data.get("style", "golden"))
+        self.work = WORK / name
+        self.style = style_name(self.data.get("style", "golden"))
         self.engine = self.data.get("engine", "elevenlabs")
         # Farruh speaks for the clinic only; any other project (or engine) names its voice before `voice`
         self.voice_id = self.data.get("voice", FARRUH if self.clinic and self.engine == "elevenlabs" else None)
@@ -94,31 +145,34 @@ class Job:
         # clinic end card in the film's own voice, shared by every film in that voice (no re-voicing)
         self.card = ROOT / "data" / "jobs" / "clinic_card" / "audio" / self.audio.name
         self.takes = self.dir / "takes.json"
-        self.work = WORK / name
-        # the film's Shorts: `reels` [{name, title, shots, endPill, lines?, style?, zoom?, override?, cover}]
-        self.reels = {r["name"]: r for r in self.data.get("reels", [])}
+        self.main = Cut(self, {"title": name, **self.data}, self.data.get("format") == "short")
+        self.shorts = {r["name"]: Cut(self, r, True, r["name"]) for r in self.data.get("shorts", [])}
 
     @property
-    def shots(self) -> list:
+    def shots(self) -> list[dict]:
         return self.data["shots"]
 
     @property
-    def lines(self) -> list:
-        """Every voiced sentence: the film's shots, then the Shorts' own lines (a hook the film does not say);
-        those are voiced with the film's takes but never appear in the film."""
-        return self.shots + [ln for r in self.reels.values() for ln in r.get("lines", [])]
+    def lines(self) -> list[dict]:
+        """Every voiced sentence: the video's shots, then its Shorts' own lines (a hook the film does not say)."""
+        return self.shots + [ln for c in self.shorts.values() for ln in c.spec.get("lines", [])]
+
+    @property
+    def has_sources(self) -> bool:
+        return bool(self.data.get("sources")) or (self.dir / "RESEARCH.md").exists()
+
+    def cuts(self, names: str | None) -> list[Cut]:
+        """What a command works on: the video itself, or its Shorts by name (`--short a,b` / `--short all`)."""
+        if not names:
+            return [self.main]
+        if names == "all":
+            return list(self.shorts.values())
+        if missing := [n for n in names.split(",") if n not in self.shorts]:
+            raise SystemExit(f"[docfilm] no Short {', '.join(missing)} in `shorts`: {', '.join(self.shorts) or 'none'}")
+        return [self.shorts[n] for n in names.split(",")]
 
 
 # ------------------------------------------------------------------ check
-
-def kinds() -> set[str]:
-    """Object kinds registered in the Remotion kit (OBJECTS / LIFE_OBJECTS maps)."""
-    out: set[str] = set()
-    for f in KIT.glob("*.tsx"):
-        for block in re.findall(r"export const [A-Z_]*OBJECTS[^=\n]*=\s*\{\n(.*?)\n\};", f.read_text(encoding="utf-8"), re.S):
-            out |= set(re.findall(r"^\s*(\w+)\s*[:,]", block, re.M))
-    return out
-
 
 ORDINALS = {"birinchi": "I", "ikkinchi": "II", "uchinchi": "III", "to'rtinchi": "IV", "beshinchi": "V",
             "oltinchi": "VI", "yettinchi": "VII", "sakkizinchi": "VIII"}
@@ -140,120 +194,187 @@ def chapter_number_mismatches(shots: list) -> list:
     return bad
 
 
-def _reel_framing(spec: dict, s: dict) -> dict:
-    """What a line gets in one Short beyond its film shot: the Short's `zoom` (film objects are 1600 px wide; never on
-    the clinic card), then the line's own `reelOverride`, then the Short's `override` for it (later ones win)."""
-    out = {"zoom": spec["zoom"]} if "zoom" in spec and s["kind"] != "clinicCall" else {}
-    out.update(s.get("reelOverride", {}))
-    out.update(spec.get("override", {}).get(str(s["id"]), {}))
-    return out
-
-
-def _frame_key(spec: dict, s: dict) -> tuple:
-    f = _reel_framing(spec, s)
-    return f.get("zoom"), f.get("dx", 0), f.get("dy", 0)
-
-
 def _screen(job: Job):
-    """Every text the viewer reads, with its place: titles (they also name the files), headlines, object labels, covers.
-    A Latin project's YouTube texts are published as written; a Cyrillic project's are converted by to_cyr."""
-    d = job.data
-    yield "title", job.title
+    """Every text the viewer reads, with its place: titles (they also name the files), scenes, covers. A Latin project's
+    upload text is published as written; a Cyrillic project's is converted by to_cyr."""
     for s in job.lines:
         yield from screen_texts({"title": s.get("title"), "p": s.get("p")}, f"shot {s['id']}")
-    yield from screen_texts({"chapters": [c.get("label") for c in d.get("chapters", [])], "timeline": d.get("timeline")}, "film")
-    for place, spec in [("cover", d.get("cover")), *((f"reel {n} cover", r.get("cover")) for n, r in job.reels.items())]:
-        c = spec or {}
-        yield from screen_texts({k: c.get(k) for k in ("brand", "lines", "answer", "tag")}, place)
-        yield from screen_texts((c.get("art") or {}).get("p"), f"{place} art")
-    for n, r in job.reels.items():
-        yield from screen_texts({k: r.get(k) for k in ("title", "endPill")}, f"reel {n}")
+    yield from screen_texts({"chapters": [c.get("label") for c in job.data.get("chapters", [])], "timeline": job.data.get("timeline")}, "video")
+    for c in [job.main, *job.shorts.values()]:
+        place = f"Short {c.name}" if c.name else "video"
+        yield from screen_texts({k: c.spec.get(k) for k in ("title", "endPill")}, place)
+        cover = c.spec.get("cover") or {}
+        yield from screen_texts({k: cover.get(k) for k in ("title", "brand", "lines", "answer", "tag")}, f"{place} cover")
+        yield from screen_texts((cover.get("art") or {}).get("p"), f"{place} cover art")
+        if job.latin:
+            yield from screen_texts({k: c.spec.get(k) for k in ("description", "tags")}, f"{place} text")
     if job.latin:
-        yield from screen_texts({k: d.get(k) for k in ("description", "tags")}, "YouTube")
-        yield from screen_texts([c.get("yt") for c in d.get("chapters", [])], "YouTube chapters")
+        yield from screen_texts([c.get("yt") for c in job.data.get("chapters", [])], "chapters in the text")
+
+
+# typed with a plain apostrophe if one likes: `description` (latin_screen, to_cyr) and Finder take it
+_TYPED = re.compile(r"(?:video|Short \S+)(?:\.title$| text\.)|chapters in the text")
+
+
+def _cut_problems(c: Cut) -> list[str]:
+    """One finished video: its title, its order of shots, the clinic's rules for Shorts, its text."""
+    job, shots = c.job, c.shots
+    bad = [f"title {c.title!r}: {m}" for m in title_problems(c.title)]
+    if c.name and (missing := [x for x in map(str, c.spec["shots"]) if x not in {str(s["id"]) for s in job.lines}]):
+        bad.append(f"unknown shot ids {missing}")
+    if c.short:
+        if job.clinic and (not shots or shots[-1]["kind"] != "clinicCall" or not c.spec.get("endPill")):
+            bad.append("a clinic Short ends on a clinicCall line (the vertical clinic card) with its own `endPill` line")
+        if job.clinic:  # calm and kind: no operating room comparison in fifty seconds
+            bad += [f"{place}: no open-surgery comparison ({v!r})" for s in shots
+                    for place, v in screen_texts([s.get("title"), s.get("p")], f"shot {s['id']}") if re.search("очиқ|ochiq", v, re.I)]
+        frame = lambda s: (s.get("zoom"), s.get("dx", 0), s.get("dy", 0))  # noqa: E731
+        for a, b in zip(shots, shots[1:]):  # the same object stays on the stage: one framing, or it shows twice
+            if a["kind"] == b["kind"] != "clinicCall" and a["kind"] not in kit.scenes() and frame(a) != frame(b):
+                bad.append(f"{a['id']} -> {b['id']} show the same {a['kind']} framed differently (zoom, dx, dy) {frame(a)} vs {frame(b)}: "
+                           "give both the same, or the object shows twice")
+        if c.text.exists():
+            bad += [f"{shown(c.text)}: {m}" for m in description_problems(c.text.read_text(encoding="utf-8"), c.title, job.project)]
+    return bad
+
+
+def spec_problems(job: Job) -> list[str]:
+    """What would stop, spoil or misplace the video: names, script, titles, the clinic's rules, the voice's text."""
+    from src.voice.tts_lexicon import warn_hard_words
+
+    cuts = [job.main, *job.shorts.values()]
+    texts = list(_screen(job))
+    said = [t for t in texts if _TYPED.match(t[0])] + [(f"shot {s['id']} narration", s["narration"]) for s in job.lines]
+    bad = script_problems(texts, job.project)
+    bad += spelling_problems([t for t in texts if not _TYPED.match(t[0])]) + spelling_problems(said, screen=False)
+    bad += [f"shot {m}" for m in kit.unknown_names(job.lines, {f"{c} cover": c.spec.get("cover") for c in cuts})]
+    for s in job.lines:
+        if s["kind"].startswith("clinic") and not job.clinic:
+            bad.append(f"shot {s['id']}: '{s['kind']}' shows the clinic, {job.project.name} is not a clinic project")
+        if s["kind"] == "chat" and not (s.get("p") or {}).get("name"):
+            bad.append(f"shot {s['id']}: a chat needs the `name` of the one who writes")
+        if re.search(r"\d", s["narration"]):
+            bad.append(f"shot {s['id']}: digits in narration (write numbers as words)")
+        if warn_hard_words(s["narration"], f"shot {s['id']}: "):
+            bad.append(f"shot {s['id']}: words the voice gets wrong (above)")
+    bad += [f"shot {sid}: {msg}" for sid, msg in chapter_number_mismatches(job.shots)]
+    ids = [str(s["id"]) for s in job.lines]
+    bad += [f"shot id {x!r} is used twice" for x in sorted({x for x in ids if ids.count(x) > 1})]
+    return bad + _per_cut(job, _cut_problems)
+
+
+def _per_cut(job: Job, problems) -> list[str]:
+    return [f"{f'Short {c.name}: ' if c.name else ''}{m}" for c in [job.main, *job.shorts.values()] for m in problems(c)]
 
 
 def check(job: Job) -> bool:
-    known, ok = kinds(), True
-    for msg in script_problems(_screen(job), job.project):
+    """Before voice credits are spent or anything is rendered in full or published: the spec's faults, and the craft
+    rules of the video skills (src/qa/craft_check.py)."""
+    bad = spec_problems(job)
+    for msg in bad:
         print(f"[check] {msg}")
-        ok = False
-    for place, title in [("film", job.title), *((f"reel {n}", r.get("title", "")) for n, r in job.reels.items())]:
-        for msg in title_problems(title):
-            print(f"[check] {place} title {title!r}: {msg}")
-            ok = False
-    if "reel" in job.data:
-        print("[check] `reel`: make it an entry of `reels` with its own name and title")
-        ok = False
-    for s in job.lines:
-        if s["kind"] not in known:
-            print(f"[check] shot {s['id']}: unknown kind '{s['kind']}' (see studio/src/docfilm/CATALOG.md)")
-            ok = False
-        if s["kind"].startswith("clinic") and not job.clinic:
-            print(f"[check] shot {s['id']}: '{s['kind']}' shows the clinic, {job.project.name} is not a clinic project")
-            ok = False
-        if re.search(r"\d", s["narration"]):
-            print(f"[check] shot {s['id']}: digits in narration (write numbers as words)")
-            ok = False
-    for sid, msg in chapter_number_mismatches(job.shots):
-        print(f"[check] shot {sid}: {msg}")
-        ok = False
-    ids = [str(s["id"]) for s in job.lines]
-    if len(ids) != len(set(ids)):
-        print("[check] duplicate shot ids")
-        ok = False
-    for name, r in job.reels.items():
-        if missing := [x for x in map(str, r["shots"]) if x not in ids]:
-            print(f"[check] reel {name}: unknown shot ids {missing}")
-            ok = False
-        seq = [next(s for s in job.lines if str(s["id"]) == x) for x in map(str, r["shots"]) if x in ids]
-        if job.clinic and (not seq or seq[-1]["kind"] != "clinicCall" or not r.get("endPill")):
-            print(f"[check] reel {name}: must end on a clinicCall line (the vertical clinic card) with its own `endPill` line")
-            ok = False
-        for a, b in zip(seq, seq[1:]):  # the same object dissolves into itself: one framing, or it shows twice
-            if a["kind"] == b["kind"] != "clinicCall" and _frame_key(r, a) != _frame_key(r, b):
-                print(f"[check] reel {name}: {a['id']} -> {b['id']} show the same {a['kind']} framed differently "
-                      f"(zoom, dx, dy) {_frame_key(r, a)} vs {_frame_key(r, b)}: give both the same, or the dissolve doubles it")
-                ok = False
-    from src.voice.tts_lexicon import warn_hard_words
-
-    for s in job.lines:
-        if warn_hard_words(s["narration"], f"shot {s['id']}: "):
-            ok = False
-    extra = len(job.lines) - len(job.shots)
-    print(f"[check] {len(job.shots)} shots{f' + {extra} Shorts lines' if extra else ''}, "
-          f"{sum(len(s['narration']) for s in job.lines)} chars of narration -> {'OK' if ok else 'FIX ABOVE'}")
-    return ok
+    if not any("unknown" in m for m in bad):  # the craft of a scene that does not exist says nothing
+        craft = _per_cut(job, lambda c: craft_problems(c.shots, c.short, job.has_sources))
+        for msg in craft:
+            print(f"[craft] {msg}")
+        bad += craft
+    print(f"[check] {job.name}: {'Short' if job.main.short else 'film'}, {len(job.shots)} shots{f', {len(job.shorts)} Shorts' if job.shorts else ''}, "
+          f"{sum(len(s['narration']) for s in job.lines)} characters of narration -> {'FIX ABOVE' if bad else 'OK'}")
+    return not bad
 
 
 # ------------------------------------------------------------------ timing
 
-def timing(job: Job, takes: dict | None = None) -> dict:
+def _music(c: Cut) -> str | None:
+    """The track Remotion plays: a file in studio/public, or None (no music, or the channel's score that `mix` lays under
+    the voice)."""
+    want = c.get("music", "style" if c.short else "score")
+    if want in (False, None, "score", True):
+        return None
+    track = kit.style_music(c.style) if want == "style" else want
+    if (STUDIO / "public" / track).exists():
+        return track
+    print(f"[music] studio/public/{track} is not on this computer: no music (uv run python -m src.audio.keynote_sfx --music {re.sub(r'[^0-9]', '', track)})")
+    return None
+
+
+def _sounds(c: Cut) -> bool:
+    """The kit's sound moments: played unless the video says `sfx: false` or the pack is not on this computer."""
+    if c.get("sfx", True) is False:
+        return False
+    if any((STUDIO / "public" / "sfx" / "keynote").glob("*.wav")):
+        return True
+    print("[sounds] studio/public/sfx/keynote/ is empty: no sounds (uv run python -m src.audio.keynote_sfx)")
+    return False
+
+
+def _made_from(c: Cut) -> str:
+    """Fingerprint of everything a video's props come from: a changed spec or take makes them again."""
+    said = json.loads(c.job.takes.read_text(encoding="utf-8")) if c.job.takes.exists() else {}
+    seen = [c.spec, c.shots, c.style, c.get("music"), _sounds(c), c.job.data.get("chapters"), c.job.data.get("timeline"), said, _music(c)]
+    return hashlib.sha1(json.dumps(seen, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def timing(c: Cut, takes: dict | None = None) -> dict:
+    """Every shot's start and end, from the takes or (silent version) from the syllables, a Short's captions -> props."""
     from src.voice.uzbek_asr import count_syllables
 
-    t, shots = 0.0, []
-    for s in job.shots:
-        speech = takes.get(str(s["id"])) if takes else None
-        if speech is None:
-            speech = count_syllables(s["narration"]) / SYL_RATE
-        dur = max(MIN_SHOT, LEAD + speech + BREATH + (CHAPTER_HOLD if s["kind"] == "chapter" else 0.0))
-        shot = {k: v for k, v in s.items() if k not in ("narration", "sub")}
-        shot.update({"start": round(t, 3), "end": round(t + dur, 3),
-                     "speech": [round(LEAD / dur, 4), round((LEAD + speech) / dur, 4)]})
+    job, t, shots, last = c.job, 0.0, [], len(c.shots) - 1
+    for i, s in enumerate(c.shots):
+        lead, tail = pace(c.short, i == 0)
+        sid = str(s["id"])
+        speech = takes[sid] if takes else count_syllables(s["narration"]) / SYL_RATE
+        if i == last:
+            tail = CARD_HOLD if c.short and s["kind"] == "clinicCall" else tail + (0 if job.clinic and not c.short else LAST_HOLD)
+        dur = max(MIN_SHOT, lead + speech + tail + (CHAPTER_HOLD if s["kind"] == "chapter" else 0.0))
+        shot = {k: v for k, v in s.items() if k not in ("narration", "src", "check")}
+        shot.update(start=round(t, 3), end=round(t + dur, 3), speech=[round(lead / dur, 4), round((lead + speech) / dur, 4)])
+        if c.short:
+            shot["captions"] = [] if s["kind"] == "clinicCall" else pages(_words(job, sid, s["narration"], t + lead, speech, bool(takes)))
         shots.append(shot)
         t += dur
-    old = json.loads(job.props.read_text(encoding="utf-8")) if job.props.exists() else {}
-    props = {"name": job.data["name"], "cover": job.data.get("cover"), "fps": job.data["fps"], "width": 1920, "height": 1080, "durationSec": round(t, 3),
-             "chapters": job.data["chapters"], "timeline": job.data.get("timeline", []),
-             "logo": job.data.get("logo", job.logo),  # clinic logo, 3D coin top right
-             "script": job.project.script, "clinic": job.clinic, "style": job.style,
-             "audio": old.get("audio") if takes else None, "estimated": takes is None, "shots": shots}
-    if takes and old.get("clinicTiming"):
-        props["clinicTiming"] = old["clinicTiming"]
-    job.public.mkdir(parents=True, exist_ok=True)
-    job.props.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[timing] {len(shots)} shots, {t:.1f} s ({t / 60:.1f} min) -> {job.props.relative_to(ROOT)}")
+    props = {"name": job.name, "fps": job.data.get("fps", 30), "durationSec": round(t, 3), "style": c.style, "script": job.project.script,
+             "clinic": job.clinic, "logo": job.data.get("logo", f"brand/logo_{job.project.script}.png" if job.clinic else None),
+             "chapters": [] if c.short else job.data.get("chapters", []), "timeline": job.data.get("timeline", []),
+             "music": _music(c), "sfx": _sounds(c), "audio": None, "estimated": takes is None,
+             "cover": c.spec.get("cover"), "endPill": c.spec.get("endPill"), "madeFrom": _made_from(c), "shots": shots}
+    _write(c, props)
+    print(f"[timing] {c}: {len(shots)} shots, {t:.1f} s ({t / 60:.1f} min){' (silent, estimated)' if takes is None else ''} -> {shown(c.props)}")
     return props
+
+
+def _write(c: Cut, props: dict) -> None:
+    c.props.parent.mkdir(parents=True, exist_ok=True)
+    c.props.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _words(job: Job, sid: str, text: str, at: float, speech: float, voiced: bool) -> list[dict]:
+    """A line's caption words on the video's clock. Voiced: at the very moments the voice says them (ElevenLabs forced
+    alignment of the known text, a few credits per sentence once, cached beside the take); if that fails, and in a
+    silent version, spread by syllables, so captions never stop a video."""
+    if voiced:
+        from src.voice import forced_align
+
+        try:
+            return aligned_words(forced_align.align(job.audio / f"{sid}.wav", text), at, job.latin)
+        except Exception as e:  # noqa: BLE001  network, credits, a word-count mismatch
+            print(f"[captions] {sid}: word timing estimated ({str(e)[:120]})")
+    return estimated_words(text, at, at + speech, job.latin)
+
+
+def ready(c: Cut) -> dict:
+    """The video's props as its spec and takes are now: read, or made again when something changed."""
+    old = json.loads(c.props.read_text(encoding="utf-8")) if c.props.exists() else {}
+    voiced = _takes(c) is not None
+    if old.get("madeFrom") == _made_from(c) and old["estimated"] != voiced and (not old["audio"] or (STUDIO / "public" / old["audio"]).exists()):
+        return old
+    return mix(c) if voiced else timing(c)
+
+
+def _takes(c: Cut) -> dict | None:
+    """The takes' lengths, once every line of this video is voiced."""
+    takes = json.loads(c.job.takes.read_text(encoding="utf-8")) if c.job.takes.exists() else {}
+    return takes if c.shots and all(str(s["id"]) in takes for s in c.shots) else None
 
 
 # ------------------------------------------------------------------ voice + mix
@@ -267,7 +388,7 @@ def _card(job: Job):
 
 def _items(job: Job) -> list[tuple[str, str, Path]]:
     items = [(str(s["id"]), s["narration"], job.audio / f"{s['id']}.wav") for s in job.lines]
-    if job.clinic:
+    if job.clinic and not job.main.short:  # a film's end card; a Short ends on its clinicCall line
         cc = _card(job)
         items += [(f"card_{ln['id']}", ln["text"], cc.take_path(i)) for i, ln in enumerate(cc.LINES)]
     return items
@@ -370,506 +491,311 @@ def voice(job: Job, redo: set[str]) -> None:
           "re-voice only real slips:\n" + "\n".join(f"  {k}: {f}" for k, f in flagged.items()))
 
 
-def mix(job: Job) -> None:
-    takes = json.loads(job.takes.read_text())
-    props = timing(job, takes)
+def mix(c: Cut) -> dict:
+    """The takes on this video's clock -> its voice track, with the channel's score under it if the video asks for that."""
     from src.audio.audio_mixer import AudioMixer
 
-    segs = [(s["start"] + LEAD, s["start"] + LEAD + takes[str(s["id"])] + 0.3, job.audio / f"{s['id']}.wav") for s in props["shots"]]
-    wav = job.audio / "vocals.wav"
-    if job.clinic:  # the clinic end card speaks after the film
+    job, takes = c.job, _takes(c)
+    if takes is None:
+        raise SystemExit(f"[mix] {c}: not every line is voiced yet, run `voice {job.name}` first")
+    props = timing(c, takes)
+    segs = [(s["start"] + s["speech"][0] * (s["end"] - s["start"]), takes[str(s["id"])], job.audio / f"{s['id']}.wav") for s in props["shots"]]
+    c.work.mkdir(parents=True, exist_ok=True)
+    wav, total = c.work / "vocals.wav", props["durationSec"]
+    if c.short:  # exactly where the captions' word times expect each take
+        _place(segs, total, wav)
+    elif job.clinic:  # the clinic end card speaks after the film
         cc = _card(job)
-        total = cc.extend_vocals(None, props["durationSec"], wav, film_segments=segs)
+        total = cc.extend_vocals(None, total, wav, film_segments=[(a, a + sec + 0.3, f) for a, sec, f in segs])
         props["clinicTiming"] = cc.timeline()
     else:
-        total = props["durationSec"]
-        AudioMixer.assemble_vocal_track(segs, total_duration=total, output_path=wav, min_gap=0.22, sequential=False)
-    src = wav
-    if job.data.get("music", True):  # the channel's own procedural score (copyright-free), same as the HoLEP film
+        AudioMixer.assemble_vocal_track([(a, a + sec + 0.3, f) for a, sec, f in segs], total_duration=total, output_path=wav, min_gap=0.22, sequential=False)
+    src = c.work / "master.wav"
+    score = c.get("music", "style" if c.short else "score") in ("score", True)
+    if score:  # the channel's own procedural score (copyright-free)
         from src.audio.audio_score import AmbientScoreGenerator
 
-        score = AmbientScoreGenerator.generate(total + 0.5, job.audio / "score.wav", seed=int(job.data.get("musicSeed", 42)))
-        src = job.audio / "master.wav"
-        AudioMixer.mix(score, wav, src, bg_volume=0.24, vocal_volume=1.55, target_duration=total)
-    rel = f"jobs/{job.public_name}/audio.m4a"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
-                    str(STUDIO / "public" / rel)], check=True)
-    props["audio"] = rel
-    job.props.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[mix] {total:.1f} s{' with the clinic card' if job.clinic else ''}{' + music' if src != wav else ''} -> studio/public/{rel}; props updated")
+        bed = AmbientScoreGenerator.generate(total + 0.5, c.work / "score.wav", seed=int(job.data.get("musicSeed", 42)) + (7 if c.short else 0))
+        AudioMixer.mix(bed, wav, src, bg_volume=0.24, vocal_volume=1.55, target_duration=total)
+    else:
+        _ffmpeg("-i", wav, "-af", AudioMixer.VOCAL_MASTERING_CHAIN, "-ar", "48000", src)
+    out = STUDIO / "public" / c.audio_rel
+    _ffmpeg("-i", src, *AAC, "-b:a", "320k", "-ar", "48000", out)
+    props["audio"] = c.audio_rel
+    _write(c, props)
+    print(f"[mix] {c}: {total:.1f} s{' with the clinic card' if 'clinicTiming' in props else ''}{' + score' if score else ''} -> {shown(out)}")
+    return props
+
+
+def _place(segs: list, total: float, out: Path) -> None:
+    """Takes laid on a silent track at their exact times."""
+    import numpy as np
+    import soundfile as sf
+
+    sr = sf.info(str(segs[0][2])).samplerate
+    vox = np.zeros(int((total + 0.02) * sr), dtype=np.float32)
+    for at, _, wav in segs:
+        a, _ = sf.read(str(wav), dtype="float32")
+        a = a.mean(axis=1) if a.ndim > 1 else a
+        i = int(round(at * sr))
+        vox[i:i + len(a)] += a[: max(0, len(vox) - i)]
+    sf.write(str(out), vox, sr)
+
+
+def _ffmpeg(*args) -> None:
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *map(str, args)], check=True)
 
 
 # ------------------------------------------------------------------ picture
 
-def stills(job: Job, ks: list[float], only: str | None) -> list[Path]:
-    sheets = []
+def stills(c: Cut, ks: list[float], only: str | None) -> list[Path]:
+    """One picture per shot at each share `k` of it, tiled -> contact sheets in the job's work folder."""
+    ready(c)
+    out = c.work / "stills"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    env = dict(os.environ, COMP=c.comp, K=",".join(f"{k:g}" for k in ks), PROPS=c.props_rel, OUT=str(out), **({"ONLY": only} if only else {}))
+    subprocess.run(["node", "scripts/docfilm-stills.cjs"], cwd=STUDIO, env=env, check=True)
+    sheets, (size, cols) = [], (("360:640", 6) if c.short else ("480:270", 4))
     for k in ks:
-        out = job.work / f"stills_{k:g}"
-        if out.exists():
-            shutil.rmtree(out)
-        out.mkdir(parents=True)
-        env = dict(os.environ, K=str(k), PROPS=job.props_rel, OUT=str(out), **({"ONLY": only} if only else {}))
-        subprocess.run(["node", "scripts/docfilm-stills.cjs"], cwd=STUDIO, env=env, check=True)
-        n = len(list(out.glob("s*.png")))
-        cols = 4
-        sheet = job.work / f"sheet_{k:g}.png"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-pattern_type", "glob", "-i", str(out / "s*.png"), "-vf",
-                        f"scale=480:270,tile={cols}x{max(1, -(-n // cols))}:padding=6:color=gray", "-frames:v", "1", str(sheet)], check=True)
+        n = len(list(out.glob(f"k{k:g}_*.png")))
+        sheet = c.work / f"sheet_{k:g}.png"
+        _ffmpeg("-pattern_type", "glob", "-i", out / f"k{k:g}_*.png", "-vf", f"scale={size},tile={cols}x{max(1, -(-n // cols))}:padding=6:color=gray", "-frames:v", "1", sheet)
         sheets.append(sheet)
-        print(f"[stills] {n} shots at {k:g} -> {sheet.relative_to(ROOT)}")
+        print(f"[stills] {c}: {n} shots at {k:g} -> {shown(sheet)}")
     return sheets
 
 
 def qa(path: Path) -> bool:
-    from src.films.remotion_medkit import freeze_spans
+    from src.films.remotion_medkit import freeze_spans, hd_colours, true_peak
     from src.media.video_builder import VideoBuilder
 
     flick, frz = VideoBuilder.detect_video_flicker(str(path)), freeze_spans(str(path))
-    print(f"[qa] flicker {flick}  freeze {frz}")
-    return not flick and not frz
+    colours, peak = hd_colours(path), true_peak(path)
+    print(f"[qa] flicker {flick}  freeze {frz}  colours {'HD' if colours else 'NOT TAGGED bt709'}  sound peak {peak:.1f} dB{'' if peak <= 0 else ' OVER FULL SCALE'}")
+    return not flick and not frz and colours and peak <= 0
 
 
-def render(job: Job, final: bool) -> Path:
-    job.work.mkdir(parents=True, exist_ok=True)
-    out = job.work / ("final_4k.pending.mp4" if final else "draft_1080p.mp4")
-    cmd = ["npx", "remotion", "render", "src/index.ts", "DocFilm", str(out), f"--props={json.dumps({'propsFile': job.props_rel})}",
-           *RENDER_FLAGS, "--crf=18" if final else "--crf=20", f"--scale={2 if final else 1}"]
-    subprocess.run(cmd, cwd=STUDIO, check=True)
-    if not qa(out):
-        rej = out.with_name(out.stem.replace(".pending", "") + ".REJECTED.mp4")
-        out.replace(rej)
-        raise SystemExit(f"[render] QA failed -> {rej.relative_to(ROOT)}")
+def level(mp4: Path) -> None:
+    """The video's sound (voice, music and sounds as Remotion mixed them) to -14 LUFS / -1 dBTP with one static gain."""
+    from src.audio.audio_mixer import AudioMixer
+
+    wav, tmp = mp4.with_suffix(".sound.wav"), mp4.with_suffix(".level.mp4")
+    _ffmpeg("-i", mp4, "-vn", "-c:a", "pcm_s24le", wav)
+    norm = AudioMixer.two_pass_loudnorm(wav, mp4.with_suffix(".norm.wav"))
+    _ffmpeg("-i", mp4, "-i", norm, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", *AAC, "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", tmp)
+    tmp.replace(mp4)
+    wav.unlink()
+    norm.unlink()
+
+
+def _unfinished(c: Cut) -> list[str]:
+    """What a final still needs, found before its long render."""
+    need = []
+    if _takes(c) is None:
+        need.append(f"the voice (`voice {c.job.name}`)")
+    if not c.spec.get("cover"):
+        need.append("a `cover`")
+    if not c.spec.get("description") and not (c.short and c.text.exists()):
+        need.append("a `description`")
+    return need
+
+
+def render(c: Cut, final: bool = False) -> Path:
+    """Draft (1080p, in the job's work folder) or final (4K, delivered with its cover and text), both behind the QA gate."""
+    if final and (need := _unfinished(c)):
+        raise SystemExit(f"[render] {c} is not ready for its final: it needs {', '.join(need)}")
+    props = ready(c)
+    c.work.mkdir(parents=True, exist_ok=True)
+    out = c.master if final else c.work / ("draft.mp4" if props["audio"] else "draft_silent.mp4")
+    pending = out.with_name(f"{out.stem}.pending.mp4")
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", c.comp, str(pending), f"--props={json.dumps({'propsFile': c.props_rel})}", *RENDER_FLAGS,
+                    "--log=error", f"--crf={18 if final else 19}", f"--scale={2 if final else 1}"], cwd=STUDIO, check=True)
+    if props["audio"] or props["music"]:  # a silent draft's music too: it is watched as the finished video will sound
+        level(pending)
+    if not qa(pending):
+        rejected = pending.replace(out.with_name(f"{out.stem}.REJECTED.mp4"))
+        raise SystemExit(f"[render] QA failed -> {shown(rejected)}")
+    pending.replace(out)
     if not final:
-        print(f"[render] draft OK -> {out.relative_to(ROOT)}")
+        print(f"[render] {c}: draft OK -> {shown(out)}")
         return out
-    from src.films.remotion_medkit import default_video_output
+    video = c.folder / f"{c.title}.mp4"
+    c.folder.mkdir(parents=True, exist_ok=True)
+    if not c.short:
+        from src.films.remotion_medkit import default_video_output
 
-    dst = default_video_output(job.project.film_dir(job.title, OUTPUT))  # <project>/<title>/<title>.mp4
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    out.replace(dst)
-    print(f"[render] final -> {shown(dst)}")
-    return dst
+        video = default_video_output(c.folder)  # an existing film is never overwritten
+        out.replace(video)
+    cover(c, video)
+    description(c)
+    print(f"[render] final -> {shown(video)}")
+    return video
 
 
-def cover(job: Job) -> Path:
-    """The film's ONE cover from `cover` in shots.json, beside the film as <title>.jpg and embedded if the film exists.
-    (Every Short makes its own cover from its own `cover` block, see reel_cover.)"""
-    from src.media.video_builder import VideoBuilder
-
-    if not job.data.get("cover"):
-        raise SystemExit("[cover] add a `cover` block to shots.json (see studio/src/docfilm/Cover.tsx)")
-    timing(job, json.loads(job.takes.read_text())) if job.takes.exists() else timing(job)
-    job.work.mkdir(parents=True, exist_ok=True)
-    png = job.work / "cover.png"
-    k = float(job.data["cover"].get("art", {}).get("k", 0.9))
-    subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocCover", str(png), f"--frame={round(k * 99)}", "--scale=2",
-                    f"--props={json.dumps({'propsFile': job.props_rel})}", "--timeout=90000"], cwd=STUDIO, check=True)
-    folder = job.project.film_dir(job.title, OUTPUT)
-    jpg = folder / f"{job.title}.jpg"
-    folder.mkdir(parents=True, exist_ok=True)
-    for q in (2, 3, 4, 6):  # YouTube: < 2 MB
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(png), "-q:v", str(q), str(jpg)], check=True)
+def cover_jpg(c: Cut, jpg: Path) -> Path:
+    """The picture of the `cover` block: 4K, under YouTube's 2 MB."""
+    if not c.spec.get("cover"):
+        raise SystemExit(f"[cover] {c}: add a `cover` block to shots.json (see studio/src/docfilm/Cover.tsx)")
+    ready(c)
+    png = c.work / "cover.png"
+    c.work.mkdir(parents=True, exist_ok=True)
+    jpg.parent.mkdir(parents=True, exist_ok=True)
+    k = float((c.spec["cover"].get("art") or {}).get("k", 0.9))
+    subprocess.run(["npx", "remotion", "still", "src/index.ts", c.cover_comp, str(png), f"--frame={round(k * 99)}", "--scale=2",
+                    f"--props={json.dumps({'propsFile': c.props_rel})}", "--timeout=90000", "--log=error"], cwd=STUDIO, check=True)
+    for q in (2, 3, 4, 6):
+        _ffmpeg("-i", png, "-q:v", q, jpg)
         if jpg.stat().st_size < 2_000_000:
             break
-    film = folder / f"{job.title}.mp4"
-    if film.exists():
-        VideoBuilder.embed_cover_art(film, jpg)
-    print(f"[cover] {shown(jpg)} ({jpg.stat().st_size / 1e6:.2f} MB){' embedded in ' + film.name if film.exists() else ''}")
     return jpg
 
 
-_KEEP = re.compile(r"https?://\S+|\S+@\S+|\b[\w-]+\.uz\b|\b[IVX]+\b(?= ·)|\+?\d[\d -]{6,}\d")
-_BRANDS = [
-    (re.compile(r"\b(?:Xolep|HoLEP)\s*\((?:HoLEP|Xolep)\)"), "ХОЛЕП"), (re.compile(r"\b(?:Milep|MiLEP)\s*\((?:MiLEP|Milep)\)"), "МИЛЕП"),
-    (re.compile(r"\b(?:HoLEP|Xolep)\b"), "ХОЛЕП"), (re.compile(r"\b(?:MiLEP|Milep)\b"), "МИЛЕП"),
-    (re.compile(r"\bYouTube(?:'ga)?\b"), "Ютуб"), (re.compile(r"\bUzbekistan\b"), "Ўзбекистон"),
-]
-_FIX = [("онсултац", "онсультац"), ("ОНСУЛТАЦ", "ОНСУЛЬТАЦ"), ("Ютубга", "Ютубга")]
+def cover(c: Cut, video: Path | None = None) -> Path:
+    """The video's ONE cover, <title>.jpg beside it and embedded. A Short is put together again from its clean master with
+    the cover as its first COVER_SEC seconds."""
+    from src.media.video_builder import VideoBuilder
+
+    jpg, video = cover_jpg(c, c.folder / f"{c.title}.jpg"), video or c.folder / f"{c.title}.mp4"
+    if c.short and c.master.exists():
+        prepend_cover(c.master, c.work / "cover.png", video)
+    if video.exists():
+        VideoBuilder.embed_cover_art(video, jpg)
+    print(f"[cover] {shown(jpg)} ({jpg.stat().st_size / 1e6:.2f} MB){' embedded in ' + video.name if video.exists() else ''}")
+    return jpg
 
 
-def to_cyr(text: str) -> str:
-    """Uzbek Latin -> Cyrillic for the owner's texts. Keeps URLs, e-mails, phone numbers and chapter numerals (I, II…)
-    as they are; HoLEP/MiLEP (and "Xolep (HoLEP)") become ХОЛЕП/МИЛЕП like on screen. Text already in Cyrillic is unchanged."""
-    from src.voice.uzbek_normalizer import latin_to_cyrillic
-
-    keep: list[str] = []
-
-    def hold(v: str) -> str:
-        keep.append(v)
-        return f"\x00{len(keep) - 1}\x00"
-
-    t = text
-    for rx, cyr in _BRANDS:
-        t = rx.sub(lambda m, c=cyr: hold(c + ("га" if m.group(0).endswith("'ga") else "")), t)
-    t = _KEEP.sub(lambda m: hold(m.group(0)), t)
-    t = latin_to_cyrillic(t)
-    for a, b in _FIX:
-        t = t.replace(a, b)
-    return re.sub("\x00(\\d+)\x00", lambda m: keep[int(m.group(1))], t)
+def prepend_cover(src: Path, png: Path, dst: Path, sec: float = COVER_SEC) -> Path:
+    """`sec` s of the cover, then the video; the sound starts `sec` later, so voice and picture stay together. One
+    re-encode at the video's own size and frame rate (CRF 18)."""
+    w, h, rate = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate",
+                                 "-of", "csv=p=0", str(src)], capture_output=True, text=True, check=True).stdout.strip().split(",")
+    hd = "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
+    _ffmpeg("-loop", "1", "-framerate", rate, "-t", sec, "-i", png, "-i", src, "-filter_complex",
+            f"[0:v]scale={w}:{h}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,{hd},setsar=1,fps={rate}[c];"
+            f"[1:v:0]{hd},setsar=1,fps={rate}[m];"
+            f"[c][m]concat=n=2:v=1:a=0[v];[1:a:0]adelay={round(sec * 1000)}:all=1[a]",
+            "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-r", rate, *AAC, "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", dst)
+    return dst
 
 
-def description(job: Job) -> Path:
-    """YouTube description -> data/jobs/<job>/YOUTUBE.txt and beside the film as <title>.txt.
+# ------------------------------------------------------------------ the upload's text
 
-    Intro = `description` in shots.json (Latin). Chapter names = `yt` of each chapter, else its label in Latin
-    (hook -> "Sizda ham shundaymi?", first unlabelled chapter -> "Kirish"). Sources = last column of RESEARCH.md's
-    fact table (rows marked "not voiced"/"Not used" are skipped). Timestamps come from props.json (run `mix` first)."""
+def _sources(job: Job) -> list[str]:
+    """`sources` of the spec, else the last column of RESEARCH.md's fact table (rows marked "not voiced"/"not used" are
+    skipped, a paper is named once)."""
+    found, research = list(job.data.get("sources") or []), job.dir / "RESEARCH.md"
+    if found or not research.exists():
+        return found
+    for row in research.read_text(encoding="utf-8").splitlines():
+        cells = [x.strip() for x in row.strip().strip("|").split("|")]
+        if len(cells) < 3 or not re.match(r"F\d", cells[0]) or re.search(r"not voiced|not used", row, re.I):
+            continue
+        src = cells[-1].replace("**", "")
+        pmids, known = set(re.findall(r"PMID (\d+)", src)), {p for s in found for p in re.findall(r"PMID (\d+)", s)}
+        if src not in found and not (pmids and pmids <= known):
+            found.append(src)
+    return found
+
+
+def _contents(c: Cut) -> list[str]:
+    """YouTube chapters: "1:05 Name" where each chapter's first shot starts. Name = `yt` of the chapter, else its label."""
     from src.voice.uzbek_normalizer import cyrillic_to_latin
 
-    props = json.loads(job.props.read_text(encoding="utf-8"))
-    names = {c["id"]: c.get("yt") or (cyrillic_to_latin(c["label"]).title().replace(" · ", " · ") if c["label"] else "")
-             for c in job.data["chapters"]}
-    names.setdefault("hook", "Sizda ham shundaymi?")
-    if not names.get("hook"):
-        names["hook"] = "Sizda ham shundaymi?"
-    seen, marks = set(), []
-    for s in props["shots"]:
-        ch = s.get("chapter", "")
-        if ch in seen:
+    names = {ch["id"]: ch.get("yt") or (ch["label"] if c.job.latin else cyrillic_to_latin(ch.get("label", "")).title()) for ch in c.job.data.get("chapters", [])}
+    marks: list[tuple[int, str]] = []
+    seen = set()
+    for s in ready(c)["shots"]:
+        if (ch := s.get("chapter", "")) in seen:
             continue
         seen.add(ch)
-        name = names.get(ch) or ("Kirish" if not marks or marks[-1][1] == names.get("hook") else "Xulosa")
-        t0 = 0 if not marks else int(s["start"])
-        marks.append((t0, name))
-    chapters = "\n".join(f"{t // 60}:{t % 60:02d} {n}" for t, n in marks)
-    sources, research = [], job.dir / "RESEARCH.md"
-    if research.exists():
-        for row in research.read_text(encoding="utf-8").splitlines():
-            cells = [c.strip() for c in row.strip().strip("|").split("|")]
-            if len(cells) < 3 or not re.match(r"F\d", cells[0]) or re.search(r"not voiced|not used", row, re.I):
-                continue
-            src = re.sub(r"\*\*", "", cells[-1])
-            pmids = set(re.findall(r"PMID (\d+)", src))
-            known = {p for s in sources for p in re.findall(r"PMID (\d+)", s)}
-            if src not in sources and not (pmids and pmids <= known):
-                sources.append(src)
-    clinic = re.search(r"CLINIC_DESCRIPTION = `(.*?)`", BRAND.read_text(encoding="utf-8"), re.S).group(1) if job.clinic else ""
-    note = ("Video umumiy ma'lumot uchun. Sizga qaysi davolash usuli mos ekanini urolog shifokor tekshiruvdan so'ng aytadi."
-            if job.clinic else "")
-    # sources stay as published (author, journal, PMID, URL); everything else in the project's script
-    conv = (lambda x: x) if job.latin else to_cyr
-    head = ("Mundarija", "Manbalar", "SARLAVHA", "TAVSIF", "TEGLAR") if job.latin else ("Мундарижа", "Манбалар", "САРЛАВҲА", "ТАВСИФ", "ТЕГЛАР")
-    text = "\n\n".join(x for x in [
-        conv(job.data.get("description", job.title)),
-        f"{head[0]}:\n" + conv(chapters),
-        conv(clinic),
-        f"{head[1]}:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sources, 1)) if sources else "",
-        conv(note),
-    ] if x)
-    out = job.dir / "YOUTUBE.txt"
-    out.write_text(text + "\n", encoding="utf-8")
-    title = job.title
-    tags = ", ".join(dict.fromkeys(conv(t) for t in job.data.get("tags", [])))
-    folder = job.project.film_dir(title, OUTPUT)
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{title}.txt").write_text(
-        f"{head[2]}:\n{title}\n\n{head[3]}:\n{text}\n"
-        + (f"\n{head[4]}:\n{tags}\n" if tags else ""), encoding="utf-8")
-    print(f"[description] {len(marks)} chapters, {len(sources)} sources -> {out.relative_to(ROOT)} + {shown(folder)}/ "
-          f"({title}.txt)")
+        marks.append((int(s["start"]) if marks else 0, names.get(ch) or ("Kirish" if not marks else "Xulosa")))
+    return [f"{t // 60}:{t % 60:02d} {n}" for t, n in marks]
+
+
+def description(c: Cut) -> Path | None:
+    """The one text of the upload (a Short's serves YouTube and Instagram alike), beside the video as <title>.txt: title,
+    `description` with a film's chapters, the clinic's contact, sources, then `tags`; no hashtags. A Short's text written
+    by hand (data/jobs/<job>/shorts/<title>.txt) wins. A missing or wrong text is reported, never invented or published.
+    Everything but the sources (authors, journals, links) is in the project's script."""
+    job, out = c.job, c.folder / f"{c.title}.txt"
+    head, body, tags = HEADINGS[job.latin]
+    contents, sources = ("Mundarija", "Manbalar") if job.latin else ("Мундарижа", "Манбалар")
+    conv = latin_screen if job.latin else to_cyr
+    if c.short and c.text.exists():
+        text = c.text.read_text(encoding="utf-8")
+    elif not c.spec.get("description"):
+        print(f"[text] {c}: not written yet: `description` and `tags` in {shown(job.dir / 'shots.json')}")
+        return None
+    else:
+        clinic = re.search(r"CLINIC_DESCRIPTION = `(.*?)`", BRAND.read_text(encoding="utf-8"), re.S).group(1) if job.clinic else ""
+        note = "Video umumiy ma'lumot uchun. Sizga qaysi davolash usuli mos ekanini urolog shifokor tekshiruvdan so'ng aytadi." if job.clinic else ""
+        found = _sources(job)
+        parts = [conv(c.spec["description"]), "" if c.short else f"{contents}:\n" + conv("\n".join(_contents(c))), conv(clinic),
+                 f"{sources}:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(found, 1)) if found else "", conv(note)]
+        words = ", ".join(dict.fromkeys(conv(t) for t in c.spec.get("tags", [])))
+        text = f"{head}:\n{c.title}\n\n{body}:\n" + "\n\n".join(p for p in parts if p) + f"\n\n{tags}:\n{words}\n"
+    if bad := description_problems(text, c.title, job.project):
+        print(f"[text] {c}: not published: {'; '.join(bad)}")
+        return None
+    c.folder.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    print(f"[text] {shown(out)}")
     return out
 
 
-# ------------------------------------------------------------------ Shorts / Instagram reels
-REEL_GAP = 0.3    # pause between sentences: reels run tighter than the film
-REEL_TAIL = 2.6   # the end card holds after the last line
-
-def latin_screen(text: str) -> str:
-    """Narration Latin -> on-screen Latin: o‘ g‘ with U+2018, the tutuq belgisi as ’."""
-    return re.sub(r"(?<=[oOgG])'", "‘", text).replace("'", "’")
-
-
-def _caption_chunks(text: str, t0: float, t1: float, max_words: int = 3, max_chars: int = 20, latin: bool = False,
-                    exact: list | None = None) -> list:
-    """Caption chunks (the film's script) for one take: words timed in proportion to their length inside the speech
-    span [t0, t1] (the takes are one even tempo, so this stays within a syllable or two), or, with `exact`
-    [(word as written, start, end)] from ElevenLabs forced alignment, at the very moment the voice says each word."""
-    screen = latin_screen if latin else to_cyr
-    if exact:
-        timed = [{"w": screen(w.replace(" —", "")), "s": round(a, 3), "e": round(b, 3)} for w, a, b in exact if w != "—"]
-    else:
-        words = screen(text).replace("—", " — ").split()
-        words = [w for w in words if w != "—"]
-        weights = [max(2, len(re.sub(r"[^\w]", "", w))) + 1 for w in words]
-        total, acc, timed = sum(weights), 0.0, []
-        for w, wt in zip(words, weights):
-            a = t0 + (t1 - t0) * acc / total
-            acc += wt
-            timed.append({"w": w, "s": round(a, 3), "e": round(t0 + (t1 - t0) * acc / total, 3)})
-    chunks, cur = [], []
-    for tw in timed:
-        if cur and (len(cur) >= max_words or sum(len(x["w"]) + 1 for x in cur) + len(tw["w"]) > max_chars):
-            chunks.append(cur)
-            cur = []
-        cur.append(tw)
-        if tw["w"][-1] in ".?!:;,":
-            chunks.append(cur)
-            cur = []
-    if cur:
-        chunks.append(cur)
-    return [{"start": c[0]["s"], "end": c[-1]["e"], "words": c} for c in chunks]
-
-
-class ReelOut:
-    """Where one Short of a film (`reels` in shots.json) lives: props and audio `reel_<name>_*` beside the film's, work
-    files in data/jobs/remotion/<job>/reels/<name>/, the final in <project>/shorts/<title>/ with <title>.mp4, <title>.jpg
-    (cover, embedded) and <title>.txt (the one text for YouTube and Instagram, written by hand in
-    data/jobs/<job>/shorts/<title>.txt)."""
-
-    def __init__(self, job: Job, name: str):
-        if name not in job.reels:
-            raise SystemExit(f"[reel] no reel {name!r} in `reels`: {', '.join(job.reels) or 'none'}")
-        self.name, self.spec = name, job.reels[name]
-        self.title = self.spec["title"]
-        self.folder = job.project.short_dir(self.title, OUTPUT)
-        self.text = job.dir / "shorts" / f"{self.title}.txt"
-        # a Short picks its own look (owner, 2026-12-23: not every Short on the film's background); default = the film's
-        self.style = docfilm_style(self.spec["style"]) if self.spec.get("style") else job.style
-        self.stem = f"reel_{name}"
-        self.props = job.public / f"{self.stem}_props.json"
-        self.props_rel = f"jobs/{job.public_name}/{self.stem}_props.json"
-        self.audio_rel = f"jobs/{job.public_name}/{self.stem}_audio.m4a"
-        self.work = job.work / "reels" / name
-        self.cover_png = self.work / "cover.png"
-
-
-def deliver_text(src: Path, folder: Path, project: Project) -> bool:
-    """A Short's one description beside its video. A missing or wrong text is reported, never invented or published."""
-    if not src.exists():
-        print(f"[text] not written yet: {shown(src)} (title, description, tags)")
-        return False
-    if bad := description_problems(src.read_text(encoding="utf-8"), src.stem, project):
-        print(f"[text] {shown(src)} not copied: {'; '.join(bad)}")
-        return False
-    folder.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, folder / src.name)
-    return True
-
-
-def reel(job: Job, name: str, final: bool = False, stills: bool = False, silent: bool = False) -> Path:
-    """A YouTube Short / Instagram reel (1080 x 1920) from the film's own voiced lines: the entry `name` of `reels` picks
-    the sentences, the takes are reused (no new voice credits; a Short's own `lines` are voiced once by `voice`), the
-    channel score runs under them, captions (in the project's script) follow the voice, and in the clinic's projects a
-    vertical clinic card closes it (the clinicCall line). Draft -> data/jobs/remotion/<job>/reels/<name>/reel.mp4;
-    --final -> 4K (2160 x 3840) in ~/Downloads/medialab/<project>/shorts/<title>/ (QA-gated).
-
-    `silent` (also the default while a line of the reel has no take yet): the speech length of every line is
-    estimated from its syllables at the films' tempo, there is no audio, and the draft is for reviewing the picture
-    before any voice credits are spent. A Short that is not cut from a film is a job whose one reel lists all its shots."""
-    out = ReelOut(job, name)
-    spec = out.spec
-    takes = json.loads(job.takes.read_text()) if job.takes.exists() else {}
-    silent = silent or any(str(x) not in takes for x in spec["shots"])
-    if silent and final:
-        raise SystemExit("[reel] --final needs the voice: run `voice` and `mix` first")
-    if silent:
-        from src.voice.uzbek_asr import count_syllables
-
-        takes = {str(s["id"]): count_syllables(s["narration"]) / SYL_RATE for s in job.lines}
-    by_id = {str(s["id"]): s for s in job.lines}
-    t, shots, segs = 0.0, [], []
-    for sid in map(str, spec["shots"]):
-        s, speech = by_id[sid], takes[sid]
-        clinic = s["kind"] == "clinicCall"
-        dur = LEAD + speech + (REEL_TAIL if clinic and sid == str(spec["shots"][-1]) else REEL_GAP)
-        shot = {k: v for k, v in s.items() if k not in ("narration", "sub")}
-        shot.update(_reel_framing(spec, s))
-        shot.update({"start": round(t, 3), "end": round(t + dur, 3), "speech": [round(LEAD / dur, 4), round((LEAD + speech) / dur, 4)],
-                     "captions": [] if clinic else _caption_chunks(s["narration"], t + LEAD, t + LEAD + speech, latin=job.latin,
-                                                                   exact=_exact_words(job, sid, s["narration"], t + LEAD) if final else None)})
-        shots.append(shot)
-        segs.append((t + LEAD, job.audio / f"{sid}.wav"))
-        t += dur
-    rel = None if silent else _reel_audio(job, segs, t, out)
-    props = {"name": job.data["name"], "fps": job.data["fps"], "width": 1080, "height": 1920, "durationSec": round(t, 3),
-             "chapters": [], "timeline": job.data.get("timeline", []), "logo": job.data.get("logo", job.logo),
-             "script": job.project.script, "clinic": job.clinic, "style": out.style,
-             "audio": rel, "shots": shots, "endPill": spec.get("endPill")}
-    job.public.mkdir(parents=True, exist_ok=True)
-    out.props.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[reel] {name} ({out.style}): {len(shots)} lines, {t:.1f} s{' (silent, estimated timing)' if silent else ''} "
-          f"-> {out.props.relative_to(ROOT)}")
-    return _reel_render(job, props, final, stills, silent, out)
-
-
-def _exact_words(job: Job, sid: str, text: str, at: float) -> list | None:
-    """The take's words at the moments the voice says them (ElevenLabs forced alignment of the known text, a few
-    credits per sentence once, cached beside the take as <take>.align.json and shared by every Short); None (timing
-    in proportion) if the alignment fails, so a final never stops on it."""
-    from src.voice.forced_align import align
-
-    try:
-        return [(w.text, at + w.start, at + w.end) for w in align(job.audio / f"{sid}.wav", text)]
-    except Exception as e:  # noqa: BLE001  network, credits, a word-count mismatch
-        print(f"[reel] {sid}: word timing estimated ({str(e)[:120]})")
-        return None
-
-
-def reel_cover(job: Job, out: ReelOut) -> Path:
-    """The Short's own vertical cover (its `cover` block: question lines, answer, tag, art from the catalogue) ->
-    <work>/cover.png."""
-    spec = out.spec.get("cover")
-    if not spec:
-        raise SystemExit(f"[reel] {out.name}: add a `cover` block (lines, answer, tag, art) to the reel")
-    cprops = job.public / f"{out.stem}_cover.json"
-    cprops.write_text(json.dumps({"name": job.data["name"], "cover": spec, "fps": job.data["fps"],
-                                  "script": job.project.script, "style": out.style}, ensure_ascii=False, indent=1),
-                      encoding="utf-8")
-    out.work.mkdir(parents=True, exist_ok=True)
-    k = float(spec.get("art", {}).get("k", 0.9))
-    subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocReelCover", str(out.cover_png), f"--frame={round(k * 99)}", "--scale=2",
-                    f"--props={json.dumps({'propsFile': f'jobs/{job.public_name}/{out.stem}_cover.json'})}", "--timeout=90000"],
-                   cwd=STUDIO, check=True, capture_output=True)
-    print(f"[reel] cover -> {out.cover_png.relative_to(ROOT)}")
-    return out.cover_png
-
-
-def _reel_audio(job: Job, segs: list, t: float, out: ReelOut) -> str:
-    """The approved takes on the reel's own timeline over the channel score -> studio/public/jobs/<job>/reel_<name>_audio.m4a."""
-    import numpy as np
-    import soundfile as sf
-
-    # vocals: the approved takes on the reel's own timeline
-    sr = sf.info(str(segs[0][1])).samplerate
-    vox = np.zeros(int((t + 0.5) * sr), dtype=np.float32)
-    for at, wav in segs:
-        a, r = sf.read(str(wav), dtype="float32")
-        if a.ndim > 1:
-            a = a.mean(axis=1)
-        i = int(at * sr)
-        vox[i:i + len(a)] += a[: len(vox) - i]
-    out.work.mkdir(parents=True, exist_ok=True)
-    vwav, mwav = out.work / "vocals.wav", out.work / "master.wav"
-    sf.write(str(vwav), vox, sr)
-    from src.audio.audio_score import AmbientScoreGenerator
-    from src.audio.audio_mixer import AudioMixer
-
-    score = AmbientScoreGenerator.generate(t + 0.5, out.work / "score.wav", seed=int(job.data.get("musicSeed", 42)) + 7)
-    AudioMixer.mix(score, vwav, mwav, bg_volume=0.24, vocal_volume=1.55, target_duration=t)
-    rel = out.audio_rel
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mwav), "-c:a", "aac", "-b:a", "256k", "-ar", "48000", str(STUDIO / "public" / rel)], check=True)
-    return rel
-
-
-def _reel_render(job: Job, props: dict, final: bool, stills: bool, silent: bool, out: ReelOut) -> Path:
-    shots, wd = props["shots"], out.work
-    pfile = json.dumps({"propsFile": out.props_rel})
-    if stills:  # one frame per line at 60 % of it, tiled, before any render (+ the Short's own cover)
-        d = wd / "stills"
-        shutil.rmtree(d, ignore_errors=True)
-        d.mkdir(parents=True)
-        for i, s in enumerate(shots):
-            fr = int((s["start"] + 0.6 * (s["end"] - s["start"])) * props["fps"])
-            subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocReel", str(d / f"s{i:02d}.png"), f"--frame={fr}", "--scale=0.5",
-                            f"--props={pfile}", "--timeout=90000"], cwd=STUDIO, check=True, capture_output=True)
-        sheet = wd / "sheet.png"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-pattern_type", "glob", "-i", str(d / "s*.png"), "-vf",
-                        f"scale=360:640,tile=5x{-(-len(shots) // 5)}:padding=6:color=gray", "-frames:v", "1", str(sheet)], check=True)
-        print(f"[reel] stills -> {sheet.relative_to(ROOT)}")
-        reel_cover(job, out)
-        return sheet
-    wd.mkdir(parents=True, exist_ok=True)
-    mp4 = wd / ("reel.pending.mp4" if final else ("reel.silent.mp4" if silent else "reel.mp4"))
-    subprocess.run(["npx", "remotion", "render", "src/index.ts", "DocReel", str(mp4), f"--props={pfile}", *RENDER_FLAGS, "--crf=18",
-                    f"--scale={2 if final else 1}"],  # final = 4K vertical (2160 x 3840)
-                   cwd=STUDIO, check=True)
-    if not qa(mp4):
-        rej = mp4.with_name("reel.REJECTED.mp4")
-        mp4.replace(rej)
-        raise SystemExit(f"[reel] QA failed -> {rej.relative_to(ROOT)}")
-    if not final:
-        print(f"[reel] draft OK -> {mp4.relative_to(ROOT)}")
-        return mp4
-    from src.media.video_builder import VideoBuilder
-
-    out.folder.mkdir(parents=True, exist_ok=True)
-    dst, jpg = out.folder / f"{out.title}.mp4", out.folder / f"{out.title}.jpg"
-    reel_cover(job, out)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out.cover_png), "-q:v", "3", str(jpg)], check=True)
-    prepend_cover(mp4, out.cover_png, dst)  # Instagram picks the first frame as the cover
-    mp4.unlink()
-    VideoBuilder.embed_cover_art(dst, jpg)
-    text = deliver_text(out.text, out.folder, job.project)
-    print(f"[reel] final -> {shown(dst)} (cover embedded{', text beside it' if text else ''})")
-    return dst
-
-
-def prepend_cover(src: Path, png: Path, dst: Path, sec: float = 1.0) -> Path:
-    """The Remotion cover still held `sec` s (silent) before the reel, so Instagram's default cover = the thumbnail.
-    Re-encoded once (CRF 18): stream-copy concat of two encodes breaks on some players."""
-    fps = 25
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(fps), "-t", str(sec), "-i", str(png),
-                    "-f", "lavfi", "-t", str(sec), "-i", "anullsrc=r=48000:cl=stereo", "-i", str(src),
-                    "-filter_complex", f"[0:v]format=yuv420p,setsar=1,fps={fps}[cv];[2:v:0]setsar=1,fps={fps}[mv];"
-                                       "[cv][1:a][mv][2:a:0]concat=n=2:v=1:a=1[v][a]",
-                    "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18",
-                    "-pix_fmt", "yuv420p", "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-                    "-movflags", "+faststart", str(dst)], check=True)
-    return dst
-
+# ------------------------------------------------------------------ cleaning up
 
 def _size(p: Path) -> int:
     return p.stat().st_size if p.is_file() else sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
 
 
 def leftovers(job: Job) -> list[Path]:
-    """What a delivered film no longer needs; all of it is rebuilt by stills/render/mix/reel without voice credits.
-    Kept: shots.json, SCRIPT/RESEARCH/YOUTUBE and Shorts texts, the voice takes + QC (they cost credits and feed later
-    Shorts), takes.json and studio/public/jobs/<job>/ (props + audio, so a re-render is one command)."""
+    """What a delivered video no longer needs; all of it is rebuilt by stills/render/mix without voice credits. Kept:
+    shots.json, SCRIPT/RESEARCH and Shorts texts, the voice takes + QC (they cost credits and feed later Shorts),
+    takes.json and studio/public/jobs/<job>/ (props + audio, so a re-render is one command)."""
     found = [job.work] + [job.audio / f for f in ("vocals.wav", "master.wav", "score.wav")] + [job.dir / "voice_test"]
     return [p for p in found if p.exists()]
 
 
 def clean(job: Job, finished: bool = False) -> int:
-    """Delete the leftovers of a delivered film. `finished` (only once the owner says the film and its Shorts are done):
+    """Delete the leftovers of a delivered video. `finished` (only once the owner says the video and its Shorts are done):
     delete the whole job, spec, texts and voice takes too; the repo keeps nothing of a finished video. The shared clinic
     card and Downloads are never touched."""
     paths = [p for p in (job.work, job.dir, job.public) if p.exists()] if finished else leftovers(job)
     freed = sum(_size(p) for p in paths)
     for p in paths:
         shutil.rmtree(p) if p.is_dir() else p.unlink()
-        print(f"[clean] - {p.relative_to(ROOT) if p.is_relative_to(ROOT) else p}")
-    print(f"[clean] {job.dir.name}: {len(paths)} items, {freed / 1e6:.0f} MB freed")
+        print(f"[clean] - {shown(p)}")
+    print(f"[clean] {job.name}: {len(paths)} items, {freed / 1e6:.0f} MB freed")
     return freed
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "timing", "stills", "voice", "mix", "render", "cover", "description", "reel", "clean"])
+    ap.add_argument("cmd", choices=["check", "timing", "stills", "voice", "mix", "render", "cover", "description", "clean"])
     ap.add_argument("job", help="folder name under data/jobs/")
+    ap.add_argument("--short", default=None, help="work on the film's Shorts instead: names, comma-separated, or all")
     ap.add_argument("--redo", default="", help="voice: comma-separated line ids to re-voice (better take kept)")
-    ap.add_argument("--k", default="0.5,0.9", help="stills: shot progress points")
+    ap.add_argument("--k", default="0.5,0.9", help="stills: shares of the shot, comma-separated")
     ap.add_argument("--only", default=None, help="stills: comma-separated shot ids")
-    ap.add_argument("--final", action="store_true", help="render, reel: 4K master to ~/Downloads/medialab/<project>/ after QA")
-    ap.add_argument("--stills", action="store_true", help="reel: props + audio + one still per line, no render")
-    ap.add_argument("--silent", action="store_true", help="reel: estimated timing, no audio (review before voicing)")
-    ap.add_argument("--reel", default=None, help="reel: Shorts from `reels` by name, comma-separated (default: all)")
-    ap.add_argument("--finished", action="store_true", help="clean: the owner said the film and its Shorts are done, delete the whole job")
+    ap.add_argument("--final", action="store_true", help="render: 4K to ~/Downloads/medialab/<project>/ after QA, with cover and text")
+    ap.add_argument("--finished", action="store_true", help="clean: the owner said the video is done, delete the whole job")
     a = ap.parse_args()
     job = Job(a.job)
     if a.cmd == "check":
         sys.exit(0 if check(job) else 1)
     if (a.cmd == "voice" or a.final) and not check(job):  # before credits are spent or anything is published
         sys.exit(1)
-    if a.cmd == "timing":
-        timing(job)  # estimate; after voicing `mix` re-times from the real takes
-    elif a.cmd == "stills":
-        stills(job, [float(x) for x in a.k.split(",")], a.only)
-    elif a.cmd == "voice":
-        voice(job, {x.strip() for x in a.redo.split(",") if x.strip()})
-    elif a.cmd == "mix":
-        mix(job)
-    elif a.cmd == "description":
-        description(job)
-    elif a.cmd == "reel":
-        for n in (a.reel.split(",") if a.reel and a.reel != "all" else job.reels):
-            reel(job, n, a.final, a.stills, a.silent)
-    elif a.cmd == "cover":
-        cover(job)
-    elif a.cmd == "clean":
+    if a.cmd == "voice":
+        return voice(job, {x.strip() for x in a.redo.split(",") if x.strip()})
+    if a.cmd == "clean":
         clean(job, a.finished)
-    else:
-        render(job, a.final)
+        return
+    for c in job.cuts(a.short):
+        {"timing": timing, "mix": mix, "cover": cover, "description": description, "render": lambda c: render(c, a.final),
+         "stills": lambda c: stills(c, [float(x) for x in a.k.split(",")], a.only)}[a.cmd](c)
 
 
 if __name__ == "__main__":

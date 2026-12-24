@@ -1,24 +1,28 @@
 {
  "name": "dusk",
- "kind": "Short (vertical, 45-60 s)",
- "system": "viral",
- "label": "Бир кун",
- "use": "A day in someone's life, hour by hour",
- "look": "Keynote (default): black stage, Inter, widget cards, orange key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Neon dusk: dark sky, ringed glowing sun behind a neon horizon, stars and moon at night, Golos, glowing underline, dissolve",
- "bestFor": [
-  "a day with a condition, hour by hour"
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "dusk",
+ "title": "Tunda tanangizda nima bo‘ladi?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "k", "era": "archive", "kind": "open", "title": "Tunda tanangizda *nima bo‘ladi?*", "p": {"kicker": "Siz uxlaysiz", "art": "sleeper"}, "hour": 22, "narration": "Siz uxlaysiz, tanangiz esa ishlaydi."},
+  {"id": "gormon", "chapter": "k", "era": "archive", "kind": "clock", "title": "Birinchi *chuqur uyqu*", "p": {"hour": 24.5, "from": 23, "label": "o‘sish gormoni", "note": "Eng kuchli to‘lqin shu payt keladi", "marks": [{"h": 23, "icon": "bed"}, {"h": 7, "icon": "sunrise"}]}, "hour": 23.5, "narration": "Birinchi chuqur uyquda o'sish gormonining eng kuchli to'lqini keladi."},
+  {"id": "miya", "chapter": "k", "era": "archive", "kind": "picture", "title": "Miya *o‘zini yuvadi*", "p": {"art": "brainWash", "note": "Sichqonlarda hujayralar orasi 60 foizga kengaygan"}, "hour": 1.5, "narration": "Miya o'zini yuvadi. Sichqonlarda hujayralar orasi oltmish foizga kengaygan."},
+  {"id": "shamol", "chapter": "k", "era": "archive", "kind": "columns", "title": "Kam uyqu va *shamollash*", "p": {"items": [{"label": "7 soatdan ko‘p", "v": 1, "text": "odatdagi", "hi": false}, {"label": "5 soatdan kam", "v": 4.5, "text": "4,5 barobar", "hi": true}]}, "hour": 4.5, "narration": "Besh soatdan kam uxlaganlar to'rt yarim barobar ko'p shamollagan."},
+  {"id": "kortizol", "chapter": "k", "era": "modern", "kind": "picture", "title": "Uyg‘onish *gormoni*", "p": {"art": {"kind": "curve", "p": {"icon": "sunrise", "pts": [[0, 20], [14, 34], [46, 84], [70, 74], [100, 56]], "xt": [[0, "0"], [46, "30 daq"], [92, "60 daq"]], "mark": {"x": 46, "t": "eng baland"}}}, "note": "Kortizol 30 daqiqada tez oshadi"}, "hour": 6.4, "narration": "Uyg'ongach, kortizol o'ttiz daqiqada tez ko'tariladi."},
+  {"id": "yetti", "chapter": "k", "era": "modern", "kind": "big", "title": "Kattalarga kerak", "p": {"n": 7, "unit": "soat", "label": "yoki undan ko‘proq uyqu", "art": {"kind": "dial", "p": {"v": 7, "max": 12, "unit": "soat", "watch": false}}}, "hour": 6.9, "narration": "Kattalarga har kecha yetti soat yoki undan ko'p uyqu kerak."},
+  {"id": "yakun", "chapter": "k", "era": "modern", "kind": "outro", "title": "Uyqu bekor ketgan *vaqt emas*", "p": {"icon": "sun", "ask": "Bu kecha necha soat uxladingiz?"}, "hour": 7.6, "narration": "Siz bu kecha necha soat uxladingiz?"}
  ],
- "ask": "\"dusk uslubida qilamiz\"",
- "spec": "\"style\": \"dusk\" in short.json",
- "files": {
-  "video": "dusk.mp4",
-  "cover": "dusk.jpg"
- },
- "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
- "video": {
-  "size": "1080x1920",
-  "fps": 30,
-  "durationSec": 22.8
- },
- "rendered": "2026-12-19"
+ "cover": {"title": "Tunda tanangizda *nima bo‘ladi?*", "answer": "Miya o‘zini yuvadi", "art": {"kind": "sleeper"}, "hour": 23},
+ "description": "Uxlaganingizda tana dam olmaydi: gormonlar ajraladi, miya o'zini tozalaydi, harorat pasayadi. Videoda tunda soatma-soat nima bo'lishi va kam uyqu nimaga olib kelishi tadqiqotlar bilan.",
+ "sources": [
+  "Van Cauter E., Plat L. Physiology of growth hormone secretion during sleep. J Pediatr 1996. PMID 8627466",
+  "Xie L. et al. Sleep drives metabolite clearance from the adult brain. Science 2013. PMID 24136970",
+  "Prather A. A. et al. Behaviorally assessed sleep and susceptibility to the common cold. Sleep 2015. PMID 26118561",
+  "Pruessner J. C. et al. The cortisol response to awakening. Life Sci 1999. PMID 10328525",
+  "Watson N. F. et al. Recommended amount of sleep for a healthy adult. Sleep 2015. PMID 26039963",
+  "NHLBI, Healthy Sleep Habits. https://www.nhlbi.nih.gov/health/sleep-deprivation/healthy-sleep-habits"
+ ]
 }

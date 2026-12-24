@@ -1,32 +1,37 @@
 {
  "name": "notebook",
- "kind": "YouTube film (long, horizontal)",
- "system": "docfilm",
- "label": "Doctor's notebook",
- "use": "Long YouTube film that feels like a doctor's notebook",
- "look": "Aged paper (old era) to a clean page (modern era), handwritten Caveat headlines with a highlighter swipe, dot grid, red margin, binder holes, yellow tape chapter labels, teal ink",
- "bestFor": [
-  "myths and facts",
-  "diet and prevention",
-  "patient advice"
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "notebook",
+ "title": "Kuniga 8 stakan suv shartmi?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "qoida", "label": "Mashhur qoida"},
+  {"id": "ehtiyoj", "label": "Haqiqiy ehtiyoj"},
+  {"id": "foyda", "label": "Kimga foyda"}
  ],
- "ask": "\"notebook uslubida qilamiz\"",
- "spec": "\"style\": \"notebook\" in shots.json",
- "files": {
-  "video": "notebook.mp4",
-  "cover": "notebook.jpg",
-  "short": "shorts/notebook.mp4"
- },
- "sample": "templates/youtube/sampler.json (16 shots, Latin)",
- "video": {
-  "size": "1920x1080",
-  "fps": 25,
-  "durationSec": 107.6
- },
- "rendered": "2026-12-19",
- "short": {
-  "size": "1080x1920",
-  "fps": 25,
-  "durationSec": 37.5
- }
+ "shots": [
+  {"id": "hook", "chapter": "qoida", "era": "archive", "kind": "open", "title": "Kuniga *8 stakan suv* shartmi?", "p": {"kicker": "Mashhur maslahat", "art": {"kind": "glasses", "p": {"n": 8}}}, "narration": "Kuniga sakkiz stakan suv ichish kerak, deyishadi. Bu rostdan ham shartmi?"},
+  {"id": "afsona", "chapter": "qoida", "era": "archive", "kind": "myth", "title": "Bu qoida *qayerdan chiqqan?*", "p": {"myth": "Hamma kuniga 8 stakan suv ichishi shart", "fact": "Buni tasdiqlagan birorta tadqiqot topilmagan"}, "narration": "Qoida juda mashhur, ammo uni tekshirgan olim qoidani tasdiqlaydigan birorta ilmiy tadqiqot topa olmadi."},
+  {"id": "maqola", "chapter": "qoida", "era": "archive", "kind": "study", "p": {"icon": "book", "where": "Amerika fiziologiya jurnali", "year": "2002-yil, ilmiy sharh", "result": "Sog‘lom va kam harakat odamga 8 stakan majburiy emas", "facts": [["8 × 240 ml", "mashhur qoida"], ["0", "isbotlovchi tadqiqot"]]}, "narration": "Bu xulosa ikki ming ikkinchi yilda chiqqan. U mo'tadil iqlimda yashaydigan, sog'lom va kam harakat kattalarga tegishli."},
+  {"id": "meyor", "chapter": "ehtiyoj", "era": "archive", "kind": "columns", "title": "Bir kunga *umumiy suv* me’yori", "p": {"items": [{"label": "Ayollar", "v": 2.0, "text": "2 l"}, {"label": "Erkaklar", "v": 2.5, "text": "2,5 l"}], "note": "Ichimlik va ovqatdagi suv birga"}, "narration": "Yevropa mutaxassislari ayollarga kuniga ikki litr, erkaklarga ikki yarim litr umumiy suvni yetarli deb biladi."},
+  {"id": "ovqat", "chapter": "ehtiyoj", "era": "archive", "kind": "grid", "title": "Suv *faqat stakanda emas*", "p": {"items": [{"icon": "coffee", "t": "Choy va qahva"}, {"icon": "soup", "t": "Sho‘rva"}, {"icon": "apple", "t": "Meva"}, {"icon": "leaf", "t": "Sabzavot"}]}, "narration": "Bunga choy, qahva, sho'rva, meva va sabzavotdagi suv ham kiradi."},
+  {"id": "dunyo", "chapter": "ehtiyoj", "era": "archive", "kind": "study", "title": "Suvga ehtiyoj *har kimda har xil*", "p": {"icon": "globe", "where": "Science jurnali", "year": "2022-yil", "n": 5604, "nUnit": "kishi", "result": "Yosh, vazn, harakat va ob-havo ehtiyojni o‘zgartiradi", "facts": [["23", "mamlakat"], ["8 kun", "eng yoshi"], ["96 yosh", "eng keksasi"]]}, "narration": "Keyinroq olimlar yigirma uch mamlakatda besh ming olti yuz to'rt kishini tekshirdi. Suvga ehtiyoj har kimda har xil ekan."},
+  {"id": "koproq", "chapter": "ehtiyoj", "era": "archive", "kind": "grid", "title": "Kimga *ko‘proq suv* kerak?", "p": {"items": [{"icon": "sun", "t": "Issiq va nam havoda"}, {"icon": "activity", "t": "Ko‘p harakat qilganda"}, {"icon": "baby", "t": "Homiladorlikda"}, {"icon": "mountain", "t": "Baland tog‘da"}]}, "narration": "Issiq va nam havoda, ko'p harakat qilganda, homiladorlikda va baland tog'da tana ko'proq suv sarflaydi."},
+  {"id": "qism", "chapter": "foyda", "era": "modern", "kind": "part", "title": "Ko‘p suv *kimga foyda?*", "p": {"num": "2", "note": "Buyragida tosh bo‘lganlar 5 yil kuzatildi"}, "narration": "Lekin shifokorlar ko'proq suv ichishni maslahat beradigan odamlar ham bor."},
+  {"id": "tosh", "chapter": "foyda", "era": "modern", "kind": "people", "title": "Eski tajribada *tosh kam qaytalagan*", "p": {"groups": [{"label": "odatdagidek suv ichgan, toshi qaytalagan", "total": 100, "mark": 27, "text": "27/100"}, {"label": "ko‘p suv ichgan, toshi qaytalagan", "total": 99, "mark": 12, "text": "12/99", "good": true}]}, "narration": "Buyragida tosh bo'lgan odamlar besh yil kuzatildi. Ko'p suv ichganlarda tosh ikki barobar kam qaytalagan."},
+  {"id": "yangi", "chapter": "foyda", "era": "modern", "kind": "study", "p": {"icon": "file", "where": "The Lancet", "year": "2026-yil, 1 658 kishi", "result": "Ko‘p suv ichishga undash dasturi 2 yilda farq bermadi", "facts": [["19 %", "dastur bilan qaytalagan"], ["20 %", "dastursiz qaytalagan"]]}, "narration": "Yangi tadqiqot esa ehtiyot bo'lishga chaqiradi: ko'p suv ichishga undash dasturi ikki yilda farq bermadi."},
+  {"id": "xulosa", "chapter": "foyda", "era": "modern", "kind": "recap", "title": "Eslab *qoling*", "p": {"items": [{"t": "8 stakan hammaga qoida emas", "icon": "drop"}, {"t": "Choy, sho‘rva va meva ham hisobga kiradi", "icon": "soup"}, {"t": "Issiqda va harakatda ko‘proq iching", "icon": "sun"}, {"t": "Buyrakda tosh bo‘lgan bo‘lsa, shifokordan so‘rang", "icon": "shield"}]}, "narration": "Eslab qoling. Sakkiz stakan hammaga qoida emas, choy va sho'rva ham hisobga kiradi, issiqda esa ko'proq ichish kerak."},
+  {"id": "yakun", "chapter": "foyda", "era": "modern", "kind": "outro", "title": "Stakan sanamang, *tanangizni tinglang*", "p": {"ask": "Siz kuniga necha stakan suv ichasiz?"}, "narration": "Stakan sanamang, tanangizni tinglang. Siz kuniga necha stakan suv ichasiz?"}
+ ],
+ "cover": {"title": "Kuniga *8 stakan suv* shartmi?", "answer": "Fan javobi", "art": {"kind": "glasses", "p": {"n": 8}}},
+ "description": "Kuniga sakkiz stakan suv haqidagi qoida qayerdan chiqqan va fan bu haqda nima deydi? Videoda haqiqiy me'yorlar, yigirma uch mamlakatdagi tadqiqot va buyragida tosh bo'lganlarga ko'p suv haqida eski va yangi tadqiqot manbalar bilan.",
+ "sources": [
+  "Valtin H. \"Drink at least eight glasses of water a day.\" Really? Am J Physiol Regul Integr Comp Physiol 2002. PMID 12376390",
+  "EFSA, Scientific Opinion on Dietary Reference Values for water, 2010. https://www.efsa.europa.eu/en/efsajournal/pub/1459",
+  "Yamada Y. et al. Variation in human water turnover associated with environmental and lifestyle factors. Science 2022. PMID 36423296",
+  "Borghi L. et al. Urinary volume, water and recurrences in idiopathic calcium nephrolithiasis: a 5-year randomized prospective study. J Urol 1996. PMID 8583588",
+  "Desai AC et al. Prevention of urinary stones with hydration: a randomised clinical trial of an adherence intervention. Lancet 2026. PMID 41864748"
+ ]
 }

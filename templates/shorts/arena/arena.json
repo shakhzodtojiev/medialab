@@ -1,24 +1,26 @@
 {
  "name": "arena",
- "kind": "Short (vertical, 45-60 s)",
- "system": "viral",
- "label": "А ёки Б",
- "use": "A versus B comparison",
- "look": "Keynote (default): black stage, Inter, widget cards, indigo key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Dark arena with a red neon side and a blue neon side split by a light line, Exo 2 italic, 3D VS badge",
- "bestFor": [
-  "A versus B comparisons"
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "arena",
+ "title": "Choy yoki qahva?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "j", "era": "archive", "kind": "open", "title": "Choy yoki *qahva?*", "p": {"kicker": "Uch raund", "art": "cups"}, "side": "both", "narration": "Choy yoki qahva? Uch raundda aniqlaymiz."},
+  {"id": "kofein", "chapter": "j", "era": "archive", "kind": "duel", "title": "1-raund: *kofein*", "p": {"a": {"name": "Choy", "v": 47, "art": "piyola", "note": "bir stakan qora choy"}, "b": {"name": "Qahva", "v": 96, "art": "coffeeCup", "note": "bir stakan qahva"}, "unit": "mg"}, "side": "a", "narration": "Kofein: choyda qirq yetti, qahvada to'qson olti milligramm."},
+  {"id": "tosh", "chapter": "j", "era": "archive", "kind": "duel", "title": "2-raund: *buyrak toshi*", "p": {"a": {"name": "Choy", "v": 11, "art": "piyola", "note": "xavf shuncha kam"}, "b": {"name": "Qahva", "v": 26, "art": "coffeeCup", "note": "xavf shuncha kam"}, "unit": "%", "win": "b", "pre": "−"}, "side": "b", "narration": "Buyrak toshi: qahva ichganlarda xavf yigirma olti foiz kam, choy ichganlarda o'n bir foiz."},
+  {"id": "umr", "chapter": "j", "era": "modern", "kind": "duel", "title": "3-raund: *erta o‘lim xavfi*", "p": {"a": {"name": "Choy", "v": 13, "art": "piyola", "note": "kuniga 2-3 piyola"}, "b": {"name": "Qahva", "v": 17, "art": "coffeeCup", "note": "kuniga 3-4 finjon"}, "unit": "%", "pre": "−"}, "side": "both", "narration": "Umr: choy o'n uch foiz, qahva o'n yetti foiz kam xavf bilan bog'langan."},
+  {"id": "hisob", "chapter": "j", "era": "modern", "kind": "score", "title": "Yakuniy *hisob*", "p": {"a": "Choy", "b": "Qahva", "rounds": [{"t": "Kofeini yumshoqroq", "win": "a"}, {"t": "Buyrak toshi xavfi", "win": "b"}, {"t": "Uzoq umr bilan bog‘liqlik", "win": "both"}]}, "side": "both", "narration": "Xullas, durang. Bular kuzatuv, isbot emas."},
+  {"id": "yakun", "chapter": "j", "era": "modern", "kind": "outro", "title": "Faqat *shakarsiz iching*", "p": {"icon": "coffee", "ask": "Siz qaysi tarafdasiz?"}, "narration": "Faqat shakarsiz iching. Siz qaysi tarafdasiz?"}
  ],
- "ask": "\"arena uslubida qilamiz\"",
- "spec": "\"style\": \"arena\" in short.json",
- "files": {
-  "video": "arena.mp4",
-  "cover": "arena.jpg"
- },
- "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
- "video": {
-  "size": "1080x1920",
-  "fps": 30,
-  "durationSec": 19.1
- },
- "rendered": "2026-12-19"
+ "cover": {"title": "Choy yoki *qahva?*", "answer": "3 raund, 1 hukm", "art": {"kind": "cups"}},
+ "description": "Choy va qahva kofein, buyrak toshi xavfi va umr bo'yicha uch raundda solishtiriladi. Videoda yirik tadqiqotlar raqamlari va nega ular hali isbot emasligi manbalar bilan.",
+ "sources": [
+  "Mayo Clinic, Caffeine content for coffee, tea, soda and more. https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/caffeine/art-20049372",
+  "FDA, Spilling the Beans: How Much Caffeine is Too Much? https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much",
+  "Ferraro P. M. et al. Soda and other beverages and the risk of kidney stones. Clin J Am Soc Nephrol 2013. PMID 23676355",
+  "Poole R. et al. Coffee consumption and health: umbrella review. BMJ 2017. PMID 29167102",
+  "Inoue-Choi M. et al. Tea consumption and all-cause and cause-specific mortality in the UK Biobank. Ann Intern Med 2022. PMID 36037472"
+ ]
 }

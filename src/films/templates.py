@@ -1,218 +1,141 @@
-"""Style templates: one sample video of every style, so the owner can watch them and name the style for a video.
+"""Templates: every style once as a long YouTube video and once as a Short, so the owner can watch them and name a style.
 
     uv run python -m src.films.templates build [--only lumen,neon] [--kind youtube|shorts]   # render the samples
-    uv run python -m src.films.templates index                                              # rewrite README + metadata
+    uv run python -m src.films.templates index                                               # rewrite templates/README.md
 
 templates/
-  README.md                       every style by its unique name (studio/styles.json), with its sample
-  youtube/sampler.json            the sample film (16 shots, a cover, a Short), rendered in every DocFilm style; also the
-                                  worked example a new film's shots.json is modelled on
-  youtube/<style>/<style>.mp4     long YouTube film sample, 1920x1080, silent voice, the channel score under it
-  youtube/<style>/<style>.jpg     its YouTube cover
-  youtube/<style>/shorts/<style>.mp4   the vertical Short a film in this style makes (1080x1920)
-  youtube/<style>/<style>.json    metadata: name, label, use, look, best for, sizes, duration, how to ask for it
-  shorts/<style>/<style>.mp4      viral Short sample (the style's worked example, studio/src/viral/samples.ts), 1080x1920
-  shorts/<style>/<style>.jpg      its cover
-  shorts/<style>/<style>.json     metadata
+  README.md                     every style with its story and both samples
+  youtube/<style>/<style>.json  the worked example of a long video (1920x1080): a complete shots.json with its sources
+  shorts/<style>/<style>.json   the worked example of a Short (1080x1920), the same story told short
+  …/<style>.mp4, <style>.jpg    the sample made from it and its cover
 
-The videos are local (gitignored, rebuilt by `build`); the covers, metadata and README are committed.
-Samples are silent (no voice credits): timing is estimated from the narration, the procedural score plays under it.
+A new video starts as a copy of the example in its style and format. The videos are local (git-ignored, rebuilt by
+`build`); specs, covers and README are committed. Samples have no voice (no credits): the captions and scenes run on the
+estimated timing, the style's music and sounds play.
 """
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import shutil
 import subprocess
 from pathlib import Path
 
-from src.films.docfilm import RENDER_FLAGS, ROOT, STUDIO, Job, qa, reel, timing
-from src.remotion.styles import load_styles
+from src.films import docfilm as df
+from src.films import kit
+from src.remotion.styles import FORMATS, load_styles
 
-TEMPLATES = ROOT / "templates"
-SAMPLER = TEMPLATES / "youtube" / "sampler.json"
-KIND_DIR = {"docfilm": "youtube", "viral": "shorts"}
-
-
-def _probe(path: Path) -> dict:
-    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate:format=duration",
-                          "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
-    j = json.loads(out)
-    st, fmt = j["streams"][0], j["format"]
-    num, den = (int(x) for x in st["r_frame_rate"].split("/"))
-    return {"size": f"{st['width']}x{st['height']}", "fps": round(num / den), "durationSec": round(float(fmt["duration"]), 1)}
+TEMPLATES = df.ROOT / "templates"
 
 
-def _score(path: Path, sec: float, seed: int) -> Path:
-    """The channel's procedural score (copyright-free) for `sec` seconds, -20 LUFS."""
-    from src.audio.audio_score import AmbientScoreGenerator
-
-    raw = path.with_suffix(".raw.wav")
-    AmbientScoreGenerator.generate(sec + 0.5, raw, seed=seed)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", "loudnorm=I=-20:TP=-2", "-ar", "48000", str(path)], check=True)
-    raw.unlink()
-    return path
+def spec(kind: str, style: str) -> dict:
+    return json.loads((TEMPLATES / kind / style / f"{style}.json").read_text(encoding="utf-8"))
 
 
-def _with_score(video: Path, dst: Path, seed: int) -> Path:
-    """Video + the score, video stream copied."""
-    sec = _probe(video)["durationSec"]
-    wav = _score(video.with_suffix(".score.wav"), sec, seed)
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-i", str(wav), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                    "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(dst)], check=True)
-    wav.unlink()
-    return dst
-
-
-def _jpg(png: Path, jpg: Path) -> None:
-    jpg.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(png), "-q:v", "3", str(jpg)], check=True)
-    png.unlink()
-
-
-def build_youtube(style: dict) -> dict:
-    """The sampler film in one DocFilm style: film, cover and the film's vertical Short."""
-    name = style["name"]
-    job_name = f"template_{name}"
-    jd = ROOT / "data" / "jobs" / job_name
-    jd.mkdir(parents=True, exist_ok=True)
-    data = json.loads(SAMPLER.read_text(encoding="utf-8"))
-    data.update({"name": job_name, "style": name})
-    (jd / "shots.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    job = Job(job_name)
-    props = timing(job)
-    props["clinic"] = False  # the clinic end card is the same in every style: the sample ends on the clinicCall line
-    job.props.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")
-    out = TEMPLATES / "youtube" / name
-    out.mkdir(parents=True, exist_ok=True)
-    job.work.mkdir(parents=True, exist_ok=True)
-    pfile = json.dumps({"propsFile": job.props_rel})
-    # film
-    silent = job.work / "film.silent.mp4"
-    subprocess.run(["npx", "remotion", "render", "src/index.ts", "DocFilm", str(silent), f"--props={pfile}", *RENDER_FLAGS, "--crf=19"],
-                   cwd=STUDIO, check=True)
-    if not qa(silent):
-        raise SystemExit(f"[templates] {name}: QA failed (flicker/freeze) -> {silent.relative_to(ROOT)}")
-    _with_score(silent, out / f"{name}.mp4", seed=42)
-    # cover (horizontal) at the art's k
-    k = float(data["cover"].get("art", {}).get("k", 0.9))
-    png = job.work / "cover.png"
-    subprocess.run(["npx", "remotion", "still", "src/index.ts", "DocCover", str(png), f"--frame={round(k * 99)}", f"--props={pfile}",
-                    "--timeout=90000"], cwd=STUDIO, check=True)
-    _jpg(png, out / f"{name}.jpg")
-    # the film's Short in this style (silent: estimated timing, captions follow it)
-    rv = reel(job, next(iter(job.reels)), silent=True)
-    _with_score(rv, out / "shorts" / f"{name}.mp4", seed=49)
-    for leftover in (job.work, job.public, jd):  # nothing of the sample stays outside templates/
-        shutil.rmtree(leftover, ignore_errors=True)
-    return write_meta(style)
-
-
-def build_shorts(style: dict) -> dict:
-    """The viral template's worked example (samples.ts) as a vertical Short + its cover."""
-    name = style["name"]
-    out = TEMPLATES / "shorts" / name
-    out.mkdir(parents=True, exist_ok=True)
-    work = ROOT / "data" / "jobs" / "remotion" / f"template_{name}"
-    work.mkdir(parents=True, exist_ok=True)
-    raw = work / "reel.mp4"
-    subprocess.run(["npx", "remotion", "render", "src/index.ts", style["compositions"]["reel"], str(raw), *RENDER_FLAGS, "--crf=19"],
-                   cwd=STUDIO, check=True)
-    if not qa(raw):
-        raise SystemExit(f"[templates] {name}: QA failed (flicker/freeze) -> {raw.relative_to(ROOT)}")
-    has_audio = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(raw)],
-                                    capture_output=True, text=True).stdout.strip())
-    dst = out / f"{name}.mp4"
-    if has_audio:
-        raw.replace(dst)
-    else:
-        _with_score(raw, dst, seed=7)
-    png = work / "cover.png"
-    subprocess.run(["npx", "remotion", "still", "src/index.ts", style["compositions"]["reelcover"], str(png), "--timeout=90000"], cwd=STUDIO, check=True)
-    _jpg(png, out / f"{name}.jpg")
-    shutil.rmtree(work, ignore_errors=True)
-    return write_meta(style)
-
-
-def write_meta(style: dict) -> dict:
-    name, kind = style["name"], KIND_DIR[style["system"]]
-    d = TEMPLATES / kind / name
-    video = d / f"{name}.mp4"
-    meta = {
-        "name": name,
-        "kind": "YouTube film (long, horizontal)" if kind == "youtube" else "Short (vertical, 45-60 s)",
-        "system": style["system"],
-        "label": style["label"],
-        "use": style["use"],
-        "look": style["look"],
-        "bestFor": style.get("bestFor", []),
-        "ask": f'"{name} uslubida qilamiz"',
-        "spec": f'"style": "{name}" in ' + ("shots.json" if kind == "youtube" else "short.json"),
-        "files": {"video": f"{name}.mp4", "cover": f"{name}.jpg", **({"short": f"shorts/{name}.mp4"} if kind == "youtube" else {})},
-        "sample": "templates/youtube/sampler.json (16 shots, Latin)" if kind == "youtube"
-        else "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
-    }
-    if video.exists():
-        meta["video"] = _probe(video)
-        meta["rendered"] = dt.date.fromtimestamp(video.stat().st_mtime).isoformat()
-        if kind == "youtube" and (d / "shorts" / f"{name}.mp4").exists():
-            meta["short"] = _probe(d / "shorts" / f"{name}.mp4")
+def job(kind: str, style: str) -> df.Job:
+    """The example as a job of its own (data/jobs/template_<kind>_<style>), the same way a real video is made from it."""
+    name = f"template_{kind}_{style}"
+    d = df.ROOT / "data" / "jobs" / name
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"{name}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return meta
+    (d / "shots.json").write_text(json.dumps({**spec(kind, style), "name": name}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return df.Job(name)
+
+
+def embed(video: Path, jpg: Path) -> None:
+    """The cover as the file's own picture: Finder and players show it."""
+    from src.media.video_builder import VideoBuilder
+
+    VideoBuilder.embed_cover_art(video, jpg)
+
+
+def build(kind: str, style: str) -> Path:
+    """The example, checked, rendered at 1080p behind the same QA as a real video, with its cover beside it."""
+    j, out = job(kind, style), TEMPLATES / kind / style
+    try:
+        if not df.check(j):
+            raise SystemExit(f"[templates] {kind}/{style}: fix its spec first")
+        video, jpg = out / f"{style}.mp4", out / f"{style}.jpg"
+        df.cover_jpg(j.main, jpg)
+        shutil.move(df.render(j.main), video)
+        embed(video, jpg)
+    finally:  # nothing of a sample stays outside templates/, but a rejected render stays to be looked at
+        rejected = any(j.work.rglob("*.REJECTED.mp4"))
+        for leftover in (j.public, j.dir) if rejected else (j.work, j.public, j.dir):
+            shutil.rmtree(leftover, ignore_errors=True)
+    print(f"[templates] {df.shown(video)}")
+    return video
+
+
+def _length(video: Path) -> str:
+    if not video.exists():
+        return "not rendered"
+    sec = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                               capture_output=True, text=True, check=True).stdout)
+    return f"{int(sec) // 60}:{int(sec) % 60:02d}"
+
+
+def _examples() -> dict[str, list[str]]:
+    """Every scene of the kit -> the templates that use it."""
+    seen: dict[str, list[str]] = {k: [] for k in sorted(kit.scenes())}
+    for kind in FORMATS:
+        for st in load_styles():
+            for s in spec(kind, st["name"])["shots"]:
+                if s["kind"] in seen and st["name"] not in seen[s["kind"]]:
+                    seen[s["kind"]].append(st["name"])
+    return seen
 
 
 def index() -> Path:
-    """templates/README.md from studio/styles.json and the metadata of every sample."""
-    styles = load_styles()
-    rows = {"youtube": [], "shorts": []}
-    for st in styles:
-        kind = KIND_DIR[st["system"]]
-        meta = write_meta(st)
-        v = meta.get("video", {})
-        dur = f"{v['durationSec']:.0f} s" if v else "not rendered"
-        link = f"[{st['name']}]({kind}/{st['name']}/{st['name']}.mp4)"
-        cover = f"![{st['name']}]({kind}/{st['name']}/{st['name']}.jpg)" if (TEMPLATES / kind / st["name"] / f"{st['name']}.jpg").exists() else ""
-        rows[kind].append(f"| **{st['name']}** | {link} | {st['label']} | {', '.join(st.get('bestFor', []))} | {dur} | {cover} |")
-    head = "| name | sample | what | best for | length | cover |\n|---|---|---|---|---|---|"
-    text = f"""# Style templates
+    """templates/README.md from studio/styles.json and the specs."""
+    rows, covers = [], []
+    for st in load_styles():
+        n = st["name"]
+        cells = [f"[{f['what']}]({kind}/{n}/{n}.mp4) {_length(TEMPLATES / kind / n / f'{n}.mp4')}" for kind, f in FORMATS.items()]
+        rows.append(f"| **{n}** | {st['use']} | {spec('youtube', n)['title']} | {' | '.join(cells)} | {', '.join(st['bestFor'])} |")
+        covers.append(f"| **{n}** | ![{n}](youtube/{n}/{n}.jpg) | ![{n}](shorts/{n}/{n}.jpg) | {st['look']} |")
+    scenes = "\n".join(f"| `{k}` | {', '.join(v[:4])} |" for k, v in _examples().items() if v)
+    text = f"""# Templates
 
-One sample video of every style. Watch them, then name the style for a new video by its **unique name**
-("lumen uslubida qilamiz"). The same names are in `studio/styles.json` and `./medialab styles <name>`.
-Styles are chosen per video, by topic, in every project (never one fixed style per channel).
+Two kinds of video, two folders that never mix: `youtube/` holds the long videos (1920x1080), `shorts/` the Shorts
+(1080x1920). The same {len(rows)} styles are in both. Watch them, then name the style for a new video by its **unique name**
+("dusk uslubida qilamiz"): chosen per video, by its topic, in every project.
 
-## YouTube films (long, 1920x1080)
+| style | what it is for | its story | long | short | best for |
+|---|---|---|---|---|---|
+{chr(10).join(rows)}
 
-The same sample film (`youtube/sampler.json`, 16 shots) in every DocFilm style, so the looks can be compared side by
-side. Each folder also holds the film's vertical Short (`shorts/<name>.mp4`) and the metadata (`<name>.json`). In a
-film: `"style": "<name>"` in shots.json (no style = golden). `sampler.json` is also the worked example for a new film.
+## A new video from a template
 
-{head}
-{chr(10).join(rows["youtube"])}
+Each folder holds the sample (`<style>.mp4`, local), its cover (`<style>.jpg`) and `<style>.json`: the complete spec it is
+made from, with real facts and their sources. Copy that JSON to `data/jobs/<job>/shots.json`, give it the job's name, the
+project and the new story; `./medialab styles <style>` prints the commands. Every scene: `studio/src/docfilm/SCENES.md`.
 
-## Shorts (vertical, 1080x1920)
+Where to see a scene in use:
 
-Each viral style's worked example (`studio/src/viral/samples.ts`). In a Short: `"style": "<name>"` in short.json.
+| scene | templates |
+|---|---|
+{scenes}
 
-{head}
-{chr(10).join(rows["shorts"])}
+## Covers and looks
+
+| style | long | short | look |
+|---|---|---|---|
+{chr(10).join(covers)}
 
 ## Rebuild
 
 ```bash
-uv run python -m src.films.templates build                 # every sample (videos are local, gitignored)
-uv run python -m src.films.templates build --only atlas    # one style
-uv run python -m src.films.templates index                 # this README + the metadata
+uv run python -m src.films.templates build                              # every sample, both formats
+uv run python -m src.films.templates build --only atlas --kind shorts   # one of them
+uv run python -m src.films.templates index                              # this page
 ```
 
-Samples are silent (no voice credits): timing is estimated from the narration and the channel score plays under it.
-A new style gets its sample here the day it is added.
+Samples have no voice (no credits): the timing is estimated from the narration, the style's own music and sounds play.
+A new style gets both of its templates the day it is added (`tests/test_templates.py`).
 """
     readme = TEMPLATES / "README.md"
     readme.write_text(text, encoding="utf-8")
-    print(f"[templates] {readme}: {len(rows['youtube'])} YouTube + {len(rows['shorts'])} Shorts styles")
+    print(f"[templates] {df.shown(readme)}: {len(rows)} styles, each long and short")
     return readme
 
 
@@ -220,16 +143,22 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["build", "index"])
     ap.add_argument("--only", default="", help="comma-separated style names")
-    ap.add_argument("--kind", choices=["youtube", "shorts"], default=None)
+    ap.add_argument("--kind", choices=list(FORMATS), default=None)
     a = ap.parse_args()
     if a.cmd == "build":
-        only = {x.strip() for x in a.only.split(",") if x.strip()}
-        for st in load_styles():
-            kind = KIND_DIR[st["system"]]
-            if (only and st["name"] not in only) or (a.kind and kind != a.kind):
-                continue
-            print(f"[templates] ── {st['name']} ({kind})")
-            (build_youtube if kind == "youtube" else build_shorts)(st)
+        names = [df.style_name(x.strip()) for x in a.only.split(",") if x.strip()] or [st["name"] for st in load_styles()]
+        failed = []
+        for kind in [a.kind] if a.kind else FORMATS:
+            for name in names:
+                try:
+                    build(kind, name)
+                except (SystemExit, subprocess.CalledProcessError) as e:  # the others are built all the same
+                    print(f"[templates] {kind}/{name}: {e}")
+                    failed.append(f"{kind}/{name}")
+        index()
+        if failed:
+            raise SystemExit(f"[templates] not built: {', '.join(failed)}")
+        return
     index()
 
 

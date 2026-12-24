@@ -5,10 +5,10 @@ in English; only what the audience sees or hears (titles, on-screen text, narrat
 
 | Document | What it covers |
 | :--- | :--- |
-| [DEVELOPER_MANUAL.md](DEVELOPER_MANUAL.md) | The main manual for developers and AI agents: codebase map, rules, workflows (DocFilm, Shorts, MedKit, dubbing, references), quality checks |
+| [DEVELOPER_MANUAL.md](DEVELOPER_MANUAL.md) | The main manual for developers and AI agents: codebase map, rules, workflows (long videos and Shorts, styles and templates, MedKit, dubbing, references), quality checks |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, the dubbing pipeline stages, inpainting maths, the Remotion picture side, Remotion Lambda |
 | [CLI_AND_WORKFLOWS.md](CLI_AND_WORKFLOWS.md) | Every `./medialab` command and step-by-step production recipes |
-| [API_REFERENCE.md](API_REFERENCE.md) | Python modules and the SDK (`from src import sdk as ml`), the viral template spec |
+| [API_REFERENCE.md](API_REFERENCE.md) | Python modules and the SDK (`from src import sdk as ml`), the DocFilm pipeline |
 | [DUBBING.md](DUBBING.md) | Dubbing jobs: translate a video in three steps, manifest schema, voice profiles |
 | [TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md) | Speech synthesis: ElevenLabs for the clinic, local Navoiy-TTS (CosyVoice2) voices, Uzbek QC |
 | [MODEL_SELECTION.md](MODEL_SELECTION.md) | Choosing the TTS engine, voice and every other model slot |
@@ -23,10 +23,11 @@ Next to the code:
 
 | Document | What it covers |
 | :--- | :--- |
-| [studio/src/viral/TEMPLATES.md](../studio/src/viral/TEMPLATES.md) | The 7 viral templates, the Keynote look, motion, sounds, captions; how to make and publish a Short |
-| [studio/src/docfilm/CATALOG.md](../studio/src/docfilm/CATALOG.md) | DocFilm shot kinds and their parameters |
+| [studio/src/docfilm/SCENES.md](../studio/src/docfilm/SCENES.md) | Every scene, illustration, icon and map a video can use, in both formats |
+| [studio/src/docfilm/CATALOG.md](../studio/src/docfilm/CATALOG.md) | The kit's objects and their parameters; the shot and top-level fields of a spec |
 | [projects/README.md](../projects/README.md) | The four projects: script, clinic branding, titles, where finished videos go |
-| [templates/README.md](../templates/README.md) | Every style by its unique name, with its sample |
+| [templates/README.md](../templates/README.md) | Every style by its unique name, as a long video and as a Short |
 | [references/README.md](../references/README.md) | Style references folder |
 | [.claude/skills/medialab-video/SKILL.md](../.claude/skills/medialab-video/SKILL.md) | Claude Code skill: how to make or change any video here |
 | [.claude/skills/docfilm/SKILL.md](../.claude/skills/docfilm/SKILL.md) | Claude Code skill: a new DocFilm |
+| [DEVELOPER_MANUAL.md, §14](DEVELOPER_MANUAL.md#14-skills) | The borrowed skills: what each adds, where it is from, what was not added |

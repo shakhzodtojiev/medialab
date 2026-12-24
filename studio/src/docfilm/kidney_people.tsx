@@ -16,7 +16,7 @@ import { useShot, useSpan, usePopAt } from "./kit";
 import { Tx } from "./script";
 import { Obj, Svg, T, Text3D, dec } from "./objects";
 import { Stone } from "./stone";
-import { headFont, pal } from "./theme";
+import { headFont, pal, onInk } from "./theme";
 
 /* ------------------------------------------------------------------ the cast */
 
@@ -177,7 +177,7 @@ const Chip: React.FC<{ x: number; y: number; text: string; tone?: string; w?: nu
   return (
     <g opacity={o} transform={`translate(${x} ${y})`}>
       <rect x={-width / 2} y={-s * 1.1} width={width} height={s * 2.1} rx={s * 1.05} fill={fill} stroke={P.shine} strokeWidth={tone ? 0 : 4} />
-      <T x={0} y={s * 0.32} s={s} c="#ffffff" f={headFont(m)} w={900} ls={2}>{text}</T>
+      <T x={0} y={s * 0.32} s={s} c={onInk(fill)} f={headFont(m)} w={900} ls={2}>{text}</T>
     </g>
   );
 };
@@ -472,7 +472,7 @@ const RedFlags: Obj = ({ p }) => {
             <path d={`M ${pts[i].x} ${pts[i].y} L ${toX} ${c.y}`} stroke={P.red} strokeWidth={4} strokeDasharray="10 8" />
             <rect x={c.x - 230} y={c.y - 46} width={460} height={92} rx={22} fill={pal(m).card} stroke={P.red} strokeWidth={5} />
             <circle cx={c.x - 180} cy={c.y} r={24} fill={P.red} />
-            <T x={c.x - 180} y={c.y + 11} s={32} c="#ffffff" w={900} f={headFont(m)}>!</T>
+            <T x={c.x - 180} y={c.y + 11} s={32} c={onInk(P.red)} w={900} f={headFont(m)} halo={false}>!</T>
             <T x={c.x - 140} y={c.y + 12} s={32} c={P.ink} a="start" w={900} f={headFont(m)}>{t}</T>
           </g>
         );

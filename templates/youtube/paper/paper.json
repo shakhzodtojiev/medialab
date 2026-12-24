@@ -1,0 +1,34 @@
+{
+ "name": "paper",
+ "format": "youtube",
+ "project": "shakhzodtojiev",
+ "style": "paper",
+ "title": "Barmoq qirsillatish zararlimi?",
+ "fps": 30,
+ "music": "style",
+ "chapters": [
+  {"id": "ovoz", "label": "Ovoz qayerdan?"},
+  {"id": "tajriba", "label": "Tajribalar"},
+  {"id": "xulosa", "label": "Xulosa"}
+ ],
+ "shots": [
+  {"id": "hook", "chapter": "ovoz", "era": "archive", "kind": "open", "title": "Barmoq qirsillatish *zararlimi?*", "p": {"kicker": "Bolalikdagi ogohlantirish", "art": "palm"}, "narration": "Barmog'ingni qirsillatma, artrit bo'lasan, deyishadi. Bu rostmi?"},
+  {"id": "bogim", "chapter": "ovoz", "era": "archive", "kind": "picture", "title": "Qirsillagan narsa *suyak emas*", "p": {"art": "joint", "note": "Bo‘g‘im suyuqligida gazli bo‘shliq hosil bo‘ladi"}, "narration": "Bo'g'im cho'zilganda ichidagi suyuqlikda bo'shliq hosil bo'ladi. Qirsillagan ovoz shundan chiqadi, suyakdan emas."},
+  {"id": "mrt", "chapter": "ovoz", "era": "archive", "kind": "study", "p": {"icon": "bone", "where": "PLoS One jurnali", "year": "2015-yil", "result": "MRT ovoz chiqqan lahzada bo‘shliq paydo bo‘lishini ko‘rsatdi", "facts": [["3,2", "kadr soniyasiga"], ["MRT", "jonli kuzatuv"]]}, "narration": "Buni ikki ming o'n beshinchi yilda olimlar MRT apparatida jonli kuzatdi."},
+  {"id": "unger", "chapter": "tajriba", "era": "archive", "kind": "say", "title": "Bir shifokor *o‘zida* sinab ko‘rdi", "p": {"icon": "hand", "note": "Donald Unger faqat chap qo‘lini qirsillatgan"}, "narration": "Shifokor Donald Anger esa buni o'zida sinab ko'rdi. U ellik yil davomida faqat chap qo'lini qirsillatdi."},
+  {"id": "qollar", "chapter": "tajriba", "era": "archive", "kind": "versus", "title": "50 yillik *bir kishilik tajriba*", "p": {"a": "Chap qo‘l", "b": "O‘ng qo‘l", "rows": [{"label": "50 yilda qirsillatish", "a": "36 500", "b": "0"}, {"label": "Artrit", "a": "yo‘q", "b": "yo‘q"}]}, "narration": "Chap qo'l kamida o'ttiz olti ming besh yuz marta qirsilladi. Ikkala qo'lda ham artrit topilmadi."},
+  {"id": "guruh", "chapter": "tajriba", "era": "archive", "kind": "people", "title": "215 kishida *farq topilmadi*", "p": {"groups": [{"label": "qirsillatadiganlarda qo‘l artrozi", "total": 100, "mark": 18, "text": "18 %"}, {"label": "qirsillatmaydiganlarda qo‘l artrozi", "total": 100, "mark": 22, "text": "22 %"}]}, "narration": "Keyin ikki yuz o'n besh kishi solishtirildi. Qirsillatadiganlar va qirsillatmaydiganlar orasida farq topilmadi."},
+  {"id": "ammo", "chapter": "tajriba", "era": "archive", "kind": "study", "title": "Lekin *bitta ogohlantirish* bor", "p": {"icon": "alert", "where": "Annals of the Rheumatic Diseases", "year": "1990-yil", "n": 300, "nUnit": "kishi", "result": "Artrit ko‘paymagan, ammo qo‘l shishi va kuchsiz siqish ko‘proq uchragan"}, "narration": "Bir tadqiqotda esa uch yuz kishi tekshirildi. Artrit ko'paymagan, ammo qo'l shishi va kuchsiz siqish ko'proq uchragan."},
+  {"id": "afsona", "chapter": "xulosa", "era": "modern", "kind": "myth", "title": "Xo‘sh, *javob qanday?*", "p": {"myth": "Qirsillatsangiz, artrit bo‘lasiz", "fact": "Tadqiqotlar bunday bog‘liqlikni topmagan"}, "narration": "Demak, artrit haqidagi gap afsona. Tadqiqotlar bunday bog'liqlikni topmagan."},
+  {"id": "maslahat", "chapter": "xulosa", "era": "modern", "kind": "recap", "title": "Eslab *qoling*", "p": {"items": [{"t": "Ovoz suyakdan emas, bo‘shliqdan chiqadi", "icon": "zap"}, {"t": "Artrit bilan bog‘liqlik topilmagan", "icon": "shield"}, {"t": "Og‘riq yoki shish bo‘lsa, shifokorga boring", "icon": "doctor", "tone": "bad"}]}, "narration": "Eslab qoling. Ovoz bo'shliqdan chiqadi, artrit bilan bog'liqlik topilmagan. Og'riq yoki shish bo'lsa, shifokorga boring."},
+  {"id": "yakun", "chapter": "xulosa", "era": "modern", "kind": "outro", "title": "Har bir odat *kasallik emas*", "p": {"icon": "hand", "ask": "Siz ham barmoq qirsillatasizmi?"}, "narration": "Har bir odat kasallik emas. Siz ham barmoq qirsillatasizmi?"}
+ ],
+ "cover": {"title": "Barmoq qirsillatish *zararlimi?*", "answer": "50 yillik tajriba", "art": {"kind": "palm"}},
+ "description": "Shifokor ellik yil davomida faqat bitta qo'lini qirsillatgan. Natija qanday chiqdi? Videoda qirsillagan ovoz qayerdan chiqishi va artrit haqidagi gap rostmi, yo'qmi, tadqiqotlar bilan.",
+ "sources": [
+  "Unger D. L. Does knuckle cracking lead to arthritis of the fingers? Arthritis Rheum 1998. PMID 9588755",
+  "deWeber K. et al. Knuckle cracking and hand osteoarthritis. J Am Board Fam Med 2011. PMID 21383216",
+  "Kawchuk G. N. et al. Real-time visualization of joint cavitation. PLoS One 2015. PMID 25875374",
+  "Castellanos J., Axelrod D. Effect of habitual knuckle cracking on hand function. Ann Rheum Dis 1990. PMID 2344210"
+ ]
+}

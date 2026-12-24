@@ -1,0 +1,24 @@
+{
+ "name": "editorial",
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "editorial",
+ "title": "Inson umri qanday uzaydi?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "i", "era": "archive", "kind": "open", "title": "Inson umri *qanday uzaydi?*", "p": {"kicker": "1900-2023", "art": {"kind": "newspaper", "p": {"name": "Asr xabarlari", "date": "1900-yil", "right": "2023-yil", "head": "Umr uzaydi", "big": "73", "unit": "yosh"}}}, "narration": "Yuz yil oldin odam o'rtacha o'ttiz ikki yil yashagan. Bugun esa yetmish uch yil."},
+  {"id": "afsona", "chapter": "i", "era": "archive", "kind": "myth", "p": {"myth": "Odamlar 32 yoshda qarib qolgan", "fact": "Bu o‘rtacha son: uni bolalar o‘limi pasaytirgan"}, "narration": "Bu odamlar o'ttiz ikki yoshda qarigan degani emas."},
+  {"id": "bolalar", "chapter": "i", "era": "archive", "kind": "people", "title": "Besh yoshgacha *omon qolish*", "p": {"groups": [{"label": "bola besh yoshga yetmagan, 1900-yil", "total": 100, "mark": 41, "text": "41/100"}, {"label": "bola besh yoshga yetmaydi, 2023-yil", "total": 100, "mark": 4, "text": "4/100", "good": true}]}, "narration": "Yuzta boladan qirq bittasi besh yoshga yetmagan. Bugun esa to'rttasi."},
+  {"id": "vaksina", "chapter": "i", "era": "modern", "kind": "big", "title": "*Vaksinalar* 50 yilda", "p": {"n": 154, "unit": "mln", "label": "odamning hayotini saqlab qoldi", "art": {"kind": "persons", "p": {"n": 154, "note": "1 belgi = 1 million odam"}}}, "narration": "Ellik yilda vaksinalar bir yuz ellik to'rt million odamning hayotini saqlab qoldi."},
+  {"id": "uzb", "chapter": "i", "era": "modern", "kind": "line", "title": "O‘zbekistonda *19 yosh* qo‘shildi", "p": {"points": [[1950, 53.3], [1960, 56.5], [1970, 60.1], [1980, 63.0], [1990, 65.8], [2000, 65.5], [2010, 69.8], [2019, 72.1], [2020, 71.5], [2023, 72.4]], "xt": [1950, 1990, 2023], "min": 40, "max": 80, "yt": [40, 60, 80], "unit": "yosh", "d": 0, "marks": [{"x": 1950, "t": "53 yosh"}]}, "narration": "O'zbekistonda esa o'rtacha umr ellik uchdan yetmish ikki yoshga yetdi."},
+  {"id": "yakun", "chapter": "i", "era": "modern", "kind": "outro", "title": "Uzoq umr *bolalikdan boshlanadi*", "p": {"icon": "baby", "ask": "Oilangizda eng keksa odam necha yoshda?"}, "narration": "Uzoq umr bolalikdan boshlanadi. Oilangizdagi eng keksa odam necha yoshda?"}
+ ],
+ "cover": {"title": "Inson umri *qanday uzaydi?*", "answer": "32 yoshdan 73 yoshga", "art": {"kind": "newspaper", "p": {"name": "Asr xabarlari", "date": "1900-yil", "right": "2023-yil", "head": "Umr uzaydi", "big": "73", "unit": "yosh"}}},
+ "description": "Yuz yigirma yilda dunyoda o'rtacha umr o'ttiz ikki yoshdan yetmish uch yoshga uzaydi. Videoda buning asosiy sababi, vaksinalarning hissasi va O'zbekiston raqamlari manbalar bilan.",
+ "sources": [
+  "Our World in Data, Life expectancy at birth (world and Uzbekistan). https://ourworldindata.org/grapher/life-expectancy",
+  "Our World in Data, Global child mortality; Child mortality, Uzbekistan. https://ourworldindata.org/grapher/global-child-mortality-timeseries",
+  "Shattock A. et al. Contribution of vaccination to improved survival and health: modelling 50 years of the Expanded Programme on Immunization. Lancet 2024. PMID 38705159"
+ ]
+}

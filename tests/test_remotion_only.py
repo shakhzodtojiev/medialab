@@ -32,6 +32,6 @@ def test_python_sources_never_draw():
 
 def test_every_picture_has_a_remotion_composition():
     root = (SRC.parent / "studio" / "src" / "Root.tsx").read_text(encoding="utf-8")
-    for comp in ("DocFilm", "DocReel", "DocCover", "MedExplainer", "ClinicCard", "MedThumbnail", "MedIcons",
-                 "DubCover", "SubtitleCard", "ViralVideo", "ViralCover"):
-        assert comp in root, comp
+    ids = re.findall(r'id="(\w+)"', root)
+    assert sorted(ids) == sorted(("DocFilm", "DocShort", "DocCover", "DocShortCover", "MedExplainer", "ClinicCard", "MedThumbnail", "MedIcons",
+                                  "DubCover", "SubtitleCard"))

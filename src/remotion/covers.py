@@ -3,7 +3,7 @@ Covers of dubbed videos, designed and rendered in Remotion (Still "DubCover", st
 
 A real frame of the video (best keyframe or a chosen second) plus three headline plates, in the
 video's own orientation: youtube 16:9, instagram 1:1, reels 9:16, feed 4:5.
-Films made in Remotion have their own covers (DocCover, MedThumbnail, viral -cover).
+Films made in Remotion have their own covers (DocCover, DocShortCover, MedThumbnail).
 """
 
 from __future__ import annotations

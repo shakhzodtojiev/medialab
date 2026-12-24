@@ -1,24 +1,25 @@
 {
  "name": "paper",
- "kind": "Short (vertical, 45-60 s)",
- "system": "viral",
- "label": "Афсона ва ҳақиқат",
- "use": "Myth, then the fact",
- "look": "Keynote (default): black stage, Inter, widget cards, purple key colour, modern motion (paper sweep, zoom/whip/mask cuts, marker, light leaks); `look: \"classic\"`: Near-black with red and green neon light streaks and a dot matrix, Onest, neon marker, glowing АФСОНА stamp, green tick",
- "bestFor": [
-  "myth, then fact"
+ "format": "short",
+ "project": "shakhzodtojiev",
+ "style": "paper",
+ "title": "Barmoq qirsillatish zararlimi?",
+ "fps": 30,
+ "music": "style",
+ "shots": [
+  {"id": "hook", "chapter": "o", "era": "archive", "kind": "open", "title": "Barmoq qirsillatish *zararlimi?*", "p": {"kicker": "Afsona yoki haqiqat", "art": "palm"}, "narration": "Barmoq qirsillatsangiz, artrit bo'lasizmi?"},
+  {"id": "bogim", "chapter": "o", "era": "archive", "kind": "picture", "title": "Qirsillagan narsa *suyak emas*", "p": {"art": "joint", "note": "Bo‘g‘im suyuqligidagi bo‘shliq"}, "narration": "Avvalo, qirsillagan narsa suyak emas. Bo'g'im suyuqligida bo'shliq hosil bo'ladi."},
+  {"id": "qollar", "chapter": "o", "era": "archive", "kind": "versus", "title": "Shifokor *50 yil* sinadi", "p": {"a": "Chap qo‘l", "b": "O‘ng qo‘l", "rows": [{"label": "50 yilda qirsillatish", "a": "36 500", "b": "0"}, {"label": "Artrit", "a": "yo‘q", "b": "yo‘q"}]}, "narration": "Bir shifokor ellik yil faqat chap qo'lini qirsillatgan. Artrit ikkala qo'lda ham yo'q."},
+  {"id": "guruh", "chapter": "o", "era": "archive", "kind": "people", "title": "215 kishida *farq yo‘q*", "p": {"groups": [{"label": "qirsillatadiganlarda qo‘l artrozi", "total": 100, "mark": 18, "text": "18 %"}, {"label": "qirsillatmaydiganlarda qo‘l artrozi", "total": 100, "mark": 22, "text": "22 %"}]}, "narration": "Ikki yuz o'n besh kishida ham farq topilmagan."},
+  {"id": "ammo", "chapter": "o", "era": "archive", "kind": "say", "title": "Lekin qo‘l *shishishi* mumkin", "p": {"icon": "alert", "tone": "bad", "note": "300 kishilik tadqiqot, 1990-yil"}, "narration": "Lekin bir tadqiqotda qo'l shishi va kuchsiz siqish ko'proq uchragan."},
+  {"id": "yakun", "chapter": "o", "era": "modern", "kind": "outro", "title": "Artrit haqidagi gap *afsona*", "p": {"icon": "check", "ask": "Siz ham qirsillatasizmi?"}, "narration": "Demak, artrit haqidagi gap afsona. Siz ham barmoq qirsillatasizmi?"}
  ],
- "ask": "\"paper uslubida qilamiz\"",
- "spec": "\"style\": \"paper\" in short.json",
- "files": {
-  "video": "paper.mp4",
-  "cover": "paper.jpg"
- },
- "sample": "studio/src/viral/samples.ts (the style's worked example, Cyrillic)",
- "video": {
-  "size": "1080x1920",
-  "fps": 30,
-  "durationSec": 26.8
- },
- "rendered": "2026-12-19"
+ "cover": {"title": "Barmoq qirsillatish *zararlimi?*", "answer": "50 yillik tajriba", "art": {"kind": "palm"}},
+ "description": "Shifokor ellik yil davomida faqat bitta qo'lini qirsillatgan. Natija qanday chiqdi? Videoda qirsillagan ovoz qayerdan chiqishi va artrit haqidagi gap rostmi, yo'qmi, tadqiqotlar bilan.",
+ "sources": [
+  "Unger D. L. Does knuckle cracking lead to arthritis of the fingers? Arthritis Rheum 1998. PMID 9588755",
+  "deWeber K. et al. Knuckle cracking and hand osteoarthritis. J Am Board Fam Med 2011. PMID 21383216",
+  "Kawchuk G. N. et al. Real-time visualization of joint cavitation. PLoS One 2015. PMID 25875374",
+  "Castellanos J., Axelrod D. Effect of habitual knuckle cracking on hand function. Ann Rheum Dis 1990. PMID 2344210"
+ ]
 }
