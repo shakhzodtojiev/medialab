@@ -110,7 +110,7 @@ medialab/
 ├── templates/                   # every style twice, youtube/<style>/ and shorts/<style>/: worked example, sample, cover
 ├── references/                  # style references (git-ignored except README)
 ├── examples/dubbing/            # dubbing manifest template
-├── .claude/skills/              # docfilm, medialab-video, uzbek-writing (the project's own) and 14 borrowed (§14)
+├── .claude/skills/              # docfilm, medialab-video, uzbek-writing (the project's own) and 14 borrowed (SKILLS.md)
 ├── docs/                        # these documents
 ├── tests/                       # pytest
 ├── data/                        # voices/<id>/ (reference, match.json), lexicon/, config/models.json; not committed:
@@ -320,54 +320,9 @@ not come back). CI: [CI_CD.md](CI_CD.md).
 ## 14. Skills
 
 Claude Code loads the skills in `.claude/skills/`. Three are the project's own: `medialab-video` and `docfilm` say how a
-video is made and hold the table that gives every skill its step and its check ("All skills in every video");
-`uzbek-writing` is Uzbek for the ear and the state's spelling rules. The others are borrowed,
-MIT, each with its `LICENSE`; `SOURCE.md` names the commit and what was changed, and an "In medialab" note at the top says
-which of our rules win. `tests/test_skills.py` guards this.
+video is made and hold the checklist that gives every skill its step and its check ("All skills in every video");
+`uzbek-writing` is Uzbek for the ear and the state's spelling rules. Fourteen are borrowed, each with its licence and source.
+Others (Remotion's, `dataviz`, `superpowers` …) are installed for the user.
 
-| skill | from | what it adds |
-| :--- | :--- | :--- |
-| `motion-design` | [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | duration, easing, stagger, layers, weight; the copy is the latest version (commit `d77a9fc`) |
-| `motion-art-direction` | [iart-ai](https://github.com/iart-ai/motion-skills) | one motion language per style, one hero per frame, what stays still |
-| `explainer-video` | iart-ai | story to scenes: one idea, one stage, the subject fills the frame |
-| `chart-animation` | iart-ai | how numbers move: the shape of the data picks the chart, slow down on the turning point |
-| `animated-infographic` | iart-ai | scenes of several parts: the finished frame first, revealed by importance |
-| `animation-vocabulary` | [Emil Kowalski](https://github.com/emilkowalski/skills) | the exact name of an effect described in loose words |
-| `apple-design` | Emil Kowalski | the Keynote look: screens in a video, covers, type, depth |
-| `ffmpeg-skill` | [kajisho5](https://github.com/kajisho5/ffmpeg-skill) | editing real footage: cut, pauses, 9:16, microphone sync, HDR, checks |
-| `scriptwriting` | [salomonMuriel](https://github.com/salomonMuriel/media-production-skills) | the story: hook, promise, turns, ending; reading a script as an editor |
-| `voice-direction` | salomonMuriel | how a line should be spoken, and listening for faults |
-| `long-form-youtube` | [yaxeen](https://github.com/yaxeen/storytelling-skills) | the shape of a long video: first 30 seconds, chapters, open questions |
-| `titles-and-thumbnails` | yaxeen | title and cover as one promise the video keeps |
-| `retention-audit` | yaxeen | after publishing: where viewers leave and why |
-| `medical-fact-check` | [kgraph57](https://github.com/kgraph57/evidentia) | every claim against its source, level of evidence, what a wrong reading could do |
-
-Installed for the user, not in the repo: the Remotion plugin (its skills have no licence to pass them on), `dataviz`,
-`ui-ux-pro-max`, `frontend-design`, `superpowers`, LottieFiles' Creator.
-
-Looked at on 2026-12-24 and not added:
-
-* [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): product adverts, 98 MB, in Chinese. Its
-  best judged rules are in `medialab-video` in our words.
-* [impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0): websites and apps; it downloads a ready-made program and
-  runs it.
-* [taste-skill](https://github.com/Leonxlnx/taste-skill), [hallmark](https://github.com/Nutlope/hallmark),
-  [design-motion-principles](https://github.com/kylezantos/design-motion-principles): websites and app screens only.
-* [apple-design-skill](https://github.com/dickwu/apple-design-skill): carries Apple's own guideline pages word for word, which
-  a public repo may not pass on.
-* [reav](https://github.com/kunchenguid/reav), [rea-video](https://github.com/JuneYaooo/rea-video): taking a reference video
-  apart. `./medialab refs` already fetches it and makes the stills; these fetch more programs from the network.
-* [elevenlabs/skills](https://github.com/elevenlabs/skills) (MIT): how to call their API; our engine does it, and their sound
-  and music cost credits.
-* [science-skills](https://github.com/google-deepmind/science-skills) (Apache-2.0): its PubMed skill is a program that asks for
-  an e-mail or a key. `src/qa/source_check.py` does the part we need with neither.
-* [medsci-skills](https://github.com/Aperivue/medsci-skills): 63 MB for writing scientific papers.
-* [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill),
-  [claude-youtube](https://github.com/AgriciDaniel/claude-youtube),
-  [youtube-skills](https://github.com/sergebulaev/youtube-skills): short texts around programs, paid data or a publishing
-  service; the three texts above cover the craft.
-* [bullshit-detector](https://github.com/SerhiiKorniienko/bullshit-detector): general claims, not medicine.
-* `sound-design` of salomonMuriel: a sound for every event and 11 programs; ours is a calm track with few sounds. Its rule that
-  a sound peaks on the picture is built in (`sound.tsx`).
-* Vercel's [agent-skills](https://github.com/vercel-labs/agent-skills): no licence file. GSAP's skills: GSAP does not follow
-  the frame, so it cannot be used in renders.
+**[SKILLS.md](SKILLS.md) is the guide:** what each one is for, at which step and in which files it is used, which of their
+rules the program checks, sources and licences, how to add one, and what was not added. `tests/test_skills.py` guards it.

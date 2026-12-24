@@ -13,6 +13,7 @@ in English; only what the audience sees or hears (titles, on-screen text, narrat
 | [TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md) | Speech synthesis: ElevenLabs for the clinic, local Navoiy-TTS (CosyVoice2) voices, Uzbek QC |
 | [MODEL_SELECTION.md](MODEL_SELECTION.md) | Choosing the TTS engine, voice and every other model slot |
 | [UZBEK_TTS_MODELS_BENCHMARK.md](UZBEK_TTS_MODELS_BENCHMARK.md) | Benchmark of Uzbek TTS models |
+| [SKILLS.md](SKILLS.md) | The Claude Code skills: what each is for, at which step and where it is used, sources, adding one |
 | [INSTALLATION_AND_HARDWARE.md](INSTALLATION_AND_HARDWARE.md) | Installing on Apple Silicon or Linux/CUDA; Remotion, ElevenLabs, Claude Code skills, optional AWS |
 | [TROUBLESHOOTING_AND_FAQ.md](TROUBLESHOOTING_AND_FAQ.md) | Common errors and their fixes |
 | [CI_CD.md](CI_CD.md) | The GitHub Actions checks, reproducing failures, why there is no automatic deploy |
@@ -30,4 +31,3 @@ Next to the code:
 | [references/README.md](../references/README.md) | Style references folder |
 | [.claude/skills/medialab-video/SKILL.md](../.claude/skills/medialab-video/SKILL.md) | Claude Code skill: how to make or change any video here |
 | [.claude/skills/docfilm/SKILL.md](../.claude/skills/docfilm/SKILL.md) | Claude Code skill: a new DocFilm |
-| [DEVELOPER_MANUAL.md, §14](DEVELOPER_MANUAL.md#14-skills) | The borrowed skills: what each adds, where it is from, what was not added |

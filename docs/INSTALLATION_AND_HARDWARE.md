@@ -143,8 +143,9 @@ cd .. && ./medialab remotion icons   # list MedKit's SVG pictograms (studio/src/
 
 ### 4.7 Claude Code tooling (optional, for AI-assisted video work)
 * Remotion plugin (`remotion@remotion`, user scope): best-practices, markup, render, studio, elements ... skills.
-* Skills in the repo (`.claude/skills/`, loaded by themselves): `medialab-video`, `docfilm` and `uzbek-writing` (how work is done here) and the borrowed ones with their licences; the list is in [DEVELOPER_MANUAL.md, §14](DEVELOPER_MANUAL.md#14-skills).
+* Skills in the repo (`.claude/skills/`, loaded by themselves): `medialab-video`, `docfilm` and `uzbek-writing` (how work is done here) and the borrowed ones with their licences; what each is for is in [SKILLS.md](SKILLS.md).
 * LottieFiles `creator-mcp` (local scope): `claude mcp add --transport http --scope local creator-mcp https://creator.mcp.lottiefiles.com/mcp`, then sign in with `/mcp`. Used to make the MedKit Lottie objects.
+* Also used, installed as plugins with `/plugin`: `superpowers`, `frontend-design`, `ui-ux-pro-max`, `engineering`. `dataviz` comes with Claude Code.
 
 ### 4.8 Optional: Remotion Lambda (AWS cloud rendering)
 ```bash

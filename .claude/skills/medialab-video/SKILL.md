@@ -68,7 +68,7 @@ said here in our words):
 * When the picture is final, read every word on the screen once more: the text was written before the picture.
 
 The skills borrowed on 2026-12-24 begin with an "In medialab" note. Where any skill and this project differ, the project
-wins. Not added, and why: `docs/DEVELOPER_MANUAL.md`, "Skills".
+wins. What each skill is for, where it is used, and what was not added: `docs/SKILLS.md`.
 
 ## 1. Pick the Remotion composition
 There are two kinds of video, both made by DocFilm from one shots.json, in the same 12 styles:

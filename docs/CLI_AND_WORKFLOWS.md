@@ -297,7 +297,7 @@ A job manifest can carry `"tts_engine"` and `"tts_voice"`. Each engine and voice
 ### Recipe 12: Remotion toolkit
 
 Claude Code has the Remotion plugin skills, the skills in `.claude/skills/` (the project's `medialab-video`, `docfilm` and
-`uzbek-writing`, and borrowed ones for facts, story, voice, motion, charts, UI and footage, see [DEVELOPER_MANUAL.md, §14](DEVELOPER_MANUAL.md#14-skills)), and
+`uzbek-writing`, and borrowed ones for facts, story, voice, motion, charts, UI and footage, see [SKILLS.md](SKILLS.md)), and
 the LottieFiles `creator-mcp` server (sign in once with `/mcp`).
 
 ```bash

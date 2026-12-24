@@ -95,7 +95,7 @@ medialab/
 ├── templates/               # every style twice: youtube/<style>/ and shorts/<style>/ (spec, sample, cover), README
 ├── references/              # style references (git-ignored except README)
 ├── examples/dubbing/        # dubbing job manifest template
-├── .claude/skills/          # how videos are made here, and the borrowed skills for story, motion, charts, UI, editing
+├── .claude/skills/          # how videos are made here, and the borrowed skills (docs/SKILLS.md)
 ├── docs/                    # guides (docs/INDEX.md)
 ├── tests/                   # pytest (+ `npx tsc --noEmit` in studio/)
 ├── data/                    # jobs/, cache/, input/ stay on this Mac; voices/, lexicon/, config/ are in git
