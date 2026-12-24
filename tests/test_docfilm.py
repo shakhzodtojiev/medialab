@@ -464,6 +464,21 @@ def test_a_render_whose_sound_overshoots_is_rejected(tmp_path):
     assert df.qa(loud) is False
 
 
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_the_finished_sound_keeps_its_headroom(tmp_path):
+    """-1 dBTP is a promise about the file, not about the mix: the AAC encode adds up to half a dB (found on every sample
+    by the borrowed ffmpeg skill's check, 2026-12-24)."""
+    from src.audio.audio_mixer import AudioMixer
+    from src.films.remotion_medkit import true_peak
+
+    mp4 = tmp_path / "v.mp4"  # drum-like bursts of noise: what an encoder overshoots on
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=black:s=64x64:r=30:d=6", "-f", "lavfi", "-i",
+                    "anoisesrc=d=6:c=white:a=0.5:seed=3:r=48000,volume='0.05+0.6*exp(-14*mod(t,0.5))':eval=frame", "-c:a", "aac", "-b:a", "320k", "-ac", "2", "-shortest", str(mp4)], check=True)
+    df.level(mp4)
+    assert true_peak(mp4) <= AudioMixer.TARGET_TP
+    assert sorted(f.name for f in tmp_path.iterdir()) == ["v.mp4"]
+
+
 def test_every_sound_is_encoded_with_the_one_setting():
     """The encoder's temporal noise shaping makes clicks, so it is off everywhere (media_utils.AAC)."""
     from src.core.media_utils import AAC

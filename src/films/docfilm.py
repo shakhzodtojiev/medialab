@@ -577,13 +577,21 @@ def qa(path: Path) -> bool:
 
 
 def level(mp4: Path) -> None:
-    """The video's sound (voice, music and sounds as Remotion mixed them) to -14 LUFS / -1 dBTP with one static gain."""
+    """The video's sound (voice, music and sounds as Remotion mixed them) to -14 LUFS / -1 dBTP with one static gain.
+    The peak is measured on the encoded file: AAC adds up to half a dB, which is then taken off the mix."""
     from src.audio.audio_mixer import AudioMixer
+    from src.films.remotion_medkit import true_peak
 
     wav, tmp = mp4.with_suffix(".sound.wav"), mp4.with_suffix(".level.mp4")
     _ffmpeg("-i", mp4, "-vn", "-c:a", "pcm_s24le", wav)
     norm = AudioMixer.two_pass_loudnorm(wav, mp4.with_suffix(".norm.wav"))
-    _ffmpeg("-i", mp4, "-i", norm, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", *AAC, "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", tmp)
+    gain = 0.0
+    for _ in range(4):
+        _ffmpeg("-i", mp4, "-i", norm, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", f"volume={gain:.2f}dB", *AAC, "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", tmp)
+        over = true_peak(tmp) - AudioMixer.TARGET_TP
+        if over <= 0:
+            break
+        gain -= over + 0.05
     tmp.replace(mp4)
     wav.unlink()
     norm.unlink()

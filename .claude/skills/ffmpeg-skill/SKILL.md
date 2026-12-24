@@ -8,8 +8,9 @@ description: 'Edit video and audio with local FFmpeg: cut, join, reframe, speed,
 > Our rules win where they differ:
 > * Everything drawn is Remotion's: words, captions, name straps, stickers and covers on footage are made in `studio/`, so
 >   `caption.py`, `graphics.py`, `background.py`, the text of `overlay.py` and the platform templates are not used.
-> * DocFilm videos never pass through here; `docfilm render` makes and checks them. `check.py`, `look.py` and `scenes.py` may
->   read them as a second opinion.
+> * DocFilm videos never pass through here; `docfilm render` makes and checks them. `check.py` and `look.py` may
+>   read them as a second opinion (tried on a sample, 2026-12-24: it found the peak the AAC encode adds, now taken off in
+>   `docfilm.level`). `scenes.py` finds hard cuts only: a DocFilm video, whose cuts are soft, is one scene to it.
 > * Uzbek speech is transcribed by `src/voice/uzbek_asr.py`, not `--transcribe`.
 > * Work goes to `data/jobs/<job>/`. Never write into `~/Downloads/medialab` or over the owner's file. Loudness −14 LUFS, −1 dBTP.
 > * A real person's picture is only cut, reframed and colour-corrected, never altered.
