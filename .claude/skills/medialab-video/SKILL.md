@@ -1,6 +1,6 @@
 ---
 name: medialab-video
-description: How to make or change a video in this medialab project. All picture, motion effects and thumbnails are Remotion only; Python only voices, times, mixes and QA-checks. Picks the Remotion composition (viral templates, DocFilm, MedKit), the TTS model, motion effects (FxKit, Lottie, Remotion Elements), local vs Remotion Lambda rendering and the mandatory Uzbek QC. Use for any request to create, re-voice, animate, rebuild in Remotion, add motion effects/objects to, or render a video here.
+description: How to make or change a video in this medialab project, and the checklist that puts every video skill to work in it. All picture, motion effects and thumbnails are Remotion only; Python only voices, times, mixes and QA-checks. Picks the Remotion composition (DocFilm for long YouTube videos and Shorts, MedKit, dubbing), the TTS model, motion effects (FxKit, Lottie, Remotion Elements), local vs Remotion Lambda rendering and the mandatory Uzbek QC. Use for any request to create, re-voice, animate, rebuild in Remotion, add motion effects/objects to, or render a video here.
 ---
 
 # Making videos in medialab
@@ -21,21 +21,73 @@ of the clinic may appear.
 The title is the topic alone, in a few words (about 30 characters, at most 50): «Buyrak toshi va siydik rangi». Nothing
 added after a dash, no ":", "/" or "|". One title everywhere: folder, files, cover file, text. The checks stop the rest.
 
+## 0c. All skills in every video (owner, 2026-12-24)
+Every video uses every video skill, and you check it yourself; the owner should never have to ask. Load the skills of a
+step with the Skill tool when you reach that step (once per session), apply them, then do the check in the last column.
+Tell the owner in the hand-over message what was checked and what was not.
+
+| step | skills | what they decide | how it is checked |
+|---|---|---|---|
+| facts | `medical-fact-check` (health; other topics: its steps 2, 3 and 5) | a table of claims, each beside its source; what kind of evidence it is; what only the clinic's doctor can say | `uv run python -m src.qa.source_check check <job>`: every PMID against PubMed; the abstracts read |
+| title and cover | `titles-and-thumbnails` | the pair, before the script: the title is the clear name, the cover asks the question | `docfilm check`: the title; both at phone size |
+| story | `docfilm`, `scriptwriting`, `explainer-video`; a long video: `long-form-youtube`; a new kind of video: `superpowers:brainstorming` | the structure and why, the hook as three tracks, one core idea, one thought per scene, open loops and where each closes, ending question | the self-tests of `scriptwriting`; `docfilm check`: sources, pace, words on screen, first frame |
+| language | `uzbek-writing` | every Uzbek sentence and word on the screen: for the ear, plain, spelled right, nothing machine-made | `docfilm check`: spelling, empty phrases, digits, hard words; read aloud |
+| style | `./medialab styles`, `templates/` (watch both formats); a new style: `motion-art-direction`, `frontend-design:frontend-design`, `ui-ux-pro-max:ui-ux-pro-max` | the look, by topic, different from the last video; its motion language written down first | the owner picks |
+| scenes | `remotion:remotion-best-practices` → `remotion-markup` (text, timing, effects, transitions), `remotion-interactivity`, `remotion-elements` | which scene shows a sentence, text sizes, margins, layers | `docfilm check`: variety of scenes; `stills` at 0.5 and 0.9, read every sheet |
+| parts of a scene | `animated-infographic` | the finished frame first, 3 to 5 parts, revealed by importance | `stills` at 0.9: the frame reads without the voice |
+| screens, covers, type | `apple-design` | chat, search, phone and notification scenes; rank by size, weight and depth; tracking and leading by size | the stills and the cover at phone size |
+| charts | `dataviz` (form, colours, labels), `chart-animation` (how it moves) | the form of a number (often one big number), one axis, honest zero, two colours everybody can tell apart, labels on the marks; one number moving at a time | `tests/test_film_kit.py` (colours); the stills |
+| maps | `remotion:remotion-maps` | real shapes from GeoJSON, `[lon, lat]`, calm camera, source and date of the borders | the stills against an atlas |
+| motion | `motion-design`; the owner describes an effect: `animation-vocabulary` | one personality per style, decelerating entrances longer than exits, stagger < 0.5 s, nothing over 1/3 of the screen without a keyframe, three layers of motion | the draft: one frame at a time around every cut |
+| objects | `creator-mcp:creator-animation` (Lottie), CATALOG.md | a drawn object only where it means something, at most one Lottie per scene, no text inside it | the stills; the licence of anything downloaded |
+| captions (Shorts) | `remotion:remotion-captions` | 2-3 words a page, the spoken word lit, clear of the apps' buttons | the draft; after voicing, at the real word times |
+| real footage | `ffmpeg-skill` (cut, join, pauses, 9:16, microphone sync, HDR to SDR, cuts and beats) | only a filmed clip or a video to dub; words and graphics over it stay Remotion's | its own `check.py`; watch the joins |
+| voice | `voice-direction` (after the owner chose engine and voice) | the sentence rewritten before anything else, the stressed word last, what a take is judged by | `<take>.qc.json` of every line; the owner's ears |
+| sound | `remotion-markup` (sfx, audio) | few soft sounds on the scene's own moments, each loudest when its picture lands, music under the voice | `tests/test_keynote_sfx.py`; −14 LUFS / −1 dBTP by `render`; listen to the first 10 s |
+| render | `remotion:remotion-render` | Remotion's own browser, always a composition id, one render at a time on this Mac | the QA gate: flicker and freeze of the whole file, HD colour table (bt709), no sound over full scale |
+| hand-over | `superpowers:verification-before-completion` | nothing is "ready" without fresh evidence | duration, size, sound, cover, text, folder |
+| after it is out | `retention-audit` (the owner sends the graph from YouTube Studio or Instagram) | where viewers left, which sentence was playing, one change for the next video | the graph itself, beside the channel's best video |
+
+`docfilm check` prints the craft rules a machine can judge as `[craft]` lines (`src/qa/craft_check.py`) and stops voice and
+final until they pass. The rest needs your eyes: **every sheet, every cut, every cover, before the owner sees them.**
+
+What only eyes can judge (rules proven on finished videos; most come from `Vincentwei1021/video-shotcraft`, Apache-2.0,
+said here in our words):
+* Look at the draft as if for the first time: a first version is nearly always too fast. What the viewer should remember
+  stands for a second after it has landed, before the cut (`[craft]` measures the last part of each scene).
+* The opening has one hero, not a crowd. The subject of a scene fills most of the frame; more empty ground than subject
+  means it is too small.
+* Speed is acceleration, never a steady slide. The camera does not shake. The whole frame is hit at most three times in a
+  video, never on every beat. A shine crosses the hero once at most, inside its rounded edge.
+* Look at a still 480 px wide, the size on a phone: every word and every thin line still reads.
+* A sound belongs to something seen on the screen and ends with it. It is loudest at the contact, not at the start of the file:
+  a swell begins earlier (`sound.tsx` does this from the measured `peak`; a new sound: `uv run python -m src.audio.keynote_sfx`).
+  Two different sounds closer than 0.4 s are one too many. (The peak rule: `salomonMuriel/media-production-skills`, MIT.)
+* Stripes, grids and dots may stand or drift, never run: a pattern that moves half its own step in a frame flashes at every
+  frame. When something covers the picture, let its edge run and its pattern stand still.
+* When the picture is final, read every word on the screen once more: the text was written before the picture.
+
+The skills borrowed on 2026-12-24 begin with an "In medialab" note. Where any skill and this project differ, the project
+wins. Not added, and why: `docs/DEVELOPER_MANUAL.md`, "Skills".
+
 ## 1. Pick the Remotion composition
+There are two kinds of video, both made by DocFilm from one shots.json, in the same 12 styles:
 | Need | Python side (no picture) | Picture (Remotion) |
 |---|---|---|
-| **Documentary film (default for new films) and the Shorts cut from it** | `docfilm` skill: shots.json → `python -m src.films.docfilm …` | **`DocFilm`**, cover `DocCover`, Shorts `DocReel` + `DocReelCover` |
+| **Long YouTube video** (1920x1080, 4K final) | `docfilm` skill: shots.json → `python -m src.films.docfilm …` | **`DocFilm`**, cover `DocCover` |
+| **Short** (1080x1920, YouTube Shorts and Instagram), by itself or cut from a film | the same, `"format": "short"`, or the film's `shorts` list | **`DocShort`**, cover `DocShortCover` |
 | Rebuild an already-voiced explainer (resolved storyboard + its audio) | none: the narration is reused bit-exact | **MedKit** `MedExplainer` (`./medialab remotion export/render`, §2b) |
-| Viral Shorts/Reels and covers | `data/jobs/viral_<name>/short.json` → `python -m src.films.viral_voice check/preview/voice/mix/render <name>` (voice last, captions synced word by word); `render --final` writes `~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4`, its thumbnail `<title>.jpg` (the `<style>-reelcover` still, also the video's first 0.5 s and embedded; `cover` redoes it) and its one text `<title>.txt` (YouTube + Instagram, no hashtags), written in the job folder (`deliver` copies it again after an edit) | **7 viral templates** (keynote look + modern motion by default) `studio/src/viral/` (`TEMPLATES.md`), chosen by unique style name (`studio/styles.json`, `./medialab styles`): `neon-reel` … `confetti-reelcover`, spec `"style": "<name>"`; sounds `uv run python -m src.audio.keynote_sfx` |
 | Dubbing a foreign video | `./medialab init` / `run` (`docs/DUBBING.md`) | cover `DubCover`, subtitle plates `SubtitleCard` |
 
+Start from the worked example `templates/<youtube|shorts>/<style>/<style>.json`; the two folders never mix, and every
+style has both (`uv run python -m src.films.templates build|index`).
 All of them share the same voices and takes: TTS always goes through `create_tts_engine()` (see `docs/MODEL_SELECTION.md`).
 Never instantiate an engine class; respect the active model (`./medialab models`).
 
 ## 2. Working in Remotion (studio/)
 - Load the Remotion plugin skills (`remotion-best-practices` router, `remotion-markup` for effects/lottie/transitions/light-leaks/fonts).
 - Every animation must be driven by `useCurrentFrame()` / `interpolate()` / `spring()`. No CSS animations, GSAP or time-based libraries: they break frame-accurate rendering.
-- Reusable effects live in `studio/src/shared/FxKit.tsx`: `LottieAsset`, `LightLeakOverlay`, `DrawPath`, `NoiseDrift`, `HandUnderline`, `HandHighlight`, `HandCircle`. Smoke test: `node scripts/viral-preview.mjs out/preview` (stills of all 7 viral templates).
+- Reusable effects live in `studio/src/shared/FxKit.tsx`: `LottieAsset`, `LightLeakOverlay`, `DrawPath`, `NoiseDrift`, `HandUnderline`, `HandHighlight`, `HandCircle`. Smoke test: `node scripts/ci-smoke.mjs out/ci-smoke` (every style's cover and every scene, in both formats).
 - Installed packages (all pinned to the same Remotion version): effects, lottie, google-fonts, paths, shapes, motion-blur, layout-utils, rough-notation, gif, media, captions, noise, transitions, media-utils. Upgrade only with `npx remotion upgrade`.
 - Fonts: Uzbek Cyrillic needs `ў қ ғ ҳ`: load Google fonts with `subsets: ["cyrillic", "cyrillic-ext", "latin"]` and check those letters in a rendered frame.
 - Lottie objects: put `.json` files in `studio/public/lottie/` and use `<LottieAsset file="x.json" />`. Check the license of every downloaded animation (LottieFiles free animations use the Lottie Simple License). New Lottie animations can be generated with the LottieFiles `creator-mcp` server (user signs in via `/mcp`).
@@ -65,7 +117,7 @@ A MedKit film's cover: `./medialab remotion thumbnail --variant <layout> --video
 ## 2d. Where things go
 - **Being made:** `data/jobs/<job>/` (spec, texts, takes, drafts) and `studio/public/jobs/<job>/` (what Remotion reads). Neither is committed.
 - **Finished:** straight to Downloads (`OUTPUT_DIR`, src/core/config.py), every file named by the title only: a film in `~/Downloads/medialab/<project>/<title>/`, every Short in `~/Downloads/medialab/<project>/shorts/<title>/`.
-- **After the owner says it is finished:** `clean <job> --finished` (docfilm, viral_voice) deletes the whole job. The repo keeps only what makes new videos: no specs, texts, takes or records of finished ones. The voiced clinic card (`clinic_card/` in both job folders) stays.
+- **After the owner says it is finished:** `docfilm clean <job> --finished` deletes the whole job. The repo keeps only what makes new videos: no specs, texts, takes or records of finished ones. The voiced clinic card (`clinic_card/` in both job folders) stays.
 - Never clean, tidy or delete anything in the Downloads folder from code: the owner moves and deletes files there.
 
 ## 2e. Style references (Pinterest and saved pictures/clips)
@@ -78,7 +130,7 @@ videos.json). `src/media/references.py`, `src/media/youtube.py`, `references/REA
    Read the stills (motion, cuts, pacing).
 2. Write down the look in a few lines: palette (hex; pins.json `dominant_color`), type (weight, size, case), layout
    and margins, surfaces (cards, glass, paper), motion (easing, speed, transitions), sound if a clip.
-3. Map it onto what exists first (a viral style + `look`/`vfx`, a DocFilm kind, a MedKit template); build a new
+3. Map it onto what exists first (one of the 12 styles, a scene, an object, a MedKit template); build a new
    template or effect in studio/ only for what is missing. "Like X" = resemble, never copy (memory): calm clinic look
    rules still hold.
 4. Never put a reference's pixels in a video, cover or studio/public (other people's work; the repo is public;
@@ -86,4 +138,4 @@ videos.json). `src/media/references.py`, `src/media/youtube.py`, `references/REA
 5. Render stills and compare them side by side with the reference.
 
 ## 3. Motion design
-Apply the `motion-design` skill (LottieFiles, `.claude/skills/motion-design/`): purposeful motion, easing tables, choreography, one personality per film. Keep the canvas clean: no unsolicited subtitles or subscribe CTAs (Shorts and reels do carry captions synced to the voice).
+Apply the `motion-design` skill (LottieFiles, `.claude/skills/motion-design/`): purposeful motion, easing tables, choreography, one personality per video. Keep the canvas clean: no unsolicited subtitles in long videos, no subscribe CTAs; Shorts carry captions synced to the voice.
