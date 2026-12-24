@@ -71,7 +71,7 @@ the older run (`concurrency`).
 
 | Step | What it does |
 | :--- | :--- |
-| `astral-sh/setup-uv@v6` | Installs uv. |
+| `astral-sh/setup-uv@v7` | Installs uv. |
 | `uv lock --check` | Fails if `uv.lock` does not match `pyproject.toml`. |
 | `uvx ruff@0.16.9 check .` | Real errors only (rules in `[tool.ruff.lint]` of `pyproject.toml`). |
 
@@ -79,8 +79,8 @@ the older run (`concurrency`).
 
 | Step | What it does |
 | :--- | :--- |
-| `actions/checkout@v4` | Checks out the commit. |
-| `actions/setup-node@v4` (Node 20, npm cache keyed on `studio/package-lock.json`) | Installs Node and restores the npm cache. |
+| `actions/checkout@v7` | Checks out the commit. |
+| `actions/setup-node@v7` (Node 20, npm cache keyed on `studio/package-lock.json`) | Installs Node and restores the npm cache. |
 | `npm ci` (in `studio/`) | Installs the exact versions from `package-lock.json` (fails if the lock file and `package.json` disagree). |
 | `npm run typecheck` → `tsc --noEmit` | Type-checks every composition: `DocFilm`, `DocShort`, `DocCover`, `MedExplainer`, `ClinicCard`, `MedThumbnail`, FxKit. |
 
@@ -96,7 +96,7 @@ renders shows up. The stills are uploaded as the `style-stills` artifact (kept 7
 
 | Step | What it does |
 | :--- | :--- |
-| `actions/checkout@v4`, `actions/setup-python@v5` (Python 3.11) | Checks out the commit and installs Python. |
+| `actions/checkout@v7`, `actions/setup-python@v7` (Python 3.11) | Checks out the commit and installs Python. |
 | `apt-get install ffmpeg libsndfile1` | Media tools the tests use (probing, muxing, `soundfile`). |
 | `pip install … torch torchaudio yt-dlp` (CPU wheels from `download.pytorch.org/whl/cpu`) | Lightweight test dependencies: `pytest numpy scipy soundfile pillow hyperpyyaml huggingface-hub torch torchaudio yt-dlp librosa`. CPU wheels keep the install small and fast. |
 | `mkdir -p data/jobs` | Creates the runtime folders. They are git-ignored (never committed) but `tests/test_pipeline.py::test_project_structure` expects them. |
@@ -260,8 +260,8 @@ jobs:
     environment: production  # owner approval required
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "20", cache: npm, cache-dependency-path: studio/package-lock.json }
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "<role-arn>", aws-region: eu-central-1 }
@@ -284,8 +284,8 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 * **No secrets in CI.** The workflow uses no repository secrets. API keys (`VOICELAB_API_KEY` and `PINTEREST_ACCESS_TOKEN` in `.env`, the
   ElevenLabs credential in the macOS Keychain, AWS profile) stay on the Mac and are never committed or
   printed in logs.
-* **Third-party actions** are pinned to major versions from GitHub (`actions/checkout@v4`,
-  `actions/setup-node@v4`, `actions/setup-python@v5`).
+* **Third-party actions** are pinned to major versions from GitHub (`actions/checkout@v7`,
+  `actions/setup-node@v7`, `actions/setup-python@v7`, `actions/upload-artifact@v7`, `astral-sh/setup-uv@v7`).
 * Before every push, check the staged diff for media and secrets (`git add -A --dry-run .`,
   then search the diff for keys).
 
@@ -303,7 +303,7 @@ Before enabling anything like this, the owner decides; until then CD stays off.
 
 | Date | Change |
 | :--- | :--- |
-| 2026-12-24 | The smoke render draws from the 24 templates: every style's cover in both formats and every scene. The runtime folder list is down to `data/jobs`. |
+| 2026-12-24 | The smoke render draws from the 24 templates: every style's cover in both formats and every scene. The runtime folder list is down to `data/jobs`. All actions moved to their Node 24 versions. The cover's colour test reads the frame with exact rounding: ffmpeg's fast conversion differs between Intel (CI) and ARM (the Mac), so it was red only here. |
 | 2026-12-12 | `python-lint` (uv lock check + ruff) and `studio-smoke-render` (one cover and reel frame per style) added. |
 | 2026-12-09 | Hardening: `permissions: contents: read` and `concurrency` (cancel superseded runs); this document added. |
 | 2026-12-09 | `main` had been red for 3 commits (`c454fd2`, `808f4ba`, `aa6a8e6`): `torchaudio` and `yt-dlp` were not installed, `data/input` did not exist, and two tests needed `studio/node_modules`. Fixed in PR #1 (`2e9f1de`, `6153ac4`): install `torchaudio yt-dlp`, create the runtime folders, guard studio-dependent tests. CI green since (156 passed, 3 skipped). |

@@ -443,9 +443,10 @@ def _clip(path: Path, tagged: bool) -> Path:
 
 
 def _seen(path: Path, sec: float) -> tuple[int, ...]:
-    """The colour in the middle of the frame as an HD player shows it."""
+    """The colour in the middle of the frame as an HD player shows it. Exact rounding: ffmpeg's fast path is up to 3 off,
+    by a different amount on Intel and ARM (red in CI on 2026-12-24, green on the Mac)."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(sec), "-i", str(path), "-frames:v", "1", "-vf",
-                          "scale=in_color_matrix=bt709:in_range=tv,format=rgb24,crop=2:2:160:90", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+                          "scale=flags=accurate_rnd+full_chroma_int:in_color_matrix=bt709:in_range=tv,format=rgb24,crop=2:2:160:90", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
     return tuple(raw[:3])
 
 
