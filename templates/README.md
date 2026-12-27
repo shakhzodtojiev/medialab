@@ -2,7 +2,7 @@
 
 Two kinds of video, two folders that never mix: `youtube/` holds the long videos (1920x1080), `shorts/` the Shorts
 (1080x1920). The same 12 styles are in both. Watch them, then name the style for a new video by its **unique name**
-("dusk uslubida qilamiz"): chosen per video, by its topic, in every project.
+("make it in the dusk style"): chosen per video, by its topic, in every project.
 
 The covers and the specs are in git, the sample videos are not: their links work on the computer where `build` (below)
 made them.
@@ -64,11 +64,11 @@ Where to see a scene in use:
 
 | style | long | short | look |
 |---|---|---|---|
-| **golden** | ![golden](youtube/golden/golden.jpg) | ![golden](shorts/golden/golden.jpg) | Warm black with polished gold for the past, ivory with rich gold for today; PT Serif titles, gold-lit key words, a slowly turning gold rim, soft dissolves |
+| **golden** | ![golden](youtube/golden/golden.jpg) | ![golden](shorts/golden/golden.jpg) | Warm black with polished gold for the past, ivory with rich gold for today; round, heavy Nunito titles, gold-lit key words, a slowly turning gold rim, soft dissolves |
 | **lumen** | ![lumen](youtube/lumen/lumen.jpg) | ![lumen](shorts/lumen/lumen.jpg) | Graphite turning to white like an Apple keynote; Inter, one blue accent, soft light pools; words rise out of a mask, scenes push |
-| **notebook** | ![notebook](youtube/notebook/notebook.jpg) | ![notebook](shorts/notebook/notebook.jpg) | Aged paper turning to a clean page; handwritten titles, highlighter key words, taped cards, a red margin; lines draw themselves, pages turn |
+| **notebook** | ![notebook](youtube/notebook/notebook.jpg) | ![notebook](shorts/notebook/notebook.jpg) | Aged paper turning to a clean page; heavy, friendly titles, highlighter key words, taped cards, a red margin; lines draw themselves, pages turn |
 | **atlas** | ![atlas](youtube/atlas/atlas.jpg) | ![atlas](shorts/atlas/atlas.jpg) | Deep navy turning to a pale plate with contour lines, ruler ticks and crop marks; Golos capitals, bracketed key words; the lens opens on the next scene |
-| **editorial** | ![editorial](youtube/editorial/editorial.jpg) | ![editorial](shorts/editorial/editorial.jpg) | Black print turning to newsprint; Merriweather headlines, red rules, halftone corners; columns fold from scene to scene |
+| **editorial** | ![editorial](youtube/editorial/editorial.jpg) | ![editorial](shorts/editorial/editorial.jpg) | Black print turning to newsprint; heavy Golos headlines, red rules, halftone corners; columns fold from scene to scene |
 | **neon** | ![neon](youtube/neon/neon.jpg) | ![neon](shorts/neon/neon.jpg) | Deep indigo turning to violet, a calm dot matrix, Onest with a cyan-violet gradient, typed titles, window-like cards; tiles change the scene (no glow) |
 | **paper** | ![paper](youtube/paper/paper.jpg) | ![paper](shorts/paper/paper.jpg) | Layers of cut paper in teal turning to cream; Montserrat, yellow paper strips, cards that drop in and settle, sheets that slide over |
 | **messenger** | ![messenger](youtube/messenger/messenger.jpg) | ![messenger](shorts/messenger/messenger.jpg) | Chat wallpaper from dark to pastel, message bubbles, typing dots, blue pills, Inter; scenes swipe up like a chat |

@@ -5,9 +5,9 @@
  * scene (0..1), so everything follows the voice when the narration is recorded.
  */
 import { measureText } from "@remotion/layout-utils";
-import React, { useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 import { Easing, random, spring, useVideoConfig } from "remotion";
-import { clamp, useShot } from "../kit";
+import { IdleCtx, LeaveCtx, StandCtx, clamp, useShot } from "../kit";
 import { useTx } from "../script";
 import { Pal, Skin, Surface, look } from "../theme";
 import { Icon } from "./icons";
@@ -18,16 +18,18 @@ export { clamp };
 
 // ------------------------------------------------------------------ space and time
 export type Box = { v: boolean; W: number; H: number; x: number; y: number; w: number; h: number };
-/** The space a scene may use: inside the title-safe area; a Short leaves room for the app's buttons and the captions. */
-export function useBox(): Box {
+/** The space a scene may use: inside the title-safe area; a Short leaves room for the app's buttons and the captions.
+ *  `foot`: how far down a drawing may reach. */
+export function useBox(): Box & { foot: number } {
   const { width: W, height: H } = useVideoConfig();
-  return H > W ? { v: true, W, H, x: 90, y: 236, w: 900, h: 1060 } : { v: false, W, H, x: 120, y: 118, w: 1680, h: 836 };
+  return H > W ? { v: true, W, H, x: 90, y: 236, w: 900, h: 1060, foot: 1296 } : { v: false, W, H, x: 120, y: 118, w: 1680, h: 836, foot: 1010 };
 }
 
 /** When block `i` of `n` appears, as a share of the scene: spread over the time the voice needs to name them. */
 export const itemAt = (i: number, n: number, at?: number[]): number => at?.[i] ?? 0.12 + (n <= 1 ? 0 : (0.56 * i) / n);
 
 export type Beat = {
+  /** goes on over a cut in a drawing that stands (`keep`): for what sways and flows, never for when something comes */
   frame: number; fps: number; sec: number; k: number; dur: number; m: number; P: Pal; S: Surface; skin: Skin;
   /** 0..1 easing out, from share `at` of the scene over `s` seconds */
   go: (at: number, s?: number, ease?: (x: number) => number) => number;
@@ -36,12 +38,27 @@ export type Beat = {
 };
 export function useBeat(): Beat {
   const { frame, fps, k, dur, m, P } = useShot();
-  const skin = look().skin;
+  const skin = look().skin, idle = useContext(IdleCtx);
   return {
-    frame, fps, sec: frame / fps, k, dur, m, P, S: skin.surface(m), skin,
+    frame: frame + idle, fps, sec: frame / fps, k, dur, m, P, S: skin.surface(m), skin,
     go: (at, s = 0.6, ease = OUT) => ease(clamp((frame - at * dur) / (s * fps))),
     pop: (at, damping = 14, stiffness = 150) => spring({ frame: frame - Math.round(at * dur), fps, config: { damping, stiffness, mass: 0.7 } }),
   };
+}
+
+// ------------------------------------------------------------------ a drawing that stands across a cut (`keep`)
+/** Everything of such a scene but its drawing: when the next shot goes on with the drawing, the words leave alone. */
+export const Words: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ position: "absolute", inset: 0, ...useContext(LeaveCtx) }}>{children}</div>;
+/** 1, and in the last frames 0 for what leaves with the words though the drawing stands on. */
+export const useLeave = () => { const { after } = useContext(StandCtx), out = useContext(LeaveCtx); return after ? Number(out?.opacity ?? 1) : 1; };
+/** every text in a drawing's `p`; one written in several lines also as a whole */
+const said = (v: unknown): string[] => (typeof v === "string" ? [v] : Array.isArray(v) && v.every((q) => typeof q === "string") ? [...v, v.join(" ")] : v && typeof v === "object" ? Object.values(v).flatMap(said) : []);
+/** How strongly a name stands in a drawing, `o` by itself: there at once when the shot before named it too, and gone with the
+ *  words when the next one does not. */
+export function useNamed() {
+  const { before, after } = useContext(StandCtx), leave = useLeave();
+  const had = useMemo(() => new Set(said(before?.p?.art)), [before]), next = useMemo(() => new Set(said(after?.p?.art)), [after]);
+  return (t: string, o: number) => (had.has(t) ? 1 : o) * (next.has(t) ? 1 : leave);
 }
 
 // ------------------------------------------------------------------ text
@@ -208,17 +225,26 @@ export function fitText(text: string, o: { w: number; h?: number; lines?: number
 }
 
 /** The scene's title, fitted: use its `h` to place what comes below it. */
-export function useTitle(text: string | undefined, o: { w: number; h?: number; lines?: number; max?: number; min?: number }): Fit | null {
+type TitleRoom = { w: number; h?: number; lines?: number; max?: number; min?: number };
+/** Several titles fitted into the same space. */
+function useTitles(list: (string | undefined)[], o: TitleRoom): (Fit | null)[] {
   const { m } = useBeat();
   const tx = useTx();
   const dark = m < 0.5;
-  const s = text ? tx(text) : "";
+  const all = list.map((t) => (t ? tx(t) : "")).join("\n");
   return useMemo(() => {
-    if (!s) return null;
     const sk = look().skin;
-    return fitText(s, { ...o, max: (o.max ?? 116) * sk.max, type: titleType(dark ? 0 : 1) });
+    return all.split("\n").map((s) => (s ? fitText(s, { ...o, max: (o.max ?? 116) * sk.max, type: titleType(dark ? 0 : 1) }) : null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s, dark, o.w, o.h, o.lines, o.max, o.min]);
+  }, [all, dark, o.w, o.h, o.lines, o.max, o.min]);
+}
+export const useTitle = (text: string | undefined, o: TitleRoom): Fit | null => useTitles([text], o)[0];
+/** The room the title takes above a drawing: that of the highest one among the shots in which the drawing stands (`keep`), so it
+ *  stays where it is when they change. `note`: one of them has a note under it. */
+export function useStandingRoom(o: TitleRoom): { title: number; note: boolean } {
+  const { run } = useContext(StandCtx);
+  const fits = useTitles(run.map((s) => s.title), o);
+  return { title: Math.max(0, ...fits.map((q) => q?.h ?? 0)), note: run.some((s) => !!s.p?.note) };
 }
 
 const sheen = (frame: number, a: string, b: string) => `linear-gradient(105deg, ${a} 0%, ${a} ${38 + ((frame * 0.9) % 130) - 40}%, ${b} ${50 + ((frame * 0.9) % 130) - 40}%, ${a} ${62 + ((frame * 0.9) % 130) - 40}%, ${a} 100%)`;

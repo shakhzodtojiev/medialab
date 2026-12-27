@@ -10,14 +10,16 @@ import re
 
 MAX_WORDS, MAX_CHARS = 3, 20  # one caption page
 SHOWN_EARLY = 0.06            # a page is on the screen just before its first word
+STANDS = 0.5                  # seconds a page should stand; shorter ones only flash
 
 _KEEP = re.compile(r"https?://\S+|\S+@\S+|\b[\w-]+\.uz\b|\b[IVX]+\b(?= ·)|\+?\d[\d -]{6,}\d")
 _BRANDS = [
     (re.compile(r"\b(?:Xolep|HoLEP)\s*\((?:HoLEP|Xolep)\)"), "ХОЛЕП"), (re.compile(r"\b(?:Milep|MiLEP)\s*\((?:MiLEP|Milep)\)"), "МИЛЕП"),
     (re.compile(r"\b(?:HoLEP|Xolep)\b"), "ХОЛЕП"), (re.compile(r"\b(?:MiLEP|Milep)\b"), "МИЛЕП"),
     (re.compile(r"\bYouTube(?:'ga)?\b"), "Ютуб"), (re.compile(r"\bUzbekistan\b"), "Ўзбекистон"),
+    (re.compile(r"\b[JY]ena\b"), "Йена"), (re.compile(r"\bSurgical\b"), "Сержикал"),  # letter by letter «Жена» is another word
 ]
-_FIX = [("онсултац", "онсультац"), ("ОНСУЛТАЦ", "ОНСУЛЬТАЦ")]
+_FIX = [("онсултац", "онсультац"), ("ОНСУЛТАЦ", "ОНСУЛЬТАЦ"), ("голмий", "гольмий"), ("Голмий", "Гольмий")]
 
 
 def to_cyr(text: str) -> str:
@@ -85,7 +87,7 @@ def pages(words: list[dict]) -> list[dict]:
     if cur:
         clauses.append(cur)
     out = []
-    for cl in clauses:  # fewest pages, then no lone words, then even pages (a small search: clauses are short)
+    for cl in clauses:  # fewest pages, then no lone words, none that flash by, then even pages (a small search: clauses are short)
         n = len(cl)
         best: list[tuple[float, list[int]]] = [(0.0, [])] + [(float("inf"), [])] * n
         for j in range(1, n + 1):
@@ -94,7 +96,8 @@ def pages(words: list[dict]) -> list[dict]:
                 splits_name = i and cl[i - 1]["w"] in ("Янги", "Yangi") and cl[i]["w"].startswith(("Замон", "Zamon"))
                 if (len(page) > 1 and chars(page) > MAX_CHARS) or splits_name:
                     continue
-                cost = best[i][0] + 10 + (6 if len(page) == 1 and n > 1 else 0) + abs(chars(page) - 14) * 0.15
+                stands = (cl[j]["s"] if j < n else page[-1]["e"]) - page[0]["s"]
+                cost = best[i][0] + 10 + (6 if len(page) == 1 and n > 1 else 0) + abs(chars(page) - 14) * 0.15 + max(0.0, STANDS - stands) * 20
                 if cost < best[j][0]:
                     best[j] = (cost, best[i][1] + [i])
         cuts = best[n][1] + [n]

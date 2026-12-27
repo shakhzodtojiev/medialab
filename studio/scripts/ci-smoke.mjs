@@ -2,10 +2,10 @@
 // every style in both formats and every kind of scene at least once per format, so a style or a scene that no longer
 // renders (a broken import, a crash, a missing asset) shows up before it reaches a real video.
 // Usage (from studio/): node scripts/ci-smoke.mjs <out-dir>
-import { bundle } from "@remotion/bundler";
 import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
 import fs from "node:fs";
 import path from "node:path";
+import { tempBundle } from "./temp-bundle.cjs";
 
 const out = path.resolve(process.argv[2] ?? "out/ci-smoke");
 fs.mkdirSync(out, { recursive: true });
@@ -19,7 +19,7 @@ function propsOf(spec) {
   return { ...spec, shots, durationSec: shots.length * SEC, script: "latin", clinic: false, logo: null, music: null, sfx: false, audio: null };
 }
 
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
+const serveUrl = await tempBundle();
 const browser = await openBrowser("chrome");
 const failed = [];
 let count = 0;

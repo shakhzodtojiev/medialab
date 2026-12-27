@@ -19,6 +19,7 @@ def test_films_and_shorts_live_inside_the_project_folder():
     out = Path("/downloads")
     assert p.film_dir("Buyrak toshi", out) == out / "yangizamonurologiya" / "Buyrak toshi"
     assert p.short_dir("Tosh o'zi tushadimi?", out) == out / "yangizamonurologiya" / "shorts" / "Tosh o'zi tushadimi?"
+    assert p.input_dir(out) == out / "yangizamonurologiya" / "input"  # the owner's own videos to work on
 
 
 @pytest.mark.parametrize("name", [None, "", "yangizamon"])

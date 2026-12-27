@@ -6,7 +6,7 @@
  */
 import React from "react";
 import type { CalculateMetadataFunction } from "remotion";
-import { ClinicEndCard, ClinicTiming, loadClinicTiming, withClinicSec } from "../medkit/ClinicCard";
+import { ClinicEndCard, ClinicTiming, filmFrames, loadClinicTiming } from "../medkit/ClinicCard";
 import { CLINIC, CLINIC_LATIN } from "../medkit/brand";
 import { BrandLogo } from "./BrandLogo";
 import { Video, VideoProps, loadVideo } from "./video";
@@ -19,7 +19,7 @@ export const filmMetadata: CalculateMetadataFunction<Props> = async ({ props }) 
   const fps = data.fps ?? 25;
   return {
     props: data, fps, width: data.width ?? 1920, height: data.height ?? 1080,
-    durationInFrames: Math.max(1, Math.ceil(withClinicSec(data.durationSec ?? 10, data.clinic, data.clinicTiming) * fps)),
+    durationInFrames: filmFrames(data.durationSec ?? 10, fps, data.clinic, data.clinicTiming),
   };
 };
 

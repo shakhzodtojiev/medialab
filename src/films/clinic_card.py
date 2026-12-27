@@ -31,16 +31,19 @@ PUBLIC_DIR = ROOT_DIR / "studio" / "public" / "jobs" / "clinic_card"
 VOICE_ID = "9TwIsobDB8LwfbmaVTlt"  # ElevenLabs "Farruh", the voice of the films
 
 # Latin narration of every text on the card (the clinic's own words). Numbers and the site
-# are written as spoken so the TTS cannot misread them; the screen shows the digits.
+# are written as spoken so the TTS cannot misread them; the screen shows the digits, and so does the subtitle file
+# (`read`; the phone is the one of studio/src/medkit/brand.ts).
 LINES: List[Dict[str, str]] = [
     {"id": "name", "text": "Yangi Zamon urologiya tibbiyot markazi."},
     {"id": "call", "text": "Qo'ng'iroq qiling va konsultatsiyaga yoziling."},
     # +998 is on screen; spoken: the local part, grouped as people say it
     # "to'qson to'qqiz" slurs into "to'pqiz" in every take: the operator code is read digit by digit
-    {"id": "phone", "text": "Telefon raqamimiz: to'qqiz, to'qqiz, besh yuz to'rt, nol uch, nol uch."},
+    {"id": "phone", "text": "Telefon raqamimiz: to'qqiz, to'qqiz, besh yuz to'rt, nol uch, nol uch.",
+     "read": "Telefon raqamimiz: +998 99 504-03-03."},
     # the URL itself fails TTS/ASR ("yangizamonuz", 6 takes): the voice points to the site, the screen + QR show it
     {"id": "site", "text": "Batafsil ma'lumot veb sahifamizda."},
-    {"id": "address", "text": "Manzil: Navoiy viloyati, Karmana tumani, Islom Karimov prospekti, Beshtut ko'chasi, yetti A."},
+    {"id": "address", "text": "Manzil: Navoiy viloyati, Karmana tumani, Islom Karimov prospekti, Beshtut ko'chasi, yetti A.",
+     "read": "Manzil: Navoiy viloyati, Karmana tumani, Islom Karimov prospekti, Beshtut ko'chasi, 7A."},
     {"id": "wish", "text": "Kuningiz xayrli o'tsin!"},
 ]
 
@@ -110,7 +113,7 @@ def card_start(film_sec: float) -> float:
 
 
 def total_sec(film_sec: float) -> float:
-    """Film + card length (must equal withClinicSec() in ClinicCard.tsx)."""
+    """Film + card length (as filmFrames() in ClinicCard.tsx)."""
     return round(card_start(film_sec) + timeline()["durationSec"], 3)
 
 

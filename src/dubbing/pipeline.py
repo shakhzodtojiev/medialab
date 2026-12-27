@@ -48,6 +48,17 @@ def output_file(manifest: JobManifest, vertical: bool) -> Path:
     return folder / f"{manifest.title}.mp4"
 
 
+def subtitle_file(manifest: JobManifest, placed: list[tuple[int, float, float]], total: float, video: Path, latin: bool) -> Path:
+    """A dubbed long video's subtitles for YouTube, <title>.srt beside it: every voiced segment where the mixer put it."""
+    from src.films.captions import estimated_words
+    from src.films.subtitles import cues
+    from src.voice.linguistics_engine import LinguisticsEngine
+
+    said = [s.text for s in manifest.speech_segments if s.text.strip()]
+    lines = [{"words": estimated_words(said[i], start, end, latin)} for i, start, end in placed]
+    return LinguisticsEngine.export_srt(cues(lines, total), video.with_suffix(".srt"))
+
+
 def cover_plan(manifest: JobManifest, visual_video: Path) -> tuple[Path, tuple[str, ...], Optional[tuple[int, ...]]]:
     """The cover's picture, three headline lines and largest sizes: the manifest's `thumbnail` block, else the video
     itself, its title and the template's own sizes."""
@@ -237,7 +248,7 @@ def run_pipeline(
     # Step 4: Audio Mixing & Broadcast Mastering
     print("\n[Step 4/6] Assembling synchronized audio track & broadcast mastering...")
     v_dur = VideoBuilder._get_video_duration(input_video)
-    AudioMixer.assemble_vocal_track(
+    _, placed = AudioMixer.assemble_vocal_track_detailed(
         timed_segments,
         total_duration=v_dur,
         output_path=vocal_track,
@@ -268,6 +279,9 @@ def run_pipeline(
             mask_underlying=clean_watermark,
             resolution=resolution,
         )
+
+    if platform.aspect_ratio != "9:16" and not burn_subtitles:  # every long video brings its subtitles as a file
+        subtitle_file(manifest, placed, v_dur, out_master, latin=not in_cyrillic)
 
     # Step 6: Automated Thumbnail Generation
     print("\n[Step 6/6] Rendering the cover in Remotion...")

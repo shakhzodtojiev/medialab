@@ -14,7 +14,7 @@ description: "Story and script craft for anything spoken or shown in sequence. C
 >   does. A fact with a source is the other good one.
 > * Lengths come from `docfilm timing` (syllables), then from the voice takes, not from English words a second.
 > * A missing fact is `check: true` in the shot and a question to the owner, never an invented number.
-> * Test the script yourself; no other agents unless the owner asks for them.
+> * Test the script yourself first; a second reader is the "fresh eyes" agent of `medialab-video` §0d.
 
 # Scriptwriting
 

@@ -208,8 +208,8 @@ def mux_audio(picture: str | Path, audio: str | Path, output: str | Path) -> Pat
     """Put the original narration under a rendered picture without touching it.
 
     AAC/M4A is stream-copied packet for packet (bit-identical to the source video's track).
-    No `-shortest`: the picture is ceil(duration*fps) frames, so it is never shorter than the
-    audio, and -shortest would drop the final AAC packet."""
+    No `-shortest`: it would drop the final AAC packet. The sound may outlast the picture by part
+    of a frame."""
     audio = Path(audio)
     copy = audio.suffix.lower() in (".m4a", ".aac", ".mp4")
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(picture), "-i", str(audio),
@@ -360,9 +360,9 @@ def audio_packets_md5(path: str | Path) -> str:
     return res.stdout.strip().split("=", 1)[-1]
 
 
-def freeze_spans(path: str | Path, min_sec: float = 4.0) -> List[Tuple[float, float]]:
-    """Spans where the picture does not change at all for >= min_sec (dead, frozen-looking stretches)."""
-    res = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-vf", f"scale=640:-2,freezedetect=n=0.001:d={min_sec}",
+def freeze_spans(path: str | Path, min_sec: float = 4.0, part: str = "scale=640:-2", noise: float = 0.001) -> List[Tuple[float, float]]:
+    """Spans where the picture, or the `part` of it an ffmpeg filter cuts out, does not change at all for >= min_sec."""
+    res = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-vf", f"{part},freezedetect=n={noise}:d={min_sec}",
                           "-an", "-f", "null", "-"], capture_output=True, text=True)
     starts = [float(m) for m in re.findall(r"freeze_start: ([\d.]+)", res.stderr)]
     ends = [float(m) for m in re.findall(r"freeze_end: ([\d.]+)", res.stderr)]

@@ -16,9 +16,11 @@ chat. The owner unpacks it into `data/jobs/` on the Mac.
 
 ## Open: on the Mac
 
-- [ ] **Bring the clone up to date.** `git status` first: if there is uncommitted work, show it to the owner and leave it
-      alone. Then `git pull --ff-only`.
-- [ ] **Delete the old branch `feat/voice-choice` from GitHub.** The owner asked for it on 2026-12-25; the cloud session's
+- [x] **Bring the clone up to date.** `git status` first: if there is uncommitted work, show it to the owner and leave it
+      alone. Then `git pull --ff-only`. *2026-12-28: the Mac had uncommitted work on the kit; it was rebased onto `main`, and
+      the owner asked for all of it to be pushed.*
+- [ ] **Delete the old branch `feat/voice-choice` from GitHub.** *2026-12-28: it still stands at the commit below; waits for the
+      owner's yes in the Mac session.* The owner asked for it on 2026-12-25; the cloud session's
       proxy does not allow deleting a branch.
   - Check it has not moved: `git ls-remote --heads origin feat/voice-choice` must print
     `29cd3301745e03bb0cb617dfb543e822965b7554`. If it prints another commit, stop and ask the owner. If it prints
@@ -27,11 +29,12 @@ chat. The owner unpacks it into `data/jobs/` on the Mac.
   - If the Mac has a local copy at the same commit: `git branch -D feat/voice-choice`
   - It holds one commit that is not in `main` (engine and voice per video). `main` has its own `engine` and `voice`
     fields for ElevenLabs and VoiceLab. Only the branch could voice a DocFilm with the local Navoiy-TTS.
-- [ ] **Run the three test files the cloud and CI skip**, because they need the local models:
+- [x] **Run the three test files the cloud and CI skip**, because they need the local models:
       `uv run pytest -q tests/test_ai_inpaint.py tests/test_navoiy_engine.py tests/test_transcriber.py`.
-      Report failures to the owner before changing code.
-- [ ] **List the unfinished videos.** `./medialab status` and `data/jobs/`: tell the owner in the chat what each one still
-      needs. Do not write their titles here, and delete nothing.
+      Report failures to the owner before changing code. *2026-12-28: 15 passed.*
+- [x] **List the unfinished videos.** `./medialab status` and `data/jobs/`: tell the owner in the chat what each one still
+      needs. Do not write their titles here, and delete nothing. *2026-12-28: none; the owner called every video finished and
+      their jobs were removed.*
 
 ## For every video that comes from the cloud
 
@@ -45,3 +48,5 @@ chat. The owner unpacks it into `data/jobs/` on the Mac.
 ## Done
 
 - 2026-12-25, cloud: dependencies installed; 535 Python tests and the type check pass; stills render in the cloud.
+- 2026-12-28, Mac: films of real footage, YouTube subtitles, 3D scenes and clean covers added to the kit; every document
+  brought up to date. From now on the Mac session pushes each finished piece of work with its documents.

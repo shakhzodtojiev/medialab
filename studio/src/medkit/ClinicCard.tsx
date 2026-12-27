@@ -49,9 +49,21 @@ export async function loadClinicTiming(): Promise<ClinicTiming> {
   }
 }
 
-/** Film length -> composition length with the clinic end card (on unless clinic === false). */
-export const withClinicSec = (filmSec: number, clinic?: boolean, timing?: ClinicTiming) =>
-  clinic === false ? filmSec : filmSec - CLINIC_OVERLAP_SEC + (timing ?? FALLBACK).durationSec;
+/** The end card's place in a film, in frames. */
+const clinicSpan = (filmSec: number, fps: number, timing?: ClinicTiming) => ({
+  from: Math.round((filmSec - CLINIC_OVERLAP_SEC) * fps),
+  frames: Math.ceil((timing ?? FALLBACK).durationSec * fps),
+});
+
+/**
+ * A video's length in frames, its clinic end card with it (on unless clinic === false). It ends on the last frame of the
+ * last thing it shows, card or shot, rounded the same way: a length rounded up by itself left one empty page at the end.
+ */
+export const filmFrames = (filmSec: number, fps: number, clinic?: boolean, timing?: ClinicTiming) => {
+  if (clinic === false) return Math.max(1, Math.round(filmSec * fps));
+  const card = clinicSpan(filmSec, fps, timing);
+  return card.from + card.frames;
+};
 
 // ─────────────────────────────── palettes ───────────────────────────────
 const GLOBE_BLUE = "#163f8c"; // light card globe icon (unchanged look of the HoLEP film)
@@ -316,10 +328,10 @@ export const clinicCalculateMetadata: CalculateMetadataFunction<ClinicCardProps>
 export const ClinicEndCard: React.FC<{ filmSec: number; clinic?: boolean; timing?: ClinicTiming; theme: ClinicTheme; data?: Clinic }> = ({ filmSec, clinic, timing, theme, data = CLINIC }) => {
   const { fps } = useVideoConfig();
   if (clinic === false) return null;
-  const tm = timing ?? FALLBACK;
+  const { from, frames } = clinicSpan(filmSec, fps, timing);
   return (
-    <Sequence name="clinic end card" from={Math.round((filmSec - CLINIC_OVERLAP_SEC) * fps)} durationInFrames={Math.ceil(tm.durationSec * fps)}>
-      <ClinicCard clinic={data} theme={theme} timing={tm} />
+    <Sequence name="clinic end card" from={from} durationInFrames={frames}>
+      <ClinicCard clinic={data} theme={theme} timing={timing ?? FALLBACK} />
     </Sequence>
   );
 };

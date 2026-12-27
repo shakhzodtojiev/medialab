@@ -4,14 +4,20 @@
  * art too: `{ "kind": "urinaryTract", "s": 1.6, "x": -120 }` (scale and offset crop its 1600 x 700 stage).
  */
 import { getLength } from "@remotion/paths";
-import React from "react";
+import React, { useContext } from "react";
 import { random } from "remotion";
 import { OBJECTS } from "../catalogue";
-import { glowFilter } from "../kit";
+import { IdleCtx, StandCtx, glowFilter } from "../kit";
 import { useTx } from "../script";
 import { look } from "../theme";
 import { ARTS_DATA } from "./art_data";
 import { ARTS_MORE } from "./art_more";
+import { ARTS_DUPLEX } from "./art_duplex";
+import { ARTS_BLADDER } from "./art_bladder";
+import { ARTS_LASER } from "./art_laser";
+import { ARTS_MILEP } from "./art_milep";
+import { ARTS_STAGHORN } from "./art_staghorn";
+import { ARTS_URETER } from "./art_ureter";
 import { ArtProps, Flow, bonePath, pointAt } from "./art_kit";
 import { clamp, INOUT, OUT, useBeat } from "./ui";
 
@@ -370,17 +376,18 @@ const Palm: React.FC<ArtProps> = ({ p }) => {
 };
 
 const ARTS: Record<string, React.FC<ArtProps>> = {
-  xrayHand: XrayHand, crookes: Crookes, kidney: Kidney, nephron: Nephron, glasses: Glasses, ship: Ship, joint: Joint, palm: Palm, ...ARTS_MORE, ...ARTS_DATA,
+  xrayHand: XrayHand, crookes: Crookes, kidney: Kidney, nephron: Nephron, glasses: Glasses, ship: Ship, joint: Joint, palm: Palm, ...ARTS_MORE, ...ARTS_DATA, ...ARTS_URETER, ...ARTS_DUPLEX, ...ARTS_STAGHORN, ...ARTS_MILEP, ...ARTS_LASER, ...ARTS_BLADDER,
 };
 export const ART_KINDS = Object.keys(ARTS);
 
-/** An illustration fitted into its space. `at` < 0: complete from the first frame. */
+/** An illustration fitted into its space. `at` < 0: complete from the first frame (it stood there in the shot before). */
 export const Art: React.FC<{ a: ArtSpec; x: number; y: number; w: number; h: number; at?: number; on?: "page" | "card" }> = ({ a, x, y, w, h, at = 0.04 }) => {
   const b = useBeat();
   const tx = useTx();
   const q = typeof a === "string" ? { kind: a } : a;
+  const { stood } = useContext(StandCtx);
   const e = at < 0 ? 1 : b.pop(at, 16, 110);
-  const drift = Math.sin(b.frame / 52) * 5;
+  const drift = Math.sin((b.frame + stood) / 52) * 5;
   const wrap: React.CSSProperties = { position: "absolute", left: x, top: y, width: w, height: h, opacity: clamp(e * 1.6), scale: String(Math.max(0.01, 0.88 + 0.12 * e)), translate: `0 ${drift.toFixed(2)}px` };
   const s = q.s ?? 1;
   const D = ARTS[q.kind];
@@ -388,7 +395,7 @@ export const Art: React.FC<{ a: ArtSpec; x: number; y: number; w: number; h: num
     const z = Math.min(w, h) * s;
     return (
       <div style={wrap}>
-        <svg width={z} height={z} viewBox="0 0 800 800" style={{ position: "absolute", left: (w - z) / 2 + (q.x ?? 0), top: (h - z) / 2 + (q.y ?? 0), overflow: "visible" }}><D p={q.p ?? {}} tx={tx} /></svg>
+        <svg width={z} height={z} viewBox="0 0 800 800" style={{ position: "absolute", left: (w - z) / 2 + (q.x ?? 0), top: (h - z) / 2 + (q.y ?? 0), overflow: "visible" }}><IdleCtx.Provider value={stood}><D p={q.p ?? {}} tx={tx} /></IdleCtx.Provider></svg>
       </div>
     );
   }

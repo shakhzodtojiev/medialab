@@ -47,7 +47,7 @@ failures, change the pipeline safely, and what a future CD step would have to re
 
 ## 2. Current status
 
-| Item | State (2026-12-24) |
+| Item | State (2026-12-28) |
 | :--- | :--- |
 | Workflow | `CI` (`.github/workflows/ci.yml`) |
 | Triggers | `push` to `main`, `pull_request` into `main` |
@@ -142,8 +142,8 @@ CI is kept **light, private and free of side effects**:
 The owner keeps one branch, `main`; no feature branches.
 
 1. `git fetch` and rebase onto `origin/main` before committing.
-2. Commit to `main` by path (only the files of the change).
-3. Push only when the owner asks; CI then runs on `main`.
+2. Commit to `main` by path (only the files of the change), with its documents.
+3. Push every finished piece of work once the local checks (§7) pass (owner, 2026-12-28); CI then runs on `main`.
 4. A red check is fixed on `main` right away. Nothing stays red without the owner's decision.
 
 ---

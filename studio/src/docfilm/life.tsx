@@ -1,6 +1,6 @@
 /**
- * DocFilm chapter "I · КАСАЛЛИК": how an enlarged prostate changes a man's day, night, prayer and social life,
- * and what happens when it is left untreated ("har bir inson o'zini ko'rsin").
+ * The illness chapter of a DocFilm: how an enlarged prostate changes a man's day, night, prayer and social life,
+ * and what happens when it is left untreated (owner: "everyone should recognise themselves").
  * Same rules as objects.tsx: one object per shot, 1600 x 700 stage, motion only from shot progress.
  * The recurring character is an older Uzbek man in a doppi (own flat art, no real person).
  */
@@ -219,7 +219,7 @@ const DayFreq: Obj = ({ p }) => {
       {[7, 9, 11, 13, 15, 17, 19, 21].map((h) => (
         <g key={h}>
           <line x1={X(h)} y1={y + 14} x2={X(h)} y2={y + 30} stroke={P.line} strokeWidth={3} />
-          <T x={X(h)} y={y + 66} s={28} c={P.muted} f={F.mono} w={400}>
+          <T x={X(h)} y={y + 66} s={28} c={P.muted} f={F.mono} w={700}>
             {String(h).padStart(2, "0")}:00
           </T>
         </g>
@@ -323,7 +323,7 @@ const NightWake: Obj = ({ p }) => {
         ) : null,
       )}
       {["22:00", "00:00", "02:00", "04:00", "06:00"].map((l, i) => (
-        <T key={l} x={X(-2 + i * 2)} y={y + 74} s={26} c={P.muted} f={F.mono} w={400}>
+        <T key={l} x={X(-2 + i * 2)} y={y + 74} s={26} c={P.muted} f={F.mono} w={700}>
           {l}
         </T>
       ))}

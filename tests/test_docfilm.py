@@ -95,6 +95,167 @@ def test_the_picture_holds_a_moment_after_the_last_word(make):
     assert (card["end"] - card["start"]) * (1 - card["speech"][1]) == pytest.approx(2.6, abs=0.01), "time to read the phone number"
 
 
+def test_a_shot_may_hold_its_picture_longer(make):
+    line = {**ASK, "narration": "Tosh kichkina bo'lsa, u ko'pincha o'zi tushib ketadi."}  # longer than the shortest shot
+    plain, held = (df.timing(make("f", [{**line, **k}, {**ASK, "id": "b"}], project=OTHER).main)["shots"] for k in ({}, {"hold": 1.5}))
+    assert held[0]["end"] - plain[0]["end"] == pytest.approx(1.5, abs=0.002)
+    assert held[1]["end"] - held[1]["start"] == pytest.approx(plain[1]["end"] - plain[1]["start"], abs=0.002) and "hold" not in held[0]
+
+
+def _footage(make, *ps, sec=30) -> list[dict]:
+    """The shots of a film of real clips (90x160, `sec` long) after timing."""
+    public = df.STUDIO / "public"
+    public.mkdir(parents=True, exist_ok=True)
+    for clip in ("a.mp4", "b.mp4"):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=s=90x160:r=30:d={sec}", "-pix_fmt", "yuv420p", str(public / clip)], check=True)
+    return df.timing(make("f", [{**ASK, "id": f"s{i}", **(p if "kind" in p else {"kind": "footage", "p": p})} for i, p in enumerate(ps)], project=OTHER).main)["shots"]
+
+
+def test_a_clip_runs_on_from_shot_to_shot(make):
+    a, b, c, d, _, f = _footage(make, {"clip": "a.mp4", "from": 2}, {"clip": "a.mp4", "rate": 0.5}, {"clip": "a.mp4"}, {"clip": "b.mp4"},
+                                {"kind": "consult"}, {"clip": "b.mp4"})
+    sec = lambda s: s["end"] - s["start"]  # noqa: E731
+    assert a["p"]["from"] == 2 and a["p"]["ratio"] == pytest.approx(90 / 160)
+    assert b["p"]["from"] == pytest.approx(2 + sec(a), abs=0.003), "the next sentence goes on where the last one stopped"
+    assert c["p"]["from"] == pytest.approx(b["p"]["from"] + sec(b) * 0.5, abs=0.003), "a slowed clip uses less of itself"
+    assert d["p"]["from"] == 0 and f["p"]["from"] == 0, "another clip, or a drawing in between, starts it again"
+
+
+def test_a_slowed_clip_brings_the_second_of_every_picture(make):
+    """Its pictures melt into each other; reckoned from the frame rate, a phone's uneven ones came a picture too early for a
+    frame, a flash (2026-12-25)."""
+    plain, slow = _footage(make, {"clip": "a.mp4", "from": 2}, {"clip": "b.mp4", "from": 3, "rate": 0.5})
+    assert "pictures" not in plain["p"], "a clip at its own speed is left to the player"
+    shown, end = slow["p"]["pictures"], 3 + (slow["end"] - slow["start"]) * 0.5
+    assert shown[0] <= 3 and shown[-1] >= end + 0.25, "from before its first moment until it has dissolved"
+    assert shown[1] - shown[0] == pytest.approx(1 / 30, abs=0.0002) and len(shown) < 40 + (end - 3) * 30
+
+
+def test_a_clip_that_is_missing_or_too_short_stops_the_video(make):
+    with pytest.raises(SystemExit, match="no footage"):
+        _footage(make, {"clip": "none.mp4"})
+    with pytest.raises(SystemExit, match="is 1.0 s long"):
+        _footage(make, {"clip": "a.mp4"}, sec=1)
+
+
+def test_the_surgeons_picture_needs_its_place_on_the_screen(make):
+    view = {"clip": "a.mp4", "from": 2, "view": {"marks": [{"t": "tosh", "keys": [[2.5, 50, 50, 20]]}]}}
+    with pytest.raises(SystemExit, match="screen_view"):
+        _footage(make, view)
+    keys = [[n / 10, 40, 50, 12, 9] for n in range(300)]
+    (df.STUDIO / "public" / "a.view.json").write_text(json.dumps(keys))
+    s, = _footage(make, view)
+    assert s["p"]["view"]["marks"] == view["view"]["marks"]
+    first, last = (s["p"]["view"]["keys"][i][0] for i in (0, -1))
+    assert 1.7 < first <= 2 and s["end"] + 2 <= last < s["end"] + 3.2, "only the seconds it shows, and its dissolve"
+    assert s["p"]["pictures"][0] <= 2, "the round picture is laid by the moment of the one it was found in"
+
+
+def test_a_second_screen_stands_beside_the_footage(make):
+    """The camera's picture beside the ultrasound's: the round picture out of another clip, at its own seconds."""
+    p = {"clip": "b.mp4", "from": 1, "view": {"clip": "a.mp4", "from": 9, "rate": 0.5, "name": "kamera"}}
+    with pytest.raises(SystemExit, match="a.view.json"):
+        _footage(make, p)
+    (df.STUDIO / "public" / "a.view.json").write_text(json.dumps([[n / 10, 40, 50, 12, 9] for n in range(300)]))
+    s, = _footage(make, p)
+    v, end = s["p"]["view"], 9 + (s["end"] - s["start"]) * 0.5
+    assert s["p"]["clip"] == "b.mp4" and s["p"]["from"] == 1 and "pictures" not in s["p"], "the footage itself is as it was"
+    assert v["pictures"][0] <= 9 and v["pictures"][-1] >= end and 8.7 < v["keys"][0][0] <= 9 and v["keys"][-1][0] >= end - 0.1
+    with pytest.raises(SystemExit, match="no `view` clip"):
+        _footage(make, {**p, "view": {"clip": "none.mp4"}})
+    with pytest.raises(SystemExit, match="the `view` clip is 30.0 s long"):
+        _footage(make, {**p, "view": {**p["view"], "from": 29.9}})
+
+
+# ---------------------------------------------------------------- a filmed person speaks, a long video with captions
+
+SAYS = {"kind": "footage", "narration": "Mana, tosh shu yerda.", "who": "Shifokor", "title": "Tosh"}
+
+
+@pytest.fixture
+def filmed(make, monkeypatch):
+    """filmed(shots, **keys): a film whose clip a.mp4 (30 s) has a voice; no model cleans it or finds its words."""
+    import numpy as np
+    import soundfile as sf
+
+    from src.media import live_voice
+    from src.voice import forced_align
+    from src.voice.forced_align import Word
+
+    def clean(clip, out):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if not out.exists():
+            sf.write(str(out), 0.1 * np.sin(np.arange(48000 * 30) * 0.05), 48000)
+        return out
+
+    def align(wav, text, local=False):
+        assert local, "a filmed person's words never leave this computer"
+        return [Word(w, i * 0.4, i * 0.4 + 0.3) for i, w in enumerate(text.split())]
+
+    monkeypatch.setattr(live_voice, "clean", clean)
+    monkeypatch.setattr(forced_align, "align", align)
+    public = df.STUDIO / "public"
+    public.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=90x160:r=30:d=30", "-pix_fmt", "yuv420p", str(public / "a.mp4")], check=True)
+    return lambda shots, **keys: make("f", shots, project=OTHER, voice="someone", music=False, **keys)
+
+
+def _says(sid, a, b, **keys) -> dict:
+    return {**SAYS, "id": sid, "live": {"from": a, "to": b}, "p": {"clip": "a.mp4"}, **keys}
+
+
+def test_the_lips_move_with_a_filmed_persons_words(filmed):
+    a, b, c, _ = df.timing(filmed([_says("s1", 4, 7), _says("s2", 7.8, 10), _says("s3", 14, 16), ASK]).main)["shots"]
+    for s, start, sec in ((a, 4, 3), (b, 7.8, 2.2), (c, 14, 2)):
+        lead = s["speech"][0] * (s["end"] - s["start"])
+        assert s["p"]["from"] + lead == pytest.approx(start, abs=0.004), "the clip stands at the word when the word is heard"
+        assert (s["speech"][1] - s["speech"][0]) * (s["end"] - s["start"]) == pytest.approx(sec, abs=0.004)
+        assert "live" not in s and s["who"] == "Shifokor"
+    assert b["p"]["from"] == pytest.approx(a["p"]["from"] + a["end"] - a["start"], abs=0.004), "a short pause of the speaker's own is kept: no jump"
+    assert c["p"]["from"] > b["p"]["from"] + b["end"] - b["start"] + 1, "a long one is cut out"
+    assert a["p"]["who"] == b["p"]["who"] == "Shifokor", "three seconds are too short to read who speaks: the name stays"
+    assert "who" not in c["p"], "but not at every sentence"
+
+
+def test_a_filmed_person_is_heard_before_the_narrator_is_recorded(filmed, monkeypatch):
+    import numpy as np
+    import soundfile as sf
+
+    job = filmed([ASK, _says("s1", 4, 7)])
+    props = df.ready(job.main)
+    assert props["estimated"] and props["audio"], "still a draft, but it speaks"
+    x, sr = sf.read(str(job.main.work / "vocals.wav"))
+    s = props["shots"][1]
+    at = s["start"] + s["speech"][0] * (s["end"] - s["start"])
+    loud = lambda a, b: float(np.sqrt(np.mean(x[int(a * sr):int(b * sr)] ** 2)))  # noqa: E731
+    assert loud(0, at - 0.1) < 1e-4 < 0.02 < loud(at + 0.1, at + 2.8)
+    assert [str(i) for i, *_ in df._items(job)] == ["a"], "the narrator is not asked, or paid, to say it"
+
+
+@pytest.mark.parametrize("why,bad", [
+    ("from before to", {"live": {"from": 7, "to": 4}}),
+    ("who speaks", {"who": None}),
+    ("own speed", {"p": {"clip": "a.mp4", "rate": 0.5}}),
+    ("own start", {"p": {"clip": "a.mp4", "from": 2}}),
+    ("a clip to speak from", {"kind": "say", "p": {}}),
+])
+def test_check_stops_a_filmed_sentence_without(filmed, why, bad):
+    assert df.check(filmed([ASK, _says("s1", 4, 7)]))
+    assert not df.check(filmed([ASK, {**_says("s1", 4, 7), **bad}])), why
+
+
+def test_a_long_video_never_carries_captions(make):
+    for keys in ({}, {"captions": True}):  # an old spec may still ask for them
+        assert "captions" not in df.timing(make("f", [ASK], project=OTHER, **keys).main)["shots"][0]
+
+
+def test_a_filmed_persons_words_in_a_short_stand_at_their_own_moments(filmed):
+    s = df.timing(filmed([_says("s1", 4, 7), ASK], format="short").main)["shots"][0]
+    at = s["start"] + s["speech"][0] * (s["end"] - s["start"])
+    words = [w for p in s["captions"] for w in p["words"]]
+    assert words[0]["s"] == pytest.approx(at, abs=0.002) and words[1]["s"] == pytest.approx(at + 0.4, abs=0.002)
+
+
 def test_style_goes_into_the_props_and_unknown_styles_stop(make):
     assert make("s", [ASK]).main.style == "golden"
     for style in ("atlas", "neon"):  # every style in both formats
@@ -102,6 +263,16 @@ def test_style_goes_into_the_props_and_unknown_styles_stop(make):
         assert df.timing(own_short(make, style=style).main)["style"] == style
     with pytest.raises(SystemExit, match="unknown style"):
         make("s", [ASK], style="nope")
+
+
+def test_the_titles_of_a_films_shorts_are_set_in_its_typeface(make):
+    """Owner, 2026-12-25: the titles at the top of the Shorts in one typeface, the film's; captions, page and colours stay each Short's own."""
+    job = make("film_y", [ASK, CALL], style="atlas", shorts=[SHORT, {**SHORT, "name": "own", "title": "Tosh", "letters": "lumen"}])
+    assert (df.timing(job.shorts["size"])["style"], df.timing(job.shorts["size"])["letters"]) == ("notebook", "atlas")
+    assert df.timing(job.shorts["own"])["letters"] == "lumen"
+    assert df.timing(job.main)["letters"] is None and df.timing(own_short(make, style="neon").main)["letters"] is None
+    with pytest.raises(SystemExit, match="unknown style"):
+        make("film_z", [ASK, CALL], shorts=[{**SHORT, "letters": "nope"}])
 
 
 def test_music_and_sounds(make, tmp_path):
@@ -226,6 +397,32 @@ def test_a_sentence_already_voiced_for_another_video_costs_nothing(make, tmp_pat
 
 # ---------------------------------------------------------------- voiced
 
+@pytest.mark.parametrize("said, stays", [("Tosh o'zi tushadimi?", True), ("Eski gap edi.", False)])
+def test_an_old_take_outlives_a_redo_only_when_it_says_the_same_sentence(make, monkeypatch, said, stays):
+    import soundfile as sf
+
+    import src.voice.tts.registry as registry
+    j = make("redo_words", [ASK], project=OTHER, engine="voicelab", voice="v1")
+    _, text, out = df._items(j)[0]
+
+    heard = {"penalty": 0, "missing_words": [], "cer": 0, "unnatural_pauses": 0, "internal_gaps": 0}
+
+    def take(path: Path, words: str, penalty: float, seconds: float) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(str(path), [0.0] * int(16000 * seconds), 16000)
+        path.with_suffix(".qc.json").write_text(json.dumps({"engine": "voicelab", "voice_id": "v1", "text": words, "chosen_penalty": penalty, "takes": [heard]}))
+
+    class Engine:
+        chars_used = 0
+        synthesize_with_qc = staticmethod(lambda txt, _ref, path, **_: take(path, txt, 9.0, 2.0))  # a worse score than the old take
+
+    monkeypatch.setattr(registry, "create_tts_engine", lambda *a, **k: Engine())
+    take(out, said, 1.0, 1.0)
+    df.voice(j, {"a"})
+    assert (json.loads(out.with_suffix(".qc.json").read_text())["text"], sf.info(str(out)).duration) == (text, 1.0 if stays else 2.0)
+    assert not list(out.parent.glob("*.old.*"))
+
+
 def test_the_voice_sets_the_time_and_captions_follow_it(make, monkeypatch):
     from src.voice import forced_align
     from src.voice.forced_align import Word
@@ -280,6 +477,21 @@ def test_check_stops_the_other_script_on_the_screen(make):
     assert not df.check(own_short(make, title="Тош"))
 
 
+def test_check_wants_the_covers_photo_on_the_disk(make):
+    good = {**ASK, "title": "TOSH", "p": {"q": "TOSH?", "tone": "bad"}}
+    cover = {"title": "Tosh", "photo": {"src": "jobs/f/doctor.jpg"}}
+    assert any("photo" in m for m in df._cut_problems(make("f", [good], cover=cover).main))
+    file = df.STUDIO / "public" / "jobs" / "f" / "doctor.jpg"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(b"jpg")
+    assert not df._cut_problems(make("f", [good], cover=cover).main)
+    assert df._cut_problems(make("f", [good], cover={"title": "Tosh", "photo": {}}).main), "a photo without its file"
+    two = {"title": "Tosh", "photo": {"src": "jobs/f/doctor.jpg", "front": {"src": "jobs/f/stone.jpg"}}}
+    assert any("stone.jpg" in m for m in df._cut_problems(make("f", [good], cover=two).main)), "the picture in front too"
+    file.with_name("stone.jpg").write_bytes(b"jpg")
+    assert not df._cut_problems(make("f", [good], cover=two).main)
+
+
 def test_check_wants_short_exact_titles(make):
     """Owner, 2026-12-24: «Buyrak toshi va siydik rangi», without « — qancha suv ichish kerak»."""
     short = {**SHORT, "title": "Tosh"}
@@ -321,6 +533,24 @@ def test_check_stops(make, why, bad):
         assert not df.check(make("f", [ASK, bad], project=OTHER, format=fmt)), why
 
 
+BLADDER = {"art": {"kind": "bladderStone", "p": {"stage": "form"}}}
+
+
+@pytest.mark.parametrize("before, after, ok", [
+    ({"p": BLADDER}, {"p": {"art": {"kind": "bladderStone", "p": {"stage": "out"}}, "keep": True}}, True),
+    ({"p": BLADDER}, {"p": {"art": "kettle", "keep": True}}, False),
+    ({"p": BLADDER}, {"p": {"art": {"kind": "bladderStone", "s": 0.9}, "keep": True}}, False),
+    ({"p": BLADDER}, {"p": {**BLADDER, "keep": True}, "chapter": "next"}, False),
+    ({"p": BLADDER}, {"p": {**BLADDER, "keep": True}, "era": "modern"}, False),
+    ({"kind": "say", "p": {}}, {"p": {**BLADDER, "keep": True}}, False),
+], ids=["another stage", "another drawing", "another size", "a new chapter", "a new page", "no drawing before"])
+def test_a_drawing_stands_on_only_where_it_stood(before, after, ok):
+    """`keep`: only the words change, so the drawing must be there already, the same and in the same place."""
+    a, b = ({"id": i, "kind": "picture", "chapter": "one", "era": "archive", **q} for i, q in (("a", before), ("b", after)))
+    assert bool(df._standing_problems([a, b])) != ok
+    assert df._standing_problems([b])  # nothing stands before the first shot
+
+
 def test_check_keeps_open_surgery_out_of_the_clinics_shorts(make):
     """The clinic's Shorts are calm; a film may tell how the methods changed."""
     cut = shot(title="Ochiq operatsiya *kerakmi?*")
@@ -343,6 +573,65 @@ def test_chapter_numeral_matches_spoken_ordinal():
     assert df.chapter_number_mismatches(good) == []
     bad = [{**good[0], "p": {"num": "I"}}, {**good[1], "p": {"num": "II"}}]
     assert [b[0] for b in df.chapter_number_mismatches(bad)] == ["k0", "4"]
+
+
+# ---------------------------------------------------------------- the subtitle file of a long video
+
+def _timed(monkeypatch, seen: list) -> None:
+    from src.voice import forced_align
+    from src.voice.forced_align import Word
+
+    def align(wav, text, local=False):
+        seen.append((wav.stem, local))
+        return [Word(w, 0.1 + i * 0.4, 0.4 + i * 0.4) for i, w in enumerate(text.split())]
+
+    monkeypatch.setattr(forced_align, "align", align)
+
+
+def test_a_long_video_brings_its_subtitles_as_a_file(make, monkeypatch):
+    """YouTube's CC file beside the video (owner, 2026-12-25): never in the picture, no credits, words at their moment."""
+    seen: list = []
+    _timed(monkeypatch, seen)
+    job = make("f", [ASK, {**ASK, "id": "b", "narration": "Ha, o'zi tushadi."}], project=OTHER, voice="v", music=False)
+    takes(job, 1.6)
+    out = df.subtitles(job.main)
+    assert out == job.main.folder / "Tosh.srt" and seen == [("a", True), ("b", True)], "timed on this computer"
+    props = json.loads(job.main.props.read_text(encoding="utf-8"))
+    assert not any(s.get("captions") for s in props["shots"])
+    rows = out.read_text(encoding="utf-8").split("\n")
+    assert rows[0] == "1" and rows[2] == "Tosh o‘zi tushadimi?" and rows[6] == "Ha, o‘zi tushadi."
+    h, m, sec = rows[5].split(" --> ")[0].replace(",", ".").split(":")
+    b = props["shots"][1]
+    said = b["start"] + b["speech"][0] * (b["end"] - b["start"]) + 0.1
+    assert (h, m) == ("00", "00") and float(sec) == pytest.approx(said, abs=0.1)
+
+
+def test_the_clinic_card_is_in_the_subtitles_too(make, monkeypatch):
+    _timed(monkeypatch, [])
+    job = make("f", [ASK], project=CYRILLIC, title="Тош", music=False)
+    takes(job, 1.6)
+    card = df._card(job)
+    import numpy as np
+    import soundfile as sf
+
+    job.card.mkdir(parents=True, exist_ok=True)
+    for i in range(len(card.LINES)):
+        sf.write(str(card.take_path(i)), 0.2 * np.sin(np.arange(48000 * 3) * 0.05), 48000)
+    text = df.subtitles(job.main).read_text(encoding="utf-8")
+    phone = re.search(r'phone: "(.*?)"', (ROOT / "studio/src/medkit/brand.ts").read_text(encoding="utf-8")).group(1)
+    assert phone in text and "Тош ўзи тушадими?" in text and "Кунингиз хайрли ўтсин!" in text
+
+
+def test_no_subtitles_that_do_not_fit_the_finished_video(make, monkeypatch):
+    _timed(monkeypatch, [])
+    job = make("f", [ASK], project=OTHER, voice="v", music=False)
+    with pytest.raises(SystemExit, match="voice"):
+        df.subtitles(job.main)
+    takes(job, 1.6)
+    job.main.folder.mkdir(parents=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=16x16:d=9", str(job.main.folder / "Tosh.mp4")], check=True)
+    assert df.subtitles(job.main) is None and not list(job.main.folder.glob("*.srt")), "the script changed after the render"
+    assert df.subtitles(own_short(make).main) is None, "a Short's captions are in its picture"
 
 
 # ---------------------------------------------------------------- the text of the upload
@@ -382,6 +671,19 @@ def test_a_final_waits_for_its_voice_cover_and_text(make, monkeypatch):
     with pytest.raises(SystemExit) as e:
         df.render(own_short(make, OTHER, voice="v").main, final=True)
     assert all(w in str(e.value) for w in ("voice", "cover", "description"))
+
+
+def test_a_cover_is_a_preview_until_the_video_is_finished(make, monkeypatch):
+    """The owner looks at the cover together with the draft; nothing reaches Downloads before the video itself does."""
+    from src.media.video_builder import VideoBuilder
+
+    monkeypatch.setattr(df, "cover_jpg", lambda c, jpg: (jpg.parent.mkdir(parents=True, exist_ok=True), jpg.write_bytes(b"jpg"), jpg)[2])
+    monkeypatch.setattr(VideoBuilder, "embed_cover_art", lambda video, jpg: None)
+    c = make("f", [{**ASK, "title": "TOSH", "p": {"q": "TOSH?", "tone": "bad"}}], cover={"title": "Tosh"}).main
+    assert df.cover(c) == c.work / "cover.jpg" and not c.folder.exists()
+    c.folder.mkdir(parents=True)
+    (c.folder / f"{c.title}.mp4").write_bytes(b"mp4")
+    assert df.cover(c) == c.folder / f"{c.title}.jpg"
 
 
 # ---------------------------------------------------------------- cleaning up
@@ -450,6 +752,94 @@ def _seen(path: Path, sec: float) -> tuple[int, ...]:
     return tuple(raw[:3])
 
 
+def test_a_final_is_compared_with_the_draft_of_the_same_version_only(make, monkeypatch):
+    """The draft is looked at frame by frame; the 4K must show the same frames. After a change of the spec there is nothing to compare."""
+    c, compared = own_short(make).main, []
+    props = {"estimated": False, "audio": None, "music": None, "shots": ["one"], "cover": {"title": "Tosh"}, "madeFrom": "a1"}
+    monkeypatch.setattr(df, "standing", lambda *_: [])
+
+    def seen(video, draft=None):
+        compared.append(draft and draft.name)
+        return draft is None  # a draft passes, a final compared with it is found faulty
+
+    monkeypatch.setattr(df, "_unfinished", lambda _: [])
+    monkeypatch.setattr(df, "ready", lambda _: dict(props))
+    monkeypatch.setattr(df.subprocess, "run", lambda cmd, **_: Path(cmd[5]).write_bytes(b""))
+    monkeypatch.setattr(df, "qa", seen)
+    df.render(c)
+    props.update(cover={"title": "Another cover, the same video"}, madeFrom="b2")
+    with pytest.raises(SystemExit, match="QA failed"):
+        df.render(c, final=True)
+    props["shots"] = ["another"]
+    monkeypatch.setattr(df, "cover", lambda *_: None)
+    monkeypatch.setattr(df, "description", lambda *_: None)
+    df.render(c, final=True)
+    assert compared == [None, "draft.mp4", None]
+
+
+def test_a_filmed_picture_that_stands_under_moving_words_is_found(tmp_path, monkeypatch):
+    """2026-12-28: the player stopped a slowed clip for six seconds; the captions went on, so the whole frame never stood still."""
+    def film(name, moves, words=True):  # the picture above moves or not, the "words" below always do
+        noise = "geq=lum='mod(X*7+Y*3+N*40\\,255)':cb=128:cr=128"
+        top = f"color=gray:s=270x360:r=30:d=4,{noise if moves else noise.replace('N*40', '0')}"
+        df._ffmpeg("-f", "lavfi", "-i", top, "-f", "lavfi", "-i", f"color=gray:s=270x120:r=30:d=4,{noise if words else noise.replace('N*40', '0')}",
+            "-filter_complex", "[0][1]vstack", "-pix_fmt", "yuv420p", tmp_path / name)
+        return tmp_path / name
+
+    monkeypatch.setattr(df, "STUDIO", tmp_path)
+    (tmp_path / "public").mkdir()
+    film("public/clip.mp4", True)
+    film("public/photo.mp4", False, words=False)
+    shot = {"id": "a", "kind": "footage", "start": 0, "end": 4, "p": {"clip": "clip.mp4", "full": True}}
+    assert df.standing(film("good.mp4", True), [shot], True) == []
+    stands = film("stands.mp4", False)
+    assert [x.split()[0] for x in df.standing(stands, [shot], True)] == ["a"]
+    assert df.standing(stands, [{**shot, "p": {**shot["p"], "clip": "photo.mp4"}}], True) == [], "a photo may stand"
+    assert df.standing(stands, [{**shot, "kind": "say"}], True) == [], "drawn scenes are not footage"
+
+
+def test_a_corrected_letter_makes_the_captions_again(make, monkeypatch, tmp_path):
+    """2026-12-28: «Йена» was corrected in captions.py, and the Short was rendered with the old «Ена»."""
+    c = own_short(make).main
+    before = df._made_from(c)
+    (tmp_path / "letters.py").write_text("another table of letters", encoding="utf-8")
+    monkeypatch.setattr(df, "LETTERS", tmp_path / "letters.py")
+    assert df._made_from(c) != before
+
+
+def test_a_slowed_clip_is_asked_for_from_its_own_beginning():
+    """The player clamps a frame to what its sequence has left: late in a video a later second of a clip stood still (2026-12-28)."""
+    code = (df.STUDIO / "src/docfilm/scenes/footage.tsx").read_text(encoding="utf-8")
+    assert "<Freeze frame={moment - first}><Video {...own} trimBefore={first} />" in code
+
+
+def test_the_voices_text_is_latin_in_every_project(make):
+    line = {"id": "a", "kind": "say", "title": "Тош нега пайдо бўлади?", "narration": "Тош нега пайдо бўлади?"}
+    bad = "\n".join(df.spec_problems(make("c", [line, CALL], project=CYRILLIC)))
+    assert "shot a: Cyrillic in the narration" in bad
+    good = "\n".join(df.spec_problems(make("c", [{**line, "narration": "Tosh nega paydo bo'ladi?"}, CALL], project=CYRILLIC)))
+    assert "Cyrillic in the narration" not in good
+
+
+def test_a_4k_render_opens_fewer_tabs_than_a_draft(make, monkeypatch):
+    """2026-12-25: seven tabs at 4K filled 8 GB. The render took three times as long as with three, and in 16 frames the filmed
+    picture was an old one or missing."""
+    c, tabs = own_short(make).main, []
+
+    def remotion(cmd, **_):
+        tabs.extend(int(x.split("=")[1]) for x in cmd if x.startswith("--concurrency="))
+        Path(cmd[5]).write_bytes(b"")
+
+    monkeypatch.setattr(df, "_unfinished", lambda _: [])
+    monkeypatch.setattr(df, "ready", lambda _: {"estimated": False, "audio": None, "music": None})
+    monkeypatch.setattr(df.subprocess, "run", remotion)
+    monkeypatch.setattr(df, "qa", lambda *_: False)
+    for final in (False, True):
+        with pytest.raises(SystemExit, match="QA failed"):
+            df.render(c, final)
+    assert tabs == [4, 3]
+
+
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
 def test_a_render_without_the_hd_colour_table_is_rejected(tmp_path):
     assert df.qa(_clip(tmp_path / "hd.mp4", True)) is True
@@ -503,3 +893,24 @@ def test_a_shorts_cover_and_picture_keep_their_colour(tmp_path):
     for sec in (0.2, 0.8):
         assert max(abs(a - b) for a, b in zip(_seen(out, sec), BLUE)) <= 3, f"{_seen(out, sec)} at {sec} s"
     assert df.qa(out)
+
+
+def test_a_filmed_persons_voice_keeps_its_speed_and_loudness_beside_the_narrator(tmp_path):
+    """The narrator's takes are 24 kHz, a person's 48 kHz: laid on one track unconverted, the doctor spoke at half speed,
+    an octave lower and over the next line (2026-12-25)."""
+    import numpy as np
+    import soundfile as sf
+
+    def tone(name, sr, hz, amp, sec=2.0):
+        sf.write(str(tmp_path / name), (amp * np.sin(2 * np.pi * hz * np.arange(int(sec * sr)) / sr)).astype(np.float32), sr)
+        return tmp_path / name
+
+    narrator, doctor, out = tone("n.wav", 24000, 300, 0.3), tone("d.wav", 48000, 220, 0.1), tmp_path / "vocals.wav"
+    df._place([(0.0, 2.0, narrator), (3.0, 2.0, doctor)], 8.0, out, people={doctor})
+    x, sr = sf.read(str(out))
+    assert len(x) / sr == pytest.approx(8.02, abs=0.01)
+    said = x[int(3.2 * sr):int(4.8 * sr)]
+    assert np.argmax(np.abs(np.fft.rfft(said))) * sr / len(said) == pytest.approx(220, abs=1), "the pitch is the person's own"
+    assert np.abs(x[int(5.1 * sr):]).max() < 1e-3, "and the sentence ends where it ended"
+    rms = lambda a: float(np.sqrt(np.mean(a ** 2)))  # noqa: E731
+    assert rms(said) == pytest.approx(rms(x[int(0.2 * sr):int(1.8 * sr)]), rel=0.05), "as loud as the narrator"

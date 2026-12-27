@@ -8,21 +8,20 @@
  *         the old words are gone before the new ones show
  *   clip  the new scene uncovers the old one along an edge (page, scope, columns, blob)
  *   over  something covers the frame, the scene changes behind it (tiles, sheets, stripes, halves)
- * Two shots of the same catalogue object need no cut: the object holds while its content changes.
+ * Two shots of the same catalogue object need no cut: the object holds while its content changes. So does the drawing of a
+ * shot with `keep`: it stands, only the words around it leave and come.
  */
 import React from "react";
 import { AbsoluteFill, Easing, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { BLOB_Y, blobRadius } from "./backdrops";
-import type { Shot } from "./kit";
+import { Cut, INOUT, clamp, cols, columnEdge, edgeIn, edgeOut, pageLine, scopeR } from "./edges";
+import { LeaveCtx, Shot } from "./kit";
 import { SCENES } from "./scenes";
-import { Skin, look } from "./theme";
+import { look } from "./theme";
 
-const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
-const INOUT = Easing.bezier(0.6, 0, 0.2, 1);
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 const IN = Easing.bezier(0.5, 0, 0.9, 0.5);
 
-type Cut = Skin["cut"];
 const KIND: Record<Cut, "mix" | "clip" | "over"> = {
   dissolve: "mix", push: "mix", swipe: "mix", drift: "mix", page: "clip", scope: "clip", columns: "clip", blob: "clip",
   tiles: "over", sheets: "over", stripes: "over", halves: "over",
@@ -46,47 +45,35 @@ const HOLD = { over: 0.3, below: 0.5 };
 const opens = (s: Shot) => s.era !== "archive" && s.era !== "burn", leaves = (s: Shot) => s.era !== "archive";
 /** Shot `i` is a place that matters: it gets the style's signature cut and its sound. */
 export const isTurn = (shots: Shot[], i: number) => i > 0 && (shots[i].cut === true || shots[i].kind === "part" || shots[i].chapter !== shots[i - 1].chapter || opens(shots[i]) !== leaves(shots[i - 1]));
+/** Shot `i` goes on with the drawing of the shot before it (`keep`). */
+export const keeps = (shots: Shot[], i: number) => i > 0 && i < shots.length && !!shots[i].p?.keep && !!SCENES[shots[i].kind] && shots[i].kind === shots[i - 1].kind && !isTurn(shots, i);
 /** The cut into shot `i`. */
 export function planCut(shots: Shot[], i: number, fps: number, vertical: boolean): CutPlan {
-  const cut = look().skin.cut;
-  if (i <= 0 || i >= shots.length) return { kind: "none", cut, frames: 0 };
+  const own = look().skin.cut;
+  if (i <= 0 || i >= shots.length) return { kind: "none", cut: own, frames: 0 };
   const s = shots[i];
+  // a real picture over the whole frame of a Short melts into the next one, and into the clinic's card: no strips, lines or
+  // sheets run over it (owner, 2026-12-27)
+  const cut = KIND[own] !== "mix" && shots[i - 1].p?.full && (s.p?.full || s.kind === "clinicCall") ? "dissolve" : own;
   if (s.kind === shots[i - 1].kind && !SCENES[s.kind] && s.cut !== true) return { kind: "hold", cut, frames: Math.round((HOLD.over + HOLD.below) * fps) };
-  const strong = s.cut ?? (ALWAYS.has(cut) || isTurn(shots, i) || s.kind.startsWith("clinic"));
+  const strong = !keeps(shots, i) && (s.cut ?? (ALWAYS.has(cut) || isTurn(shots, i) || s.kind.startsWith("clinic")));
   if (!strong) return { kind: "quiet", cut, frames: Math.round(QUIET * fps) };
   return { kind: KIND[cut], cut, frames: Math.round(SEC[cut] * (vertical ? 0.72 : 1) * fps) };
 }
 
-const columnEdge = (t: number, W: number, H: number, n: number) => {
-  const at = (c: number) => INOUT(clamp((t * 1.5 - (c / n) * 0.5) / 1)) * H * 1.01;
-  const w = W / n;
-  const steps = Array.from({ length: n }, (_, c) => ({ x: c * w, y: at(c), w }));
-  const top = [`0 0`, `${W}px 0`];
-  const line: string[] = [];
-  for (let c = n - 1; c >= 0; c--) line.push(`${(steps[c].x + w).toFixed(1)}px ${steps[c].y.toFixed(1)}px`, `${steps[c].x.toFixed(1)}px ${steps[c].y.toFixed(1)}px`);
-  return { steps, above: `polygon(${[...top, ...line].join(",")})`, below: `polygon(${[...line, `0 ${H}px`, `${W}px ${H}px`].join(",")})` };
-};
-const cols = (v: boolean) => (v ? 4 : 7);
-const pageLine = (t: number, len: number) => len * (1 - INOUT(clamp(t)) * 1.02);
-const scopeR = (t: number, W: number, H: number) => INOUT(clamp(t)) * (Math.hypot(W, H) / 2) * 1.03;
-
-/** The layer of one scene: how it comes in at `enter` and leaves at `exit`. */
-export const SceneLayer: React.FC<{ durFrames: number; enter: CutPlan; exit: CutPlan; children: React.ReactNode }> = ({ durFrames, enter, exit, children }) => {
+/** The layer of one scene: how it comes in at `enter` and leaves at `exit`; `stays`: its drawing stands on, the words leave alone. */
+export const SceneLayer: React.FC<{ durFrames: number; enter: CutPlan; exit: CutPlan; stays?: boolean; children: React.ReactNode }> = ({ durFrames, enter, exit, stays, children }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
-  const v = H > W;
-  let st: React.CSSProperties = {};
+  let st: React.CSSProperties = {}, words: React.CSSProperties | undefined;
   const e = enter.kind === "mix" || enter.kind === "clip" ? clamp(frame / enter.frames) : 1;
-  if (e < 1) {
+  if (e < 1 && enter.kind === "clip") st = edgeIn(enter.cut, e, W, H);
+  else if (e < 1) {
     switch (enter.cut) {
       case "dissolve": st = { opacity: OUT(clamp((e - 0.36) / 0.64)), scale: String(1.025 - 0.025 * OUT(e)) }; break;
       case "push": st = { opacity: clamp((e - 0.27) / 0.28), translate: `${((1 - OUT(e)) * W * 0.42).toFixed(1)}px 0` }; break;
       case "swipe": st = { opacity: clamp((e - 0.27) / 0.28), translate: `0 ${((1 - OUT(e)) * H * 0.3).toFixed(1)}px` }; break;
       case "drift": st = { opacity: clamp((e - 0.4) / 0.45), translate: `0 ${((1 - OUT(e)) * 70).toFixed(1)}px` }; break;
-      case "page": st = { clipPath: v ? `inset(${pageLine(e, H).toFixed(1)}px 0 0 0)` : `inset(0 0 0 ${pageLine(e, W).toFixed(1)}px)` }; break;
-      case "scope": st = { clipPath: `circle(${scopeR(e, W, H).toFixed(1)}px at 50% 50%)` }; break;
-      case "columns": st = { clipPath: columnEdge(e, W, H, cols(v)).above }; break;
-      case "blob": st = { clipPath: `circle(${blobRadius(e, W, H).toFixed(1)}px at 50% ${BLOB_Y * 100}%)` }; break;
     }
   }
   if (enter.kind === "hold") st = { opacity: INOUT(clamp(frame / (enter.frames * HOLD.over / (HOLD.over + HOLD.below)))) };
@@ -96,24 +83,21 @@ export const SceneLayer: React.FC<{ durFrames: number; enter: CutPlan; exit: Cut
   } else if (exit.kind === "quiet") {
     const x = clamp((frame - (durFrames - exit.frames)) / exit.frames);
     const q = LEAVE[exit.cut] ?? { y: -40 };
-    if (x > 0) st = { opacity: 1 - x * x, translate: `${((q.x ?? 0) * IN(x)).toFixed(1)}px ${((q.y ?? 0) * IN(x)).toFixed(1)}px`, scale: String(1 + ((q.s ?? 1) - 1) * IN(x)) };
+    if (x > 0) words = { opacity: 1 - x * x, translate: `${((q.x ?? 0) * IN(x)).toFixed(1)}px ${((q.y ?? 0) * IN(x)).toFixed(1)}px`, scale: String(1 + ((q.s ?? 1) - 1) * IN(x)) };
+    if (words && !stays) st = words;
   } else if (exit.kind === "mix" || exit.kind === "clip") {
     const x = clamp((frame - durFrames) / exit.frames);
-    if (x > 0) {
-      const inv = (r: number, cy: string) => { const g = `radial-gradient(circle at 50% ${cy}, transparent ${(r - 0.7).toFixed(1)}px, black ${(r + 0.7).toFixed(1)}px)`; return { WebkitMaskImage: g, maskImage: g }; };
+    if (x > 0 && exit.kind === "clip") st = edgeOut(exit.cut, x, W, H);
+    else if (x > 0) {
       switch (exit.cut) {
         case "dissolve": st = { opacity: 1 - INOUT(clamp(x / 0.4)) }; break;
         case "push": st = { opacity: 1 - clamp(x / 0.3), translate: `${(-INOUT(x) * W * 0.3).toFixed(1)}px 0` }; break;
         case "swipe": st = { opacity: 1 - clamp(x / 0.3), translate: `0 ${(-INOUT(x) * H * 0.24).toFixed(1)}px` }; break;
         case "drift": st = { opacity: 1 - clamp(x / 0.42), translate: `0 ${(-IN(x) * 90).toFixed(1)}px` }; break;
-        case "page": st = { clipPath: v ? `inset(0 0 ${(H - pageLine(x, H)).toFixed(1)}px 0)` : `inset(0 ${(W - pageLine(x, W)).toFixed(1)}px 0 0)` }; break;
-        case "scope": st = inv(scopeR(x, W, H), "50%"); break;
-        case "columns": st = { clipPath: columnEdge(x, W, H, cols(v)).below }; break;
-        case "blob": st = inv(blobRadius(x, W, H), `${BLOB_Y * 100}%`); break;
       }
     }
   }
-  return <AbsoluteFill style={st}>{children}</AbsoluteFill>;
+  return <LeaveCtx.Provider value={stays ? words : undefined}><AbsoluteFill style={st}>{children}</AbsoluteFill></LeaveCtx.Provider>;
 };
 
 /** What the signature cut draws on top; plays from `cutFrom` for `plan.frames`. `m` is the page now, `was` the page the
@@ -121,7 +105,8 @@ export const SceneLayer: React.FC<{ durFrames: number; enter: CutPlan; exit: Cut
 export const CutOverlay: React.FC<{ plan: CutPlan; m: number; was: number; i: number }> = ({ plan, m, was, i }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
-  const t = clamp((frame + 0.5) / plan.frames);
+  // a "clip" cut moves with the edge of its two layers, to the frame: half a frame apart left a strip of the old scene
+  const t = clamp((frame + (plan.kind === "clip" ? 0 : 0.5)) / plan.frames);
   const D = OVERLAYS[plan.cut];
   return D ? <AbsoluteFill style={{ overflow: "hidden" }}><D t={t} W={W} H={H} m={m} was={was} i={i} /></AbsoluteFill> : null;
 };

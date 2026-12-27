@@ -27,7 +27,7 @@ const Open: React.FC<SceneProps> = ({ p, title }) => {
     <>
       {has ? (
         <div style={{ position: "absolute", inset: 0, scale: String(zoom), transformOrigin: B.v ? "50% 60%" : "75% 50%" }}>
-          <Art a={p.art} {...(B.v ? { x: B.x, y: ay, w: B.w, h: B.y + B.h + 14 - ay } : { x: 1010, y: 90, w: 800, h: 880 })} at={-1} />
+          <Art a={p.art} {...(B.v ? { x: B.x, y: ay, w: B.w, h: B.y + B.h + 14 - ay } : { x: 1010, y: 90, w: 800, h: Math.min(880, B.foot - 40) })} at={-1} />
         </div>
       ) : null}
       <Kicker text={p.kicker} x={x} y={y} w={colW} at={-1} align={al} />
@@ -118,7 +118,7 @@ const Say: React.FC<SceneProps> = ({ p, title }) => {
   return (
     <>
       {icon ? <Badge icon={p.icon} x={skin.align === "center" ? (B.W - icon) / 2 : x} y={y} size={icon} at={0} tone={p.tone} /> : null}
-      {p.by ? <div style={{ position: "absolute", left: skin.align === "center" ? 0 : x - 8, width: skin.align === "center" ? B.W : undefined, textAlign: skin.align === "center" ? "center" : undefined, top: ty - 170, fontFamily: titleType(b.m).font, fontWeight: 900, fontSize: 260, lineHeight: 1, color: P.accent, opacity: 0.35 * b.go(0, 0.5) }}>“</div> : null}
+      {p.by && !icon ? <div style={{ position: "absolute", left: skin.align === "center" ? 0 : x - 8, width: skin.align === "center" ? B.W : undefined, textAlign: skin.align === "center" ? "center" : undefined, top: ty - 170, fontFamily: titleType(b.m).font, fontWeight: 900, fontSize: 260, lineHeight: 1, color: P.accent, opacity: 0.35 * b.go(0, 0.5) }}>“</div> : null}
       <Title fit={fit} box={{ x, y: ty, w }} at={icon ? 0.06 : 0} />
       {p.by ? <Label text={p.by} x={x} y={ty + (fit?.h ?? 0) + 26} w={w} h={by} size={48} at={0.3} align={skin.align} color={P.accent} weight={800} /> : null}
       {p.note ? <Label text={p.note} x={x} y={ty + (fit?.h ?? 0) + (by ? by + 20 : 0) + 34} w={w} h={note} size={50} lines={3} at={0.34} align={skin.align} color={P.muted} weight={600} /> : null}
@@ -208,7 +208,7 @@ const Study: React.FC<SceneProps> = ({ p, title }) => {
             <svg width={split} height={dotsH} style={{ position: "absolute", left: pad, top: pad + headH + nH + (flat ? 34 : 0), overflow: "visible" }}>
               {Array.from({ length: dots }, (_, i) => {
                 const e = clamp((b.k - 0.12 - (i / dots) * 0.16) / 0.03);
-                return <circle key={i} cx={(i % cols) * step + step / 2} cy={Math.floor(i / cols) * step + step / 2} r={step * 0.31 * e} fill={i % 7 === 3 ? S.accent : S.muted} opacity={i % 7 === 3 ? 1 : 0.5} />;
+                return <circle key={i} cx={(i % cols) * step + step / 2} cy={Math.floor(i / cols) * step + step / 2} r={step * 0.31 * e} fill={S.accent} opacity={0.72} />; // one colour: every dot is a person, none of them a finding
               })}
             </svg>
           </>

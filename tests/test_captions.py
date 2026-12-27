@@ -14,6 +14,8 @@ def test_to_cyr_keeps_urls_numerals_and_maps_brands():
     assert to_cyr("Veb sahifamiz: https://yangizamon.uz") == "Веб саҳифамиз: https://yangizamon.uz"
     assert to_cyr("📱 +99899 504 03 03") == "📱 +99899 504 03 03"
     assert to_cyr("MiLEP Navoiy") == "МИЛЕП Навоий"
+    assert to_cyr("Germaniyaning Jena Surgical kompaniyasi, golmiy lazer") == "Германиянинг Йена Сержикал компанияси, гольмий лазер"
+    assert to_cyr("Uni Germaniyaning Yena shahrida ishlab chiqarishadi.") == "Уни Германиянинг Йена шаҳрида ишлаб чиқаришади."
     assert to_cyr("простата аденомаси") == "простата аденомаси"
 
 
@@ -56,3 +58,27 @@ def test_a_dash_stays_with_the_word_before_it():
 def test_a_voiced_word_lights_up_when_the_voice_says_it():
     words = aligned_words([Word("Og'riq", 0.1, 0.5), Word("o'tdi —", 0.6, 1.0)], 10.0, True)
     assert words == [{"w": "Og‘riq", "s": 10.1, "e": 10.5}, {"w": "o‘tdi —", "s": 10.6, "e": 11.0}]
+
+
+def test_word_times_found_here_are_not_taken_for_the_exact_ones(tmp_path, monkeypatch):
+    """A film's subtitle file is timed on this computer for free; a Short that uses the same take asks for the exact times
+    once, and the film then uses those too."""
+    from src.voice import forced_align
+
+    asked = []
+    said = lambda name, at: lambda wav, text: asked.append(name) or [{"text": w, "start": at + i, "end": at + i + 0.5} for i, w in enumerate(text.split())]  # noqa: E731
+    monkeypatch.setattr(forced_align, "_local", said("here", 0.0))
+    monkeypatch.setattr(forced_align, "_request", said("exact", 0.1))
+    wav = tmp_path / "a.wav"
+    wav.write_bytes(b"")
+    starts = [forced_align.align(wav, "Tosh ketdi.", local=local)[0].start for local in (True, True, False, False, True)]
+    assert starts == [0.0, 0.0, 0.1, 0.1, 0.1] and asked == ["here", "exact"]
+
+
+def test_a_page_stands_long_enough_to_be_read():
+    """A filmed person speaks fast: four words in 0.6 s are not two pages that flash by."""
+    said = [("мана", 0.0, 0.18), ("шу", 0.18, 0.30), ("ерга", 0.30, 0.42), ("келиб", 0.42, 0.56), ("даволаниб", 0.56, 1.08), ("кетинглар.", 1.08, 1.62)]
+    got = [" ".join(w["w"] for w in p["words"]) for p in pages([{"w": w, "s": s, "e": e} for w, s, e in said])]
+    assert got == ["мана шу ерга", "келиб даволаниб", "кетинглар."]
+    slow = [{"w": w, "s": s * 3, "e": e * 3} for w, s, e in said]
+    assert [" ".join(w["w"] for w in p["words"]) for p in pages(slow)] == ["мана шу", "ерга келиб", "даволаниб кетинглар."], "said slowly nothing changes"

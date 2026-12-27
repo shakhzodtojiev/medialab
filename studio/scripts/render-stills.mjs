@@ -2,13 +2,12 @@
 // Usage (from studio/): node scripts/render-stills.mjs <jobs.json>
 //   jobs.json = [{ "composition": "SubtitleCard", "props": {...}, "output": "/abs/card_0.png",
 //                  "frame": 0, "scale": 1, "imageFormat": "png" | "jpeg" }, ...]
-import { bundle } from "@remotion/bundler";
 import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { tempBundle } from "./temp-bundle.cjs";
 
 const jobs = JSON.parse(readFileSync(process.argv[2], "utf8"));
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
+const serveUrl = await tempBundle();
 const browser = await openBrowser("chrome", { chromiumOptions: { gl: "angle" } });
 try {
   for (const j of jobs) {

@@ -34,6 +34,15 @@ export type DocProps = {
 type Clock = { durFrames: number; from: number; eraAt: (globalFrame: number) => number; timeline: { year: string; label: string }[] };
 export const ShotClock = createContext<Clock>({ durFrames: 1, from: 0, eraAt: () => 0, timeline: [] });
 
+/** A drawing that stands across a cut (`keep`): only the words change. `stood`: the frames it stood before this shot; `run`: all
+ *  the shots it stands in; `before`, `after`: the neighbours that show it too. */
+export type Standing = { stood: number; run: Shot[]; before?: Shot; after?: Shot };
+export const StandCtx = createContext<Standing>({ stood: 0, run: [] });
+/** How the words leave when the drawing stays for the next shot (set in the last frames of a shot). */
+export const LeaveCtx = createContext<React.CSSProperties | undefined>(undefined);
+/** Inside a standing drawing: frames to add, so what sways goes on swaying. */
+export const IdleCtx = createContext(0);
+
 /** Shot progress k (0..1), seconds, and the palette at this frame. */
 export function useShot() {
   const frame = useCurrentFrame();

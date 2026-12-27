@@ -291,21 +291,35 @@ class VideoBuilder:
 
         Returns list of (frame_idx, time_sec, mad, reversal_amp) where a sudden frame jump
         immediately reverses on the next frame (characteristic of compositor tiling or flash).
+        The first and the last frame have nothing on one side: there a jump three times the next
+        one is a frame that stands alone (reversal_amp 0).
         """
         if frames.ndim != 4 or frames.shape[0] < 3:
             return []
-        arr = frames.astype(np.float32, copy=False)
+        n, safe_fps = frames.shape[0], float(fps) if fps > 0 else 30.0
         anomalies: List[Tuple[int, float, float, float]] = []
-        safe_fps = float(fps) if fps > 0 else 30.0
-        for i in range(1, arr.shape[0] - 1):
-            d1 = arr[i] - arr[i - 1]
-            d2 = arr[i + 1] - arr[i]
-            mad = float(np.mean(np.abs(d1)))
-            if mad <= mad_threshold:
-                continue
-            rev = float(np.mean(np.minimum(np.abs(d1), np.abs(d2)) * (d1 * d2 < -9.0)))
-            if rev > reversal_threshold:
-                anomalies.append((i, round(i / safe_fps, 3), round(mad, 2), round(rev, 2)))
+
+        def diff(i: int) -> np.ndarray:
+            return frames[i].astype(np.float32) - frames[i - 1].astype(np.float32)
+
+        def flag(i: int, mad: float, rev: float = 0.0) -> None:
+            anomalies.append((i, round(i / safe_fps, 3), round(mad, 2), round(rev, 2)))
+
+        d1 = first = diff(1)
+        d2 = diff(2)
+        jump, after = float(np.mean(np.abs(first))), float(np.mean(np.abs(d2)))
+        if jump > mad_threshold and jump > 3 * after:
+            flag(0, jump)
+        mad = jump
+        for i in range(1, n - 1):
+            d2 = diff(i + 1)
+            if mad > mad_threshold:
+                rev = float(np.mean(np.minimum(np.abs(d1), np.abs(d2)) * (d1 * d2 < -9.0)))
+                if rev > reversal_threshold:
+                    flag(i, mad, rev)
+            before, d1, mad = mad, d2, float(np.mean(np.abs(d2)))
+        if mad > mad_threshold and mad > 3 * before:
+            flag(n - 1, mad)
         return anomalies
 
     @staticmethod
@@ -353,10 +367,42 @@ class VideoBuilder:
         n_frames = len(raw) // frame_bytes
         if n_frames < 3:
             return []
-        arr = np.frombuffer(raw[: n_frames * frame_bytes], dtype=np.uint8).reshape(n_frames, height, width, 3)
+        arr = np.frombuffer(raw, dtype=np.uint8, count=n_frames * frame_bytes).reshape(n_frames, height, width, 3)
         return VideoBuilder.find_frame_flickers(
             arr,
             fps=fps,
             reversal_threshold=reversal_threshold,
             mad_threshold=mad_threshold,
         )
+
+    @staticmethod
+    def stray_frames(video: str | Path, draft: str | Path, limit: float = 10.0) -> Optional[List[int]]:
+        """Frames of a render that differ from the same frame of its draft while the frames around them do not: a filmed picture
+        that stayed behind or is missing (the browser's screenshot came too early), however small. None: not of the same length,
+        so not the same video.
+
+        Measured as the worst of 16 x 9 squares; on the 4K film of 2026-12-25 faulty frames stood 19 to 180 above their
+        neighbours, sound ones at most 5.
+        """
+        wide, high = VideoBuilder._probe_dimensions(video)
+        w, h = (480, 270) if wide >= high else (270, 480)
+        size, square = w * h, 30
+        readers = [subprocess.Popen(["ffmpeg", "-v", "error", "-hwaccel", "auto", "-i", str(v), "-vf", f"scale={w}:{h}:flags=area,format=gray", "-f", "rawvideo", "-"],
+                                    stdout=subprocess.PIPE, bufsize=size * 8) for v in (video, draft)]
+        worst: List[float] = []
+        try:
+            while True:
+                a, b = (r.stdout.read(size) for r in readers)
+                if len(a) < size or len(b) < size:
+                    break
+                off = np.abs(np.frombuffer(a, np.uint8).astype(np.int16) - np.frombuffer(b, np.uint8)).reshape(h // square, square, w // square, square)
+                worst.append(float(off.mean((1, 3)).max()))
+            same_length = len(a) == len(b) == 0
+        finally:
+            for r in readers:
+                r.stdout.close()
+                r.wait()
+        if not same_length or not worst:
+            return None
+        around = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(worst, 15, mode="edge"), 31), axis=1)
+        return [int(i) for i in np.nonzero(np.array(worst) - around > limit)[0]]

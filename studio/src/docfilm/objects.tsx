@@ -249,7 +249,7 @@ const Calendar: Obj = ({ p }) => {
             <rect x={cx + dx - 5} y={top - 26} width={10} height={40} rx={5} fill={P.metal} />
           </g>
         ))}
-        <T x={cx} y={top + 66} s={34} c={P.card} f={F.mono} w={400} ls={6}>
+        <T x={cx} y={top + 66} s={34} c={P.card} f={F.mono} w={700} ls={6}>
           ЙИЛ
         </T>
         {/* while a page flips, the next year waits underneath and the page on top is the current year, drawn exactly
@@ -375,19 +375,19 @@ const Clipping: Obj = ({ p }) => {
     <div style={{ position: "relative", width: W, height: H }}>
       <div style={{ position: "absolute", left: (W - w) / 2, top: 50, width: w, height: h, transform: `perspective(1600px) rotateY(${-10 + 7 * clamp(pop) + 3 * Math.sin(ts * 0.7)}deg) rotateX(${5 - 2 * Math.sin(ts * 0.5)}deg) rotate(${-2 + (1 - clamp(pop)) * -4}deg)`, opacity: clamp(pop * 1.5), translate: `0 ${(1 - clamp(pop)) * 40}px`, filter: "drop-shadow(14px 18px 10px rgba(0,0,0,0.35))" }}>
         <div style={{ position: "absolute", inset: 0, background: P.card, clipPath: `polygon(${pts.join(",")})`, padding: "48px 64px", boxSizing: "border-box", color: P.ink }}>
-          <div style={{ fontFamily: F.mono, fontSize: 30, letterSpacing: 6, color: P.muted }}>{p.kicker}</div>
+          <div style={{ fontFamily: F.mono, fontWeight: 700, fontSize: 30, letterSpacing: 6, color: P.muted }}>{p.kicker}</div>
           <div style={{ height: 4, background: P.ink, margin: "16px 0 10px" }} />
-          <div style={{ fontFamily: F.serif, fontWeight: 700, fontSize: 116, lineHeight: 1.05 }}>{p.headline}</div>
+          <div style={{ fontFamily: headFont(0), fontWeight: 900, fontSize: 104, lineHeight: 1.05 }}>{p.headline}</div>
           <div style={{ height: 2, background: P.line, margin: "14px 0 18px" }} />
           {lines.map((l, i) => (
-            <div key={i} style={{ fontFamily: F.serif, fontSize: 44, lineHeight: 1.25 }}>
+            <div key={i} style={{ fontFamily: F.head, fontWeight: 600, fontSize: 42, lineHeight: 1.3 }}>
               {l}
             </div>
           ))}
         </div>
         <div style={{ position: "absolute", left: w / 2 - 14, top: -14, width: 28, height: 28, borderRadius: "50%", background: P.accent, boxShadow: "2px 4px 0 rgba(0,0,0,0.25)" }} />
       </div>
-      <div style={{ position: "absolute", left: W / 2 + 250, top: 390, width: 200, height: 200, borderRadius: "50%", border: `7px double ${P.red}`, color: P.red, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: F.mono, fontSize: 52, rotate: "-14deg", opacity: clamp(stamp) * 0.85, scale: String(1.8 - 0.8 * clamp(stamp)) }}>
+      <div style={{ position: "absolute", left: W / 2 + 250, top: 390, width: 200, height: 200, borderRadius: "50%", border: `7px double ${P.red}`, color: P.red, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: F.mono, fontWeight: 700, fontSize: 52, rotate: "-14deg", opacity: clamp(stamp) * 0.85, scale: String(1.8 - 0.8 * clamp(stamp)) }}>
         {p.stamp ?? "1900"}
       </div>
     </div>
@@ -466,7 +466,7 @@ const Gauge: Obj = ({ p }) => {
         return (
           <g key={v}>
             <line x1={x0} y1={y0} x2={x1} y2={y1} stroke={P.line} strokeWidth={4} />
-            <T x={tx} y={ty + 12} s={30} c={P.muted} f={F.mono} w={400}>
+            <T x={tx} y={ty + 12} s={30} c={P.muted} f={F.mono} w={700}>
               {v}
             </T>
           </g>
@@ -482,7 +482,7 @@ const Gauge: Obj = ({ p }) => {
       <T x={cx} y={cy - 120} s={96} c={over ? P.red : P.ink} f={headFont(m)} w={900}>
         {over ? `> ${thr}` : Math.round(val)}
       </T>
-      <T x={cx} y={cy - 62} s={34} c={P.muted} f={F.mono} w={400}>
+      <T x={cx} y={cy - 62} s={34} c={P.muted} f={F.mono} w={700}>
         {p.unit}
       </T>
     </Svg>
@@ -546,7 +546,7 @@ const PeopleGrid: Obj = ({ p }) => {
         {shown}
       </T>
       <Annot x={1390} y={265} rx={150} ry={110} at={0.72} seed="pg" />
-      <T x={1390} y={410} s={44} c={P.muted} f={F.mono} w={400}>
+      <T x={1390} y={410} s={44} c={P.muted} f={F.mono} w={700}>
         / {total} {p.unit ?? "БЕМОР"}
       </T>
     </Svg>
@@ -571,7 +571,7 @@ const BedCounter: Obj = ({ p }) => {
           <g key={i}>
             <rect x={x} y={y} width={84} height={84} rx={12} fill="none" stroke={P.line} strokeWidth={3} />
             <rect x={x} y={y} width={84 * f} height={84} rx={12} fill={m < 0.5 ? P.red : P.accent} opacity={0.85} />
-            <T x={x + 42} y={y + 116} s={24} c={P.muted} f={F.mono} w={400}>
+            <T x={x + 42} y={y + 116} s={24} c={P.muted} f={F.mono} w={700}>
               {i + 1}
             </T>
           </g>
@@ -635,7 +635,7 @@ const Blueprint: Obj = () => {
         return (
           <g key={l.t} opacity={o}>
             <line x1={l.x} y1={l.y + 10} x2={l.lx} y2={l.ly} stroke={P.muted} strokeWidth={2} strokeDasharray="6 6" />
-            <T x={l.x} y={l.y} s={30} c={P.ink} f={F.mono} w={400} ls={2}>
+            <T x={l.x} y={l.y} s={30} c={P.ink} f={F.mono} w={700} ls={2}>
               {l.t}
             </T>
           </g>
@@ -643,7 +643,7 @@ const Blueprint: Obj = () => {
       })}
       <g opacity={clamp(stamp) * 0.85} transform={`translate(1310 560) rotate(-12) scale(${1.8 - 0.8 * clamp(stamp)})`}>
         <rect x={-120} y={-50} width={240} height={100} rx={10} fill="none" stroke={P.red} strokeWidth={6} />
-        <T x={0} y={18} s={54} c={P.red} f={F.mono} w={400}>
+        <T x={0} y={18} s={54} c={P.red} f={F.mono} w={700}>
           1926
         </T>
       </g>
@@ -944,7 +944,7 @@ const Counter: Obj = ({ p }) => {
       <Text3D x={800} y={210} s={190} f={headFont(m)}>
         {fmt(v)}
       </Text3D>
-      <T x={800} y={300} s={44} c={P.muted} f={F.mono} w={400} ls={8}>
+      <T x={800} y={300} s={44} c={P.muted} f={F.mono} w={700} ls={8}>
         {p.unit}
       </T>
       <Annot x={800} y={236} rx={300} at={0.5} kind="underline" seed="ct" />
@@ -975,7 +975,7 @@ const Counter: Obj = ({ p }) => {
                   <g key={i}>
                     <line x1={lerp(x0, x1, i / years)} y1={500} x2={lerp(x0, x1, i / years)} y2={516} stroke={P.line} strokeWidth={3} />
                     {i % (years > 10 ? 2 : 1) === 0 ? (
-                      <T x={lerp(x0, x1, i / years)} y={552} s={26} c={P.muted} f={F.mono} w={400}>
+                      <T x={lerp(x0, x1, i / years)} y={552} s={26} c={P.muted} f={F.mono} w={700}>
                         {i}
                       </T>
                     ) : null}
@@ -1198,7 +1198,7 @@ const Flow: Obj = ({ p }) => {
     <Svg>
       <line x1={x0} y1={base} x2={x1} y2={base} stroke={P.line} strokeWidth={4} />
       <line x1={x0} y1={base} x2={x0} y2={140} stroke={P.line} strokeWidth={4} />
-      <T x={x0 - 20} y={130} s={24} c={P.muted} f={F.mono} w={400} a="end">
+      <T x={x0 - 20} y={130} s={24} c={P.muted} f={F.mono} w={700} a="end">
         мл/с
       </T>
       <Draw d={curve(0)} a={0.12} b={0.55} c={P.muted} w={9} />
@@ -1278,7 +1278,7 @@ const Sizes: Obj = ({ p }) => {
             <T x={i === 0 ? 520 : 1080} y={580} s={60} c={i === 0 ? P.ink : P.accent} f={headFont(m)} w={900}>
               {it.fr} Fr
             </T>
-            <T x={i === 0 ? 520 : 1080} y={636} s={36} c={P.muted} f={F.mono} w={400}>
+            <T x={i === 0 ? 520 : 1080} y={636} s={36} c={P.muted} f={F.mono} w={700}>
               ≈ {it.mm} мм
             </T>
           </g>
@@ -1774,7 +1774,7 @@ const Tanks: Obj = ({ p }) => {
             {[5, 10, 15, 20, 25].map((g) => (
               <g key={g}>
                 <line x1={cx + 110} y1={bot - (g / max) * (bot - top)} x2={cx + 140} y2={bot - (g / max) * (bot - top)} stroke={P.line} strokeWidth={3} />
-                <T x={cx + 160} y={bot - (g / max) * (bot - top) + 9} s={24} c={P.muted} f={F.mono} w={400} a="start">
+                <T x={cx + 160} y={bot - (g / max) * (bot - top) + 9} s={24} c={P.muted} f={F.mono} w={700} a="start">
                   {g}
                 </T>
               </g>

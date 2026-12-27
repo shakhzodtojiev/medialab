@@ -4,23 +4,26 @@ import { useTx } from "../script";
 import { look } from "../theme";
 import { Art, ArtSpec } from "./art";
 import { SceneDef, SceneProps, useHead } from "./head";
-import { Badge, Card, Count, INOUT, Label, Title, bodyType, clamp, inkOn, itemAt, numType, numW, textW, useBeat, useBox, useRise, useTitle } from "./ui";
+import { Badge, Card, Count, INOUT, Label, Title, bodyType, clamp, inkOn, itemAt, numType, numW, textW, useBeat, useBox, useRise, useStandingRoom, useTitle, Words } from "./ui";
 
 // ------------------------------------------------------------------ picture: one drawing and one line
 const Picture: React.FC<SceneProps> = ({ p, title }) => {
   const B = useBox();
   const { P, skin } = useBeat();
   const colW = B.v ? B.w : 820;
-  const fit = useTitle(title, { w: colW, h: B.v ? 330 : 470, lines: B.v ? 3 : 4, max: B.v ? 104 : 112 });
-  const nh = p.note ? (B.v ? 150 : 200) : 0;
+  const space = { w: colW, h: B.v ? 330 : 470, lines: B.v ? 3 : 4, max: B.v ? 104 : 112 };
+  const fit = useTitle(title, space), room = useStandingRoom(space);
+  const NOTE = B.v ? 150 : 200, nh = p.note ? NOTE : 0;
   const total = (fit?.h ?? 0) + (nh ? nh + 30 : 0);
   const y = B.v ? B.y : B.y + (B.h - total) / 2;
-  const ay = B.y + (fit?.h ?? 0) + 36;
+  const ay = B.y + room.title + 36; // in a Short the drawing stands between the title and the note
   return (
     <>
-      <Art a={p.art} {...(B.v ? { x: B.x, y: ay, w: B.w, h: B.y + B.h - ay - nh } : { x: B.x + colW + 60, y: 92, w: B.w - colW - 60, h: 880 })} at={0.03} />
-      <Title fit={fit} box={{ x: B.x, y, w: colW }} align={B.v ? undefined : "left"} />
-      {p.note ? <Label text={p.note} x={B.x} y={B.v ? B.y + B.h - nh + 20 : y + (fit?.h ?? 0) + 30} w={colW} h={nh - 20} size={B.v ? 52 : 54} lines={B.v ? 3 : 4} at={0.3} align={B.v ? skin.align : "left"} color={P.ink} weight={600} /> : null}
+      <Art a={p.art} {...(B.v ? { x: B.x, y: ay, w: B.w, h: B.y + B.h - ay - (room.note ? NOTE : 0) } : { x: B.x + colW + 60, y: 92, w: B.w - colW - 60, h: 880 })} at={p.keep ? -1 : 0.03} />
+      <Words>
+        <Title fit={fit} box={{ x: B.x, y, w: colW }} align={B.v ? undefined : "left"} />
+        {p.note ? <Label text={p.note} x={B.x} y={B.v ? B.y + B.h - nh + 20 : y + (fit?.h ?? 0) + 30} w={colW} h={nh - 20} size={B.v ? 52 : 54} lines={B.v ? 3 : 4} at={0.3} align={B.v ? skin.align : "left"} color={P.ink} weight={600} /> : null}
+      </Words>
     </>
   );
 };
@@ -94,10 +97,12 @@ const Swap: React.FC<SceneProps> = ({ p, title }) => {
   const g = INOUT(clamp((b.k - (p.from ?? 0.26)) / 0.4));
   const x = B.w * (0.86 - 0.72 * g) + Math.sin(frame / 30) * 5;
   const r = Math.min(40, S.radius + 6);
+  // the first name leaves before the slider's knob would cut it
+  const named = (q: { label: string }, k: number) => (k ? 1 : clamp((x - 144 - tx(q.label).length * 30) / 70));
   const side = (q: { art: ArtSpec; label: string; bg?: string }, k: number) => (
     <div style={{ position: "absolute", inset: 0, clipPath: k ? `inset(0 0 0 ${x.toFixed(1)}px)` : `inset(0 ${(B.w - x).toFixed(1)}px 0 0)`, background: q.bg ?? (k ? (b.m < 0.5 ? "#f4f7fb" : "#ffffff") : b.m < 0.5 ? P.card : P.bg1) }}>
       <Art a={q.art} x={B.w * 0.1} y={20} w={B.w * 0.8} h={h - 40} at={-1} />
-      <div style={{ position: "absolute", [k ? "right" : "left"]: 28, bottom: 28, padding: "10px 28px", borderRadius: Math.min(20, S.radius), background: k ? S.accent : "#1a1f2b", fontFamily: look().fonts.head, fontWeight: 800, fontSize: 48, lineHeight: "60px", color: "#ffffff" }}>{tx(q.label)}</div>
+      <div style={{ position: "absolute", [k ? "right" : "left"]: 28, bottom: 28, opacity: named(q, k), padding: "10px 28px", borderRadius: Math.min(20, S.radius), background: k ? S.accent : "#1a1f2b", fontFamily: look().fonts.head, fontWeight: 800, fontSize: 48, lineHeight: "60px", color: "#ffffff" }}>{tx(q.label)}</div>
     </div>
   );
   const rise = useRise();
@@ -297,7 +302,7 @@ const Clock: React.FC<SceneProps> = ({ p, title }) => {
 };
 
 export const SHOW_OBJECTS: Record<string, SceneDef> = {
-  picture: { C: Picture, cues: () => [{ at: 0.03, s: "zoom", v: 0.4 }] },
+  picture: { C: Picture, cues: (p) => (p.keep ? [] : [{ at: 0.03, s: "zoom", v: 0.4 }]) },
   callouts: { C: Callouts, cues: (p) => (p.parts ?? []).map((_: unknown, i: number) => ({ at: itemAt(i, p.parts.length, p.at), s: "tap" as const })) },
   swap: { C: Swap, cues: (p) => [{ at: p.from ?? 0.26, after: 0.1, s: "slide" }] },
   mistake: { C: Mistake, cues: (p) => [{ at: 0.02, s: "bad" }, { at: 0.3, after: 0.05, s: "num", v: 0.6 }, ...(p.right ? [{ at: 0.58, after: 0.05, s: "good" as const }] : [])] },

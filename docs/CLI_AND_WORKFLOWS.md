@@ -122,11 +122,13 @@ as `data/jobs/<job>/shorts/<title>.txt`). `cover <job>` and `description <job>` 
 
 The same file and commands without `"format"` (or `"youtube"`), from `templates/youtube/<style>/<style>.json`. It has chapters,
 the channel's score, the corner logo and the end card in the clinic's projects; the final goes to
-`~/Downloads/medialab/<project>/<title>/`. The full workflow is the `docfilm` skill.
+`~/Downloads/medialab/<project>/<title>/`: `<title>.mp4`, `.jpg`, `.txt` and `<title>.srt`, its subtitles for YouTube (Studio →
+Subtitles → Uzbek → upload a file with timing); the picture carries none. The full workflow is the `docfilm` skill.
 
 ```bash
 uv run python -m src.films.docfilm render <job> [--final]        # 2-3 min per minute of film for a draft; run it in the background
 uv run python -m src.films.docfilm mix <job>                     # the voice track alone: vocals + score (+ end card)
+uv run python -m src.films.docfilm subtitles <job>               # the .srt alone (again), no credits
 
 # the Shorts cut from it (the spec's `shorts` list), only after the film is approved
 uv run python -m src.films.docfilm stills <job> --short all

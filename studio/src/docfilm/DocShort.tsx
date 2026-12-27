@@ -7,6 +7,7 @@
 import React, { useContext } from "react";
 import { AbsoluteFill, CalculateMetadataFunction, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { CLINIC, CLINIC_LATIN } from "../medkit/brand";
+import { filmFrames } from "../medkit/ClinicCard";
 import { clamp } from "./kit";
 import { ScriptCtx, useLogo, useTx } from "./script";
 import { F, look } from "./theme";
@@ -17,7 +18,7 @@ type Props = VideoProps & { endPill?: string };
 export const shortMetadata: CalculateMetadataFunction<Props> = async ({ props }) => {
   const data = await loadVideo(props);
   const fps = data.fps ?? 25;
-  return { props: data, fps, width: 1080, height: 1920, durationInFrames: Math.max(1, Math.ceil((data.durationSec ?? 10) * fps)) };
+  return { props: data, fps, width: 1080, height: 1920, durationInFrames: filmFrames(data.durationSec ?? 10, fps, false) };
 };
 
 /** The clinic's name at the top, centred. */
@@ -26,7 +27,7 @@ const ClinicPill: React.FC = () => {
   const L = look();
   return (
     <div style={{ position: "absolute", top: 156, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-      <div style={{ padding: "9px 26px", borderRadius: 999, background: L.skin.caption.bg, border: L.skin.caption.border, fontFamily: F.head, fontWeight: 800, fontSize: 32, lineHeight: "40px", letterSpacing: "0.04em", color: L.skin.caption.ink }}>{tx("ЯНГИ ЗАМОН · НАВОИЙ")}</div>
+      <div style={{ padding: "9px 26px", borderRadius: 999, background: L.skin.caption.bg, border: L.skin.caption.border, fontFamily: L.titleFont(0), fontWeight: 800, fontSize: 32, lineHeight: "40px", letterSpacing: "0.04em", color: L.skin.caption.ink }}>{tx("ЯНГИ ЗАМОН · НАВОИЙ")}</div>
     </div>
   );
 };

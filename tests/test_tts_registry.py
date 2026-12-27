@@ -196,6 +196,28 @@ def test_cloud_generate_all_segments_names_and_context(tmp_path, fake_asr):
     assert seen == [(None, "Ikkinchi."), ("Birinchi.", None)]
 
 
+def test_the_voice_never_gets_cyrillic(tmp_path, fake_asr):
+    """Owner, 2026-12-27: a voice model reads Cyrillic wrong, so every engine is given Latin, whoever calls it."""
+    sent = []
+
+    class Rec(_FakeCloud):
+        def _render(self, text, output_path, *, attempt, seed, previous_text, next_text, speed):
+            sent.append((previous_text, text, next_text))
+            super()._render(text, output_path, attempt=attempt, seed=seed, previous_text=previous_text, next_text=next_text, speed=speed)
+
+    assert tts_base.voice_text("Сийдик нега тўхтади?") == "Siydik nega to'xtadi?"
+    assert tts_base.voice_text("МИЛЕПдан кейин ХОЛЕП") == "MiLEPdan keyin HoLEP"  # the names as the finished takes say them
+    assert tts_base.voice_text("Bo'ldi, «MiLEP».") == "Bo'ldi, «MiLEP»." and tts_base.voice_text(None) is None  # Latin is not touched
+
+    eng = Rec([], max_takes=1)
+    eng.synthesize("Тош олинди.", None, tmp_path / "a.wav", previous_text="Ҳа.", next_text="Йўқ.")
+    out, _, _, _ = eng.synthesize_with_qc("Тош олинди.", None, tmp_path / "b.wav")
+    assert json.loads(out.with_suffix(".qc.json").read_text())["text"] == "Tosh olindi."
+    eng.synthesize_with_qc("Tosh olindi.", None, tmp_path / "b.wav")  # the same words in Latin: the take is reused
+    eng.generate_all_segments([{"start": 0, "end": 3, "text": "Биринчи."}, {"start": 3, "end": 6, "text": "Иккинчи."}], None, tmp_path)
+    assert sent == [("Ha.", "Tosh olindi.", "Yo'q."), (None, "Tosh olindi.", None), (None, "Birinchi.", "Ikkinchi."), ("Birinchi.", "Ikkinchi.", None)]
+
+
 # -- pipelines use whichever engine is selected ----------------------------------------------
 
 

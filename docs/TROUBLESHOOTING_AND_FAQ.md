@@ -54,6 +54,7 @@ models, Remotion, Shorts and style references.
 * In `~/Downloads/medialab/<project>/`: a film or a dubbed video in `<title>/`, every Short in `shorts/<title>/`, every file named by the title only.
 * A MedKit film that would replace an existing file is written beside it as `<title> (new).mp4` until the owner picks one. DocFilm and Shorts replace their own finished file: they are rendered from the same spec.
 * Drafts, pending and rejected renders stay in `data/jobs/`. The code never cleans or deletes anything in the Downloads folder.
+* One that is missing there was uploaded and then deleted by the owner. That is normal: nothing to look for or restore.
 
 ### Q3: `[project] …: "project" is None, it must be one of …`
 * Every video names its project: `"project"` in `shots.json` or `manifest.json`, or `--project`. The four are in [projects/README.md](../projects/README.md).
@@ -163,10 +164,11 @@ models, Remotion, Shorts and style references.
 * Load Google fonts with `subsets: ["cyrillic", "cyrillic-ext", "latin"]` (`studio/src/medkit/theme.ts`). Check a rendered still before a full render.
 
 ### Issue 18: The muxed audio is not identical to the source (MD5 differs)
-* `ffmpeg -shortest` drops the final AAC packet. `remotion_medkit.mux_audio` stream-copies without it; the picture is `ceil(duration × fps)` frames so it is never shorter. Verify with `remotion_medkit.audio_packets_md5()`.
+* `ffmpeg -shortest` drops the final AAC packet. `remotion_medkit.mux_audio` stream-copies without it. The picture ends on the last frame of the last thing it shows (`filmFrames`), the sound may run a few milliseconds longer. Verify with `remotion_medkit.audio_packets_md5()`.
 
 ### Issue 19: QA rejected the master: flicker at a scene change
 * A fast, large move of high-contrast panels between frames reads as a flash. Keep transitions to the built-in set (`push` 28 % + dip crossfade, `rise`, `split`, `iris`); test a cut with `--frames A-B` and `VideoBuilder.detect_video_flicker` before a full render.
+* The last frame alone (`reversal` 0): the video is longer than what is laid in it, so it ends on an empty page. Lengths are rounded like the shots, in `filmFrames` (`studio/src/medkit/ClinicCard.tsx`); never `ceil` a length by itself.
 
 ### Issue 20: QA rejected the master: frozen stretch (≥ 4 s with no change)
 * Long narrated scenes with nothing moving fail `freeze_spans`. The ambient layer (backdrop drift, 2.5 % push-in, shine, pictogram float) covers it; a new template must keep one of these running.
@@ -190,14 +192,36 @@ models, Remotion, Shorts and style references.
 
 ### Issue 33: QA says `sound peak … OVER FULL SCALE`, or a finished video is louder than -1 dBTP
 * AAC adds up to half a decibel to the peaks, so a mix that is right before the encode is not right after it.
-  `docfilm.level()` measures the encoded file and takes the excess off (up to four tries); a final from `render --final` is
-  therefore at or under -1 dBTP. A draft is not levelled: the gate only stops it above 0 dB. Lower a loud sound's own level
-  if it happens there.
+  `docfilm.level()` measures the encoded file and takes the excess off (up to four tries); every draft and final of
+  `docfilm render` is therefore at or under -1 dBTP. If the gate still stops one, lower the loud sound's own level.
+
+### Issue 35: QA says `beside its draft: frames unlike it […]`, or a filmed picture is missing or old for one frame
+* The browser's screenshot came before the clip was on the screen. It happens when the memory is full: on 2026-12-25 a 4K film with
+  7 tabs had 16 such frames in 10 929 and took three times as long as with 3. `docfilm` now opens 4 tabs for a draft and 3 for a
+  4K final (`TABS`), and a frame is taken only after the browser has drawn it (`Shown` in `studio/src/docfilm/video.tsx`).
+* If it comes back: close other heavy programs, put `TABS["final"]` to 2 and render again. The numbers printed are frames; look at
+  them in the draft too, a fault in the draft shows up the same way.
 
 ### Issue 34: `[check] … 'grid' has no parameter …`
 * The scene does not take that parameter or field: usually a slip such as `t` for `label`. What each scene takes is the table in
   [SCENES.md](../studio/src/docfilm/SCENES.md), and `check` reads that same table. Added a parameter to a scene? Add it to the
   table too.
+
+---
+
+### Issue 36: `No space left on device`, although the project itself is small
+* **Symptom:** a render or a still stops, macOS warns about a full disk, `df -h /` shows only a few GB free.
+* **Cause:** every `bundle()` of Remotion writes a whole copy of `studio/public` (up to 1 GB with a film's footage in it) into the
+  temporary folder, `$TMPDIR/remotion-webpack-bundle-*`, and does not take it away. By 26.12.2026 two hundred of them held 76 GB.
+* **Fix:** our scripts take their bundle from `studio/scripts/temp-bundle.cjs`, which removes it when the script ends, also after
+  Ctrl-C (`tests/test_remotion_only.py` guards it). A new script uses `tempBundle()` too, never `bundle()` itself.
+* Leftovers of older runs: `du -shc "$TMPDIR"/remotion-webpack-bundle-*`. They may be deleted when no render is running.
+
+### Issue 37: The render's log is full of empty lines `[Tab 0, …react-dom.production.min.js:23]`
+* **Cause:** the browser's own complaint about a drawing: a `width`, `height` or `r` in an SVG went below zero for some frames.
+  Remotion prints it without its text. The picture is usually right, but the lines hide a real error.
+* **Fix:** find the moment (`npx remotion render … --sequence --every-nth-frame=30 --scale=0.4 --log=info`: the line stands between
+  two `Rendered n/N`), then `Math.max(0, …)` around that size in the drawing.
 
 ---
 
@@ -220,6 +244,11 @@ models, Remotion, Shorts and style references.
 ### Issue 28: A scene feels rushed after voicing
 * A scene never runs shorter than 2.6 s, and a Short's voice starts 0.25 s after the cut. `docfilm check` stops scenes that
   speak too long or show more words than can be read. If a line still feels fast, shorten the line; do not speed up the take.
+
+### Issue 38: `[qa] the filmed picture stands still`
+* The words move, the clip under them does not. Look at the clip itself at that second; if it moves there, the player was asked
+  for a frame its sequence does not have (2026-12-28: a slowed clip near the end of a Short, taken from later in its file).
+  `useFilmed` in `footage.tsx` asks for each picture with `trimBefore`, never with a far `Freeze` frame. A photo laid as a clip may stand.
 
 ---
 

@@ -109,7 +109,8 @@ def test_the_video_and_its_cover_are_named_by_the_title(tmp_path, fakes):
     out = pipeline.run_pipeline(manifest_path=job(tmp_path), job_dir=tmp_path / "job")
     folder = OUTPUT_DIR / "tizimmuhandisi" / TITLE
     assert out == folder / f"{TITLE}.mp4"
-    assert sorted(f.name for f in folder.iterdir()) == [f"{TITLE}.jpg", f"{TITLE}.mp4"]
+    assert sorted(f.name for f in folder.iterdir()) == [f"{TITLE}.jpg", f"{TITLE}.mp4", f"{TITLE}.srt"]
+    assert "Salom, dunyo." in (folder / f"{TITLE}.srt").read_text(encoding="utf-8"), "a long video brings its subtitles as a file"
     assert fakes["cover"]["platform"] == "youtube"
     assert " ".join(fakes["cover"]["lines"]) == TITLE.upper()
 
@@ -125,7 +126,7 @@ def test_the_takes_are_checked_and_the_aligner_released(tmp_path, fakes, monkeyp
 def test_the_command_line_names_the_project_and_title_too(tmp_path, fakes):
     out = pipeline.run_pipeline(manifest_path=job(tmp_path, "180x320", project="", title=""), job_dir=tmp_path / "job",
                                 project="shakhzodtojiev", title="Jimlik kuchi")
-    assert out == OUTPUT_DIR / "shakhzodtojiev" / "shorts" / "Jimlik kuchi" / "Jimlik kuchi.mp4"
+    assert out == OUTPUT_DIR / "shakhzodtojiev" / "shorts" / "Jimlik kuchi" / "Jimlik kuchi.mp4" and not out.with_suffix(".srt").exists()
     assert fakes["cover"]["platform"] == "reels"
 
 

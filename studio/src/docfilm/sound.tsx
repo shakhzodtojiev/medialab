@@ -76,17 +76,17 @@ export const STYLE_MUSIC: Record<string, string> = {
   golden: "music/mixkit_443.mp3", lumen: "music/mixkit_440.mp3", notebook: "music/mixkit_31.mp3", atlas: "music/mixkit_480.mp3", editorial: "music/mixkit_726.mp3", neon: "music/mixkit_127.mp3",
   paper: "music/mixkit_175.mp3", messenger: "music/mixkit_173.mp3", dusk: "music/mixkit_440.mp3", hazard: "music/mixkit_33.mp3", arena: "music/mixkit_160.mp3", confetti: "music/mixkit_175.mp3",
 };
-/** The style's own track: 0.34 of its level alone, 0.12 under a voice, in and out softly. */
+/** The style's own track: 0.34 of its level alone, 0.12 under a voice, in and out softly;
+ *  0.05 under a filmed person (`who`): they speak in a noisy room, not into a microphone. */
 export const StyleMusic: React.FC<{ shots: Shot[]; voiced: boolean; file?: string }> = ({ shots, voiced, file }) => {
   const { fps, durationInFrames } = useVideoConfig();
   const src = file ?? STYLE_MUSIC[look().name];
-  const spans = voiced ? shots.map((s) => [s.start + s.speech[0] * (s.end - s.start), s.start + s.speech[1] * (s.end - s.start)]) : [];
+  const spans = voiced ? shots.map((s) => [s.start + s.speech[0] * (s.end - s.start), s.start + s.speech[1] * (s.end - s.start), (s as { who?: string }).who ? 0.29 : 0.22]) : [];
   const vol = (f: number) => {
     const t = f / fps;
-    const near = Math.min(...spans.map(([a, b]) => (t < a ? a - t : t > b ? t - b : 0)), 9);
-    const under = voiced ? Math.max(0, 1 - near / 0.45) : 0;
+    const down = Math.max(0, ...spans.map(([a, b, d]) => d * Math.max(0, 1 - (t < a ? a - t : t > b ? t - b : 0) / 0.45)));
     const edge = Math.min(1, f / (0.8 * fps), (durationInFrames - f) / (1.6 * fps));
-    return Math.max(0, edge) * (0.34 - 0.22 * under);
+    return Math.max(0, edge) * (0.34 - down);
   };
   return <Audio src={staticFile(src)} loop volume={vol} />;
 };

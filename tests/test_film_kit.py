@@ -41,13 +41,15 @@ def test_a_name_the_kit_does_not_have_is_found_before_rendering():
         assert len(found) == 1 and found[0].startswith("a: ") and name in found[0], found
     assert kit.unknown_names([], covers={"cover": {"art": {"kind": "ship"}}, "short x cover": {"art": {"kind": "patient"}}}) == []
     assert "say" in kit.unknown_names([], covers={"cover": {"art": {"kind": "say"}}})[0], "a cover shows an illustration or an object"
+    assert kit.unknown_names([], covers={"cover": {"answer": "Haqiqiy operatsiya", "icon": "video"}}) == []
+    assert "videos" in kit.unknown_names([], covers={"cover": {"answer": "Haqiqiy operatsiya", "icon": "videos"}})[0], "the picture before the answer"
 
 
 def test_a_scenes_parameters_are_read_from_the_guide():
     """SCENES.md says what each scene takes; the check reads the same table."""
     p = kit.scene_params()
     assert set(p) == kit.scenes()
-    assert p["versus"] == {"a": None, "b": None, "rows": {"label", "a", "b", "win"}, "kicker": None, "note": None, "at": None}
+    assert p["versus"] == {"a": None, "b": None, "rows": {"label", "a", "b", "win"}, "kicker": None, "at": None}
     assert p["duel"]["a"] == p["duel"]["b"] == {"name", "v", "text", "note", "art", "icon"} and p["duel"]["win"] is None
     assert p["recap"]["items"] == {"t", "icon", "tone"} and p["study"]["facts"] is None
     assert p["map"]["big"] == {"n", "from", "unit", "d", "label", "at"} and p["map"]["tags"] == {"t", "at", "from", "c", "size"}
@@ -63,6 +65,16 @@ def test_a_parameter_a_scene_does_not_take_is_found_before_rendering():
                        ({"kind": "duel", "p": {"b": {"title": "Choy"}}}, "b.title")]:
         found = kit.unknown_names([{"id": "a", **shot}])
         assert len(found) == 1 and found[0].startswith("a: ") and f"`{name}`" in found[0], found
+
+
+def test_small_type_is_taken_only_by_the_scenes_that_draw_it():
+    """2026-12-25: `note` of a `steps` and a `people` scene passed the check and never stood on the screen."""
+    code = "\n".join(f.read_text(encoding="utf-8") for f in sorted((kit.KIT / "scenes").glob("*.tsx")))
+    draws = {k: re.search(rf"^const {c}: React\.FC<SceneProps> = .*?^\}};$", code, re.M | re.S).group() for k, c in re.findall(r"^  (\w+): \{ C: (\w+)", code, re.M)}
+    takes = kit.scene_params()
+    assert set(draws) == set(takes)
+    for name in ("kicker", "note"):
+        assert {k for k in takes if name in takes[k]} == {k for k, body in draws.items() if f"p.{name}" in body}, name
 
 
 def test_every_style_has_its_track():
@@ -101,3 +113,18 @@ def test_the_two_sides_of_a_comparison_are_told_apart_in_every_style():
     assert len(pairs) == 24, "a dark and a light card of each style"
     close = [(a, b) for a, b in pairs if _apart(a, b, "normal") < 15 or min(_apart(a, b, e) for e in ("deutan", "protan")) < 8]
     assert not close, close
+
+
+SANS = {"Inter", "GolosText", "JetBrainsMono", "Onest", "Montserrat", "Oswald", "Exo2", "Nunito"}
+
+
+def test_no_thin_or_curly_letters_anywhere():
+    """Owner, 2026-12-25: no thin, curly typeface in the project (serifs, handwriting); only firm sans faces, 500 and up."""
+    seen, thin = set(), []
+    for f in sorted(p for p in (kit.STUDIO / "src").rglob("*.ts*")):
+        text = f.read_text(encoding="utf-8")
+        seen |= set(re.findall(r"@remotion/google-fonts/(\w+)", text))
+        thin += [f"{f.name}: {m}" for m in re.findall(r"""(?:fontWeight(?:=\{|: )|\bw=\{|weight: )[1-4]00\b|weights: \[[^\]]*"[1-4]00"[^\]]*\]""", text)]
+        thin += [f"{f.name}: {m}" for m in re.findall(r"""(?i)font(?:-?family)?[^\n]{0,40}(?:georgia|times|(?<!sans-)serif|cursive)""", text)]
+    assert "GolosText" in seen and not seen - SANS, seen - SANS
+    assert not thin, thin

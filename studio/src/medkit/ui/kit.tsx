@@ -313,5 +313,5 @@ export const Title: React.FC<{ children: React.ReactNode; size?: number; style?:
 );
 
 export const Desc: React.FC<{ children: React.ReactNode; size?: number; style?: React.CSSProperties }> = ({ children, size = 23, style }) => (
-  <div style={{ fontFamily: FONT_BODY, fontWeight: 400, fontSize: size, color: T.muted, lineHeight: 1.3, ...style }}>{children}</div>
+  <div style={{ fontFamily: FONT_BODY, fontWeight: 500, fontSize: size, color: T.muted, lineHeight: 1.3, ...style }}>{children}</div>
 );

@@ -163,11 +163,11 @@ class AudioMixer:
         return found
 
     @staticmethod
-    def trim_silence(audio_data: np.ndarray, sr: int, thresh: float = 0.010, min_burst_sec: float = 0.12, gap_sec: float = 0.20) -> np.ndarray:
-        """Trims leading and trailing silence using O(N) vectorized RMS and rejects onset clicks/breaths."""
+    def _speech_bounds(audio_data: np.ndarray, sr: int, thresh: float, min_burst_sec: float, gap_sec: float) -> tuple[int, int] | None:
+        """First and last sample of the speech (O(N) vectorized RMS), onset and trailing clicks/breaths left out."""
         blocks, dur_sec = AudioMixer._rms_active_blocks(audio_data, sr, thresh=thresh)
         if not blocks:
-            return audio_data
+            return None
 
         # Filter initial onset click/gasp/breath artifacts
         start_time = blocks[0][0]
@@ -196,9 +196,23 @@ class AudioMixer:
         start_sec = max(0.0, start_time - 0.02)
         end_sec = min(dur_sec, end_time + 0.03)
 
-        start_sample = int(start_sec * sr)
-        end_sample = int(end_sec * sr)
-        trimmed = audio_data[start_sample:end_sample].copy()
+        return int(start_sec * sr), int(end_sec * sr)
+
+    @staticmethod
+    def silent_start(path: str | Path) -> float:
+        """Seconds before a take's first word. `assemble_vocal_track` cuts them off: whoever wants the words at their
+        exact time (captions, a filmed person's lips) adds them to the take's place."""
+        data, sr = sf.read(str(path))
+        bounds = AudioMixer._speech_bounds(data, sr, 0.010, 0.12, 0.20)
+        return bounds[0] / sr if bounds else 0.0
+
+    @staticmethod
+    def trim_silence(audio_data: np.ndarray, sr: int, thresh: float = 0.010, min_burst_sec: float = 0.12, gap_sec: float = 0.20) -> np.ndarray:
+        """Trims leading and trailing silence and rejects onset clicks/breaths."""
+        bounds = AudioMixer._speech_bounds(audio_data, sr, thresh, min_burst_sec, gap_sec)
+        if bounds is None:
+            return audio_data
+        trimmed = audio_data[bounds[0]:bounds[1]].copy()
 
         fade_len = min(int(sr * 0.015), len(trimmed) // 4)
         if fade_len > 0:

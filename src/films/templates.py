@@ -98,7 +98,7 @@ def index() -> Path:
 
 Two kinds of video, two folders that never mix: `youtube/` holds the long videos (1920x1080), `shorts/` the Shorts
 (1080x1920). The same {len(rows)} styles are in both. Watch them, then name the style for a new video by its **unique name**
-("dusk uslubida qilamiz"): chosen per video, by its topic, in every project.
+("make it in the dusk style"): chosen per video, by its topic, in every project.
 
 The covers and the specs are in git, the sample videos are not: their links work on the computer where `build` (below)
 made them.

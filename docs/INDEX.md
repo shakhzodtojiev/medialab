@@ -29,5 +29,6 @@ Next to the code:
 | [projects/README.md](../projects/README.md) | The four projects: script, clinic branding, titles, where finished videos go |
 | [templates/README.md](../templates/README.md) | Every style by its unique name, as a long video and as a Short |
 | [references/README.md](../references/README.md) | Style references folder |
+| [TODO.md](../TODO.md) | Hand-off between the cloud session and the Mac: who does what, what is open, what is done |
 | [.claude/skills/medialab-video/SKILL.md](../.claude/skills/medialab-video/SKILL.md) | Claude Code skill: how to make or change any video here |
 | [.claude/skills/docfilm/SKILL.md](../.claude/skills/docfilm/SKILL.md) | Claude Code skill: a new DocFilm |

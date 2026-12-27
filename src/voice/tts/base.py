@@ -60,6 +60,19 @@ def _unlicensed_gaps(gaps: List[Tuple[float, float]], text: str, max_breath: flo
     return sorted(long_ones + normal[allowed:], key=lambda g: g[0])
 
 
+_CYRILLIC = re.compile(r"[\u0400-\u04FF]")
+
+
+def voice_text(text: Optional[str]) -> Optional[str]:
+    """The words as a voice model gets them: always Latin. A model reads Uzbek Cyrillic wrong (owner, 2026-12-27), so Cyrillic is
+    turned here, in the one place every caller passes through; Latin goes on untouched."""
+    if not text or not _CYRILLIC.search(text):
+        return text
+    from src.voice.uzbek_normalizer import cyrillic_to_latin
+
+    return cyrillic_to_latin(text.replace("ХОЛЕП", "HoLEP").replace("МИЛЕП", "MiLEP"))
+
+
 def take_matches(report_path: Path, text: str, engine: str, voice_id: Optional[str] = None) -> bool:
     """True when an existing `.qc.json` was made from this exact text by this engine (and voice).
 
@@ -123,6 +136,7 @@ class CloudTTSEngine:
                    **_ignored: Any) -> Path:
         if output_path is None:
             raise ValueError("output_path is required")
+        text, previous_text, next_text = voice_text(text), voice_text(previous_text), voice_text(next_text)
         cost = self._cost(text)
         if self.char_budget is not None and self.chars_used + cost > self.char_budget:
             raise CreditBudgetExceeded(f"{self.name}: credit budget {self.char_budget} would be exceeded")
@@ -161,6 +175,7 @@ class CloudTTSEngine:
 
         if output_path is None:
             raise ValueError("output_path is required")
+        caption_text, text = caption_text or text, voice_text(text)  # the captions keep the script they were written in
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
         report = out.with_suffix(".qc.json")
@@ -277,7 +292,8 @@ class CloudTTSEngine:
         target = Path(out_dir)
         target.mkdir(parents=True, exist_ok=True)
         prefix = file_prefix or f"{self.name}_seg"
-        texts = [str(s.get("text", "")).strip() for s in segments_data]
+        written = [str(s.get("text", "")).strip() for s in segments_data]
+        texts = [voice_text(t) for t in written]
         outs = [target / f"{prefix}_{i}.wav" for i in range(len(segments_data))]
         results = []
         for i, seg in enumerate(segments_data):
@@ -286,7 +302,7 @@ class CloudTTSEngine:
             self.reserve = sum(self._cost(texts[j]) for j in range(i + 1, len(texts))
                                if texts[j] and not (not overwrite and take_matches(outs[j].with_suffix(".qc.json"), texts[j], self.name, self.voice_id)))
             slot = (float(seg["end"]) - float(seg["start"])) if seg.get("end") is not None else None
-            self.synthesize_with_qc(texts[i], None, outs[i], slot_sec=slot, overwrite=overwrite,
+            self.synthesize_with_qc(texts[i], None, outs[i], caption_text=written[i], slot_sec=slot, overwrite=overwrite,
                                     segment_start=float(seg.get("start", 0.0)), speed=float(seg.get("speed", speed)),
                                     previous_text=texts[i - 1] if i > 0 else None,
                                     next_text=texts[i + 1] if i + 1 < len(texts) else None)

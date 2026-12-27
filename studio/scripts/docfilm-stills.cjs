@@ -2,8 +2,8 @@
 // env: COMP=DocFilm|DocShort  PROPS=jobs/<public>/props.json  OUT=<dir>  K=0.5,0.9  ONLY=id,id
 // -> OUT/k<K>_<number in the video>_<id>.png
 const path = require("path");
-const { bundle } = require("@remotion/bundler");
 const { selectComposition, renderStill, openBrowser } = require("@remotion/renderer");
+const { tempBundle } = require("./temp-bundle.cjs");
 const studio = path.resolve(__dirname, "..");
 const { COMP: id, PROPS: propsFile, OUT: out } = process.env;
 const props = require(path.join(studio, "public", propsFile));
@@ -11,7 +11,7 @@ const ks = process.env.K.split(",");
 const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
 const timeoutInMilliseconds = 90000;
 (async () => {
-  const serveUrl = await bundle({ entryPoint: path.join(studio, "src/index.ts"), publicDir: path.join(studio, "public") });
+  const serveUrl = await tempBundle();
   const inputProps = { propsFile };
   const puppeteerInstance = await openBrowser("chrome", { chromiumOptions: { gl: "angle" } });
   const composition = await selectComposition({ serveUrl, id, inputProps, puppeteerInstance, timeoutInMilliseconds });

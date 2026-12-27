@@ -259,6 +259,8 @@ class UzbekASR:
             chunk = wav[off : off + step]
             if len(chunk) < 1600:
                 continue
+            # without silence around it Whisper may drop the first words of a take that starts at once
+            chunk = np.pad(chunk, int(16000 * 0.3))
             feats = processor(chunk, sampling_rate=16000, return_tensors="pt").input_features
             with torch.inference_mode():
                 ids = model.generate(

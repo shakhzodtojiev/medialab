@@ -35,3 +35,11 @@ def test_every_picture_has_a_remotion_composition():
     ids = re.findall(r'id="(\w+)"', root)
     assert sorted(ids) == sorted(("DocFilm", "DocShort", "DocCover", "DocShortCover", "MedExplainer", "ClinicCard", "MedThumbnail", "MedIcons",
                                   "DubCover", "SubtitleCard"))
+
+
+def test_no_still_script_leaves_its_bundle_behind():
+    """`bundle()` alone leaves up to 1 GB in the temporary folder at every run: the scripts take tempBundle(), which removes it."""
+    scripts = SRC.parent / "studio" / "scripts"
+    direct = [f.name for f in sorted(scripts.glob("*.[cm]js")) if f.name != "temp-bundle.cjs" and re.search(r"(?<!\w)bundle\(", f.read_text(encoding="utf-8"))]
+    assert not direct, f"use tempBundle() of studio/scripts/temp-bundle.cjs: {direct}"
+    assert 'process.on("exit"' in (scripts / "temp-bundle.cjs").read_text(encoding="utf-8")

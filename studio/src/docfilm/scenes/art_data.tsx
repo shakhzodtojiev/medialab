@@ -135,6 +135,29 @@ const Dial: React.FC<ArtProps> = ({ p, tx }) => {
   );
 };
 
+/** A wall clock whose hands run from one time of the day to another: { from: "14:44", to: "15:59" }. The way of the minute hand is marked,
+ *  its first round pale and what goes over it strong, so an hour and a quarter is seen as one round and a quarter; the time stands below. */
+const ClockRun: React.FC<ArtProps> = ({ p }) => {
+  const { k, P } = useBeat();
+  const minutes = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const a = minutes(p.from ?? "10:00"), b = minutes(p.to ?? "11:30"), t = a + (b - a) * INOUT(clamp((k - 0.08) / 0.6));
+  const X = 400, Y = 332, R = 286, r = R - 68, round = 2 * Math.PI * r, rounds = (t - a) / 60, start = (a % 60) * 6 - 90, ty = numType();
+  const hand = (turn: number, len: number, w: number) => <path d={`M ${X - w} ${Y + 40} L ${X - w * 0.45} ${Y - len} C ${X - w * 0.45} ${Y - len - w * 0.6} ${X + w * 0.45} ${Y - len - w * 0.6} ${X + w * 0.45} ${Y - len} L ${X + w} ${Y + 40} C ${X + w} ${Y + 40 + w} ${X - w} ${Y + 40 + w} ${X - w} ${Y + 40} Z`} transform={`rotate(${turn} ${X} ${Y})`} fill="#1c2433" />;
+  return (
+    <>
+      <circle cx={X} cy={Y} r={R} fill="#ffffff" stroke="#24303d" strokeWidth={30} /><circle cx={X} cy={Y} r={R + 15} fill="none" stroke="#8fa0b0" strokeWidth={5} />
+      <g fill="none" stroke={P.accent} strokeWidth={52} transform={`rotate(${start} ${X} ${Y})`}>
+        <circle cx={X} cy={Y} r={r} strokeDasharray={`${round * Math.min(1, rounds)} ${round * 2}`} opacity={0.42} />
+        {rounds > 1 ? <circle cx={X} cy={Y} r={r} strokeDasharray={`${round * Math.min(1, rounds - 1)} ${round * 2}`} /> : null}
+      </g>
+      {Array.from({ length: 60 }, (_, i) => { const q = (i / 60) * Math.PI * 2, big = i % 5 === 0, end = R - (i % 15 === 0 ? 78 : big ? 56 : 38); return <line key={i} x1={X + Math.sin(q) * (R - 26)} y1={Y - Math.cos(q) * (R - 26)} x2={X + Math.sin(q) * end} y2={Y - Math.cos(q) * end} stroke="#1c2433" strokeWidth={i % 15 === 0 ? 13 : big ? 9 : 4} strokeLinecap="round" opacity={big ? 1 : 0.4} />; })}
+      {hand((t % 720) / 2, R - 156, 15)}{hand((t % 60) * 6, R - 72, 11)}
+      <circle cx={X} cy={Y} r={21} fill="#1c2433" /><circle cx={X} cy={Y} r={8} fill={P.accent} />
+      <text x={X} y={752} textAnchor="middle" fontFamily={ty.font} fontWeight={ty.weight} fontSize={104} fill={P.ink} style={{ fontVariantNumeric: "tabular-nums" }}>{`${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`}</text>
+    </>
+  );
+};
+
 /** A page of a scientific journal: { name, year }. */
 const Journal: React.FC<ArtProps> = ({ p, tx }) => {
   const { frame, k, P } = useBeat();
@@ -293,5 +316,5 @@ const Curve: React.FC<ArtProps> = ({ p, tx }) => {
 };
 
 export const ARTS_DATA: Record<string, React.FC<ArtProps>> = {
-  bottles: Bottles, dots: Dots, persons: Persons, dial: Dial, journal: Journal, login: Login, cardOut: CardOut, stature: Stature, curve: Curve,
+  bottles: Bottles, dots: Dots, persons: Persons, dial: Dial, clockRun: ClockRun, journal: Journal, login: Login, cardOut: CardOut, stature: Stature, curve: Curve,
 };

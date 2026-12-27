@@ -114,10 +114,20 @@ class TemplateCoverageTests(unittest.TestCase):
         for comp in ("studio/src/medkit/MedExplainer.tsx", "studio/src/docfilm/DocFilm.tsx"):
             src = (ROOT / comp).read_text(encoding="utf-8")
             self.assertIn("<ClinicEndCard", src)
-            self.assertIn("withClinicSec(", src)
+            self.assertIn("filmFrames(", src)
         brand = (ROOT / "studio/src/medkit/brand.ts").read_text(encoding="utf-8")
         for fact in ("+998 99 504-03-03", "https://yangizamon.uz", "Бештут кўчаси, 7А", "+99899 504 03 03"):
             self.assertIn(fact, brand)
+
+    def test_a_video_ends_with_the_last_thing_it_shows(self):
+        """Shots are laid at rounded frames; a length rounded up left one empty frame at the end (2026-12-27)."""
+        for comp in ("medkit/MedExplainer.tsx", "docfilm/DocFilm.tsx", "docfilm/DocShort.tsx"):
+            src = (ROOT / "studio/src" / comp).read_text(encoding="utf-8")
+            length = re.search(r"durationInFrames: (.+),", src).group(1)
+            self.assertNotIn("Math.ceil", length, comp)
+            self.assertIn("filmFrames(", length, comp)
+        card = (ROOT / "studio/src/medkit/ClinicCard.tsx").read_text(encoding="utf-8")
+        self.assertEqual(card.count("clinicSpan(filmSec, fps, timing)"), 2)  # the card itself and the film's length
 
     def test_clinic_music_bed_extends_with_crossfade(self):
         import tempfile

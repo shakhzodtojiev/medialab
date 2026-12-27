@@ -4,12 +4,8 @@
  * titles, key words, entrances and cuts look. Shorts and YouTube films use the same looks and the same scenes, so every
  * style works in both formats. The backdrop of each style is in backdrops.tsx.
  */
-import { loadFont as loadPTSerif } from "@remotion/google-fonts/PTSerif";
-import { loadFont as loadPTMono } from "@remotion/google-fonts/PTMono";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
-import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
 import { loadFont as loadGolos } from "@remotion/google-fonts/GolosText";
-import { loadFont as loadMerriweather } from "@remotion/google-fonts/Merriweather";
 import { loadFont as loadJetBrains } from "@remotion/google-fonts/JetBrainsMono";
 import { loadFont as loadOnest } from "@remotion/google-fonts/Onest";
 import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
@@ -22,12 +18,8 @@ const SUB = ["cyrillic", "cyrillic-ext", "latin", "latin-ext"] as const;
 const BASE = ["cyrillic", "cyrillic-ext", "latin"] as const;
 type Loaded = { fontFamily: string; waitUntilDone: () => Promise<unknown> };
 const LOAD = {
-  ptserif: () => loadPTSerif("normal", { weights: ["400", "700"], subsets: [...BASE] }),
-  ptmono: () => loadPTMono("normal", { weights: ["400"], subsets: [...BASE] }),
   inter: () => loadInter("normal", { weights: ["500", "600", "700", "800", "900"], subsets: [...SUB] }),
-  caveat: () => loadCaveat("normal", { weights: ["500", "600", "700"], subsets: [...SUB] }),
   golos: () => loadGolos("normal", { weights: ["500", "600", "700", "800"], subsets: [...BASE] }),
-  merri: () => loadMerriweather("normal", { weights: ["400", "700", "900"], subsets: [...SUB] }),
   mono: () => loadJetBrains("normal", { weights: ["500", "700", "800"], subsets: [...BASE] }),
   onest: () => loadOnest("normal", { weights: ["500", "700", "800"], subsets: [...BASE] }),
   mont: () => loadMontserrat("normal", { weights: ["500", "700", "800", "900"], subsets: [...BASE] }),
@@ -87,8 +79,8 @@ export type Look = {
   name: DocStyle;
   archive: Pal;
   modern: Pal;
-  /** fonts: `serif` = the archive-era / title face, `head` = labels and the modern era */
-  fonts: { readonly serif: string; readonly head: string };
+  /** `head`: labels, captions. Every face is a firm sans (owner, 2026-12-25: no thin, curly letters anywhere; tests/test_film_kit.py) */
+  fonts: { readonly head: string };
   /** label face per era (objects) and the headline face per era */
   headFont: (m: number) => string;
   titleFont: (m: number) => string;
@@ -144,10 +136,10 @@ export const MODERN: Pal = {
 
 const GOLDEN: Look = {
   name: "golden", archive: ARCHIVE, modern: MODERN,
-  fonts: { get serif() { return face("ptserif"); }, get head() { return FONT_HEAD; } },
-  headFont: (m) => (m < 0.5 ? face("ptserif") : FONT_HEAD),
-  titleFont: (m) => (m < 0.5 ? face("ptserif") : FONT_HEAD),
-  titleWeight: (m) => (m < 0.5 ? 700 : 900),
+  fonts: { get head() { return FONT_HEAD; } },
+  headFont: () => FONT_HEAD,
+  titleFont: () => FONT_HEAD,
+  titleWeight: () => 900,
   grad: { dark: ["#f0ad1f", "#ffd35c", "#fff8dc", "#ffd35c", "#f0ad1f"], light: ["#b97c00", "#d99a00", "#ffcc33", "#d99a00", "#b97c00"] },
   glow: (m) => {
     const a = 1 - m;
@@ -172,7 +164,7 @@ const GOLDEN: Look = {
       { bg: "linear-gradient(165deg, #2a1f0e 0%, #171008 100%)", ink: "#ffffff", muted: "#cfc3a6", accent: "#ffc94a", alt: "#6fc6d8", line: "rgba(255,201,74,0.2)", border: "1.5px solid rgba(255,201,74,0.42)", shadow: "0 26px 54px rgba(0,0,0,0.5)", radius: 26, red: "#ff6b78", green: "#4be3a0" },
       { bg: "#ffffff", ink: "#15110a", muted: "#6f6450", accent: "#a86f00", alt: "#22668f", line: "rgba(120,80,0,0.16)", border: "1.5px solid rgba(201,138,0,0.38)", shadow: "0 24px 48px rgba(120,80,0,0.16)", radius: 26, red: "#d41f38", green: "#0f8f55" },
     ),
-    num: () => face("ptserif"), numWeight: 700,
+    num: () => FONT_HEAD, numWeight: 900,
     caption: { bg: "rgba(12,9,4,0.86)", ink: "#ffffff", hi: "#ffc94a", radius: 22, border: "2px solid rgba(255,201,74,0.5)" },
   },
 };
@@ -190,7 +182,7 @@ const LUMEN: Look = {
     accent: "#0071e3", alt: "#5e5ce6", red: "#ff3b30", green: "#1fb860", gold: "#0071e3", card: "#ffffff", glow: "#7ab8ff",
     tissue: "#ff8a6e", tissueDark: "#e5533a", capsule: "#d9452b", metal: "#aeaeb2", water: "#0a84ff", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("inter"); }, get head() { return face("inter"); } },
+  fonts: { get head() { return face("inter"); } },
   headFont: () => face("inter"),
   titleFont: () => face("inter"),
   titleWeight: () => 800,
@@ -229,10 +221,10 @@ const NOTEBOOK: Look = {
     accent: "#0f8b8d", alt: "#2b7de9", red: "#e4572e", green: "#2fa84f", gold: "#d17f00", card: "#ffffff", glow: "#ffe066",
     tissue: "#ff8f73", tissueDark: "#e0583d", capsule: "#d9452b", metal: "#a3a8b3", water: "#2b7de9", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return FONT_HEAD; }, get head() { return FONT_HEAD; } }, // Caveat only for titles: handwritten digits read badly
+  fonts: { get head() { return FONT_HEAD; } },
   headFont: () => FONT_HEAD,
-  titleFont: () => face("caveat"),
-  titleWeight: () => 700,
+  titleFont: () => FONT_HEAD,
+  titleWeight: () => 900,
   grad: { dark: ["#c4502f", "#e0673f", "#ffc2a8", "#e0673f", "#c4502f"], light: ["#0f9a9c", "#14b3b5", "#8ee8e9", "#14b3b5", "#0f9a9c"] },
   glow: () => "drop-shadow(0 8px 12px rgba(60,40,20,0.10))",
   side3d: { dark: ["#3e140a", "#5a1e10"], light: ["#032e2e", "#054443"] },
@@ -245,7 +237,7 @@ const NOTEBOOK: Look = {
   coverEra: 1, ring: "#1f2a44", disc: "radial-gradient(circle at 50% 40%, #ffffff 0%, #fffdf7 60%, #f2e9d4 100%)",
   endBg: "radial-gradient(ellipse 80% 60% at 50% 40%, #fffdf7 0%, #f6eedb 60%, #e9dcbc 100%)", endInk: "#1f2a44",
   skin: {
-    align: "left", upper: false, track: 0, lead: 0.98, max: 1.24, mark: "marker", enter: "draw", cut: "page", card: "tape", badge: "ink",
+    align: "left", upper: false, track: -0.01, lead: 1.1, max: 1, mark: "marker", enter: "draw", cut: "page", card: "tape", badge: "ink",
     surface: cards(
       { bg: "#fdf6e4", ink: "#3a2a1a", muted: "#7a6448", accent: "#a83a22", alt: "#2f6bc0", line: "rgba(90,60,20,0.2)", border: "none", shadow: "0 16px 28px rgba(80,50,15,0.24)", radius: 5, red: "#b3321f", green: "#23784a" },
       { bg: "#ffffff", ink: "#1f2a44", muted: "#5a667c", accent: "#0b7476", alt: "#a65300", line: "rgba(31,42,68,0.16)", border: "none", shadow: "0 16px 28px rgba(60,55,40,0.17)", radius: 5, red: "#cf4420", green: "#23803d" },
@@ -268,7 +260,7 @@ const ATLAS: Look = {
     accent: "#1474d4", alt: "#e0861a", red: "#e5384f", green: "#0fa678", gold: "#1474d4", card: "#ffffff", glow: "#8cc8ff",
     tissue: "#ff8a74", tissueDark: "#d94f38", capsule: "#d9452b", metal: "#9fb0c4", water: "#1a9cf0", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("golos"); }, get head() { return face("golos"); } },
+  fonts: { get head() { return face("golos"); } },
   headFont: () => face("golos"),
   titleFont: () => face("golos"),
   titleWeight: () => 800,
@@ -311,10 +303,10 @@ const EDITORIAL: Look = {
     accent: "#d62828", alt: "#1c5d99", red: "#d62828", green: "#22914a", gold: "#b07d0a", card: "#ffffff", glow: "#f2c94c",
     tissue: "#ff8a6e", tissueDark: "#e0533a", capsule: "#d9452b", metal: "#a7a196", water: "#1c8fdc", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("merri"); }, get head() { return face("inter"); } },
-  headFont: (m) => (m < 0.5 ? face("merri") : face("inter")),
-  titleFont: () => face("merri"),
-  titleWeight: () => 900,
+  fonts: { get head() { return face("inter"); } },
+  headFont: () => face("inter"),
+  titleFont: () => face("golos"),
+  titleWeight: () => 800,
   grad: { dark: ["#c41f1f", "#ff4d4d", "#ffc2b8", "#ff4d4d", "#c41f1f"], light: ["#9e1b1b", "#d62828", "#ff7a6b", "#d62828", "#9e1b1b"] },
   glow: (m) => `drop-shadow(0 8px 16px rgba(0,0,0,${(0.28 * (1 - m) + 0.1 * m).toFixed(3)}))`,
   side3d: { dark: ["#5c0d0d", "#8a1414"], light: ["#3a3a3a", "#5a5a5a"] },
@@ -332,7 +324,7 @@ const EDITORIAL: Look = {
       { bg: "transparent", ink: "#f4f1ea", muted: "#b5b0a6", accent: "#ff5c5c", alt: "#f2c14e", line: "rgba(244,241,234,0.24)", border: "none", shadow: "none", radius: 0, red: "#ff6b6b", green: "#5fe39a" },
       { bg: "transparent", ink: "#141414", muted: "#5c574e", accent: "#c41f1f", alt: "#1c5d99", line: "rgba(20,20,20,0.22)", border: "none", shadow: "none", radius: 0, red: "#c41f1f", green: "#1b7a3d" },
     ),
-    num: () => face("merri"), numWeight: 900,
+    num: () => face("golos"), numWeight: 800,
     caption: { bg: "#141414", ink: "#f8f5ee", hi: "#ff7266", radius: 0 },
   },
 };
@@ -350,7 +342,7 @@ const NEON: Look = {
     accent: "#7df0ff", alt: "#cbb2ff", red: "#ff7d90", green: "#5cf0b0", gold: "#ffdc7a", card: "#352a99", glow: "#7df0ff",
     tissue: "#ffa89f", tissueDark: "#e56f84", capsule: "#ffc4bc", metal: "#d5d6f2", water: "#7df0ff", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("onest"); }, get head() { return face("onest"); } },
+  fonts: { get head() { return face("onest"); } },
   headFont: () => face("onest"),
   titleFont: () => face("onest"),
   titleWeight: () => 800,
@@ -389,7 +381,7 @@ const PAPER: Look = {
     accent: "#e4572e", alt: "#1f7a8c", red: "#d62839", green: "#2f8f5b", gold: "#d98200", card: "#fffdf6", glow: "#ffd76a",
     tissue: "#ff8f73", tissueDark: "#e0583d", capsule: "#d9452b", metal: "#a89f8c", water: "#2a90c0", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("mont"); }, get head() { return face("mont"); } },
+  fonts: { get head() { return face("mont"); } },
   headFont: () => face("mont"),
   titleFont: () => face("mont"),
   titleWeight: () => 900,
@@ -428,7 +420,7 @@ const MESSENGER: Look = {
     accent: "#1f78c1", alt: "#2e9e5b", red: "#d93a3a", green: "#23924f", gold: "#c77f00", card: "#ffffff", glow: "#8cc8ff",
     tissue: "#ff8a6e", tissueDark: "#e5533a", capsule: "#d9452b", metal: "#8fa3b5", water: "#1f8fe0", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("inter"); }, get head() { return face("inter"); } },
+  fonts: { get head() { return face("inter"); } },
   headFont: () => face("inter"),
   titleFont: () => face("inter"),
   titleWeight: () => 800,
@@ -467,7 +459,7 @@ const DUSK: Look = {
     accent: "#ffdd94", alt: "#bfd4ff", red: "#ffb0a0", green: "#b6f2cf", gold: "#ffdd94", card: "#6f6bb0", glow: "#ffdd94",
     tissue: "#ffab98", tissueDark: "#e6705a", capsule: "#ffc6b6", metal: "#e6e3f3", water: "#bfd4ff", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("golos"); }, get head() { return face("golos"); } },
+  fonts: { get head() { return face("golos"); } },
   headFont: () => face("golos"),
   titleFont: () => face("golos"),
   titleWeight: () => 700,
@@ -506,7 +498,7 @@ const HAZARD: Look = {
     accent: "#161616", alt: "#c62828", red: "#c62828", green: "#1d7a43", gold: "#161616", card: "#fff6cf", glow: "#ffe98a",
     tissue: "#ff8f70", tissueDark: "#d94a30", capsule: "#c23a22", metal: "#6b675a", water: "#0b6fb8", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("oswald"); }, get head() { return face("oswald"); } },
+  fonts: { get head() { return face("oswald"); } },
   headFont: () => face("oswald"),
   titleFont: () => face("oswald"),
   titleWeight: () => 700,
@@ -545,7 +537,7 @@ const ARENA: Look = {
     accent: "#ffe14d", alt: "#bcd1ff", red: "#ffd0c4", green: "#c9ffd9", gold: "#ffe14d", card: "#cf4a0d", glow: "#ffe14d",
     tissue: "#ffb29c", tissueDark: "#ffd8cb", capsule: "#ffe3da", metal: "#ffe9de", water: "#d2ecff", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return face("exo"); }, get head() { return face("exo"); } },
+  fonts: { get head() { return face("exo"); } },
   headFont: () => face("exo"),
   titleFont: () => face("exo"),
   titleWeight: () => 900,
@@ -586,7 +578,7 @@ const CONFETTI: Look = {
     accent: "#ffe14d", alt: "#b9f0ff", red: "#ffd3d6", green: "#d0ffdf", gold: "#ffe14d", card: "#e2508f", glow: "#ffe14d",
     tissue: "#ffc2b2", tissueDark: "#ff9680", capsule: "#ffdcd3", metal: "#ffe9f2", water: "#b9f0ff", shine: "url(#dfGoldL)",
   },
-  fonts: { get serif() { return FONT_HEAD; }, get head() { return FONT_HEAD; } },
+  fonts: { get head() { return FONT_HEAD; } },
   headFont: () => FONT_HEAD,
   titleFont: () => FONT_HEAD,
   titleWeight: () => 900,

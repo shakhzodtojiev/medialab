@@ -30,3 +30,9 @@ def test_finished_videos_are_counted_per_project(tmp_path):
     found = finished_videos(tmp_path)
     assert found["tizimmuhandisi"] == (1, 2)
     assert found["shakhzodtojiev"] == (0, 0)
+
+
+def test_videos_waiting_in_input_are_not_finished_films(tmp_path):
+    (tmp_path / "shakhzodtojiev" / "input").mkdir(parents=True)
+    (tmp_path / "shakhzodtojiev" / "input" / "IMG_0001.mp4").touch()
+    assert finished_videos(tmp_path)["shakhzodtojiev"] == (0, 0)

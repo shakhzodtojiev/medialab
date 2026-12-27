@@ -3,7 +3,7 @@ import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 
 // Uzbek Cyrillic needs ў қ ғ ҳ -> cyrillic-ext subset.
 const nunito = loadNunito("normal", { weights: ["600", "700", "800", "900"], subsets: ["cyrillic", "cyrillic-ext", "latin"] });
-const inter = loadInter("normal", { weights: ["400", "500", "600"], subsets: ["cyrillic", "cyrillic-ext", "latin"] });
+const inter = loadInter("normal", { weights: ["500", "600"], subsets: ["cyrillic", "cyrillic-ext", "latin"] });
 
 export const FONT_HEAD = nunito.fontFamily;
 export const FONT_BODY = inter.fontFamily;

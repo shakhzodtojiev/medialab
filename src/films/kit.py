@@ -50,9 +50,6 @@ def style_music(style: str) -> str:
     return dict(re.findall(r'(\w+): "(music/[^"]+)"', next(_maps([KIT / "sound.tsx"], "STYLE_MUSIC"))))[style]
 
 
-_EVERY_SCENE = ("kicker", "note", "at")  # SCENES.md, "Scenes": what any scene may have
-
-
 def _fields(text: str) -> set[str]:
     """The names inside `{label, v or text, win: a / b, at: [lon, lat]}`"""
     inner = re.sub(r"\[[^\]]*\]", "", text[text.index("{") + 1:text.rindex("}")])
@@ -76,7 +73,7 @@ def scene_params() -> dict[str, dict[str, set[str] | None]]:
                 own[name] = fields
             else:  # `a`, `b` `{name, art}`: the fields of the names before it
                 own = {k: v or fields for k, v in own.items()}
-        params[kind] = own | dict.fromkeys(_EVERY_SCENE)
+        params[kind] = own | {"at": None}  # every list may have it
     for span in re.findall(r"`(\w+\[\{[^`]+\}\])`", guide.split("## Maps", 1)[1].split("\n## ", 1)[0]):
         params["map"][span.split("[", 1)[0]] = _fields(span)
     return params
@@ -126,7 +123,10 @@ def unknown_names(shots: list[dict], covers: dict[str, dict] | None = None) -> l
         if s["kind"] == "map" and p.get("geo") not in geos():
             bad.append(f"{s['id']}: `geo` {p.get('geo')!r}: no such map in studio/public/geo ({', '.join(sorted(geos()))})")
     for place, c in (covers or {}).items():
-        kind = ((c or {}).get("art") or {}).get("kind")
+        c = c or {}
+        kind, icon = (c.get("art") or {}).get("kind"), c.get("icon")
         if kind and kind not in known["art"]:
             bad.append(f"{place}: unknown art '{kind}' (an illustration of SCENES.md or an object of CATALOG.md)")
+        if icon and icon not in known["icon"]:
+            bad.append(f"{place}: unknown icon '{icon}' (SCENES.md, Icons)")
     return bad

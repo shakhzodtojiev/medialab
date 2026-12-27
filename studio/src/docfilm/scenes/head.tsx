@@ -27,7 +27,7 @@ export function useHead(title?: string, kicker?: string, o: HeadOpts = {}): { el
   const y = o.mid != null ? box.y + (box.h - k - (fit?.h ?? 0) - py * 2 - o.mid) / 2 : o.y ?? box.y;
   const el = (
     <>
-      <Kicker text={kicker} x={x} y={y} w={w} at={at} align={align} />
+      <Kicker text={kicker} x={x} y={y} w={w} at={at < 0 ? -1 : at + 0.02} align={align} />
       {plate && fit ? (
         <svg width={fit.w + 130} height={fit.h + py * 2} style={{ position: "absolute", left: x + (w - fit.w - 130) / 2, top: y + k, opacity: at < 0 ? 1 : go(at, 0.3), overflow: "visible" }}>
           <path d={`M 26 0 L ${fit.w + 130} 0 L ${fit.w + 104} ${fit.h + py * 2} L 0 ${fit.h + py * 2} Z`} fill="#0b1238" opacity={0.94} />

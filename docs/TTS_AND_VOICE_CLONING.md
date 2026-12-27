@@ -102,7 +102,8 @@ Raw text makes a neural voice misread numbers, dates and quotes, so every line g
 
 1. **Punctuation:** quotation marks are removed; long dashes (`–`, `—`) become commas.
 2. **Apostrophes:** every variant (`‘`, `ʻ`, `ʼ`, `’`, `` ` ``) becomes the plain `'`: `o‘g‘il` -> `o'g'il`.
-3. **Script:** Cyrillic becomes Latin.
+3. **Script:** Cyrillic becomes Latin. The cloud engines get Latin only as well (`voice_text` in `src/voice/tts/base.py`), in
+   the Cyrillic project too: a voice model reads Uzbek Cyrillic wrong.
 4. **Colloquial forms** become written ones: `ketvotti` -> `ketyapti`.
 5. **Numbers, dates, times, currencies, fractions, Roman numerals and abbreviations** become words:
 

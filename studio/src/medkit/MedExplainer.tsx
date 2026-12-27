@@ -11,7 +11,7 @@ import { TEMPLATES } from "./scenes/templates";
 import type { MedProps, MedScene } from "./types";
 import { Backdrop, SceneClock } from "./ui/kit";
 import { CLINIC, CLINIC_LATIN } from "./brand";
-import { ClinicEndCard, loadClinicTiming, withClinicSec } from "./ClinicCard";
+import { ClinicEndCard, filmFrames, loadClinicTiming } from "./ClinicCard";
 
 export const medCalculateMetadata: CalculateMetadataFunction<MedProps> = async ({ props }) => {
   let data: MedProps = props;
@@ -26,7 +26,7 @@ export const medCalculateMetadata: CalculateMetadataFunction<MedProps> = async (
     fps,
     width: data.width ?? 1920,
     height: data.height ?? 1080,
-    durationInFrames: Math.max(1, Math.ceil(withClinicSec(data.durationSec ?? 10, data.clinic, data.clinicTiming) * fps)),
+    durationInFrames: filmFrames(data.durationSec ?? 10, fps, data.clinic, data.clinicTiming),
   };
 };
 

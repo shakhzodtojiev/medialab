@@ -9,6 +9,7 @@
     "smoke": "node scripts/ci-smoke.mjs out/ci-smoke"
   },
   "dependencies": {
+    "@react-three/fiber": "8.18.0",
     "@remotion/captions": "4.0.549",
     "@remotion/effects": "4.0.549",
     "@remotion/gif": "4.0.549",
@@ -23,19 +24,22 @@
     "@remotion/paths": "4.0.549",
     "@remotion/rough-notation": "4.0.549",
     "@remotion/shapes": "4.0.549",
+    "@remotion/three": "4.0.549",
     "@remotion/transitions": "4.0.549",
     "lottie-web": "5.13.0",
     "lucide-react": "^0.487.0",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "4.0.549"
+    "remotion": "4.0.549",
+    "three": "0.169.0"
   },
   "devDependencies": {
     "@remotion/cli": "4.0.549",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
+    "@types/three": "0.169.0",
     "typescript": "^5.7.3"
   }
 }

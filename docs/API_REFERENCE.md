@@ -117,11 +117,14 @@ Every engine has `name`, `kind` (`"local"`/`"cloud"`), `voice_id` and:
 * `synthesize_with_qc(text, speaker_wav, output_path, *, caption_text, segment_start, slot_sec, emotion, speed, seed, overwrite, ...) -> (wav, words, transcript, duration)`
 * `generate_all_segments(segments_data, speaker_wav, out_dir, ...) -> list`
 `CloudTTSEngine` implements all three; a provider only supplies `_render(text, output_path, *, attempt, seed, previous_text, next_text, speed)`.
-`take_matches(report_path, text, engine, voice_id)` decides take reuse. Cloud engines: `ElevenLabsTTSEngine` (`eleven_v4`), `VoiceLabTTSEngine` (`lison-v2`).
+`voice_text(text)` turns Uzbek Cyrillic into Latin; the cloud engines pass every text and its neighbours through it, so a model never gets Cyrillic.
+`take_matches(report_path, text, engine, voice_id)` decides take reuse. `CreditBudgetExceeded` stops a run before it spends more characters than its budget. Cloud engines: `ElevenLabsTTSEngine` (`eleven_v4`), `VoiceLabTTSEngine` (`lison-v2`).
 
 ### Model slots (`src.core.model_settings`)
 `model_for(slot, explicit=None)` returns the model of `transcriber`, `speaker_transcriber`, `aligner`, `uzbek_asr`,
 `separator`, `upscaler` or `inpaint` (arg > `MEDIALAB_MODEL_<SLOT>` > `models.json` > default); `set_model(slot, model)` persists it.
+`load_settings()` is the defaults with `data/config/models.json` over them (`settings_path()`), `get_setting("tts.engine")` and `set_setting(dotted, value)`
+read and write one value, `engine_settings(engine)` one engine's block; `load_dotenv()` reads the keys of `.env`.
 
 ### Local engine classes
 * [`NavoiyTTSEngine`](../src/voice/tts/navoiy_engine.py) (aliased as `TTSEngine`)
@@ -172,6 +175,7 @@ Contains [`AudioMixer`](../src/audio/audio_mixer.py) for vocal assembly, broadca
 ### `AudioMixer.assemble_vocal_track(timed_segments, total_duration, output_path, sample_rate=48000, min_gap=0.20, sequential=True)`
 Constructs a master vocal track from individual segment clips: trims silence and stray breaths, levels each take to `-18.5 dB` RMS and places it. `sequential=True` puts the takes one after another with `min_gap` between them; `sequential=False` (dubbing) starts each at its own `start`, or right after the line before it if that one is still speaking.
 * **Returns:** `Path`: Path to the assembled 24-bit/48kHz master vocal WAV (`uzbek_vocals.wav`).
+* `assemble_vocal_track_detailed(...)` takes the same and also tells where every take was put (a dubbed video's `.srt` is made from it).
 
 ### `AudioMixer.mix(background_music_path, vocal_track_path, output_path, bg_volume=0.35, vocal_volume=1.55)`
 Applies `VOCAL_MASTERING_CHAIN` (high-pass 75 Hz, warmth 220 Hz, de-mud 480 Hz, presence 3400 Hz, de-esser, air 10.5 kHz, compressor, limiter), ducks the music under the voice (`sidechaincompress`) and brings the mix to -14 LUFS, -1 dBTP with a two-pass `loudnorm`.
@@ -180,6 +184,11 @@ Applies `VOCAL_MASTERING_CHAIN` (high-pass 75 Hz, warmth 220 Hz, de-mud 480 Hz, 
   * `vocal_track_path` (`str | Path`): Assembled master vocal track (`uzbek_vocals.wav`).
   * `output_path` (`str | Path`): Master mixed WAV destination (`uzbek_final_audio.wav`).
 * **Returns:** `Path`: Mixed audio track path.
+
+### Helpers
+* `two_pass_loudnorm(src, dst, post_filters="") -> Path`: EBU R128 to -14 LUFS with one steady gain, so pauses do not swell.
+* `silent_start(path) -> float`: seconds before a take's first word, which the assembly cuts off; captions and a filmed person's lips add them back.
+* `find_internal_gaps(audio, sr, ...)` and `find_orphan_fragments(audio, sr, ...)`: silent holes inside a take, and short lone sounds with silence on both sides.
 
 ---
 
@@ -201,7 +210,12 @@ Combines video visuals, localized audio, and time-enabled subtitle card overlays
 * Encodes via Apple Silicon `h264_videotoolbox` at 20 Mbps (40 Mbps at `resolution="4k"`).
 
 ### `VideoBuilder.detect_video_flicker(video_path, reversal_threshold=9.5, mad_threshold=12.0, width=320, height=180) -> list`
-Single-frame flashes of a rendered video, `[(frame, second, mad, reversal)]`; every final render must return none.
+Single-frame flashes of a rendered video, and a first or last frame unlike the ones beside it (reversal 0), `[(frame, second, mad, reversal)]`;
+every final render must return none. `find_frame_flickers(frames, fps, ...)` is the same check on frames already in memory.
+
+### `VideoBuilder.stray_frames(video, draft, limit=10.0) -> list | None`
+Frame numbers of a render that differ from the same frame of its draft while the frames around them do not: a filmed picture that
+stayed behind or is missing. A difference that lasts (a line broken elsewhere) is not one. `None`: another length.
 
 ---
 
@@ -239,6 +253,8 @@ Processes reference audio (converts to mono 24000Hz PCM WAV, trims silence, norm
 ### `SpeakerManager.register_from_video(video_path, name, speaker_id=None, start_sec=0.0, duration_sec=6.0, description="", default_emotion="calm")`
 Isolates vocal stems from video via Demucs, extracts reference slice, and registers speaker profile.
 
+`set_default_speaker(name_or_id)` makes a voice the default, `remove_speaker(name_or_id, delete_files=False)` takes one out of the registry.
+
 ---
 
 ## 10. Module: `src.dubbing.pipeline`
@@ -267,6 +283,7 @@ Checks the job, then runs watermark removal, stem separation, speech, subtitle p
 * `job_project(manifest) -> Project`: the job's project, once its title and cover texts keep the project's rules (`SystemExit` otherwise).
 * `output_file(manifest, vertical) -> Path`: `<project>/<title>/<title>.mp4` in Downloads; a vertical video is a Short: `<project>/shorts/<title>/<title>.mp4`.
 * `cover_plan(manifest, visual_video) -> (picture, lines, sizes)`: the cover from the manifest's `thumbnail` block, else from the video and its title.
+* `subtitle_file(manifest, placed, total, video, latin) -> Path`: a dubbed long video's `<title>.srt` for YouTube, each segment where the mixer put it.
 
 ---
 
@@ -290,6 +307,9 @@ Provides video container inspection and responsive subtitle geometry calculation
 
 ### `VideoAnalyzer.probe(video_path) -> VideoMetadata`
 Uses `ffprobe` to extract width, height, duration, fps, aspect ratio (9:16, 16:9, 1:1, etc.), and audio properties.
+
+### `VideoAnalyzer.frame_times(video_path) -> list[float]`
+The second at which every picture begins. A phone takes them unevenly, so never reckon them from the frame rate.
 
 ### `VideoAnalyzer.calculate_layout(meta: VideoMetadata) -> SubtitleLayout`
 Computes proportional subtitle plate dimensions (`card_width`, `card_height`, `overlay_x`, `overlay_y`, `border_thickness`, `base_font_size`) tailored for vertical (Shorts/Reels) or horizontal (widescreen) videos.
@@ -456,6 +476,12 @@ Picks and extracts **real** frames (no drawing). Class `Frames`:
 * `extract_candidates(video_path, output_dir, count=6) -> list[tuple[float, Path]]`
 * `download_thumbnail(video_or_url, output_path) -> Path`; `VIDEO_EXTENSIONS`.
 
+**Real footage** (the blur, the round picture and the slow motion are also commands, `uv run python -m src.media.<name>`):
+* **`src.media.privacy_blur`**: `blur_clip(clip, regions, out)`: a patient's face and private parts, by places written by hand. `region_at(keys, t)` is the ellipse at a second, `blur_region(frame, at, ...)` and `blur_frame(frame, regions, t)` blur one frame in place.
+* **`src.media.live_voice`**: a filmed person's sentence, taken out of the room's noise and levelled.
+* **`src.media.screen_view`**: `track(clip)`: where the endoscope's round picture is in every frame (`<clip>.view.json`).
+* **`src.media.slow_motion`**: `slow(clip, start, end, seconds, name="")`: a short moment stretched, with pictures drawn in between.
+
 ---
 
 ## 21. Python SDK: `src.sdk`
@@ -491,16 +517,17 @@ ml.__version__   # "3.0.0"
 ---
 
 ## 23. Long videos, Shorts and sounds: `src.films`, `src.qa.craft_check`, `src.voice.forced_align`, `src.audio.keynote_sfx`
-* **`src.films.docfilm`** (CLI `uv run python -m src.films.docfilm {check,timing,stills,voice,mix,render,cover,description,clean} <job> [--short <name>[,<name>]|all] [--k 0.5,0.9] [--only id,id] [--redo id,id] [--final] [--finished]`): `Job(name)` (spec `data/jobs/<job>/shots.json`; its `project` gives `latin`, `clinic`, the logo and the default voice; `main` is the video itself, `shorts` the Shorts cut from it, `cuts(names)` what a command works on), `Cut` (one finished video: `short`, `title`, `style`, `shots`, its compositions, props and folders), `spec_problems(job)`, `check(job)`, `pace(short, first)` (seconds before and after a line), `timing(c, takes=None)` (`c` is a `Cut`), `ready(c)` (props as the spec and takes are now), `stills(c, ks, only)`, `voice(job, redo)`, `mix(c)`, `render(c, final=False)`, `cover_jpg(c, jpg)`, `cover(c, video=None)`, `description(c)`, `level(mp4)` (-14 LUFS, and at most -1 dBTP measured on the encoded file: what AAC adds to the peak is taken off), `qa(path)` (flicker, freezes, the HD colour table, no sound over full scale), `prepend_cover(src, png, dst)`, `clean(job, finished=False)`. Finals: `~/Downloads/medialab/<project>/<title>/<title>.mp4`, `.jpg`, `.txt`; Shorts in `<project>/shorts/<title>/`.
+* **`src.films.docfilm`** (CLI `uv run python -m src.films.docfilm {check,timing,stills,voice,mix,render,cover,description,subtitles,clean} <job> [--short <name>[,<name>]|all] [--k 0.5,0.9] [--only id,id] [--redo id,id] [--final] [--finished]`): `Job(name)` (spec `data/jobs/<job>/shots.json`; its `project` gives `latin`, `clinic`, the logo and the default voice; `main` is the video itself, `shorts` the Shorts cut from it, `cuts(names)` what a command works on), `Cut` (one finished video: `short`, `title`, `style`, `shots`, its compositions, props and folders), `spec_problems(job)`, `check(job)`, `pace(short, first)` (seconds before and after a line), `timing(c, takes=None)` (`c` is a `Cut`), `ready(c)` (props as the spec and takes are now), `stills(c, ks, only)`, `voice(job, redo)`, `mix(c)`, `render(c, final=False)`, `cover_jpg(c, jpg)`, `cover(c, video=None)`, `description(c)`, `subtitles(c, video=None)` (a film's `<title>.srt`; not written when the finished video has another length than the script and voice now), `level(mp4)` (-14 LUFS, and at most -1 dBTP measured on the encoded file: what AAC adds to the peak is taken off), `qa(path, draft=None)` (flicker, freezes, the HD colour table, no sound over full scale; with `draft` every frame beside the draft's), `TABS` (browser tabs of a draft and of a 4K final), `prepend_cover(src, png, dst)`, `leftovers(job)` (what plain `clean` removes: all of it can be made again without credits), `clean(job, finished=False)`, `standing(path, shots, short)` (a filmed picture that stopped under moving words), `style_name(name)` (a known style, or the list of them), `chapter_number_mismatches(shots)` (a chapter's numeral beside the one its voice says), `Job.has_sources`. Finals: `~/Downloads/medialab/<project>/<title>/<title>.mp4`, `.jpg`, `.txt`, `.srt`; Shorts in `<project>/shorts/<title>/`.
 * **`src.films.captions`**: `pages(words)` (a Short's caption pages), `aligned_words(words, at, latin)`, `estimated_words(text, t0, t1, latin)`, `to_cyr(text)`, `latin_screen(text)`.
+* **`src.films.subtitles`**: `cues(lines, total) -> [{start, end, text}]`: a long video's subtitle cues from its lines' words (`{"words": [{w, s, e}], "who": name or None}`); `LinguisticsEngine.export_srt` writes them.
 * **`src.films.kit`**: what a spec may name, read from the Remotion kit: `scenes()`, `objects()`, `kinds()`, `arts()`, `icons()`, `geos()`, `style_music(style)`, `scene_params()` (what each scene takes, from the table of SCENES.md), `unknown_names(shots, covers)` (names and scene parameters the kit does not have).
 * **`src.qa.craft_check`**: `craft_problems(shots, short, sources)`: the rules of the video skills a program can judge (speech per scene, first frame with an object, words on screen, how long the last part stands before the cut, empty phrases such as "bugungi kunda", variety of scenes, sources, no emoji).
 * **`src.qa.source_check`** (CLI `uv run python -m src.qa.source_check {search "<words>" [--max N], show <pmid,…>, check <job | spec.json> …}`): the papers a video cites, asked from PubMed's open service. `check(*specs)` returns 0 when every PMID in `sources` and `RESEARCH.md` exists, carries the author, year and title we wrote and is not retracted; it prints `[read]` for a number of ours that the abstract does not have and `[open]` for a page without a PMID. `fetch(pmids)`, `records(medline)`, `citation_problems(text, known)`, `unseen_numbers(fact, abstract)`, `facts(research)`. An unreachable service is "not checked", never "fine".
 * **`src.films.article`** (`./medialab article`): `read_article(source)`, `build_shots(article, project, name=None, max_words=450, max_chapters=6)`, `write_job(article, shots, jobs_dir=None, force=False)`: a clinic article as a draft `shots.json` in the project's script.
 * **`src.films.templates`** (CLI `uv run python -m src.films.templates {build,index} [--only <style>] [--kind youtube|shorts]`): every style as a long video and as a Short in `templates/`: `spec(kind, style)`, `job(kind, style)`, `build(kind, style)`, `index()` (writes `templates/README.md`: change that page there, not by hand). A rejected sample stays in `data/jobs/remotion/template_<kind>_<style>/` to be looked at; the others are built all the same and the command ends with an error naming it.
-* **`src.voice.forced_align`**: `align(wav, text) -> list[Word]` (`Word(text, start, end)`): ElevenLabs forced alignment of the known text, cached beside the take as `.align.json`; one aligned word per written word, a dash joins the word before it.
+* **`src.voice.forced_align`**: `align(wav, text, local=False) -> list[Word]` (`Word(text, start, end)`): ElevenLabs forced alignment of the known text, cached beside the take as `.align.json`; one aligned word per written word, a dash joins the word before it. `local=True` finds the times with the Uzbek Whisper on this computer (filmed people's words, a film's subtitles); such an answer is marked `"local": true` and a Short asks for the exact one.
 * **`src.audio.keynote_sfx`** (CLI `uv run python -m src.audio.keynote_sfx [--music [ID …]] [--audition]`): the kit's sounds from Mixkit (`build_pack()` → `studio/public/sfx/keynote/`), music (`fetch_music(i)` → `studio/public/music/`, `style_tracks()` = every style's own), downloads cached in `data/cache/mixkit/`; `peak_at(f)` = seconds to a sound's loudest moment, kept for every role in `SOURCES.json` (`write_sources()`), so that `sound.tsx` starts a swell early enough to be loudest when its picture lands; `build_audition()` writes a listening page to `data/jobs/sfx_audition/`.
-* **TypeScript (`studio/src/docfilm/`)**: `LOOKS`, `DOC_STYLES`, `face` (`looks.ts`); `look`, `pal`, `F` (`theme.ts`); `Video`, `loadVideo` (`video.tsx`, shared by both formats); `DocFilm`, `DocShort`, `DocCover`; `scenes/` (one file per family of scenes, registered in `scenes/index`), `planCut` (`cuts.tsx`), `soundMoments`, `STYLE_MUSIC` (`sound.tsx`).
+* **TypeScript (`studio/src/docfilm/`)**: `LOOKS`, `DOC_STYLES`, `face` (`looks.ts`); `look`, `pal`, `F` (`theme.ts`); `Video`, `loadVideo` (`video.tsx`, shared by both formats); `DocFilm`, `DocShort`, `DocCover`; `scenes/` (one file per family of scenes, registered in `scenes/index`; `footage.tsx` shows filmed clips; `art.tsx` and `art_<topic>.tsx` are the drawings: a new disease gets a file of its own), `planCut` (`cuts.tsx`), `soundMoments`, `STYLE_MUSIC` (`sound.tsx`).
 
 ---
 
@@ -542,11 +569,11 @@ reusing an existing narration bit-for-bit. Constants: `STUDIO_DIR`, `PUBLIC_DIR`
 * `render_thumbnail(output, variant="question", scale=2.0, brand_name=None, tag=None, quality=92) -> Path`: the film's one cover. Renders the `MedThumbnail` still at frame `THUMB_FRAME` (59), saves a 3840x2160 JPG and lowers quality until it is ≤ `THUMB_MAX_BYTES` (2 MB). `variant` ∈ `THUMB_VARIANTS = ("question", "solution", "recovery", "process")` (kept equal to the TS list by a test); raises `ValueError` otherwise.
 * `mux_audio(picture, audio, output) -> Path`: `-c:v copy -c:a copy` (AAC/M4A), no `-shortest`.
 * `audio_packets_md5(path) -> str`: MD5 of the first audio stream's packets (identity check).
-* `freeze_spans(path, min_sec=4.0) -> list[(start, end)]`: stretches with no picture change (`freezedetect`).
+* `freeze_spans(path, min_sec=4.0, part="scale=640:-2", noise=0.001) -> list[(start, end)]`: stretches with no picture change (`freezedetect`), in the whole frame or in the `part` an ffmpeg filter cuts out.
 * `hd_colours(path) -> bool`: the picture is tagged bt709; `true_peak(path) -> float`: the sound's true peak in dBTP. DocFilm's gate uses all three.
 * `publish(pending, final, audio_source=None, cover=None, allow_freeze=False) -> dict`: QA gate (flicker audit, freezes, `hd_colours()`: tagged bt709, audio MD5 == source) → cover art → move to `final`; on failure `*.REJECTED.mp4`, report `passed: False`.
 
-**TypeScript side (`studio/src/medkit/`)**: `MedExplainer` + `medCalculateMetadata` (`MedExplainer.tsx`), `TEMPLATES` (`scenes/templates.tsx`), `HERO_ART` / `HeroArt` (`art/heroes.tsx`), `T`, `ART`, `FONT_HEAD`, `FONT_BODY` (`theme.ts`), `EASE`, `QUICK`, `STANDARD`, `SLOW`, `useScene`, `useReveal`, `useFocus`, `usePop`, `Backdrop`, `Header`, `Card`, `FocusTitle`, `Pictogram`, `Tag` (`ui/kit.tsx`), `transitionFor` (`push|rise|split|iris`), `MedThumbnail` / `THUMB_VARIANTS` (`Thumbnail.tsx`, the cover), `ClinicCard` / `ClinicEndCard` / `withClinicSec` / `loadClinicTiming` / `clinicCalculateMetadata` (`ClinicCard.tsx`, the contact end card; themes `light|navy`; voice-synced from `public/jobs/clinic_card/timing.json`; both film compositions take `clinic?: boolean`, `clinicTiming`, `script`). Python: `src.films.clinic_card` (`LINES`, `voice()`, `export()`, `timeline()`, `total_sec(film_sec)`, `extend_vocals(film_vocals, film_sec, out, film_segments=None)`, `extend_music(src, total, out, cut_at, loop_from=20, xfade=3)`), `CLINIC` / `CLINIC_LATIN` / `CLINIC_DESCRIPTION` (`brand.ts`). `render_job(..., composition=…)` renders any registered composition.
+**TypeScript side (`studio/src/medkit/`)**: `MedExplainer` + `medCalculateMetadata` (`MedExplainer.tsx`), `TEMPLATES` (`scenes/templates.tsx`), `HERO_ART` / `HeroArt` (`art/heroes.tsx`), `T`, `ART`, `FONT_HEAD`, `FONT_BODY` (`theme.ts`), `EASE`, `QUICK`, `STANDARD`, `SLOW`, `useScene`, `useReveal`, `useFocus`, `usePop`, `Backdrop`, `Header`, `Card`, `FocusTitle`, `Pictogram`, `Tag` (`ui/kit.tsx`), `transitionFor` (`push|rise|split|iris`), `MedThumbnail` / `THUMB_VARIANTS` (`Thumbnail.tsx`, the cover), `ClinicCard` / `ClinicEndCard` / `filmFrames` (a video's length in frames, card included) / `loadClinicTiming` / `clinicCalculateMetadata` (`ClinicCard.tsx`, the contact end card; themes `light|navy`; voice-synced from `public/jobs/clinic_card/timing.json`; both film compositions take `clinic?: boolean`, `clinicTiming`, `script`). Python: `src.films.clinic_card` (`LINES`, `take_path(i)`, `voice()`, `export()`, `card_start(film_sec)`, `timeline()`, `total_sec(film_sec)`, `extend_vocals(film_vocals, film_sec, out, film_segments=None)`, `extend_music(src, total, out, cut_at, loop_from=20, xfade=3)`), `CLINIC` / `CLINIC_LATIN` / `CLINIC_DESCRIPTION` (`brand.ts`). `render_job(..., composition=…)` renders any registered composition.
 
 ---
 
@@ -580,7 +607,7 @@ shorter long edge is flagged small).
 
 **`src.core.projects`**: the four projects, from `projects/<name>/project.json` (`{"script": "latin" | "cyrillic", "clinic": true | false}`).
 * `load_projects(root=PROJECTS_DIR) -> dict[str, Project]`; `get_project(name, where="the spec") -> Project` (`SystemExit` naming the four when the name is missing or unknown).
-* `Project`: `name`, `script`, `clinic`, `latin` (bool), and its folders in Downloads: `folder()`, `film_dir(title)` = `<project>/<title>/`, `short_dir(title)` = `<project>/shorts/<title>/` (each takes another `output` folder).
+* `Project`: `name`, `script`, `clinic`, `latin` (bool), and its folders in Downloads: `folder()`, `film_dir(title)` = `<project>/<title>/`, `short_dir(title)` = `<project>/shorts/<title>/`, `input_dir()` = `<project>/input/`, the owner's own videos, only read (each takes another `output` folder).
 
 **`src.qa.spec_check`**: the rules every video keeps, checked before credits are spent or anything is published. Each function returns the problems it finds, worded for the person who fixes them.
 * `title_problems(title)`: a missing title, more than `TITLE_MAX` (50) characters, `:` `/` `|`, or something added after a dash.
@@ -596,9 +623,9 @@ shorter long edge is flagged small).
 Modules the workflows above use by themselves; call them directly only for a check or an experiment.
 
 **`src.voice.uzbek_asr`**: can an Uzbek listener understand the take? Vanilla Whisper cannot read Uzbek, so the judge is `navai-uz/whisper-small-uzbek` (slot `uzbek_asr`).
-* `UzbekASR().score(audio, expected_text, sr=None) -> AsrScore`, `.transcribe(audio, sr=None, num_beams=1)`, `UzbekASR.unload()` frees the memory.
+* `UzbekASR().score(audio, expected_text, sr=None) -> AsrScore` (`AsrScore.intelligible`: CER at most 0.12 and no word missing), `.transcribe(audio, sr=None, num_beams=1)`, `UzbekASR.unload()` frees the memory.
 * `error_rates(reference, hypothesis) -> (CER, WER)`, `word_diff(reference, hypothesis)` (words not heard, words that were not there), `normalize_for_scoring(text)`.
-* `find_internal_pauses(audio, sr, min_pause_sec=0.3)`, `allowed_pause_count(text)`, `find_unnatural_pauses(audio, sr, text, min_pause_sec=0.3)`: pauses beyond what the punctuation allows.
+* `find_internal_pauses(audio, sr, min_pause_sec=0.3)`, `allowed_pause_count(text)`, `find_unnatural_pauses(audio, sr, text, min_pause_sec=0.3)`: pauses beyond what the punctuation allows, each a `PauseFinding(at_sec, dur_sec)`.
 * `count_syllables(text)`, `articulation_rate(audio, sr, text, max_gap_sec=0.12)`: tempo in syllables per second; the silent draft's timing is estimated from the syllables.
 
 **`src.voice.word_aligner`**: `WordAligner.align_segment(audio_path, canonical_text, segment_start, segment_end, use_whisper=True, whisper_model=None, language="uz")` and `proportional_align(text, segment_start, segment_end)` -> `WordTiming` per word; `check_uzbek_qc(transcript, expected_text=None)` finds foreign script in a take. DocFilm's captions use `forced_align` (§23) instead.

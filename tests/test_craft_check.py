@@ -53,6 +53,7 @@ def test_a_number_on_the_screen_has_a_source():
     for s in (shot("big", p={"n": 8, "unit": "stakan"}), shot("say", title="Kuniga *2 litr*"), shot("bars", p={"items": [{"label": "Choy", "v": 3}]})):
         assert "sources" in problems(HOOK, s, sources=False) and problems(HOOK, s) == ""
     assert problems(HOOK, shot("part", p={"num": "2"}), shot("mistake", p={"num": 1, "art": "lock"}), sources=False) == "", "a counter is not a claim"
+    assert problems(HOOK, shot("footage", p={"clip": "jobs/x/clip_1.mp4", "view": {"marks": [{"t": "tosh", "to": "right", "keys": [[2, 50, 50, 9]]}]}}), sources=False) == "", "nor is a file's name"
 
 
 def test_one_sentence_one_scene():
@@ -99,3 +100,29 @@ def test_empty_phrases_are_named(say):
 def test_plain_words_are_left_alone():
     said = "Bugun ko'p odam kam suv ichadi, shifokor buni tekshiradi."
     assert "empty phrase" not in problems(HOOK, shot("quote", 1, narration=said, title="Suv", p={"art": "glasses"}))
+
+
+def test_a_short_of_real_pictures_varies_its_clips():
+    """Owner, 2026-12-25: a Short of real footage alone. Its scenes are its clips."""
+    real = lambda n, **p: shot("footage", title="Tosh", p={"clip": f"jobs/x/{n}.mp4", "full": True, **p})  # noqa: E731
+    assert "kinds of scene" not in problems(real(1), real(1, view=True), real(2), real(1), real(2), short=True)
+    assert "1 kinds of scene" in problems(*[real(1)] * 6, short=True)
+
+
+def person(who: str, title: str = "Tosh", **p) -> dict:
+    return shot("footage", title=title, p={"clip": "jobs/x/1.mp4", "full": True, **p}, live={"from": 1, "to": 5}, who=who)
+
+
+def test_another_person_speaking_is_another_scene():
+    """A review filmed in one go: the patient and the member of staff are in the same file."""
+    assert "kinds of scene" not in problems(person("Bemor"), person("Shifokor"), person("Bemor"), person("Bemor"), shot("clinicCall"), short=True)
+    assert "2 kinds of scene" in problems(*[person("Bemor")] * 5, shot("clinicCall"), short=True)
+
+
+def test_a_patients_own_years_need_no_source():
+    assert "names no sources" not in problems(person("Bemor", "15–16 yil"), short=True, sources=False)
+    assert "names no sources" in problems(person("Shifokor", "15–16 yil"), short=True, sources=False)
+
+
+def test_the_walls_colour_is_not_read():
+    assert "names no sources" not in problems(person("Shifokor", wall="#f2f4ef"), short=True, sources=False)

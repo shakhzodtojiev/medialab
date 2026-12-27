@@ -34,6 +34,9 @@ Say it as the patient says it, then the term once if it is needed: «siydik nayi
 | konkrement | tosh |
 | narkoz qo‘llaniladi | «og‘riq sezmaysiz», then how |
 | patologiya, simptomatika | kasallik, belgilari |
+| bez, alone on the screen (in Cyrillic «без» reads as Russian "without") | prostata, prostata bezi, adenoma |
+| qov usti (many read it as «qovuq») | qorin pasti |
+| siyganda, siydiradi | siyish paytida, hojat qistaydi |
 
 A comparison is something seen at home: guruch, no‘xat, choynak, suv shlangi. Calm: no blood, knife or fear words; the
 worry is named small and answered in the next sentence.
@@ -76,7 +79,7 @@ By the state's rules (Cabinet of Ministers, 24.08.1995, No. 339, [lex.uz](https:
 * After a number the noun stays single: «199 bemor», «3 ta tosh», never «199 bemorlar».
 * «marta» is how often, «barobar» is how much more: «kuniga 3 marta», «1,4 barobar ko‘p».
 * Screen numbers: decimal comma, a space between thousands, «8,8 %», «1 057 ml», «3–5 kun». The kit's `fmt` does it.
-* **Narration:** Latin, no digits, numbers as they are said: «bir ming to‘qqiz yuz to‘qson oltinchi yilda», «sakkiz butun sakkiz foiz»,
+* **Narration:** Latin in a Cyrillic project too (the voice reads Cyrillic wrong; the captions turn Cyrillic by themselves), no digits, numbers as they are said: «bir ming to‘qqiz yuz to‘qson oltinchi yilda», «sakkiz butun sakkiz foiz»,
   «uch-besh kun». Any apostrophe will do there. Abbreviations as they are spoken: «ultratovush tekshiruvi», not «UTT».
 * A word the voice garbles is replaced, never respelled (`data/lexicon/uz_tts_hard_words.json`, `check` stops it).
 

@@ -38,7 +38,7 @@ flowchart TD
 
     subgraph OUTPUT["4. Single Master Production Output"]
         OUT_VID["~/Downloads/medialab/PROJECT/TITLE/TITLE.mp4 (film, dubbed video)<br/>~/Downloads/medialab/PROJECT/shorts/TITLE/TITLE.mp4 (Short)"]
-        OUT_THUMB["TITLE.jpg beside each video (also embedded), TITLE.txt for films and Shorts"]
+        OUT_THUMB["TITLE.jpg beside each video (also embedded), TITLE.txt for films and Shorts, TITLE.srt (YouTube subtitles) for long videos"]
     end
 
     CLI --> ENGINES
@@ -231,12 +231,15 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](../sr
 * **One kit, two formats (`studio/src/docfilm/`):** a video is a list of shots, one spoken sentence each. `DocFilm` (1920x1080) and `DocShort` (1080x1920, with captions) draw the same shots: scenes (`scenes/`, [`SCENES.md`](../studio/src/docfilm/SCENES.md), whose table is also what `check` compares a spec's parameters with) lay themselves out for the frame they are in, catalogue objects ([`CATALOG.md`](../studio/src/docfilm/CATALOG.md)) are framed. `DocCover` and `DocShortCover` draw the covers.
 * **12 styles (`looks.ts`, `backdrops.tsx`, `cuts.tsx`, `sound.tsx`, [`studio/styles.json`](../studio/styles.json)):** a style is two palettes (the past or the problem, the present or the answer), typefaces, a skin (titles, key words, cards, entrances, cut), a backdrop and a music track. Each has a worked example in both formats in `templates/youtube/` and `templates/shorts/`.
 * **Projects (`src/core/projects.py`, `src/qa/spec_check.py`):** every spec names its project. The project gives the script of the on-screen texts, the clinic's branding (logo, end card, contacts, default voice; off for the other projects) and the folder in Downloads. A title that is too long, a text in the wrong script or a clinic kind in another project stops the job before anything is voiced or rendered.
-* **Pipeline (`src/films/docfilm.py`):** `data/jobs/<job>/shots.json` → checks (`src/qa/spec_check.py`, the video skills' craft rules in `src/qa/craft_check.py`, and the cited papers in `src/qa/source_check.py`) → timing from the takes, or estimated for a silent draft → props in `studio/public/jobs/<job>/` → render behind the gate (flicker, freezes, HD colours, sound peak) → the sound to -14 LUFS / -1 dBTP, measured on the encoded file (`level()`) → delivery with cover and text. A Short's captions follow the voice word by word (`src/films/captions.py`, ElevenLabs forced alignment in `src/voice/forced_align.py`). The Shorts cut from a film are the spec's `shorts` list and reuse its takes.
+* **Pipeline (`src/films/docfilm.py`):** `data/jobs/<job>/shots.json` → checks (`src/qa/spec_check.py`, the video skills' craft rules in `src/qa/craft_check.py`, and the cited papers in `src/qa/source_check.py`) → timing from the takes, or estimated for a silent draft → props in `studio/public/jobs/<job>/` → render behind the gate (flicker, freezes, HD colours, sound peak) → the sound to -14 LUFS / -1 dBTP, measured on the encoded file (`level()`) → delivery with cover and text, a film also with its subtitle file. A Short's captions follow the voice word by word (`src/films/captions.py`, ElevenLabs forced alignment in `src/voice/forced_align.py`). A long video has no subtitles in its picture; `src/films/subtitles.py` writes them as `<title>.srt`, which the owner uploads to YouTube and the viewer turns on: cues of at most two lines of 42 characters that end with a sentence or clause, a filmed speaker named when they begin, the clinic card included, word times found on this computer (no credits). The Shorts cut from a film are the spec's `shorts` list and reuse its takes.
 * **Sounds and music:** every scene names its few sound moments (`cues`), and a sound is loudest exactly then: a swell starts earlier by the `peak` measured from its file; the files come from Mixkit (`src/audio/keynote_sfx.py`, cached in `data/cache/`) into `studio/public/sfx/keynote/` and `studio/public/music/` (git-ignored). A film's score is generated (`src/audio/audio_score.py`).
 * **Style references (`src/media/references.py`, `src/media/youtube.py`):** looks the owner likes, kept in `references/<set>/` (git-ignored): YouTube videos up to 4K SDR made playable in QuickTime (HEVC + AAC), Pinterest boards through the official API at full size, and stills from any clip. They are studied and rebuilt in Remotion, never put in a video.
+* **Real footage (`studio/src/docfilm/scenes/footage.tsx`, `src/media/privacy_blur.py`):** the kind `footage` shows a filmed clip on one side and explains it on the other. All clips play in one layer under the scenes, so a clip runs on through several sentences without a cut; where a cut has an edge that runs over the picture (page, scope, columns, blob), the footage changes along the same edge (`edges.ts`, shared with `cuts.tsx`), never by a dissolve under the turning page; `timing` works out where each starts and stops the job when a clip is too short. Patients are blurred before a clip reaches `studio/public/jobs/` (git-ignored). `view` enlarges the endoscope's round picture out of the clip, found frame by frame by `src/media/screen_view.py`. A slowed clip melts one filmed picture into the next, by the real second of each (`VideoAnalyzer.frame_times`: a phone takes them unevenly); the slowest moments are clips of their own with pictures drawn in between (`src/media/slow_motion.py`).
+* **The filmed person's own voice (`src/media/live_voice.py`):** a shot with `live` {from, to} is spoken by the person in the clip. Demucs takes the voice out of the room on this computer, the sentence is cut and levelled like the narrator's takes, `timing` starts the clip so that lips and words agree, and the local Whisper finds the word times (`forced_align.align(local=True)`). `mix` lays these sentences on the draft before the narrator is recorded.
+* **3D (`studio/src/three/`):** a bundle of its own (`index.ts`): `UreterFlight` is rendered to a clip that a film shows like any footage, `AdenomaModel` to a transparent still that stands beside the surgeon on a cover. DocFilm never loads three.js, so its renders stay as fast as they were.
 * **Shared FX (`studio/src/shared/FxKit.tsx`):** Lottie, light leak, draw-path, noise drift, hand-drawn annotations; used by DocFilm and MedKit.
 * **Formats ([`src/core/platforms.py`](../src/core/platforms.py)):** `youtube` 16:9 `1920x1080` / 4K, `instagram` / `reels` / `shorts` 9:16 `1080x1920` / 4K, `feed` 4:5 `1080x1350`, `square` 1:1 `1080x1080`; Remotion renders 4K with `--scale 2`.
-* **QA:** `VideoBuilder.detect_video_flicker()` and freeze checks (`src/qa/visual_qa.py`, `docfilm` `qa()`), the HD colour table (bt709, set in `studio/remotion.config.ts`), EBU R128 loudness.
+* **QA:** `VideoBuilder.detect_video_flicker()` and freeze checks (`src/qa/visual_qa.py`, `docfilm` `qa()`; `standing()` looks at the filmed part of the frame alone), a DocFilm final frame by frame beside the draft of the same version (`VideoBuilder.stray_frames()`), the HD colour table (bt709, set in `studio/remotion.config.ts`), EBU R128 loudness.
 
 ---
 
@@ -301,9 +304,10 @@ medialab/
 │   ├── src/medkit/                    # MedKit: MedExplainer.tsx, ClinicCard.tsx, Thumbnail.tsx, IconSheet.tsx, brand.ts,
 │   │                                  #   theme.ts, util.ts, types.ts, ui/kit.tsx, art/{heroes,icons}.tsx, scenes/templates.tsx
 │   ├── src/dubbing/                   # DubCover and SubtitleCard stills for dubbing jobs
+│   ├── src/three/                     # 3D scenes, a bundle of their own: UreterFlight.tsx (clip), AdenomaModel.tsx (still)
 │   ├── src/shared/FxKit.tsx           # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
 │   ├── styles.json                    # Named video styles (src/remotion/styles.py, `./medialab styles`)
-│   ├── scripts/                       # ci-smoke.mjs, render-stills.mjs, docfilm-stills.cjs
+│   ├── scripts/                       # ci-smoke.mjs, render-stills.mjs, docfilm-stills.cjs, temp-bundle.cjs
 │   └── public/                        # brand/, lottie/, sfx/, music/, jobs/<job>/ (what one video reads), jobs/_stage/
 ├── src/
 │   ├── cli/                               # ./medialab: app.py (parser, dispatch) + commands/{system,media,dubbing,voice,films}.py
@@ -311,15 +315,16 @@ medialab/
 │   ├── core/                              # config, projects (project.json, finished folders), model_settings, platforms,
 │   │                                      #   manifest, media_utils, status_reporter
 │   ├── voice/                             # tts/ (registry, base, navoiy, elevenlabs, voicelab), voice_match (matching EQ),
-│   │                                      #   forced_align (ElevenLabs), uzbek_normalizer, tts_lexicon, uzbek_asr,
+│   │                                      #   forced_align (ElevenLabs or local Whisper), uzbek_normalizer, tts_lexicon, uzbek_asr,
 │   │                                      #   linguistics_engine, speaker_manager, word_aligner
 │   ├── audio/                             # audio_mixer (EBU R128, ducking), audio_engine, vocal_separator (Demucs),
 │   │                                      #   keynote_sfx (sounds and music from Mixkit), audio_score
-│   ├── films/                             # docfilm (long videos and Shorts), captions, kit, templates (style samples),
+│   ├── films/                             # docfilm (long videos and Shorts), captions, subtitles, kit, templates (samples),
 │   │                                      #   article (clinic article -> draft), remotion_medkit, clinic_card
 │   ├── media/                             # video_analyzer, video_builder, video_editor, video_engine, image_engine,
 │   │                                      #   ai_inpaint (Big-LaMa), frames (pick / extract real frames), youtube (yt-dlp),
-│   │                                      #   references (style references)
+│   │                                      #   references (style references); real footage: privacy_blur, live_voice,
+│   │                                      #   screen_view (an endoscope's picture), slow_motion
 │   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard),
 │   │                                      #   styles (style catalogue from studio/styles.json)
 │   ├── dubbing/                           # pipeline (multi-video orchestrator), transcriber (Whisper)

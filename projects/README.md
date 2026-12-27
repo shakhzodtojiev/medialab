@@ -13,7 +13,7 @@ Every video belongs to one of these four projects (YouTube channels). A video na
 The settings are `<project>/project.json`: `{"script": "latin" | "cyrillic", "clinic": true | false}`.
 
 * **Script:** titles, on-screen texts, captions, covers and descriptions. The checks stop a video with a text in the
-  wrong script. The voice text (`narration`, `say`) is always Latin; Cyrillic captions are made from it.
+  wrong script. The voice text (`narration`, `say`) is always Latin, a voice model reads Cyrillic wrong; Cyrillic captions are made from it.
 * **Clinic:** the clinic's logo, end card, phone, address, description text and Farruh's voice. Where it is `false`
   none of them can appear, and each spec names its own voice.
 
@@ -22,20 +22,33 @@ The settings are `<project>/project.json`: `{"script": "latin" | "cyrillic", "cl
 They go to `~/Downloads/medialab/`, never into the repository:
 
 ```text
-~/Downloads/medialab/<project>/<film title>/           the film, its cover and its text
+~/Downloads/medialab/<project>/<film title>/           the film, its cover, its text and its subtitle file
 ~/Downloads/medialab/<project>/shorts/<Short title>/   every Short of the project, cut from a film or not
 ```
 
-The title names the folder and every file in it (`<title>.mp4`, `<title>.jpg`, `<title>.txt`). It is short and says
-the topic alone, at most 50 characters: «Buyrak toshi va siydik rangi», not «Buyrak toshi va siydik rangi — qancha suv
-ichish kerak».
+The title names the folder and every file in it (`<title>.mp4`, `.jpg`, `.txt`; `.srt` holds a long video's subtitles
+for YouTube, which are never in its picture). It is short and says the topic alone, at most 50 characters: «Buyrak toshi va
+siydik rangi», not «Buyrak toshi va siydik rangi — qancha suv ichish kerak».
 
 The repository keeps only what makes new videos. Once the owner says a video is finished, its spec, texts, voice takes
 and drafts are deleted (`clean <job> --finished`).
 
+## Videos to work on
+
+The owner puts their own videos (filmed clips, videos to cut or dub) into the project's `input` folder:
+
+```text
+~/Downloads/medialab/<project>/input/                  one video, or a folder of clips that belong together
+```
+
+The folder says which project the video is for; it is not asked again. The files there are the originals: they are only
+read. The owner deletes them there once the video is finished. Work files go to `data/jobs/<job>/`. Videos taken from YouTube with
+`./medialab download` still go to `data/input/`.
+
 ## A new project
 
-Add `projects/<name>/project.json` with the two settings. The name is the folder in Downloads.
+Add `projects/<name>/project.json` with the two settings, and make `~/Downloads/medialab/<name>/input/`. The name is
+the folder in Downloads.
 
 ## Ideas for new videos
 

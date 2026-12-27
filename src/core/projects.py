@@ -5,6 +5,7 @@ it carries the clinic's branding, and where its finished files go.
 
     ~/Downloads/medialab/<project>/<film title>/           the film, its cover and its text
     ~/Downloads/medialab/<project>/shorts/<Short title>/   every Short of the project, cut from a film or not
+    ~/Downloads/medialab/<project>/input/                  the owner's own videos to work on: the folder names the project
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from src.core.config import OUTPUT_DIR, ROOT_DIR
 PROJECTS_DIR = ROOT_DIR / "projects"
 SCRIPTS = ("latin", "cyrillic")
 SHORTS = "shorts"
+INPUT = "input"
 
 
 @dataclass(frozen=True)
@@ -37,6 +39,9 @@ class Project:
 
     def short_dir(self, title: str, output: Path = OUTPUT_DIR) -> Path:
         return self.folder(output) / SHORTS / title
+
+    def input_dir(self, output: Path = OUTPUT_DIR) -> Path:
+        return self.folder(output) / INPUT
 
 
 def load_projects(root: Path = PROJECTS_DIR) -> dict[str, Project]:

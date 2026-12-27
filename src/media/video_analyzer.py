@@ -117,6 +117,14 @@ class VideoAnalyzer:
         )
 
     @staticmethod
+    def frame_times(video_path: str | Path) -> list[float]:
+        """The second at which every picture of a video begins, in order. A phone takes them unevenly, so they cannot be
+        reckoned from the frame rate."""
+        res = run_checked(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time", "-of", "json", str(video_path)],
+                          label="VideoAnalyzer.frame_times")
+        return sorted(float(q["pts_time"]) for q in json.loads(res.stdout).get("packets", []) if "pts_time" in q)
+
+    @staticmethod
     def calculate_layout(meta: VideoMetadata) -> SubtitleLayout:
         """
         Calculates proportional, aesthetic subtitle card dimensions and coordinates

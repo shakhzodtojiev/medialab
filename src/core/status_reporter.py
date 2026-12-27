@@ -14,7 +14,7 @@ import torch
 
 from src.core.config import OUTPUT_DIR, shown
 from src.core.media_utils import detect_h264_encoder, resolve_realesrgan_binary
-from src.core.projects import SHORTS, load_projects
+from src.core.projects import INPUT, SHORTS, load_projects
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 SPECS = {"shots.json": "YouTube video", "manifest.json": "dubbing", "storyboard.json": "MedKit film"}
@@ -32,7 +32,7 @@ def jobs(folder: Path) -> list[tuple[str, str, str, str]]:
 
 def finished_videos(output: Path = OUTPUT_DIR) -> dict[str, tuple[int, int]]:
     """project -> (films, Shorts) in its Downloads folder."""
-    return {name: (sum(f.parent.name != SHORTS for f in p.folder(output).glob("*/*.mp4")),
+    return {name: (sum(f.parent.name not in (SHORTS, INPUT) for f in p.folder(output).glob("*/*.mp4")),
                    len(list((p.folder(output) / SHORTS).glob("*/*.mp4")))) for name, p in load_projects().items()}
 
 

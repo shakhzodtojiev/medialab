@@ -59,12 +59,13 @@ the voice up:
 
 The project, the title and the cover's texts are checked first. Then the pipeline separates the stems (Demucs), voices
 every segment, checks each take with the Uzbek ASR, locks each segment to its scene time and masters to -14 LUFS over the
-original music. Without `--burn-subtitles` there are no subtitles on the picture.
+original music. Without `--burn-subtitles` there are no subtitles on the picture; a
+horizontal video brings them as a file for YouTube (`<title>.srt`).
 
 The result, with the cover also embedded in the video:
 
 ```text
-~/Downloads/medialab/<project>/<title>/<title>.mp4, <title>.jpg            a horizontal video
+~/Downloads/medialab/<project>/<title>/<title>.mp4, <title>.jpg, <title>.srt   a horizontal video
 ~/Downloads/medialab/<project>/shorts/<title>/<title>.mp4, <title>.jpg     a vertical one is a Short
 ```
 

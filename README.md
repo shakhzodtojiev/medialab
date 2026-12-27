@@ -50,17 +50,20 @@ and name the style for a new video by its unique name.
 | Drafts, stills, rejected renders | `data/jobs/remotion/<job>/` | same |
 | What Remotion reads for one video | `studio/public/jobs/<job>/` (props, sound) | same |
 | The clinic's voiced end card | `data/jobs/clinic_card/`, `studio/public/jobs/clinic_card/` | always: every clinic film uses it |
-| **A finished film** | `~/Downloads/medialab/<project>/<title>/`: `<title>.mp4`, `.jpg`, `.txt` | the owner's folder |
+| The owner's own videos to work on | `~/Downloads/medialab/<project>/input/`: the folder names the project; only read, the owner deletes them | the owner's folder |
+| **A finished film** | `~/Downloads/medialab/<project>/<title>/`: `<title>.mp4`, `.jpg`, `.txt`, `.srt` | the owner's folder |
 | **A finished Short** | `~/Downloads/medialab/<project>/shorts/<title>/`: `<title>.mp4`, `.jpg`, `.txt` | the owner's folder |
 
 * **The title names everything**: the folder, the files, the cover and the first line of the text. It is short and says
   the topic alone (at most 50 characters, nothing added after a dash); the checks stop a longer one.
 * The `.jpg` is the cover, also embedded in the video; a Short also opens with it. A Short's `.txt` is its one text for
-  YouTube and Instagram, without hashtags; a film's is its YouTube title, description with chapters, and tags.
+  YouTube and Instagram, without hashtags; a film's is its YouTube title, description with chapters, and tags. A film's `.srt`
+  is its subtitles for YouTube; the picture carries none.
 * **The repository keeps only what makes new videos.** Once the owner says a video is finished, `clean <job> --finished`
   deletes its spec, texts, takes and drafts.
 * The code never cleans, moves or deletes anything in the Downloads folder (`OUTPUT_DIR` in `src/core/config.py`;
-  `MEDIALAB_OUTPUT_DIR` points it elsewhere).
+  `MEDIALAB_OUTPUT_DIR` points it elsewhere). The owner uploads a finished video and then deletes it there: a missing one is
+  not an error.
 
 ## Project structure
 
@@ -72,14 +75,14 @@ medialab/
 │   ├── cli/                 # ./medialab: app.py (parser) + commands/{system,media,dubbing,voice,films}
 │   ├── sdk.py               # Python SDK: `from src import sdk as ml`
 │   ├── core/                # config (paths, OUTPUT_DIR), projects, model settings, platforms, manifest, status
-│   ├── films/               # docfilm (long videos and Shorts), captions, kit (what the Remotion kit offers), templates,
-│   │                        #   article (article -> shots.json), remotion_medkit, clinic_card
-│   ├── voice/               # TTS engines (tts/: navoiy, elevenlabs, voicelab), ElevenLabs forced alignment,
+│   ├── films/               # docfilm (long videos and Shorts), captions, subtitles (a film's .srt), kit (what the
+│   │                        #   Remotion kit offers), templates, article (article -> shots.json), remotion_medkit, clinic_card
+│   ├── voice/               # TTS engines (tts/: navoiy, elevenlabs, voicelab), word times (ElevenLabs or local Whisper),
 │   │                        #   Uzbek normaliser + lexicon, Uzbek ASR judge, word aligner, voice match, speakers
 │   ├── audio/               # mixer + mastering (-14 LUFS), score, stem separation, the kit's sounds and music (Mixkit)
 │   ├── remotion/            # bridge to Remotion (stills, render), dubbing covers, subtitle plates, style catalogue
-│   ├── media/               # footage tools (probe, frames, edit, encode, upscale, inpaint), YouTube download,
-│   │                        #   style references (Pinterest, YouTube)
+│   ├── media/               # footage tools (probe, frames, edit, encode, upscale, inpaint, privacy blur, slow motion, a
+│   │                        #   filmed person's voice), YouTube download, style references (Pinterest, YouTube)
 │   ├── dubbing/             # dubbing pipeline, transcriber
 │   └── qa/                  # visual QA (flicker, freezes), spec checks (titles, script, spelling, texts), craft
 │                            #   checks (pace, first frame, words), source checks (cited papers, PubMed)
@@ -88,16 +91,18 @@ medialab/
 │   ├── src/docfilm/         # the kit: 12 looks, backdrops, cuts, sounds, scenes (SCENES.md), objects (CATALOG.md)
 │   ├── src/medkit/          # MedKit templates, SVG pictograms, clinic card, cover; brand.ts (clinic contacts)
 │   ├── src/dubbing/         # DubCover and SubtitleCard
+│   ├── src/three/           # 3D scenes (three.js), a bundle of their own: a clip a film shows as footage, a still for a cover
 │   ├── src/shared/FxKit.tsx # shared effects: Lottie, light leak, draw-path, noise, annotations
 │   ├── styles.json          # every style by its unique name (golden, lumen, neon, paper, …); samples in templates/
 │   ├── public/              # brand, lottie, sfx/music (generated), jobs/<job> (props, sound)
-│   └── scripts/             # stills and the CI smoke render (docfilm-stills, render-stills, ci-smoke)
+│   └── scripts/             # stills and the CI smoke render (docfilm-stills, render-stills, ci-smoke; temp-bundle removes what they leave)
 ├── templates/               # every style twice: youtube/<style>/ and shorts/<style>/ (spec, sample, cover), README
 ├── references/              # style references (git-ignored except README)
 ├── examples/dubbing/        # dubbing job manifest template
 ├── .claude/skills/          # how videos are made here, and the borrowed skills (docs/SKILLS.md)
 ├── docs/                    # guides (docs/INDEX.md)
 ├── tests/                   # pytest (+ `npx tsc --noEmit` in studio/)
+├── TODO.md                  # hand-off between the cloud session and the Mac
 ├── data/                    # jobs/, cache/, input/ stay on this Mac; voices/, lexicon/, config/ are in git
 └── CosyVoice/, navoiy-tts/, pretrained_models/   # local TTS runtime and weights (not committed)
 ```
@@ -128,12 +133,12 @@ uv run python -m src.films.docfilm check  <job>                 # names and para
 uv run python -m src.films.docfilm stills <job> --k 0.5,0.9     # contact sheets: no line over text
 uv run python -m src.films.docfilm render <job>                 # silent 1080p draft (estimated timing), QA
 uv run python -m src.films.docfilm voice  <job> [--redo id,id]  # one take per line (credits), Uzbek ASR checked
-uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 LUFS / -1 dBTP, QA, with its cover and text
+uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 LUFS / -1 dBTP, QA, with its cover, text and a film's .srt
 uv run python -m src.films.docfilm clean  <job> --finished      # the owner said it is finished: delete the job
 ```
 
 The Shorts cut from a film are its spec's `shorts` list; the same commands work on them with `--short <name>` or
-`--short all`. Also: `timing`, `mix`, `cover`, `description` (one part again), plain `clean` (drafts and mixes only).
+`--short all`. Also: `timing`, `mix`, `cover`, `description`, `subtitles` (one part again), plain `clean` (drafts and mixes only).
 
 ### MedKit
 

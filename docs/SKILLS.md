@@ -106,13 +106,13 @@ An ordinary video takes one of the 12 styles (`./medialab styles`, samples in `t
 
 | Skill | What it is for | Where it is used |
 | :--- | :--- | :--- |
-| `remotion-captions` | 2 or 3 words at a time, the spoken word lit, clear of the apps' buttons | Shorts only (`DocShort`); long videos carry no captions |
+| `remotion-captions` | 2 or 3 words at a time, the spoken word lit, clear of the apps' buttons | Every Short (`DocShort`); a long video carries none in its picture, its subtitles are a file for YouTube (`<title>.srt`) |
 
 ### Step 10. Real footage
 
 | Skill | What it is for | Where it is used |
 | :--- | :--- | :--- |
-| `ffmpeg-skill` | Cutting, joining, dropping pauses, 9:16, microphone sync, HDR to SDR, checking a file | Only a filmed clip or a video to dub, in `data/jobs/<job>/`. DocFilm videos never pass through it, and it never draws words or graphics |
+| `ffmpeg-skill` | Cutting, joining, dropping pauses, 9:16, microphone sync, HDR to SDR, checking a file | Only a filmed clip or a video to dub, in `data/jobs/<job>/`. It prepares the clips of a film's `footage` scenes; a finished DocFilm video never passes through it, and it never draws words or graphics |
 
 ### Step 11. Voice and sound
 
@@ -145,7 +145,7 @@ Music and sounds have no skill of their own: the sound pages of `remotion-markup
 
 | Job | Skills |
 | :--- | :--- |
-| Long YouTube video | all of §2; `ffmpeg-skill` only with real footage, no `remotion-captions` |
+| Long YouTube video | all of §2; without `remotion-captions`; `ffmpeg-skill` only with real footage |
 | Short, by itself | all of §2 without `long-form-youtube`; with `remotion-captions` |
 | Short cut from an approved film | `docfilm`, `titles-and-thumbnails`, `scriptwriting` (the hook), `uzbek-writing`, `remotion-captions`, then steps 11 to 13 |
 | Dubbing a foreign video ([DUBBING.md](DUBBING.md)) | `medialab-video`, `uzbek-writing`, `voice-direction`, `ffmpeg-skill`, `verification-before-completion` |

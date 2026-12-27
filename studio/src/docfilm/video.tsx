@@ -5,14 +5,15 @@
  * the catalogue (CATALOG.md), which stands under the shot's title.
  */
 import { Audio } from "@remotion/media";
-import React, { useEffect, useMemo, useState } from "react";
-import { AbsoluteFill, Easing, Sequence, random, spring, staticFile, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
+import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { AbsoluteFill, Easing, Sequence, random, spring, staticFile, useCurrentFrame, useDelayRender, useRemotionEnvironment, useVideoConfig } from "remotion";
 import { LottieAsset } from "../shared/FxKit";
 import { OBJECTS } from "./catalogue";
-import { CutOverlay, CutPlan, SceneLayer, cutFrom, planCut } from "./cuts";
-import { DocProps, EraBackdrop, GoldDefs, Shot, ShotClock, clamp, glowFilter } from "./kit";
+import { CutOverlay, CutPlan, SceneLayer, cutFrom, keeps, planCut } from "./cuts";
+import { DocProps, EraBackdrop, GoldDefs, Shot, ShotClock, StandCtx, Standing, clamp, glowFilter } from "./kit";
 import { SceneryCtx, makeScenery } from "./scenery";
 import { SCENES } from "./scenes";
+import { FootageTrack } from "./scenes/footage";
 import { Cue, useHead } from "./scenes/head";
 import { useBeat, useBox } from "./scenes/ui";
 import { ScriptCtx } from "./script";
@@ -36,6 +37,8 @@ export type VideoProps = Omit<DocProps, "shots"> & {
   music?: string | null;
   /** the scenes' sounds */
   sfx?: boolean;
+  /** a Short cut from a film: the style whose title face its titles are set in (the film's) */
+  letters?: string | null;
 };
 
 /** Reads the props file of a job and the shapes its maps need. */
@@ -60,7 +63,7 @@ export const FontGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [handle] = useState(() => delayRender("typefaces of the style"));
   useEffect(() => {
     const L = look();
-    void [L.fonts.head, L.fonts.serif, L.headFont(0), L.headFont(1), L.titleFont(0), L.titleFont(1), L.skin.num()];
+    void [L.fonts.head, L.headFont(0), L.headFont(1), L.titleFont(0), L.titleFont(1), L.skin.num()];
     Promise.all([facesReady(), document.fonts.ready]).then(() => { setReady(true); continueRender(handle); }).catch(cancelRender);
   }, [cancelRender, continueRender, handle]);
   return ready ? <>{children}</> : null;
@@ -90,9 +93,9 @@ export function makeEraAt(shots: Shot[], fps: number, plans: CutPlan[]) {
 
 type EraAt = (gf: number) => number;
 /** The style's page behind everything. */
-const Backdrop: React.FC<{ eraAt: EraAt; sceneryAt: ReturnType<typeof makeScenery> }> = ({ eraAt, sceneryAt }) => {
+const Backdrop: React.FC<{ eraAt: EraAt; sceneryAt: ReturnType<typeof makeScenery>; bare: boolean }> = ({ eraAt, sceneryAt, bare }) => {
   const frame = useCurrentFrame();
-  return <SceneryCtx.Provider value={sceneryAt(frame)}><EraBackdrop m={eraAt(frame)} /></SceneryCtx.Provider>;
+  return <SceneryCtx.Provider value={sceneryAt(frame)}><EraBackdrop m={eraAt(frame)} bare={bare} /></SceneryCtx.Provider>;
 };
 const Overlay: React.FC<{ plan: CutPlan; i: number; from: number; eraAt: EraAt }> = ({ plan, i, from, eraAt }) => {
   const frame = useCurrentFrame();
@@ -109,19 +112,22 @@ const Camera: React.FC<{ at?: number; len: number; push: number; seed?: string; 
 
 /** These catalogue objects carry their own title. */
 export const OWN_TITLE = new Set(["chapter", "titleTimeline", "laserWrite", "calendar", "clinicCall"]);
-/** Consecutive shots of the same catalogue object: one camera over the run, the object stays while its content changes. */
-type Run = { at: number; len: number; seed: string };
+/** Consecutive shots of the same catalogue object, or with the same standing drawing (`keep`): one camera over the run, the
+ *  object stays while its content changes. */
+type Run = { at: number; len: number; seed: string; shots: Shot[] };
 function makeRuns(shots: Shot[], fps: number): Run[] {
   const out: Run[] = [];
   for (let i = 0; i < shots.length; ) {
     let j = i;
-    while (j + 1 < shots.length && !SCENES[shots[i].kind] && shots[j + 1].kind === shots[i].kind) j++;
+    while (j + 1 < shots.length && (keeps(shots, j + 1) || (!SCENES[shots[i].kind] && shots[j + 1].kind === shots[i].kind))) j++;
     const a = Math.round(shots[i].start * fps), b = Math.round(shots[j].end * fps);
-    for (let n = i; n <= j; n++) out[n] = { at: Math.round(shots[n].start * fps) - a, len: Math.max(1, b - a), seed: String(shots[i].id) };
+    for (let n = i; n <= j; n++) out[n] = { at: Math.round(shots[n].start * fps) - a, len: Math.max(1, b - a), seed: String(shots[i].id), shots: shots.slice(i, j + 1) };
     i = j + 1;
   }
   return out;
 }
+/** What a shot's drawing has to know of its neighbours when it stands across the cut. */
+const standing = (shots: Shot[], runs: Run[], i: number): Standing => ({ stood: SCENES[shots[i].kind] ? runs[i].at : 0, run: runs[i].shots, before: keeps(shots, i) ? shots[i - 1] : undefined, after: keeps(shots, i + 1) ? shots[i + 1] : undefined });
 
 /** One meaningful Lottie of studio/public/lottie beside a catalogue object. */
 const Badge: React.FC<{ file: string; left?: boolean }> = ({ file, left }) => {
@@ -144,7 +150,7 @@ const ObjectScene: React.FC<{ s: VideoShot; run: Run; enter: CutPlan; exit: CutP
   const Obj = OBJECTS[s.kind];
   if (!Obj) throw new Error(`no scene and no object '${s.kind}' (shot ${s.id}). Kinds: studio/src/docfilm/SCENES.md, CATALOG.md`);
   const top = own ? (B.v ? 420 : 190) : H.y;
-  const room = (B.v ? B.y + B.h : 1010) - top;
+  const room = B.foot - top;
   const z = B.v ? s.zoom ?? 1.1 : Math.min(1, room / 700);
   // when the object stays for the next shot, only the words change: the old title is gone before the new one comes
   const words = exit.kind === "hold" ? 1 - clamp((frame - dur + 6) / 6) : 1;
@@ -164,7 +170,7 @@ const ObjectScene: React.FC<{ s: VideoShot; run: Run; enter: CutPlan; exit: CutP
 const Scene: React.FC<{ s: VideoShot; run: Run; enter: CutPlan; exit: CutPlan }> = ({ s, run, enter, exit }) => {
   const D = SCENES[s.kind];
   if (!D) return <ObjectScene s={s} run={run} enter={enter} exit={exit} />;
-  return <Camera len={run.len} push={0.012}><D.C p={s.p ?? {}} title={s.title} /></Camera>;
+  return <Camera at={run.at} len={run.len} push={0.012}><D.C p={s.p ?? {}} title={s.title} /></Camera>;
 };
 
 /** Captions of a Short: the page being spoken, its current word lit. */
@@ -190,7 +196,7 @@ const Captions: React.FC<{ pages: Chunk[]; start: number }> = ({ pages, start })
 };
 
 /** The chapter's name in the corner of a film, for as long as the chapter lasts; scenes that fill the frame go without. */
-const QUIET_KINDS = new Set(["open", "part", "outro", "chapter", "titleTimeline"]);
+const QUIET_KINDS = new Set(["open", "part", "outro", "chapter", "titleTimeline", "footage"]);
 const ChapterLabels: React.FC<{ shots: Shot[]; chapters: { id: string; label: string }[]; eraAt: EraAt }> = ({ shots, chapters, eraAt }) => {
   const { fps } = useVideoConfig();
   const spans = useMemo(() => {
@@ -220,27 +226,55 @@ const ChapterLabel: React.FC<{ text: string; from: number; len: number; eraAt: E
   );
 };
 
+const TICKS = 4;
+/**
+ * A filmed picture is drawn on its canvas a moment after the page. In a heavy 4K render the screenshot could come before the
+ * browser had shown it: the picture before it, or none (19 of 10 929 frames, 2026-12-25). So a frame is given away only when
+ * nothing else is awaited and the browser has drawn the page this many times since.
+ */
+const Shown: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { isRendering } = useRemotionEnvironment();
+  const { delayRender, continueRender } = useDelayRender();
+  useLayoutEffect(() => {
+    if (!isRendering) return;
+    const handle = delayRender("the finished frame to be on the screen");
+    let ticks = 0, next = 0;
+    const tick = () => {
+      ticks = window.remotion_delayRenderHandles.length > 1 ? 0 : ticks + 1;
+      if (ticks >= TICKS) continueRender(handle);
+      else next = requestAnimationFrame(tick);
+    };
+    next = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(next); continueRender(handle); };
+  }, [frame, isRendering, delayRender, continueRender]);
+  return null;
+};
+
 /**
  * The whole picture and its sound. `replace` lets a composition draw a shot itself (the clinic card of a Short);
  * `top` is drawn over everything (logo, end card).
  */
 export const Video: React.FC<{ props: VideoProps; replace?: (s: VideoShot) => React.ReactNode | null; under?: React.ReactNode; top?: React.ReactNode }> = ({ props, replace, under, top }) => {
-  const { shots = [], chapters = [], timeline = [], audio, music, sfx, script = "cyrillic", style } = props;
-  setDocStyle(style);
+  const { shots = [], chapters = [], timeline = [], audio, music, sfx, script = "cyrillic", style, letters } = props;
   const { fps, width, height } = useVideoConfig();
   const v = height > width;
-  const { plans, eraAt, sceneryAt, runs, hits } = useMemo(() => {
-    const plans = shots.map((_, i) => planCut(shots, i, fps, v));
+  setDocStyle(style, v ? { letters } : undefined);
+  const { plans, eraAt, sceneryAt, runs, stands, hits } = useMemo(() => {
+    const plans = shots.map((_, i) => planCut(shots, i, fps, v)), runs = makeRuns(shots, fps);
     const cues = (s: Shot) => SCENES[s.kind]?.cues?.(s.p ?? {}) ?? (s as VideoShot).sfx ?? [];
-    return { plans, eraAt: makeEraAt(shots, fps, plans), sceneryAt: makeScenery(shots, fps, plans), runs: makeRuns(shots, fps), hits: sfx ? soundMoments(shots, cues, plans, fps) : [] };
+    return { plans, eraAt: makeEraAt(shots, fps, plans), sceneryAt: makeScenery(shots, fps, plans), runs, stands: shots.map((_, i) => standing(shots, runs, i)), hits: sfx ? soundMoments(shots, cues, plans, fps) : [] };
   }, [shots, fps, v, sfx]);
   const none = plans[0];
+  const real = v && shots.some((s) => s.p?.full) && shots.every((s) => s.p?.full || s.kind.startsWith("clinic")); // a Short of real pictures only
   return (
     <ScriptCtx.Provider value={script}>
+      <Shown />
       <FontGate>
         <AbsoluteFill style={{ background: look().archive.bg1 }}>
           <GoldDefs />
-          <Backdrop eraAt={eraAt} sceneryAt={sceneryAt} />
+          <Backdrop eraAt={eraAt} sceneryAt={sceneryAt} bare={real} />
+          <FootageTrack shots={shots} plans={plans} />
           {under}
           {v ? null : <ChapterLabels shots={shots} chapters={chapters} eraAt={eraAt} />}
           {shots.map((s, i) => {
@@ -251,7 +285,9 @@ export const Video: React.FC<{ props: VideoProps; replace?: (s: VideoShot) => Re
             return (
               <Sequence key={s.id} name={`${s.id}. ${s.kind}`} from={from} durationInFrames={durFrames + (["mix", "clip", "hold"].includes(exit.kind) ? exit.frames : 0)}>
                 <ShotClock.Provider value={{ durFrames, from, eraAt, timeline }}>
-                  <SceneLayer durFrames={durFrames} enter={enter} exit={exit}>{own ?? <Scene s={s} run={runs[i]} enter={enter} exit={exit} />}</SceneLayer>
+                  <StandCtx.Provider value={stands[i]}>
+                    <SceneLayer durFrames={durFrames} enter={enter} exit={exit} stays={!!stands[i].after}>{own ?? <Scene s={s} run={runs[i]} enter={enter} exit={exit} />}</SceneLayer>
+                  </StandCtx.Provider>
                 </ShotClock.Provider>
               </Sequence>
             );
@@ -261,9 +297,9 @@ export const Video: React.FC<{ props: VideoProps; replace?: (s: VideoShot) => Re
               <Overlay plan={p} i={i} from={cutFrom(p, Math.round(shots[i].start * fps))} eraAt={eraAt} />
             </Sequence>
           ) : null))}
-          {v ? shots.map((s) => (s.captions?.length ? (
+          {shots.map((s) => (s.captions?.length ? (
             <Sequence key={s.id} name={`captions ${s.id}`} from={Math.round(s.start * fps)} durationInFrames={Math.max(1, Math.round((s.end - s.start) * fps))}><Captions pages={s.captions} start={s.start} /></Sequence>
-          ) : null)) : null}
+          ) : null))}
           {top}
           {audio ? <Audio src={staticFile(audio)} /> : null}
           {music ? <StyleMusic shots={shots} voiced={!!audio} file={music === "style" ? undefined : music} /> : null}

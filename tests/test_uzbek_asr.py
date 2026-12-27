@@ -134,3 +134,28 @@ def test_qc_keeps_trying_when_missed_words_change_between_takes(tmp_path):
     words = ["buni", "davolasa", "boladi"]
     seen = _qc_run(tmp_path, lambda i: AsrScore("x", 0.01, 0.33, [words[i % 3]], []))
     assert len(seen) > 3  # a real slip that moves between seeds still gets more takes
+
+
+def test_a_take_that_starts_at_once_is_heard_with_silence_around_it(monkeypatch):
+    """Whisper dropped «Uchinchi bosqich» at the start of a take without a lead-in (2026-12-26): a good line was called bad."""
+    from types import SimpleNamespace
+
+    import torch
+
+    from src.voice.uzbek_asr import UzbekASR
+
+    heard = []
+
+    def processor(chunk, sampling_rate, return_tensors):
+        heard.append(chunk)
+        return SimpleNamespace(input_features=torch.zeros(1))
+
+    processor.batch_decode = lambda ids, skip_special_tokens: [" salom "]
+    asr = UzbekASR()
+    monkeypatch.setattr(asr, "_load", lambda: (processor, SimpleNamespace(generate=lambda *a, **k: None)))
+    speech = np.full(SR * 40, 0.3, dtype=np.float32)
+    assert asr.transcribe(speech, SR) == "salom salom"
+    quiet = int(SR * 0.3)
+    for chunk in heard:
+        assert not chunk[:quiet].any() and not chunk[-quiet:].any() and chunk[quiet] and len(chunk) <= SR * 30
+    assert sum(len(c) - 2 * quiet for c in heard) == len(speech)

@@ -1,15 +1,23 @@
 /** Scenes that measure: bars, columns, a line over time, shares, people, a timeline, two sides compared, cards of facts, steps, passwords. */
 import { evolvePath, getLength } from "@remotion/paths";
 import React, { useMemo } from "react";
+import { Easing } from "remotion";
 import { useTx } from "../script";
 import { look } from "../theme";
 import { Art } from "./art";
 import { pointAt } from "./art_kit";
 import { SceneDef, SceneProps, cells, useHead } from "./head";
 import { Icon } from "./icons";
-import { Badge, Card, Count, INOUT, Label, labelH, OUT, bodyType, clamp, decimals, fitText, fmt, inkOn, itemAt, numType, numW, textW, useBeat, useBox, useEnter } from "./ui";
+import { Badge, Box, Card, Count, INOUT, Label, labelH, OUT, bodyType, clamp, decimals, fitText, fmt, inkOn, itemAt, numType, numW, textW, useBeat, useBox, useEnter } from "./ui";
 
 type Bar = { label: string; v: number; text?: string; hi?: boolean; pw?: string };
+/** `note`, the small type under a scene, and the room it takes from the picture. */
+const noteRoom = (p: Record<string, any>, v: boolean) => (p.note ? (v ? 130 : 84) : 0);
+const Foot: React.FC<{ text?: string; B: Box; at?: number }> = ({ text, B, at = 0.72 }) => {
+  const { P } = useBeat();
+  const h = B.v ? 114 : 68;
+  return text ? <Label text={text} x={B.x} y={B.y + B.h - h} w={B.w} h={h} size={B.v ? 48 : 46} lines={2} at={at} align={look().skin.align} color={P.muted} weight={600} /> : null;
+};
 const niceMax = (v: number) => { const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil((v / p) * 2) / 2 * p; };
 
 // ------------------------------------------------------------------ bars: values side by side, the longest bar fills the row
@@ -20,8 +28,7 @@ const Bars: React.FC<SceneProps> = ({ p, title }) => {
   const { P } = b;
   const items: Bar[] = p.items ?? [];
   const n = items.length;
-  const noteH = p.note ? (B.v ? 130 : 84) : 0;
-  const top = H.y, h = B.y + B.h - top - noteH;
+  const top = H.y, h = B.y + B.h - top - noteRoom(p, B.v);
   const rowH = Math.min(h / n, B.v ? 220 : 170);
   const y0 = top + (h - rowH * n) * (B.v ? 0.35 : 0.5);
   const thick = Math.min(B.v ? 66 : 74, rowH * 0.52);
@@ -52,7 +59,7 @@ const Bars: React.FC<SceneProps> = ({ p, title }) => {
           </React.Fragment>
         );
       })}
-      {p.note ? <Label text={p.note} x={B.x} y={B.y + B.h - noteH + 16} w={B.w} h={noteH - 16} size={B.v ? 48 : 46} lines={2} at={0.72} align={look().skin.align} color={P.muted} weight={600} /> : null}
+      <Foot text={p.note} B={B} />
     </>
   );
 };
@@ -67,7 +74,7 @@ const Columns: React.FC<SceneProps> = ({ p, title }) => {
   const B = H.box;
   const b = useBeat();
   const { P } = b;
-  const noteH = p.note && !split ? (B.v ? 130 : 84) : 0;
+  const noteH = split ? 0 : noteRoom(p, B.v);
   const A = split ? { x: B.x + colW + 90, y: B.y, w: B.w - colW - 90 } : { x: B.x, y: H.y, w: B.w };
   const base = B.y + B.h - noteH - 92;
   const ty = numType();
@@ -107,9 +114,7 @@ const Columns: React.FC<SceneProps> = ({ p, title }) => {
           <Label text={p.jump} x={C[0].x - 60} y={y2} w={C[0].w + 120} h={js} size={js} lines={1} at={itemAt(n - 1, n, p.at) + 0.16} align="center" valign="middle" color={P.accent} type={ty} />
         </>
       ) : null}
-      {p.note ? (split
-        ? <Label text={p.note} x={B.x} y={H.y - 10} w={colW} h={190} size={50} lines={3} at={0.6} color={P.muted} weight={600} />
-        : <Label text={p.note} x={B.x} y={B.y + B.h - noteH + 14} w={B.w} h={noteH - 14} size={B.v ? 48 : 46} lines={2} at={0.72} align={look().skin.align} color={P.muted} weight={600} />) : null}
+      {p.note && split ? <Label text={p.note} x={B.x} y={H.y - 10} w={colW} h={190} size={50} lines={3} at={0.6} color={P.muted} weight={600} /> : <Foot text={p.note} B={B} />}
     </>
   );
 };
@@ -215,7 +220,8 @@ const Share: React.FC<SceneProps> = ({ p, title }) => {
   const H = useHead(title, p.kicker, { w: colW, x: B.x, lines: B.v ? 3 : 4, max: B.v ? 100 : 104, h: B.v ? 320 : 430, align: B.v ? undefined : "left", mid: B.v ? undefined : p.rest ? 240 : 120 });
   const cx = B.v ? B.x + B.w / 2 : B.x + B.w - D / 2 - 10, cy = B.v ? H.y + D / 2 - 10 : B.y + B.h / 2;
   const th = 92, R = D / 2 - th / 2, C = 2 * Math.PI * R;
-  const g = INOUT(clamp((b.k - 0.1) / 0.36));
+  // the ring fills in step with its number, both when the voice says it (`at`)
+  const at: number = p.at ?? 0.1, sec = 1.3, g = Easing.out(Easing.cubic)(clamp((b.frame - at * b.dur) / (sec * b.fps)));
   const v = p.v / 100;
   const legend: [string, string][] = [[p.label, P.accent], [p.rest, P.line]].filter((q) => q[0]) as [string, string][];
   const ly = B.v ? cy + D / 2 + 30 : H.y + 10;
@@ -228,11 +234,11 @@ const Share: React.FC<SceneProps> = ({ p, title }) => {
           <circle cx={cx} cy={cy} r={R} fill="none" stroke={P.accent} strokeWidth={th} strokeDasharray={`${C * v * g} ${C}`} />
         </g>
       </svg>
-      <Count to={p.v} unit={p.unit ?? "%"} d={p.d} x={cx - R + 30} y={cy - D * 0.15} w={R * 2 - 60} size={D * 0.3} at={0.1} sec={1.3} align="center" unitSize={0.6} />
+      <Count to={p.v} unit={p.unit ?? "%"} d={p.d} x={cx - R + 30} y={cy - D * 0.15} w={R * 2 - 60} size={D * 0.3} at={at} sec={sec} align="center" unitSize={0.6} />
       {legend.map(([t, c], i) => (
         <React.Fragment key={i}>
-          <div style={{ position: "absolute", left: B.x, top: ly + i * (B.v ? 92 : 124) + (B.v ? 12 : 16), width: 40, height: 40, borderRadius: look().name === "editorial" ? 0 : 12, background: c, opacity: b.go(0.3 + i * 0.14, 0.4) }} />
-          <Label text={t} x={B.x + 64} y={ly + i * (B.v ? 92 : 124)} w={colW - 64} h={B.v ? 80 : 110} size={B.v ? 48 : 52} lines={2} at={0.3 + i * 0.14} color={P.ink} weight={i ? 600 : 800} />
+          <div style={{ position: "absolute", left: B.x, top: ly + i * (B.v ? 92 : 124) + (B.v ? 12 : 16), width: 40, height: 40, borderRadius: look().name === "editorial" ? 0 : 12, background: c, opacity: b.go(at + 0.2 + i * 0.14, 0.4) }} />
+          <Label text={t} x={B.x + 64} y={ly + i * (B.v ? 92 : 124)} w={colW - 64} h={B.v ? 80 : 110} size={B.v ? 48 : 52} lines={2} at={at + 0.2 + i * 0.14} color={P.ink} weight={i ? 600 : 800} />
         </React.Fragment>
       ))}
     </>
@@ -250,7 +256,7 @@ const People: React.FC<SceneProps> = ({ p, title }) => {
   const { S, skin } = b;
   const groups: { label: string; total: number; mark: number; text?: string; good?: boolean }[] = p.groups ?? [];
   const n = groups.length;
-  const top = H.y, h = B.y + B.h - top;
+  const top = H.y, h = B.y + B.h - top - noteRoom(p, B.v);
   const gap = B.v ? 44 : 60;
   const cw = B.v ? B.w : (B.w - gap * (n - 1)) / n, ch = B.v ? (h - gap * (n - 1)) / n : h;
   const flat = skin.card === "press";
@@ -258,7 +264,7 @@ const People: React.FC<SceneProps> = ({ p, title }) => {
   const ty = numType();
   const tx = useTx();
   // a film writes the label under the number (the same height in every card), a Short beside it
-  const nsz = B.v ? 118 : 128;
+  const nsz = Math.min(B.v ? 118 : 128, ((cw - pad * 2) * (B.v ? 0.62 : 1)) / Math.max(...groups.map((q) => textW(q.text ?? String(q.mark), 1, ty)))); // "34 out of 34" is a long number: all in one size, inside the card
   const beside = B.v ? Math.min(48, ...groups.map((q) => { const w = cw - pad * 2 - textW(q.text ?? String(q.mark), nsz, ty) - 32; return fitText(tx(q.label), { w, h: nsz + 16, lines: 3, max: 48, min: 26, type: bodyType(700), mark: false }).size; })) : 48; // all the labels in one size
   const lh = B.v ? 0 : Math.max(...groups.map((q) => labelH(tx(q.label), { w: cw - pad * 2, size: 46 })));
   return (
@@ -271,7 +277,8 @@ const People: React.FC<SceneProps> = ({ p, title }) => {
         const headH = B.v ? 158 : ns + 8 + lh + 26;
         const gw = cw - pad * 2, gh = ch - headH - pad - 20;
         let cols = 10;
-        for (let c = 8; c <= 34; c++) { const s = Math.min(gw / c, gh / Math.ceil(q.total / c)); if (s > Math.min(gw / cols, gh / Math.ceil(q.total / cols))) cols = c; }
+        const fit = (c: number) => Math.min(gw / c, gh / Math.ceil(q.total / c)) * (q.total <= 20 && q.total % c ? 0.6 : 1); // a handful stands in full rows
+        for (let c = 5; c <= 60; c++) if (fit(c) > fit(cols)) cols = c;
         const step = Math.min(gw / cols, gh / Math.ceil(q.total / cols));
         const c = q.good ? S.green : S.accent;
         const num = q.text ?? String(q.mark);
@@ -293,6 +300,7 @@ const People: React.FC<SceneProps> = ({ p, title }) => {
           </Card>
         );
       })}
+      <Foot text={p.note} B={B} at={0.35} />
     </>
   );
 };
@@ -356,7 +364,7 @@ const Versus: React.FC<SceneProps> = ({ p, title }) => {
   const { S, P, skin } = b;
   const enter = useEnter();
   const tx = useTx();
-  const rows: { label: string; a: string; b: string; win?: "a" | "b" }[] = p.rows ?? [];
+  const rows: { label: string; a: string; b: string; win?: "a" | "b" | "both" }[] = p.rows ?? []; // both: alike, neither is lit
   const n = rows.length;
   const top = H.y, h = B.y + B.h - top;
   const hh = B.v ? 100 : 104, gap = B.v ? 26 : 24;
@@ -455,7 +463,7 @@ const Steps: React.FC<SceneProps> = ({ p, title }) => {
   const tx = useTx();
   const items: { icon?: string; t: string; d?: string }[] = p.items ?? [];
   const n = items.length;
-  const top = H.y, h = B.y + B.h - top;
+  const top = H.y, h = B.y + B.h - top - noteRoom(p, B.v);
   const gap = B.v ? 34 : 74;
   const cw = B.v ? B.w : (B.w - gap * (n - 1)) / n, ch = B.v ? Math.min(300, (h - gap * (n - 1)) / n) : Math.min(600, h);
   const y0 = B.v ? top + (h - ch * n - gap * (n - 1)) * 0.35 : top + (h - ch) * 0.4;
@@ -496,6 +504,7 @@ const Steps: React.FC<SceneProps> = ({ p, title }) => {
           </React.Fragment>
         );
       })}
+      <Foot text={p.note} B={B} at={0.35} />
     </>
   );
 };
@@ -652,7 +661,7 @@ export const CHART_OBJECTS: Record<string, SceneDef> = {
   bars: { C: Bars, cues: each("items", "row") },
   columns: { C: Columns, cues: each("items", "row") },
   line: { C: Line, cues: () => [{ at: 0.08, s: "count" }, { at: 0.64, s: "num", v: 0.55 }] },
-  share: { C: Share, cues: () => [{ at: 0.1, s: "count" }, { at: 0.46, s: "num", v: 0.7 }] },
+  share: { C: Share, cues: (p) => [{ at: p.at ?? 0.1, s: "count" }, { at: (p.at ?? 0.1) + 0.2, s: "num", v: 0.7 }] },
   people: { C: People, cues: (p) => (p.groups ?? []).map((_: unknown, i: number) => ({ at: 0.25 + (i * 0.4) / p.groups.length, s: "row" as const })) },
   epochs: { C: Epochs, cues: each("items", "tap") },
   versus: { C: Versus, cues: each("rows", "row") },

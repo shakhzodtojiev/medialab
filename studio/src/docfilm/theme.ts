@@ -13,24 +13,39 @@ export type { DocStyle, Look, Pal, Skin, Surface } from "./looks";
 
 let ACTIVE: Look = LOOKS.golden;
 
-/** Called by the root compositions (DocFilm, DocShort, DocCover) with props.style; unknown names stop the render. */
-export function setDocStyle(name?: string | null): Look {
+const named = (name?: string | null): Look => {
   const l = LOOKS[(name || "golden") as DocStyle];
   if (!l) throw new Error(`DocFilm: unknown style '${name}'. Styles: ${DOC_STYLES.join(", ")}`);
-  ACTIVE = l;
   return l;
+};
+const shorts = new Map<string, Look>();
+/**
+ * A Short's look (owner, 2026-12-25): its titles stand centred at the top, set in the title face of the style `letters`
+ * (the film it was cut from), so that the Shorts of one film read alike. The captions and labels, the page, the colours,
+ * the marks and the motion stay its own.
+ */
+function shortLook(l: Look, letters?: string | null): Look {
+  const key = `${l.name} ${letters ?? ""}`;
+  if (!shorts.has(key)) {
+    const T = named(letters || l.name), { upper, track, lead, max } = T.skin;
+    shorts.set(key, { ...l, titleFont: T.titleFont, titleWeight: T.titleWeight, skin: { ...l.skin, align: "center", upper, track, lead, max } });
+  }
+  return shorts.get(key)!;
+}
+
+/** Called by the root compositions (DocFilm, DocShort, DocCover) with props.style; unknown names stop the render. */
+export function setDocStyle(name?: string | null, short?: { letters?: string | null }): Look {
+  ACTIVE = short ? shortLook(named(name), short.letters) : named(name);
+  return ACTIVE;
 }
 
 /** The active style. */
 export const look = (): Look => ACTIVE;
 
 export const F = {
-  /** archive-era / title face of the active style (PT Serif in golden) */
-  get serif() {
-    return ACTIVE.fonts.serif;
-  },
+  /** years, hours and other small figures of the objects */
   get mono() {
-    return face("ptmono");
+    return face("mono");
   },
   /** label face of the active style (Nunito in golden) */
   get head() {
@@ -71,7 +86,7 @@ export function pal(m: number): Pal {
   return out;
 }
 
-/** Label face per era of the active style (golden: serif for the archive, the brand sans for the laser era). */
+/** Label face per era of the active style. */
 export const headFont = (m: number) => ACTIVE.headFont(m);
 
 export const DARK_INK = "#141821";

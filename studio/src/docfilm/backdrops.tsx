@@ -25,7 +25,9 @@ import { CONFETTI_BG } from "./looks";
 import { useScenery } from "./scenery";
 import { look, pal } from "./theme";
 
-type Era = { m: number };
+/** `bare`: only the page's colours, without the things a style draws on it (moon, town, doodles, sheets of cut paper, rules and
+ *  tape along the edges): behind real pictures (owner, 2026-12-27: "what are the coloured lines above and below for"). */
+type Era = { m: number; bare?: boolean };
 const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 
 const Base: React.FC<Era & { dark: string; light: string }> = ({ m, dark, light }) => (
@@ -256,7 +258,7 @@ const AtlasBackdrop: React.FC<Era> = ({ m }) => {
 };
 
 // ------------------------------------------------------------------ editorial
-const EditorialBackdrop: React.FC<Era> = ({ m }) => {
+const EditorialBackdrop: React.FC<Era> = ({ m, bare }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const L = look();
@@ -272,7 +274,7 @@ const EditorialBackdrop: React.FC<Era> = ({ m }) => {
       />
       <Fibre o={0.1 * (1 - m) + 0.12 * m} blend={m < 0.5 ? "screen" : "multiply"} seed={11} freq={0.9} />
       {/* halftone corners */}
-      {[{ x: width, y: 0 }, { x: 0, y: height }].map((p, i) => (
+      {(bare ? [] : [{ x: width, y: 0 }, { x: 0, y: height }]).map((p, i) => (
         <svg key={i} width={width} height={height} style={{ position: "absolute", inset: 0,
           WebkitMaskImage: `radial-gradient(circle 520px at ${p.x + (i ? drift : -drift)}px ${p.y}px, black 0%, transparent 100%)`,
           maskImage: `radial-gradient(circle 520px at ${p.x + (i ? drift : -drift)}px ${p.y}px, black 0%, transparent 100%)` }}>
@@ -285,7 +287,7 @@ const EditorialBackdrop: React.FC<Era> = ({ m }) => {
         </svg>
       ))}
       {/* masthead and foot rules */}
-      {([["top", 26, 6, 0.85], ["top", 38, 1.5, 0.6], ["bottom", 38, 1.5, 0.6], ["bottom", 26, 6, 0.85]] as const).map(([at, y, h, o], i) => (
+      {([["top", 26, 6, 0.85], ["top", 38, 1.5, 0.6], ["bottom", 38, 1.5, 0.6], ["bottom", 26, 6, 0.85]] as const).filter(() => !bare).map(([at, y, h, o], i) => (
         <div key={i} style={{ position: "absolute", left: width > height ? 100 : 60, right: width > height ? 100 : 60, [at]: y, height: h, background: `rgba(${ink},${o})` }} />
       ))}
       <Vignette rgb={m < 0.5 ? "0,0,0" : "90,80,60"} a={0.5 * (1 - m) + 0.1 * m} inner={62} />
@@ -320,10 +322,10 @@ const NeonBackdrop: React.FC<Era> = ({ m }) => {
 };
 
 // ------------------------------------------------------------------ paper
-/** A smooth hill line across the frame, closed to one side. */
-const ridge = (seed: string, W: number, H: number, y0: number, amp: number, up: boolean) => {
+/** A smooth hill line across the frame, closed to one side. Its heights are drawn by lot round `y0`, or given as `ys`. */
+const ridge = (seed: string, W: number, H: number, y0: number, amp: number, up: boolean, ys?: number[]) => {
   const n = 5;
-  const P = Array.from({ length: n + 1 }, (_, i) => [(-0.08 + (1.16 * i) / n) * W, y0 + (random(`${seed}${i}`) - 0.5) * 2 * amp]);
+  const P = Array.from({ length: n + 1 }, (_, i) => [(-0.08 + (1.16 * i) / n) * W, ys?.[i] ?? y0 + (random(`${seed}${i}`) - 0.5) * 2 * amp]);
   let d = `M ${P[0][0]} ${P[0][1]}`;
   for (let i = 0; i < n; i++) {
     const [x1, y1] = P[i], [x2, y2] = P[i + 1];
@@ -332,14 +334,16 @@ const ridge = (seed: string, W: number, H: number, y0: number, amp: number, up: 
   }
   return `${d} L ${1.1 * W} ${up ? -200 : H + 200} L ${-0.1 * W} ${up ? -200 : H + 200} Z`;
 };
-const PaperBackdrop: React.FC<Era> = ({ m }) => {
+const PaperBackdrop: React.FC<Era> = ({ m, bare }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const L = look();
   const v = H > W;
   const era = (a: string, b: string) => interpolateColors(m, [0, 1], [a, b]);
-  const sheets = [
-    { d: ridge("pa", W, H, H * (v ? 0.075 : 0.085), H * 0.03, true), c: era("#1b5567", "#f3dfb4"), s: 1 },
+  // a film's chapter label stands on the first sheet and the title right under it: the edge runs between the two (90 and 129 px), never through a word
+  const between = v ? undefined : [84, 113, 109, 103, 106, 96].map((y) => (y / 1080) * H);
+  const sheets: { d: string; c: string; s: number; dy?: number }[] = [
+    { d: ridge("pa", W, H, H * (v ? 0.075 : 0.085), H * 0.03, true, between), c: era("#1b5567", "#f3dfb4"), s: 1, dy: v ? 7 : 4 },
     { d: ridge("pb", W, H, H * (v ? 0.045 : 0.04), H * 0.022, true), c: era("#ffb703", "#1f7a8c"), s: -1.5 },
     { d: ridge("pc", W, H, H * (v ? 0.86 : 0.885), H * 0.03, false), c: era("#1b5567", "#f1d9a6"), s: -1 },
     { d: ridge("pd", W, H, H * (v ? 0.905 : 0.935), H * 0.026, false), c: era("#ff8f6b", "#f0a868"), s: 1.4 },
@@ -353,8 +357,8 @@ const PaperBackdrop: React.FC<Era> = ({ m }) => {
         light={`radial-gradient(ellipse 90% 80% at 46% 38%, #fffaf0 0%, ${L.modern.bg0} 50%, #f3dfb6 100%)`}
       />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
-        {sheets.map((s, i) => (
-          <g key={i} transform={`translate(${Math.sin(frame / (150 + i * 23) + i) * 16 * s.s} ${Math.cos(frame / (190 + i * 17) + i) * 7})`} style={{ filter: `drop-shadow(0 ${i < 2 ? 9 : -9}px 11px rgba(8,24,30,${(0.34 * (1 - m) + 0.2 * m).toFixed(3)}))` }}>
+        {(bare ? [] : sheets).map((s, i) => (
+          <g key={i} transform={`translate(${Math.sin(frame / (150 + i * 23) + i) * 16 * s.s} ${Math.cos(frame / (190 + i * 17) + i) * (s.dy ?? 7)})`} style={{ filter: `drop-shadow(0 ${i < 2 ? 9 : -9}px 11px rgba(8,24,30,${(0.34 * (1 - m) + 0.2 * m).toFixed(3)}))` }}>
             <path d={s.d} fill={s.c} />
             <path d={s.d} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth={2} />
           </g>
@@ -369,7 +373,7 @@ const PaperBackdrop: React.FC<Era> = ({ m }) => {
 
 // ------------------------------------------------------------------ messenger
 const DOODLES = [MessageCircle, Heart, Phone, Star, Camera, Music2, Smile, Send, Bell, ImageIcon, Lock, Gift, Mic, MapPin, Clock3, Video];
-const MessengerBackdrop: React.FC<Era> = ({ m }) => {
+const MessengerBackdrop: React.FC<Era> = ({ m, bare }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const step = 168;
@@ -389,7 +393,7 @@ const MessengerBackdrop: React.FC<Era> = ({ m }) => {
           ? [{ x: 0.12, y: 0.16, r: 620, c: "46,120,190" }, { x: 0.9, y: 0.86, r: 640, c: "40,120,110" }]
           : [{ x: 0.1, y: 0.12, r: 640, c: "150,205,245" }, { x: 0.92, y: 0.3, r: 560, c: "190,226,196" }, { x: 0.86, y: 0.95, r: 640, c: "250,214,170" }]}
       />
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: 0.1 * (1 - m) + 0.17 * m }}>
+      {bare ? null : <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: 0.1 * (1 - m) + 0.17 * m }}>
         {Array.from({ length: cols * rows }, (_, n) => {
           const c = n % cols, r = Math.floor(n / cols);
           const Icon = DOODLES[Math.floor(random(`dd${c}-${r}`) * DOODLES.length)];
@@ -401,7 +405,7 @@ const MessengerBackdrop: React.FC<Era> = ({ m }) => {
             </g>
           );
         })}
-      </svg>
+      </svg>}
       <Vignette rgb={m < 0.5 ? "0,0,0" : "50,90,130"} a={0.35 * (1 - m) + 0.08 * m} />
     </AbsoluteFill>
   );
@@ -420,7 +424,7 @@ const HOUSES = Array.from({ length: 26 }, (_, i) => ({
   x: i / 26 + (random(`hx${i}`) - 0.5) * 0.012, w: 0.03 + random(`hw${i}`) * 0.026, h: 0.35 + random(`hh${i}`) * 0.55,
   roof: random(`hr${i}`), off: 22 + random(`ho${i}`) * 4.2, on: 28.2 + random(`hn${i}`) * 2.4, lit: random(`hl${i}`) < 0.72,
 }));
-const DuskBackdrop: React.FC<Era> = () => {
+const DuskBackdrop: React.FC<Era> = ({ bare }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const { hour } = useScenery();
@@ -436,7 +440,7 @@ const DuskBackdrop: React.FC<Era> = () => {
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <AbsoluteFill style={{ background: `linear-gradient(180deg, ${c0} 0%, ${c1} 56%, ${c2} 100%)` }} />
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
+      {bare ? null : <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <defs>
           <radialGradient id="dkMoon"><stop offset="0%" stopColor="#fff6dc" stopOpacity={0.42} /><stop offset="100%" stopColor="#fff6dc" stopOpacity={0} /></radialGradient>
           <radialGradient id="dkSun"><stop offset="0%" stopColor="#ffd9a0" stopOpacity={0.75} /><stop offset="100%" stopColor="#ffb070" stopOpacity={0} /></radialGradient>
@@ -474,7 +478,7 @@ const DuskBackdrop: React.FC<Era> = () => {
           );
         })}
         <rect x={0} y={townY} width={W} height={H - townY} fill={ground} />
-      </svg>
+      </svg>}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 60% at 50% 46%, rgba(8,10,40,0.22) 0%, rgba(8,10,40,0) 100%)" }} />
     </AbsoluteFill>
   );
@@ -495,7 +499,7 @@ const Tape: React.FC<{ y: number; h: number; rev?: boolean }> = ({ y, h, rev }) 
     </div>
   );
 };
-const HazardBackdrop: React.FC<Era> = ({ m }) => {
+const HazardBackdrop: React.FC<Era> = ({ m, bare }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   const L = look();
@@ -518,8 +522,7 @@ const HazardBackdrop: React.FC<Era> = ({ m }) => {
           <circle cx={0} cy={150} r={36} fill={`rgb(${c})`} />
         </g>
       </svg>
-      <Tape y={v ? 0 : 0} h={t} />
-      <Tape y={H - t} h={t} rev />
+      {bare ? null : <><Tape y={0} h={t} /><Tape y={H - t} h={t} rev /></>}
       <Vignette rgb={m < 0.5 ? "0,0,0" : "150,105,0"} a={0.4 * (1 - m) + 0.18 * m} inner={62} />
     </AbsoluteFill>
   );
@@ -628,7 +631,7 @@ const BACKDROPS: Record<string, React.FC<Era>> = {
 };
 
 /** The active style's backdrop at era `m`. */
-export const EraBackdrop: React.FC<Era> = ({ m }) => {
+export const EraBackdrop: React.FC<Era> = ({ m, bare }) => {
   const B = BACKDROPS[look().name];
-  return <B m={m} />;
+  return <B m={m} bare={bare} />;
 };

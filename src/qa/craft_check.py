@@ -23,8 +23,10 @@ LANDS = 0.6                  # seconds a part needs to come in (useBeat.go, stud
 WORD_SCENES = {"say", "myth", "recap", "part", "outro", "question", "chapter", "titleTimeline", "laserWrite"}
 NEEDS_ART = {"open", "big", "mistake"}  # at the start these show an object only when they are given one
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u26FF\uFE0F]")
-_NOT_READ = {"kind", "icon", "tone", "c", "color", "id", "win", "geo", "at", "k", "mode", "stage", "time", "status", "num", "hiColor", "layer", "who",
+_NOT_READ = {"kind", "icon", "tone", "c", "color", "id", "win", "geo", "at", "k", "mode", "stage", "time", "status", "num", "hiColor", "layer", "who", "clip", "side", "to", "wall",
              "art"}  # an illustration is looked at, not read
+
+_PATIENT = {"Bemor", "Бемор"}
 
 
 def _texts(value: object, key: str = "") -> Iterator[str]:
@@ -80,7 +82,8 @@ def craft_problems(shots: list[dict], short: bool, sources: bool) -> list[str]:
     run, total = 0, 0.0
     for s in shots:
         p, sid, title = s.get("p") or {}, s["id"], (s.get("title") or "").replace("*", "")
-        speech = count_syllables(s.get("narration", "")) / SYL_RATE
+        live = s.get("live")  # said by a filmed person: as long as they took
+        speech = live["to"] - live["from"] if live else count_syllables(s.get("narration", "")) / SYL_RATE
         total += max(2.6, speech + 0.55)
         read = [title, *_texts(p)]
         run = run + 1 if s["kind"] in WORD_SCENES and not p.get("art") else 0
@@ -101,9 +104,12 @@ def craft_problems(shots: list[dict], short: bool, sources: bool) -> list[str]:
             bad.append(f"{sid}: an empty phrase, «{m.group(0)}»: say the thing itself")
         if any(_EMOJI.search(t) for t in read):
             bad.append(f"{sid}: no emoji, use an icon or a drawing")
-        if not sources and not s["kind"].startswith("clinic") and (any(re.search(r"\d", t) for t in read) or _measures(p)):
+        own = live and s.get("who") in _PATIENT  # a patient tells about themself: nobody else is the source
+        if not sources and not own and not s["kind"].startswith("clinic") and (any(re.search(r"\d", t) for t in read) or _measures(p)):
             bad.append(f"{sid}: a number on the screen, but the video names no sources (`sources`, or RESEARCH.md)")
-    kinds, want = {s["kind"] for s in shots}, min(3 if short else 7, (len(shots) + 1) // 2)
+    # a Short of real pictures alone (`full` footage): another clip, another person who speaks, or the endoscope's picture large, is another scene
+    seen = lambda s, p: (s["kind"], p.get("clip"), s.get("who"), bool(p.get("view"))) if p.get("full") else s["kind"]  # noqa: E731
+    kinds, want = {seen(s, s.get("p") or {}) for s in shots}, min(3 if short else 7, (len(shots) + 1) // 2)
     if len(kinds) < want:
         bad.append(f"{len(kinds)} kinds of scene in {len(shots)}, at least {want}: vary what the viewer sees")
     if short and total > MAX_SHORT:

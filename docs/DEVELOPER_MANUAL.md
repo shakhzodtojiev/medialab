@@ -59,13 +59,15 @@ These come from the owner and hold for every change:
   stop a text in the wrong one. The voice text is always Latin.
 * **The clinic stays in the clinic's projects**: its logo, end card, contacts and voice never appear in the other two.
 * **Titles** are short and exact: the topic alone, at most 50 characters, nothing added after a dash. The title names the
-  folder, the files (`<title>.mp4`, `<title>.jpg`, `<title>.txt`, no suffix) and the upload.
+  folder, the files (`<title>.mp4`, `.jpg`, `.txt`, a long video's `.srt`, no suffix) and the upload.
 * **Names.** Every file, folder, id, CLI message and document in the repository is in English.
 * **Finished videos go to `~/Downloads/medialab/<project>/`** and nowhere else: a film in `<title>/`, every Short in
   `shorts/<title>/`. The code never cleans that folder.
 * **The repository keeps only what makes new videos.** When the owner says a video is finished, its whole job is deleted
   (`clean <job> --finished`): no specs, texts, takes or records of finished videos stay.
-* **One branch.** Work on `main`; fetch and rebase first; commit by path; never push without asking.
+* **One branch, GitHub up to date.** Work on `main`; fetch and rebase first; commit by path. When a piece of work is finished
+  and the checks pass, push it with its documents (owner, 2026-12-28), look at the staged list for media, names and keys first
+  (the repository is public), and follow CI until it is green.
 
 ## 3. Codebase map
 
@@ -79,10 +81,10 @@ medialab/
 │   ├── core/                    # config (paths, OUTPUT_DIR, shown()), projects (project.json, finished folders),
 │   │                            #   model_settings (models.json, .env), platforms, manifest (dubbing jobs),
 │   │                            #   media_utils, status_reporter
-│   ├── films/                   # docfilm (the pipeline of long videos and Shorts), captions (a Short's pages), kit (names
-│   │                            #   and music the Remotion kit offers), templates (the style samples), article,
+│   ├── films/                   # docfilm (the pipeline of long videos and Shorts), captions (a Short's pages), subtitles (a
+│   │                            #   long video's .srt), kit (names and music the Remotion kit offers), templates, article,
 │   │                            #   remotion_medkit (MedKit), clinic_card (voiced end card)
-│   ├── voice/                   # tts/ (registry, base, navoiy, elevenlabs, voicelab), forced_align (ElevenLabs),
+│   ├── voice/                   # tts/ (registry, base, navoiy, elevenlabs, voicelab), forced_align (word times),
 │   │                            #   uzbek_normalizer, tts_lexicon, uzbek_asr (CER/WER judge), word_aligner,
 │   │                            #   voice_match, speaker_manager, linguistics_engine
 │   ├── audio/                   # audio_mixer (loudnorm -14 LUFS, ducking), audio_score (DocFilm music),
@@ -90,7 +92,8 @@ medialab/
 │   │                            #   audio_engine
 │   ├── remotion/                # bridge (stills, render), covers (DubCover), subtitles (SubtitleCard), styles
 │   ├── media/                   # video_engine, video_editor, video_builder, video_analyzer, image_engine, frames,
-│   │                            #   ai_inpaint (Big-LaMa), youtube (yt-dlp, up to 4K), references (style refs)
+│   │                            #   ai_inpaint (Big-LaMa), youtube (yt-dlp, up to 4K), references (style refs); real footage:
+│   │                            #   privacy_blur, live_voice, screen_view (an endoscope's picture), slow_motion
 │   ├── dubbing/                 # pipeline, transcriber (Whisper)
 │   └── qa/                      # visual_qa (flicker, freezes, foreign-text audit), spec_check (title, script, spelling,
 │                                #   text), craft_check (the video skills' rules a program can judge), source_check
@@ -101,11 +104,12 @@ medialab/
 │   │                            #   objects (CATALOG.md)
 │   ├── src/medkit/              # MedExplainer, ClinicCard, MedThumbnail, MedIcons; brand.ts (clinic contacts)
 │   ├── src/dubbing/             # DubCover, SubtitleCard
+│   ├── src/three/               # 3D scenes (three.js), a bundle of their own: a clip for a film, a still for a cover
 │   ├── src/shared/FxKit.tsx     # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
 │   ├── styles.json              # every style by its unique name
 │   ├── public/                  # brand, lottie, sfx + music (generated), jobs/<job>/ (props, voiced specs, sound;
 │   │                            #   git-ignored except clinic_card/)
-│   └── scripts/                 # render-stills, docfilm-stills, ci-smoke
+│   └── scripts/                 # render-stills, docfilm-stills, ci-smoke (temp-bundle: their bundle, removed at the end)
 ├── projects/                    # the four projects: <project>/project.json (script, clinic)
 ├── templates/                   # every style twice, youtube/<style>/ and shorts/<style>/: worked example, sample, cover
 ├── references/                  # style references (git-ignored except README)
@@ -116,6 +120,7 @@ medialab/
 ├── data/                        # voices/<id>/ (reference, match.json), lexicon/, config/models.json; not committed:
 │                                #   jobs/<job>/ (spec, texts, takes, drafts), cache/ (Mixkit downloads), input/
 │                                #   (downloaded videos, made on demand)
+├── TODO.md                      # hand-off between the cloud session and the Mac
 └── CosyVoice/, navoiy-tts/, pretrained_models/   # local TTS runtime and weights (not committed)
 ```
 
@@ -129,7 +134,8 @@ medialab/
   their `voice` in the spec. A take of the very same sentence in the same voice from another job is reused for free.
   Every engine goes through `create_tts_engine()`, and every take is scored by an Uzbek ASR judge.
 * **Timing:** each scene is timed from its take (picture first, the voice after a short lead, then a
-  breath). Shorts captions use ElevenLabs forced alignment of the known text for each word's start and end.
+  breath). Shorts captions use ElevenLabs forced alignment of the known text for each word's start and end; a film's `.srt`
+  and a filmed person's own words use the local Whisper.
 * **Sound:** a sound is loudest when its picture lands: `keynote_sfx` measures each file's loudest moment (`peak` in
   `SOURCES.json`) and `sound.tsx` starts a swell that much earlier. Every AAC encode uses `media_utils.AAC` (temporal noise
   shaping off: it made clicks). A two-pass loudnorm brings every final to -14 LUFS; `level()` then measures the true peak of
@@ -146,8 +152,8 @@ medialab/
 There are two kinds of video, made the same way: `"format": "youtube"` (default, 1920×1080) or `"short"` (1080×1920). A
 video is only `data/jobs/<job>/shots.json` (+ `SCRIPT.md`, `RESEARCH.md` for people); one sentence = one animated shot,
 a scene ([SCENES.md](../studio/src/docfilm/SCENES.md)) or a catalogue object
-([CATALOG.md](../studio/src/docfilm/CATALOG.md)), in one of 12 styles. In the clinic's projects the logo is a 3D coin top
-right in films. Full steps: [.claude/skills/docfilm/SKILL.md](../.claude/skills/docfilm/SKILL.md).
+([CATALOG.md](../studio/src/docfilm/CATALOG.md)), in one of 12 styles. In the clinic's projects the logo stands top
+right in films, without shadow or glow, and turns once every 24 s. Full steps: [.claude/skills/docfilm/SKILL.md](../.claude/skills/docfilm/SKILL.md).
 
 ```bash
 uv run python -m src.films.docfilm check  <job>                 # names and parameters, title, script, spelling, clinic rules, voice text, craft rules
@@ -170,10 +176,16 @@ uv run python -m src.films.docfilm clean  <job> --finished      # the owner said
   tighter (0.25 / 0.3 s). `ready()` makes the props again whenever the spec or a take changed.
 * **Captions (Shorts):** in the project's script, 2-3 words a page (at most 20 characters; a clause end closes a page; no
   lone words; "Yangi Zamon" never split), y 1345-1505; the spoken word lights up. Silent drafts estimate the word times.
+* **Subtitles (long videos):** never in the picture; `<title>.srt` beside the video, for YouTube Studio → Subtitles → Uzbek →
+  upload a file "with timing". `render --final` writes it, `subtitles <job>` writes it again. At most two lines of 42
+  characters, 1.2-7 s, one shot per cue, a break where a sentence or clause ends and never inside a number; the words are
+  timed with the local Whisper (0 credits), so an exact ElevenLabs answer is used only when it is already there. A dubbed
+  horizontal video gets one too.
 * **Shorts cut from a film:** the spec's `shorts` list; every command takes `--short <name>[,<name>]` or `--short all`. The
   film's takes are reused; a Short's own `lines` are voiced once and never enter the film.
 * **Output:** `~/Downloads/medialab/<project>/<title>/`, a Short in `<project>/shorts/<title>/`: `<title>.mp4` (4K), `.jpg` (the
-  cover, embedded; a Short opens with it for 0.5 s), `.txt` (title, description with a film's chapters, sources, tags).
+  cover, embedded; a Short opens with it for 0.5 s), `.txt` (title, description with a film's chapters, sources, tags);
+  a long video also `.srt` (its subtitles for YouTube).
   In Cyrillic texts HoLEP/MiLEP are written ХОЛЕП/МИЛЕП. A 7-minute film costs about 6,000 ElevenLabs credits plus about
   600 for redos.
 
@@ -266,8 +278,9 @@ reference's pixels in a video. See the medialab-video skill, §2e.
 
 * **Before voicing:** stills of every shot or beat; no line crosses text; Uzbek letters ў қ ғ ҳ render; safe zones
   for Shorts.
-* **Every render:** `qa()` runs the flicker check, `freeze_spans` (no still stretch ≥ 4 s), the HD colour table (bt709) and the
-  sound's peak (nothing over full scale); finals are gated on it. Then look frame by frame for single-frame spikes and duplicate frames, and at a few full-size frames.
+* **Every render:** `qa()` runs the flicker check (a lone first or last frame too), `freeze_spans` (no still stretch ≥ 4 s), `standing()` in DocFilm (no filmed picture still for 1.2 s under moving words, unless the clip is a photo), the HD colour table (bt709) and the
+  sound's peak (nothing over full scale); finals are gated on it, and a DocFilm final is compared frame by frame with the draft of
+  the same version (`stray_frames`), so render the voiced draft first. Then look frame by frame for single-frame spikes and duplicate frames, and at a few full-size frames.
 * **Sound:** finals measure -14 LUFS integrated, true peak ≤ -1 dBTP on the finished file, not on the mix before the encode
   (`ffmpeg -af ebur128=peak=true`).
 * **Voice:** each take gets a `.qc.json` from the Uzbek ASR; names and abbreviations flagged by the ASR are usually
@@ -308,8 +321,9 @@ uv run pytest -q && (cd studio && npx tsc --noEmit)
 `tests/conftest.py` points `OUTPUT_DIR` at a temp folder, so tests never write into Downloads. Main suites:
 `test_remotion_only` (no drawing in Python), `test_projects` (settings, finished folders), `test_spec_check` (titles,
 script, spelling, texts), `test_craft_check` (the video skills' rules), `test_source_check` (cited papers, no network), `test_skills` (every skill: licence, source, its place), `test_docfilm` (both formats: checks, timing, delivery),
-`test_captions`, `test_film_kit` (names, scene parameters, colours), `test_keynote_sfx`, `test_dubbing`, `test_manifest`,
-`test_pipeline`, `test_transcriber`, `test_ai_inpaint`, `test_video_analyzer`, `test_navoiy_engine`, `test_speaker_manager`,
+`test_captions`, `test_subtitles` (a film's .srt), `test_film_kit` (names, scene parameters, colours), `test_keynote_sfx`, `test_dubbing`, `test_manifest`,
+`test_pipeline`, `test_transcriber`, `test_ai_inpaint`, `test_video_analyzer`, `test_privacy_blur`, `test_live_voice`, `test_screen_view`,
+`test_slow_motion` (real footage), `test_stray_frames` (a 4K render beside its draft), `test_navoiy_engine`, `test_speaker_manager`,
 `test_cyrillic_tempo` (script, tempo, stray sounds),
 `test_remotion_medkit`, `test_covers`, `test_references` (Pinterest, YouTube, playable conversion), `test_output_dir`,
 `test_style_catalog`, `test_templates`, `test_tts_registry`, `test_uzbek_asr`, `test_uzbek_normalizer`,
