@@ -637,7 +637,7 @@ Modules the workflows above use by themselves; call them directly only for a che
 
 **`src.voice.spoken_words`**: `as_spoken(text) -> str` writes loanwords as an Uzbek speaker says them (`data/lexicon/uz_spoken_words.json`), used by `NavoiyTTSEngine.synthesize` only; `spoken_stems()` is the list.
 
-**`src.voice.letter_judge`**: `LetterJudge().compare(audio, text, sr=None) -> (letters heard, error rate, fit)`, `heard(audio)`: what was said letter by letter, without the official spelling.
+**`src.voice.letter_judge`**: `LetterJudge().compare(audio, text, sr=None) -> (letters heard, error rate, fit)`, `heard(audio)`: what was said letter by letter, without the official spelling; `faint(audio, text, sr=None, letter="r", below=2.0)`: the words whose `r` is hardly heard.
 
 **`src.voice.word_base`** (CLI `uv run python -m src.voice.word_base {new <manifest>, learn <words>, set <word>=<spelling>}`): the word base that grows with every dub. `new_words(texts)`, `learn(words, speaker)`, `add_proven(words)`, `candidates(word)`, `choose(official, scores)`.
 

@@ -45,7 +45,9 @@ def penalty(report: Dict[str, Any], slot_sec: float, own_median_hz: float) -> Di
     """What is wrong with a take, in points: the words, a voice too high for the speaker, the flow and the length."""
     words = (100 * report["cer"] + 4 * len(report["missing"]) + 2 * len(report["extra"])
              + 60 * max(0.0, report["letters"] - 0.04) + 12 * report["loan_letters"]  # the letter judge's own noise: 0.04
-             + 30 * report.get("leaked", 0))
+             + 30 * report.get("leaked", 0)
+             # one swallowed r drowns in the line's average of letters, the ear hears it (owner, 2026-12-28)
+             + sum(3 * min(4.0, 2.0 - gain) for _word, gain in report.get("faint_r", [])))
     child = (10 * max(0.0, report["high_run_sec"] - 0.5)
              + 0.4 * max(0.0, report["first_second"] - 1.12 * own_median_hz)
              + 0.3 * max(0.0, abs(report["median"] - own_median_hz) - 20))
@@ -193,7 +195,7 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     segs, asr, letters, weak = manifest.speech_segments, UzbekASR(), LetterJudge(), []
 
     def report(key: str, y: np.ndarray, sr: int, text: str) -> Dict[str, Any]:
-        if "letters" not in cache.get(key, {}):
+        if "faint_r" not in cache.get(key, {}):
             y = AudioMixer.trim_silence(y, sr)
             heard = asr.score(y, text, sr=sr)
             said = letters.heard(y, sr)
@@ -201,6 +203,7 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
             cache[key] = {
                 "sec": round(len(y) / sr, 2), "cer": heard.cer, "missing": heard.missing_words,
                 "extra": heard.extra_words, "heard": heard.transcript, "said": said, "letters": round(wrong, 3),
+                "faint_r": letters.faint(y, model_text(text), sr),
                 "rate": round(articulation_rate(y, sr, text), 2),
                 "pauses": round(sum(p.dur_sec for p in find_unnatural_pauses(y, sr, text)), 2),
                 "orphans": len(AudioMixer.find_orphan_fragments(y, sr)), **pitch(y, sr, own),
@@ -305,7 +308,7 @@ def remember(manifest_path: Path) -> int:
     names = {w.lower() for take in takes for w in re.findall(r"(?<=[\w,;] )[A-Z][\w']*", take["text"])}
     right = []
     for take in takes:
-        wrong = {w for m in take.get("missing", []) for w in words_of(m)}
+        wrong = {w for m in [*take.get("missing", []), *(word for word, _gain in take.get("faint_r", []))] for w in words_of(m)}
         right += [w for w in words_of(take["text"]) if w not in wrong and w not in names and w.replace("'", "") not in wrong
                   and as_spoken(w) == w and len(w) > 1 and not any(w.startswith(n) for n in names if len(n) > 3)]
     return add_proven(right)

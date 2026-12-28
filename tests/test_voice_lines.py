@@ -7,6 +7,7 @@ import pytest
 from src.core.manifest import SpeechSegment
 from src.dubbing import voice_lines
 from src.dubbing.voice_lines import WEAK, heard_words, leaked_ha, model_text, penalty
+from src.voice.letter_judge import without
 
 CLEAN = {"cer": 0.0, "letters": 0.03, "loan_letters": 0, "missing": [], "extra": [], "median": 118, "first_second": 120, "high_run_sec": 0.0,
          "rate": 5.6, "sec": 4.0, "pauses": 0.0, "orphans": 0}
@@ -30,6 +31,17 @@ def test_a_missing_word_a_child_and_a_long_take_are_weak():
 def test_a_loanword_said_with_a_wrong_letter_loses_to_a_clean_one():
     assert points(loan_letters=1)["total"] > WEAK > points()["total"]
     assert points(letters=0.2)["total"] > WEAK
+
+
+def test_a_swallowed_r_is_weak_and_a_soft_one_only_loses_to_a_clear_one():
+    assert points(faint_r=[("buyruqlarga", -6.3)])["total"] > WEAK
+    assert WEAK > points(faint_r=[("yigirma", 0.7)])["total"] > points()["total"]
+
+
+def test_each_r_is_left_out_once_and_a_double_one_as_a_pair():
+    assert without("bir marra buyruqlarga", "r") == [
+        ("bir", "bi marra buyruqlarga"), ("marra", "bir maa buyruqlarga"),
+        ("buyruqlarga", "bir marra buyuqlarga"), ("buyruqlarga", "bir marra buyruqlaga")]
 
 
 def test_a_garbled_loanword_is_counted_letter_by_letter(monkeypatch):

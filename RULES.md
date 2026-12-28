@@ -125,6 +125,10 @@ How: [docs/DUBBING.md](docs/DUBBING.md). Many more dubs will come: whatever one 
 2. The voice model always gets **Latin** text with numbers as words, in the Cyrillic project too.
 3. Local voices: no pitch shift, no fine-tuning, no slowing, no even tempo by stretching; all were tried and refused by ear. A
    weak line gets more takes, another word order or a full stop. They are clones of real people: not for commercial use without consent.
+4. **Every `r` is heard**, before another consonant too (`buyruq`, `tartib`, `harf`). A take that swallows one is replaced
+   (`voice_lines` checks it).
+5. Perfect is not reachable, but every line of every video is worked on for itself: the best take, names and rare words tried
+   before the voicing, weak spots told to the owner.
 
 ## 11. The repository
 

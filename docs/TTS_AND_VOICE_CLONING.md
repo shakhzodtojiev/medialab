@@ -164,7 +164,9 @@ tokens, because punishing short repeats cuts sounds inside words. Each line is t
 **Letter judge.** `src/voice/letter_judge.py` (`sarahai/uzbek-stt-3`, wav2vec2 CTC, Apache-2.0, 1.3 GB, pinned revision,
 downloaded on first use) writes the letters it hears, without knowing the language's spelling. The Whisper judge below
 wrote "informatika" for a take that said "informetika"; this one does not. Its own noise is about 4 % of the letters, and
-o'/o, g'/g are its weak pair, so it compares takes and spellings and never condemns one alone. Used by `word_base` and
+o'/o, g'/g are its weak pair, so it compares takes and spellings and never condemns one alone. `faint` asks about one
+letter, the `r` by default: how much better does the sound fit the text with it than without? A clear one has 5 to 9
+(log), in the reference recordings of real speakers too; under 2 it is faint, under 0 swallowed. Used by `word_base` and
 `src.dubbing.voice_lines`.
 
 **Quality check.** Every take is transcribed by the Uzbek ASR judge (`navai-uz/whisper-small-uzbek`, slot `uzbek_asr`)

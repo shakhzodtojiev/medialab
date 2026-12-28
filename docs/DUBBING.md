@@ -78,6 +78,10 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
 * What the judge knows: the engine's helper word "Ha" left at the end of a sentence makes a take weak; a name heard in its
   own spelling (`written` in the manifest: Gugl, Google) is no mistake; "algoritm" and other hard loanwords are
   settled by more takes, never by a listening quiz for the owner.
+* A swallowed `r` («buyuqlarga» for «buyruqlarga») hardly shows in a line's average of wrong letters, so it has its own
+  points: another take wins, and a line without a clean one is tried again. `faint_r` in the take's `.qc.json` names the
+  words. The weak place is an `r` before a consonant: 6 % of them were swallowed over all takes of the first dub,
+  against 2 % between vowels.
 * A last word heard without its last syllable («yoqibdi» as «yoq») points at the cut of the helper word, not at the model:
   compare the raw take before rewording (`cut_sacrificial_tail` in `navoiy_engine.py`).
 * A list of single words at the end of a sentence («to'rt, olti, sakkiz, o'n») loses its last item in many takes: put
