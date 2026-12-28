@@ -204,7 +204,7 @@ const ProstateCut: React.FC<ArtProps> = ({ p, tx }) => {
       <Gland s={s} stage={stage} />
       {L.bladder ? <Tag t={tx(L.bladder)} x={CX} y={186 + up} mid o={named(L.bladder, go(0.12, 0.5))} c="#4a2a10" size={46} /> : null}
       {L.prostate ? name(0.26, [CX + W - 14, 500], [CX + W + 54, 452], L.prostate) : null}
-      {L.lobe ? (stage === "lift" ? name(0.84, [CX + 74, REST.y + 34], [CX + W + 54, 330], L.lobe) : name(0.3, [CX + 120, 520], [CX + W + 54, 560], L.lobe)) : null}
+      {L.lobe ? (stage === "lift" ? name(0.84, [CX + 74, REST.y + 34], [CX + W + 54, 330], L.lobe) : name(0.3, [CX + 120, 556], [CX + W, 614], L.lobe)) : null}
       {L.shell ? name(0.36, [CX - W + 16, 540], [CX - W - 48, 600], L.shell, true) : null}
       {L.urethra ? name(0.44, [CX + 12, 772], [CX + 92, 772], L.urethra) : null}
       {L.scope ? name(0.44, [CX + 14, 776], [CX + 92, 776], L.scope) : null}

@@ -163,6 +163,14 @@ with the words. `docfilm check` stops a `keep` where nothing stands (another dra
 | bladderStone | the bladder cut open above an enlarged prostate: urine that stays, salts that settle, the stone, its removal, the same again while the way is narrow; the way pressed shut; a tube through the belly's skin and its bag, and the tube out again; the laser that frees the adenoma, its pieces taken out, the open way | `stage` still / rest / grains / grow / form / stone / out / empty / again / shut / tube / bag / untube / laser / lift / take / open / free, `from`, `to` (its share of the scene), `tubed` (this patient has the tube already), `labels{bladder, rest, stone, gland, tube, bag}`, `at` (when they come) |
 | kettle | a kettle cut open: the water boils down and is filled up again, the white crust on its bottom grows | `times` (3), `from`, `to` (0.04, 1: the crust), `at` (0.45: its name), `labels{water, crust}` |
 | glandScale | a balance: healthy glands land on one side one after another until they weigh as much as the one with an adenoma on the other | `n` (5, at most 5), `each`, `big` ("20 г", "105 г"), `labels{left, right}`, `at[]` |
+| guideMan | the man a patient's guide speaks to, past sixty, his head above the picture's edge: awake on the edge of his bed at night, or by the window in the morning with a cup of tea | `mood` tired / calm, `time` ("03:10") |
+| careRoad | a patient's whole way with six stations (sign, doctor, tests, treatment, operation, home); he goes from one to another, what lies behind him is lit | `from`, `at` (0..5), `all` (the whole way lit, without him), `names[6]` |
+| voidDiary | the bladder diary: a page filled row by row, the night rows marked | `rows[[time, drunk, came, night]]`, `labels{title, days[3], time, drunk, came, example}` |
+| askSheet | the questions for the doctor on one sheet, numbered; those not said yet are empty lines | `items[]` (a question, or its two lines), `n` (5), `from`, `to` (how many stand at the start and at the end), `at[]` |
+| visit | the man and a doctor at a desk: a question, an answer | `q`, `a` (lines), `at[2]` (0.06, 0.42) |
+| scanRest | the ultrasound's screen: a full bladder, then what stays in it, measured; the prostate below | `labels{rest, gland}` |
+| flowCurve | the paper of the flow test: a high short hill, and a low long one when the way is narrow | `at` (0.48: the second), `labels{free, tight, speed, time}` (a word, or two lines) |
+| glandPair | a large gland whose way is open beside a small one that shuts it | `at` (0.42: the second), `labels{big, small}` (two lines) |
 | curve | a curve that draws itself | `pts[[x, y]]`, `xt[]`, `mark{x, t}`, `icon` |
 
 A new illustration = a component in `scenes/art_data.tsx` (or its own file) on an 800 x 800 field, colours from the

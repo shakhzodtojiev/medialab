@@ -15,6 +15,7 @@ import { ARTS_MORE } from "./art_more";
 import { ARTS_DUPLEX } from "./art_duplex";
 import { ARTS_BLADDER } from "./art_bladder";
 import { ARTS_LASER } from "./art_laser";
+import { ARTS_GUIDE } from "./art_guide";
 import { ARTS_ORANGE } from "./art_orange";
 import { ARTS_MILEP } from "./art_milep";
 import { ARTS_STAGHORN } from "./art_staghorn";
@@ -377,7 +378,7 @@ const Palm: React.FC<ArtProps> = ({ p }) => {
 };
 
 const ARTS: Record<string, React.FC<ArtProps>> = {
-  xrayHand: XrayHand, crookes: Crookes, kidney: Kidney, nephron: Nephron, glasses: Glasses, ship: Ship, joint: Joint, palm: Palm, ...ARTS_MORE, ...ARTS_DATA, ...ARTS_URETER, ...ARTS_DUPLEX, ...ARTS_STAGHORN, ...ARTS_MILEP, ...ARTS_LASER, ...ARTS_ORANGE, ...ARTS_BLADDER,
+  xrayHand: XrayHand, crookes: Crookes, kidney: Kidney, nephron: Nephron, glasses: Glasses, ship: Ship, joint: Joint, palm: Palm, ...ARTS_MORE, ...ARTS_DATA, ...ARTS_URETER, ...ARTS_DUPLEX, ...ARTS_STAGHORN, ...ARTS_MILEP, ...ARTS_LASER, ...ARTS_ORANGE, ...ARTS_GUIDE, ...ARTS_BLADDER,
 };
 export const ART_KINDS = Object.keys(ARTS);
 

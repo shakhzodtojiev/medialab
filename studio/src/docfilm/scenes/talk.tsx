@@ -141,7 +141,7 @@ const Myth: React.FC<SceneProps> = ({ p, title }) => {
   const A = B.v ? { x: B.x, y: top, w: B.w, h: (h - gap) * 0.44 } : { x: B.x, y: top, w: (B.w - gap) / 2, h };
   const C = B.v ? { x: B.x, y: top + A.h + gap, w: B.w, h: (h - gap) * 0.56 } : { x: B.x + A.w + gap, y: top, w: A.w, h };
   const pad = B.v ? 56 : 64;
-  const labels = p.labels ?? ["Afsona", "Haqiqat"];
+  const labels = p.labels ?? ["Афсона", "Ҳақиқат"];
   const flat = skin.card === "press";
   const head = (t: string, tone: "bad" | "good", at: number, r: typeof A) => (
     <>
@@ -238,13 +238,13 @@ const Chat: React.FC<SceneProps> = ({ p, title }) => {
   const b = useBeat();
   const { S, m, frame, fps, dur } = b;
   const tx = useTx();
-  const dark = m < 0.5;
+  const dark = m < 0.5 && look().name !== "notebook"; // its page is light in both ages
   const leftW = 640;
   const fit = useTitle(title, { w: B.v ? B.w : leftW, h: B.v ? 230 : 460, lines: B.v ? 2 : 5, max: B.v ? 88 : 92 });
   const msgs: Msg[] = p.msgs ?? [];
   const n = msgs.length;
   const x = B.v ? B.x : B.x + leftW + 80, w = B.v ? B.w : B.w - leftW - 80;
-  const top = B.v ? B.y + (fit ? fit.h + 40 : 0) : B.y - 20;
+  const top = B.v ? B.y + (fit ? fit.h + 40 : 0) : B.y + 46; // below the corner logo
   const h = B.y + B.h - top + (B.v ? 0 : 30);
   const barH = 112;
   const maxW = w * 0.8;
@@ -280,7 +280,7 @@ const Chat: React.FC<SceneProps> = ({ p, title }) => {
           <div style={{ width: 72, height: 72, borderRadius: 36, background: p.color ?? "#e08a1e", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name={p.icon ?? "gift"} size={40} color="#ffffff" /></div>
           <div style={{ fontFamily: look().fonts.head, whiteSpace: "nowrap" }}>
             <div style={{ fontWeight: 800, fontSize: 40, lineHeight: 1.15, color: dark ? "#ffffff" : "#0f1c2a" }}>{tx(p.name ?? "")}</div>
-            <div style={{ fontWeight: 600, fontSize: 30, lineHeight: 1.2, color: dark ? "#8fb0cc" : "#5f7486" }}>{tx(showTyping ? "yozmoqda…" : p.status ?? "")}</div>
+            <div style={{ fontWeight: 600, fontSize: 30, lineHeight: 1.2, color: dark ? "#8fb0cc" : "#5f7486" }}>{tx(showTyping ? "ёзмоқда…" : p.status ?? "")}</div>
           </div>
         </div>
         <div style={{ position: "absolute", left: 34, right: 34, top: barH, bottom: 0, overflow: "hidden" }}>

@@ -4,7 +4,7 @@
  * so no frame is still. Textures and 1 px grids stand still (stable luminance for the flicker QA).
  *   golden     museum black -> ivory, moving gold light, a slowly turning gold rim, gold dust
  *   lumen      graphite -> white, soft light pools (Apple keynote)
- *   notebook   aged paper -> clean page, dot grid at the edges, red margin, binder holes, a moving window light
+ *   notebook   aged paper -> clean page, dot grid at the edges, binder holes, a moving window light
  *   atlas      deep navy -> pale plate, contour lines like a map, ruler ticks, crop marks
  *   editorial  black -> newsprint, double rules top and bottom, halftone corners
  *   neon       deep indigo -> violet, a calm dot matrix with a light passing over it
@@ -193,20 +193,11 @@ const NotebookBackdrop: React.FC<Era> = ({ m }) => {
       <Fibre o={0.16 * (1 - m) + 0.09 * m} />
       {/* dot grid, faded out where the text and the pictures sit */}
       <AbsoluteFill style={{ backgroundImage: `radial-gradient(circle, rgba(${ink},0.24) 0 2.2px, rgba(${ink},0) 2.8px)`, backgroundSize: "40px 40px", ...EDGES(66, 64, 60) }} />
-      {/* red margin and binder holes, left edge only */}
-      <div style={{ position: "absolute", left: 66, top: 0, bottom: 0, width: 2, background: `rgba(${m < 0.5 ? "180,68,44" : "228,87,46"},0.45)` }} />
-      <div style={{ position: "absolute", left: 72, top: 0, bottom: 0, width: 1, background: `rgba(${m < 0.5 ? "180,68,44" : "228,87,46"},0.3)` }} />
+      {/* binder holes, left edge only */}
       {holes.map((y) => (
         <div key={y} style={{ position: "absolute", left: 22, top: height * y - 15, width: 30, height: 30, borderRadius: "50%",
           background: `rgba(${m < 0.5 ? "120,90,50" : "150,140,120"},0.35)`, boxShadow: "inset 0 3px 5px rgba(0,0,0,0.25)" }} />
       ))}
-      {/* coffee ring on the old page */}
-      {m < 1 ? (
-        <svg width={width} height={height} style={{ position: "absolute", inset: 0, opacity: 0.5 * (1 - m) }}>
-          <circle cx={width - 110} cy={height - 90} r={92} fill="none" stroke="rgba(130,80,30,0.22)" strokeWidth={9} strokeDasharray="420 40 60 30" />
-          <circle cx={width - 110} cy={height - 90} r={84} fill="none" stroke="rgba(130,80,30,0.08)" strokeWidth={4} />
-        </svg>
-      ) : null}
       {/* window light sliding slowly across the page */}
       <div style={{ position: "absolute", left: lx - 700, top: -300, width: 1400, height: 1100, borderRadius: "50%",
         background: `radial-gradient(circle, rgba(255,248,225,${(0.35 * (1 - m) + 0.25 * m).toFixed(3)}) 0%, rgba(255,248,225,0) 70%)`, mixBlendMode: "screen" }} />

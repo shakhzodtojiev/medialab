@@ -272,7 +272,7 @@ const People: React.FC<SceneProps> = ({ p, title }) => {
       {H.el}
       {groups.map((q, i) => {
         const x = B.x + (B.v ? 0 : i * (cw + gap)), y = top + (B.v ? i * (ch + gap) : 0);
-        const at = 0.05 + (i * 0.4) / n;
+        const at: number = p.at?.[i] ?? 0.05 + (i * 0.4) / n;
         const ns = nsz;
         const headH = B.v ? 158 : ns + 8 + lh + 26;
         const gw = cw - pad * 2, gh = ch - headH - pad - 20;
@@ -428,7 +428,8 @@ const Grid: React.FC<SceneProps> = ({ p, title }) => {
   const tw = lying ? cw - (pad + lyIs + 36) - pad : cw - pad * 2;
   const room = lying ? most - 30 - (num ? ns : 0) : most - pad * 2 - tall - (num ? ns : 0) - 130;
   const fits = items.map((q) => fitText(tx(q.t), { w: tw, h: Math.max(60, room), lines: lying ? 3 : 5, max: B.v ? (cols === 1 ? 56 : 50) : num ? 52 : 58, type: bodyType(700), mark: false }));
-  const size = Math.min(...fits.map((q) => q.size)), th = Math.max(...fits.map((q) => q.h));
+  const size = Math.min(...fits.map((q) => q.size));
+  const hs = items.map((q) => fitText(tx(q.t), { w: tw, lines: lying ? 3 : 5, max: size, type: bodyType(700), mark: false }).h), th = Math.max(...hs); // as high as they are drawn: all in one size
   // standing cards: the icon takes what the text leaves, and the cards are as high as what they hold
   const is = lying ? lyIs : Math.min(num ? 150 : 210, most - pad * 2 - tall - (num ? ns + 12 : 0) - th - 36);
   const rh = lying ? Math.min(most, B.v ? 300 : 330) : Math.min(most, pad * 2 + tall + is + 36 + (num ? ns + 12 : 0) + th + (B.v ? 24 : 50));
@@ -441,7 +442,7 @@ const Grid: React.FC<SceneProps> = ({ p, title }) => {
         const x = B.x + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (rh + gap);
         const tx0 = lying ? (q.icon ? pad + is + 36 : pad) : pad;
         const nh = q.n ? ns : 0;
-        const ty0 = lying ? (rh - nh - fits[i].h) / 2 : pad + tall + (q.icon ? is + 36 : 0);
+        const ty0 = lying ? (rh - nh - hs[i]) / 2 : pad + tall + (q.icon ? is + 36 : 0);
         return (
           <Card key={i} x={x} y={y} w={cw} h={rh} at={at} i={i}>
             {q.icon ? <Badge icon={q.icon} x={pad} y={lying ? (rh - is) / 2 : pad + tall} size={is} at={at + 0.02} tone={q.tone} card i={i} /> : null}
