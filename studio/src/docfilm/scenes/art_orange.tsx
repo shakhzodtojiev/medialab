@@ -47,7 +47,7 @@ const Way: React.FC<{ r: number; o?: number }> = ({ r, o = 1 }) => <circle r={r}
 const Orange: React.FC<ArtProps> = ({ p, tx }) => {
   const { frame, k, P, go } = useBeat();
   const id = useId().replace(/:/g, ""), way: string = p.way ?? "whole", L = p.labels ?? {}, from = p.from ?? 0.08, to = p.to ?? 0.82;
-  if (!["whole", "scrape", "peel", "pair"].includes(way)) throw new Error(`orange: no way '${way}'. Ways: whole, scrape, peel, pair`);
+  if (!["whole", "scrape", "peel", "pair"].includes(way)) throw new Error(`orangeCut: no way '${way}'. Ways: whole, scrape, peel, pair`);
   const u = clamp((k - from) / (to - from)), ink = P.ink;
   const tag = (n: string, x: number, y: number, at: number, c: string) => words(L[n]).map((t, j) => <Tag key={`${n}${j}`} t={tx(t)} x={x} y={y + j * 54} mid o={go(at + j * 0.04, 0.5)} c={j ? ink : c} size={j ? 42 : 54} />);
   const shade = (x: number, y: number, r: number, o = 0.18) => <ellipse cx={x} cy={y} rx={r} ry={r * 0.09} fill="#000000" opacity={o} />;
@@ -116,4 +116,6 @@ const Orange: React.FC<ArtProps> = ({ p, tx }) => {
   );
 };
 
-export const ARTS_ORANGE: Record<string, React.FC<ArtProps>> = { orange: Orange };
+export const ARTS_ORANGE: Record<string, React.FC<ArtProps>> = {
+  orangeCut: Orange,
+};
