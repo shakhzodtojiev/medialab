@@ -177,6 +177,7 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](../sr
   * Architecture: Qwen 0.5B LLM + Conditional Flow Matching (`flow.pt`) + HiFT 24kHz vocoder (`hift.pt`).
   * Capabilities: Zero-shot voice cloning from reference audio clips, 10 emotion modulation presets (`calm`, `warm`, `happy`, `sad`, etc.).
   * Checkpoint: Aisha Group 600h fine-tuned Uzbek model (`emotion_600h_joint.pt`).
+  * Compute: the processor by default. `MEDIALAB_TTS_DEVICE=mlx` hands the model's work to a worker on the Apple GPU ([`navoiy_mlx.py`](../src/voice/tts/navoiy_mlx.py), about three times faster), see [TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md).
   * Voice match ([`src/voice/voice_match.py`](../src/voice/voice_match.py)): each local voice has `data/voices/<id>/match.json`, a matching-EQ curve that gives every take the real speaker's tone balance (chest resonance, presence), plus a pause cap. Takes keep the model's own pace (`match_pace` is opt-in). Among equally intelligible takes, the CAM++ speaker similarity picks the one closest to the real speaker. Disable with `MEDIALAB_VOICE_MATCH=0`.
   * Rejected by ear (do not retry): pitch-shifting the vocoder F0 toward the speaker and fine-tuning the flow decoder (SFT) on the reference. Both looked fine on metrics but sounded broken or slurred.
 

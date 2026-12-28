@@ -393,11 +393,12 @@ class NavoiyVoice2(CosyVoice2):
         if not hyper_yaml_path.exists():
             raise FileNotFoundError(f"{hyper_yaml_path} not found!")
 
+        on_gpu = device == "mlx"  # Apple GPU: another process computes, no weights are loaded here
+        overrides = {"qwen_pretrain_path": str(base_dir / "CosyVoice-BlankEN")}
+        if on_gpu:
+            overrides.update(llm=None, flow=None, hift=None)
         with open(hyper_yaml_path, "r", encoding="utf-8") as f:
-            configs = load_hyperpyyaml(
-                f,
-                overrides={"qwen_pretrain_path": str(base_dir / "CosyVoice-BlankEN")},
-            )
+            configs = load_hyperpyyaml(f, overrides=overrides)
 
         spk2info_path = base_dir / "spk2info.pt"
         self.frontend = CosyVoiceFrontEnd(
@@ -409,6 +410,16 @@ class NavoiyVoice2(CosyVoice2):
             configs["allowed_special"],
         )
         self.sample_rate = configs["sample_rate"]
+        self.active_top_p: float = 0.71
+        self.active_top_k: int = 18
+        if on_gpu:
+            from src.voice.tts.navoiy_mlx import MlxModel
+
+            self.device = torch.device("cpu")
+            self.model = MlxModel(self)
+            self._install_speaker_feature_cache()
+            print("[NavoiyVoice2] Model ready on the Apple GPU (MLX).")
+            return
 
         # Optimize CPU threading for Apple Silicon M2
         if hasattr(torch, "set_num_threads"):
@@ -460,8 +471,6 @@ class NavoiyVoice2(CosyVoice2):
                 f"[NavoiyVoice2] {len(incompatible.unexpected_keys)} unexpected checkpoint keys"
             )
         self.model.llm.to(self.device).eval()
-        self.active_top_p: float = 0.71
-        self.active_top_k: int = 18
         # Guard against frozen/oscillating stutter loops while letting natural sustained vowels flow seamlessly
         from cosyvoice.utils.common import nucleus_sampling
 
@@ -523,9 +532,9 @@ def _persistent_misses(takes: List[Dict[str, Any]]) -> set:
 
 
 def resolve_tts_device() -> str:
-    """TTS compute device: MEDIALAB_TTS_DEVICE (cpu|mps|cuda) or the best available one."""
+    """TTS compute device: MEDIALAB_TTS_DEVICE (cpu|mlx|mps|cuda) or the best available one."""
     want = os.environ.get("MEDIALAB_TTS_DEVICE", "auto").strip().lower()
-    if want in ("cpu", "mps", "cuda"):
+    if want in ("cpu", "mlx", "mps", "cuda"):
         return want
     if torch.cuda.is_available():
         return "cuda"

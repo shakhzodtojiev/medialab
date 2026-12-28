@@ -1,6 +1,7 @@
 # Virtual environment
 .venv/
 venv/
+.venv-mlx/
 __pycache__/
 *.pyc
 .pytest_cache/
