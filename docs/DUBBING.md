@@ -3,6 +3,26 @@
 How to dub any video into Uzbek with medialab: the three steps, the job manifest and the voices. The manifest
 template is [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/job_manifest.template.json).
 
+## The owner's rules for every dub
+
+All from 2026-12-28, for all projects; a new one is added here the day it is said.
+
+1. **The meaning stays whole.** Every line says what the original says: no term swapped for a general word (`algoritm` is not
+   `usul`), no fact, number or "perhaps" dropped, nothing added. Not for the voice and not for the timing.
+2. **Natural Uzbek.** A sentence as a person here would say it, not a word-for-word copy.
+3. **Title, description, cover and the words in the picture** are translated in full too.
+4. **No original speech under the dub**, only its music and sounds.
+5. **Loanwords as Uzbeks say them:** the unstressed `o` is an `a` (`kampyutir`, `algaritm`, `texnalogiya`), an `a` is clear
+   (`virtual`, written `virtuel` for the voice). The spelling goes into the word base once, for all videos.
+6. **On the screen and in the subtitles the official spelling** (`kompyuter`, `algoritm`, `virtual`).
+7. **A key word sounds the same everywhere.** Each sentence is voiced as a whole, so every place of it is checked and a
+   garbled one voiced again.
+8. **The speaker's own adult voice:** no childlike pitch, no stretching, no pitch shift.
+9. **Quality is decided here:** no listening quizzes. A sample is given when the owner asks for one.
+10. **4K, subtitles as a file, everything in Downloads**, and the finished file checked from the first line to the last.
+
+Before the final, read every line beside its `source_text` once more: 10 of 237 had lost something in the first long dub.
+
 ---
 
 ## 1. Quick Workflow for Translating Any New Video
@@ -64,10 +84,8 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
   it down with `set`. `learn` tries the spellings and keeps the one the letter judge likes best, for a doubtful word.
   Write the text itself in the official spelling.
 * `voice_lines` can be stopped and started again, takes of unchanged text are kept. It names the lines no take of which
-  is clean: reword them and run it again. **The meaning stays whole** (owner, 2026-12-28): the topic's own word is never
-  swapped for a general one because the voice stumbles over it (`algoritm` is not `usul`), and shortening drops no fact,
-  number or "perhaps". Move the word, split the sentence or make more takes instead, and read every changed line beside
-  its `source_text` once more before the final. Voice and hear the first minute (`--lines 0-9`) before the rest.
+  is clean: reword them and run it again. Rewording never touches the meaning (rule 1 above): move the word,
+  split the sentence or make more takes. Voice and hear the first minute (`--lines 0-9`) before the rest.
   On a Mac install the GPU environment first ([TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md)); it is then used by
   itself: a take costs 8 to 13 s instead of 20.
 * It also names the lines that would start late, because the takes before them are longer than their time. Shorten those

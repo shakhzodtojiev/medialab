@@ -22,6 +22,9 @@ rules. `scriptwriting` gives the story, this skill gives the language.
 * Vary the length: two or three middle sentences, then a short one for the point. Read it aloud; where you breathe in the
   middle, cut.
 
+* **A translation keeps the whole meaning** (owner, 2026-12-28, every project): plain words, but no term swapped for a
+  general one («algoritm» is not «usul»), nothing dropped, nothing added. Compare each line with the original at the end.
+
 ## 2. Plain words first
 
 Say it as the patient says it, then the term once if it is needed: «siydik nayi (ureter)», «zarb to‘lqini bilan maydalash».
