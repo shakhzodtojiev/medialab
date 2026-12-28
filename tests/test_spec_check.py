@@ -3,7 +3,7 @@ are not on the screen); a Short's one description is complete."""
 import pytest
 
 from src.core.projects import get_project
-from src.qa.spec_check import description_problems, screen_texts, script_problems, spelling_problems, title_problems
+from src.qa.spec_check import abbreviation_problems, description_problems, screen_texts, script_problems, spelling_problems, title_problems
 
 LATIN, CYRILLIC = get_project("yangizamonurologiya"), get_project("prostataadenomasi")
 
@@ -98,3 +98,12 @@ def test_the_voice_text_may_use_any_apostrophe():
     """The normalizer makes them one; its suffixes still have to be right."""
     assert spelling_problems([("shot a", "Sog'lom ma'lumot")], screen=False) == []
     assert spelling_problems([("shot a", "buyrakga")], screen=False)
+
+
+def test_an_abbreviation_of_the_screen_is_in_capitals_in_the_narration_too():
+    """The subtitles take their words from the narration: «тур» for ТУР is another word."""
+    shown = [("shot a", "ТУР ёки МИЛЕП"), ("shot b", "VS"), ("cover", "ЯНГИ УСУЛ")]
+    found = abbreviation_problems(shown, [("a", "Menga tur usuli kerakmi?"), ("b", "Tur va lazer."), ("c", "TUR usuli va yangi usul."),
+                                          ("d", "Shu yerda turib tur. MiLEP usuli.")])
+    assert [f.split(":")[0] for f in found] == ["a", "b"]
+    assert abbreviation_problems([("shot a", "TUR yoki lazer")], [("a", "tur usuli")])

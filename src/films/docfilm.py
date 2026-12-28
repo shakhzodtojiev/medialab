@@ -65,7 +65,9 @@ from src.core.projects import get_project  # noqa: E402
 from src.films import kit  # noqa: E402
 from src.films.captions import aligned_words, estimated_words, latin_screen, pages, to_cyr  # noqa: E402
 from src.qa.craft_check import SYL_RATE, craft_problems  # noqa: E402
-from src.qa.spec_check import HEADINGS, description_problems, screen_texts, script_problems, spelling_problems, title_problems  # noqa: E402
+from src.qa.spec_check import (  # noqa: E402
+    HEADINGS, abbreviation_problems, description_problems, screen_texts, script_problems, spelling_problems, title_problems,
+)
 
 MIN_SHOT = 2.6
 CHAPTER_HOLD = 1.0   # chapter cards breathe a little longer
@@ -291,6 +293,7 @@ def spec_problems(job: Job) -> list[str]:
     said = [t for t in texts if _TYPED.match(t[0])] + [(f"shot {s['id']} narration", s["narration"]) for s in job.lines]
     bad = script_problems(texts, job.project)
     bad += spelling_problems([t for t in texts if not _TYPED.match(t[0])]) + spelling_problems(said, screen=False)
+    bad += abbreviation_problems(texts, [(f"shot {s['id']} narration", s["narration"]) for s in job.lines])
     reframed = [s for c in cuts for s in c.shots if str(s["id"]) in c.spec.get("override", {})]
     bad += [f"shot {m}" for m in kit.unknown_names([*job.lines, *reframed], {f"{c} cover": c.spec.get("cover") for c in cuts})]
     for s in job.lines:

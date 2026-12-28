@@ -85,6 +85,25 @@ def spelling_problems(texts: Iterable[tuple[str, str]], screen: bool = True) -> 
     return [f"{place}: {text!r}: {why}" for place, text in texts for rule, why in rules if rule.search(_LINK.sub(" ", text))]
 
 
+_NAME = re.compile(r"(?<![\w-])[A-ZА-ЯЎҚҒҲЁ]{3,5}(?![\w-])")  # an abbreviation read as a word: ТУР, TUR, УЗИ
+
+
+def abbreviation_problems(shown: Iterable[tuple[str, str]], said: Iterable[tuple[str, str]]) -> list[str]:
+    """An abbreviation of the screen (ТУР) written small in the narration: the voice says the same, but the subtitles take
+    their words from there and showed «тур», which is another word (2026-12-29). A text all in capitals names nothing."""
+    from src.films.captions import to_cyr  # Milep and HoLEP come out right by themselves
+    from src.voice.uzbek_normalizer import cyrillic_to_latin
+
+    names = {cyrillic_to_latin(n) for _, text in shown if re.search(r"[a-zа-яўқғҳё]", text) for n in _NAME.findall(text) if not _SIGN.fullmatch(n)}
+    bad = []
+    for place, text in said:
+        words = [w.strip(".,?!:;«»\"") for w in text.split()]
+        for before, w in zip(["", *words], words):
+            if w.upper() in names and not to_cyr(w).isupper() and not before.endswith("ib"):  # «turib tur» is a verb
+                bad.append(f"{place}: {w!r} is {w.upper()} on the screen: write it in capitals here too, the subtitles show it as it stands")
+    return bad
+
+
 def description_problems(text: str, title: str, project: Project) -> list[str]:
     """A Short's one description (YouTube and Instagram alike): its title, text and tags, no hashtags, one script."""
     head, body, tags = HEADINGS[project.latin]

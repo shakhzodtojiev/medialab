@@ -7,7 +7,7 @@ Prostate adenoma and its treatment, for patients. First [RULES.md](../../RULES.m
 
 1. **Cyrillic everywhere the viewer reads**: title, screen, cover, captions, subtitles, description. Only the sources stay Latin.
 2. The voice model gets Latin text all the same.
-3. HoLEP and MiLEP are written ХОЛЕП and МИЛЕП, TURP is ТУР.
+3. HoLEP and MiLEP are written ХОЛЕП and МИЛЕП, TURP is ТУР; in the narration TUR, in capitals too, the subtitles take it from there.
 
 ## 2. TURP and laser are always told apart
 

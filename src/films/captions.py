@@ -15,7 +15,7 @@ STANDS = 0.5                  # seconds a page should stand; shorter ones only f
 _KEEP = re.compile(r"https?://\S+|\S+@\S+|\b[\w-]+\.uz\b|\b[IVX]+\b(?= ·)|\+?\d[\d -]{6,}\d")
 _BRANDS = [
     (re.compile(r"\b(?:Xolep|HoLEP)\s*\((?:HoLEP|Xolep)\)"), "ХОЛЕП"), (re.compile(r"\b(?:Milep|MiLEP)\s*\((?:MiLEP|Milep)\)"), "МИЛЕП"),
-    (re.compile(r"\b(?:HoLEP|Xolep)\b"), "ХОЛЕП"), (re.compile(r"\b(?:MiLEP|Milep)\b"), "МИЛЕП"),
+    (re.compile(r"\b(?:HoLEP|Xolep|XoLEP)\b"), "ХОЛЕП"), (re.compile(r"\b(?:MiLEP|Milep)\b"), "МИЛЕП"),
     (re.compile(r"\bYouTube(?:'ga)?\b"), "Ютуб"), (re.compile(r"\bUzbekistan\b"), "Ўзбекистон"),
     (re.compile(r"\b[JY]ena\b"), "Йена"), (re.compile(r"\bSurgical\b"), "Сержикал"),  # letter by letter «Жена» is another word
 ]

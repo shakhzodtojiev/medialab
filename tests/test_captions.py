@@ -14,6 +14,7 @@ def test_to_cyr_keeps_urls_numerals_and_maps_brands():
     assert to_cyr("Veb sahifamiz: https://yangizamon.uz") == "Веб саҳифамиз: https://yangizamon.uz"
     assert to_cyr("📱 +99899 504 03 03") == "📱 +99899 504 03 03"
     assert to_cyr("MiLEP Navoiy") == "МИЛЕП Навоий"
+    assert to_cyr("XoLEP, MiLEP") == "ХОЛЕП, МИЛЕП"
     assert to_cyr("Germaniyaning Jena Surgical kompaniyasi, golmiy lazer") == "Германиянинг Йена Сержикал компанияси, гольмий лазер"
     assert to_cyr("Uni Germaniyaning Yena shahrida ishlab chiqarishadi.") == "Уни Германиянинг Йена шаҳрида ишлаб чиқаришади."
     assert to_cyr("простата аденомаси") == "простата аденомаси"

@@ -83,7 +83,8 @@ By the state's rules (Cabinet of Ministers, 24.08.1995, No. 339, [lex.uz](https:
 * «marta» is how often, «barobar» is how much more: «kuniga 3 marta», «1,4 barobar ko‘p».
 * Screen numbers: decimal comma, a space between thousands, «8,8 %», «1 057 ml», «3–5 kun». The kit's `fmt` does it.
 * **Narration:** Latin in a Cyrillic project too (the voice reads Cyrillic wrong; the captions turn Cyrillic by themselves), no digits, numbers as they are said: «bir ming to‘qqiz yuz to‘qson oltinchi yilda», «sakkiz butun sakkiz foiz»,
-  «uch-besh kun». Any apostrophe will do there. Abbreviations as they are spoken: «ultratovush tekshiruvi», not «UTT».
+  «uch-besh kun». Any apostrophe will do there. Abbreviations as they are spoken: «ultratovush tekshiruvi», not «UTT». One that
+  is read as a word and stands on the screen keeps its capitals («TUR usuli»): the subtitles take it from here (`check` finds it).
 * A word the voice garbles is replaced, never respelled (`data/lexicon/uz_tts_hard_words.json`, `check` stops it).
   A loanword keeps its official spelling in the text; for the local voice the kit writes it as it is said
   (`data/lexicon/uz_spoken_words.json`: the unstressed o as a, «kampyutir», «algaritm»). A new one is added there.
