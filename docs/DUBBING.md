@@ -65,6 +65,14 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
   tarif=tari'f` keeps the one the owner asks for. Write the text itself in the official spelling.
 * `voice_lines` can be stopped and started again, takes of unchanged text are kept. It names the lines no take of which
   is clean: reword them and run it again. Voice and hear the first minute (`--lines 0-9`) before the rest.
+  On a Mac with the GPU environment ([TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md)) put
+  `MEDIALAB_TTS_DEVICE=mlx` in front: a take costs about 8 s instead of 20.
+* It also names the lines that would start late, because the takes before them are longer than their time. Shorten those
+  lines, the meaning kept. Uzbek needs more syllables than English: write the translation to its time from the start,
+  a line shortened later is voiced again.
+* What the judge knows: the engine's helper word "Ha" left at the end of a sentence makes a take weak; a name heard in its
+  own spelling (`written` in the manifest: Gugl, Google) is no mistake; "algoritm" and other hard loanwords are
+  settled by more takes, never by a listening quiz for the owner.
 * Before a commit read the new words of the base: no names of an unpublished video.
 
 ---

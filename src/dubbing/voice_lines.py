@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -30,6 +31,7 @@ from src.voice.spoken_words import as_spoken
 
 # one take first: most lines are clean at once, only the weak ones cost more
 ROUNDS: Tuple[Tuple[int, ...], ...] = ((1986,), (42, 2024), (100, 777, 314))
+LINE_GAP_SEC = 0.08  # as the mix keeps between two takes
 WEAK = 8.0  # a take above this penalty has something the ear notices
 
 
@@ -41,7 +43,8 @@ def model_text(text: str) -> str:
 def penalty(report: Dict[str, Any], slot_sec: float, own_median_hz: float) -> Dict[str, float]:
     """What is wrong with a take, in points: the words, a voice too high for the speaker, the flow and the length."""
     words = (100 * report["cer"] + 4 * len(report["missing"]) + 2 * len(report["extra"])
-             + 60 * max(0.0, report["letters"] - 0.04) + 30 * report["loanwords"])  # the letter judge's own noise: 0.04
+             + 60 * max(0.0, report["letters"] - 0.04) + 30 * report["loanwords"]  # the letter judge's own noise: 0.04
+             + 30 * report.get("leaked", 0))
     child = (10 * max(0.0, report["high_run_sec"] - 0.5)
              + 0.4 * max(0.0, report["first_second"] - 1.12 * own_median_hz)
              + 0.3 * max(0.0, abs(report["median"] - own_median_hz) - 20))
@@ -50,6 +53,28 @@ def penalty(report: Dict[str, Any], slot_sec: float, own_median_hz: float) -> Di
             + 5 * max(0.0, report["sec"] - slot_sec - 1.2))
     return {"words": round(words, 1), "child": round(child, 1), "flow": round(flow, 1),
             "total": round(words + child + flow, 1)}
+
+
+def leaked_ha(text: str, *heard: str) -> int:
+    """"Ha" said where the text has none: the engine puts "... Ha." after a sentence (ZERO_SHOT_TAIL) and cuts it off
+    again, in some takes not quite. Either recogniser hearing it is enough."""
+    own = re.findall(r"\w+", text.lower()).count("ha")
+    return max(0, *(sum(w in ("ha", "haa", "haha") for w in h.split()) - own for h in heard))
+
+
+def heard_words(text: str, heard: str, names: Dict[str, str]) -> Dict[str, Any]:
+    """The word recogniser's transcript beside the line. It writes a name as it is spelled («google») where the line has
+    it as it is said («Gugl»), so the line is read both ways, name by name, and the closer reading counts."""
+    from src.dubbing.pipeline import written
+    from src.voice.uzbek_asr import error_rates, word_diff
+
+    best = text
+    for spoken, official in names.items():
+        other = written(best, {spoken: official})
+        if other != best and error_rates(other, heard)[0] < error_rates(best, heard)[0]:
+            best = other
+    missing, extra = word_diff(best, heard)
+    return {"cer": error_rates(best, heard)[0], "missing": missing, "extra": extra}
 
 
 def pitch(audio: np.ndarray, sr: int, own_median_hz: float = 0.0) -> Dict[str, float]:
@@ -142,6 +167,8 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
                     "pauses": round(sum(p.dur_sec for p in find_unnatural_pauses(y, sr, text)), 2),
                     "orphans": len(AudioMixer.find_orphan_fragments(y, sr)), **pitch(y, sr, own),
                 }
+            cache[key].update(heard_words(text, cache[key]["heard"], manifest.written))
+            cache[key]["leaked"] = leaked_ha(text, cache[key]["heard"], cache[key]["said"])
             rows.append((penalty(cache[key], end - segs[i].start, own), wav, cache[key]))
         if not rows:
             weak.append(i)
@@ -171,6 +198,21 @@ def run(manifest_path: Path, lines: Sequence[int]) -> List[int]:
         if not left:
             break
     return left
+
+
+def late_lines(manifest_path: Path, limit_sec: float = 0.6) -> List[Tuple[int, float]]:
+    """Lines the takes before them push away from their picture, and by how much: the mix starts a line only when the
+    one before has ended. A line under 0.6 s late is not noticed; the wording to shorten is the long one before it."""
+    segs, free, late = JobManifest.load(manifest_path).speech_segments, 0.0, []
+    for i, seg in enumerate(segs):
+        take = manifest_path.parent / "audio" / "navoiy" / f"navoiy_seg_{i}.wav"
+        if not take.exists():
+            continue
+        start = max(seg.start, free)
+        free = start + sf.info(str(take)).duration + LINE_GAP_SEC
+        if start - seg.start > limit_sec:
+            late.append((i, round(start - seg.start, 1)))
+    return late
 
 
 def remember(manifest_path: Path) -> int:
@@ -209,6 +251,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"[Voice] {remember(path)} new words in the word base (read them before a commit: no names)")
     if left:
         print(f"[Voice] reword these lines, no take is clean: {left}")
+    late = late_lines(path)
+    if late:
+        print("[Voice] shorten what stands before these lines, they start late: "
+              + ", ".join(f"{i} (+{sec} s)" for i, sec in late))
     return 0
 
 

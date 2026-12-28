@@ -83,7 +83,9 @@ def word_diff(reference: str, hypothesis: str) -> Tuple[List[str], List[str]]:
         return {"".join(words[i : i + n]) for n in (1, 2, 3) for i in range(len(words) - n + 1)}
 
     hyp_j, ref_j = joins(hyp), joins(ref)
-    missing = [w for w in ref if w not in hyp_j]
+    run_together = {k for n in (2, 3) for i in range(len(ref) - n + 1) if "".join(ref[i : i + n]) in hyp
+                    for k in range(i, i + n)}  # "Nyu-York" heard as "nyuyork"
+    missing = [w for k, w in enumerate(ref) if w not in hyp_j and k not in run_together]
     extra = [w for w in hyp if w not in ref_j and not any(w in r for r in ref)]
     return missing, extra
 

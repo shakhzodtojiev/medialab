@@ -3,7 +3,7 @@
 import json
 
 from src.dubbing import voice_lines
-from src.dubbing.voice_lines import WEAK, model_text, penalty
+from src.dubbing.voice_lines import WEAK, heard_words, leaked_ha, model_text, penalty
 
 CLEAN = {"cer": 0.0, "letters": 0.03, "loanwords": 0.0, "missing": [], "extra": [], "median": 118, "first_second": 120, "high_run_sec": 0.0,
          "rate": 5.6, "sec": 4.0, "pauses": 0.0, "orphans": 0}
@@ -26,6 +26,20 @@ def test_a_missing_word_a_child_and_a_long_take_are_weak():
 def test_a_loanword_said_with_a_wrong_letter_loses_to_a_clean_one():
     assert points(loanwords=1 / 8)["words"] > 3 > points()["words"]
     assert points(letters=0.2)["total"] > WEAK
+
+
+def test_a_leaked_tail_word_is_weak():
+    assert leaked_ha("Eshitganmisan?", "eshitganmisan ha", "eshitganmisan") == 1
+    assert leaked_ha("Ha, tayyor.", "ha tayyor", "ha tayyor") == 0
+    assert points(leaked=1)["total"] > WEAK
+
+
+def test_a_name_heard_in_its_own_spelling_is_no_mistake():
+    names = {"Gugl": "Google", "Epl": "Apple"}
+    assert heard_words("Buni Gugl yozadi.", "buni google yozadi", names) == {"cer": 0.0, "missing": [], "extra": []}
+    assert heard_words("Buni Gugl yozadi.", "buni gugl yozadi", names)["cer"] == 0
+    assert heard_words("Buni Gugl yozadi.", "buni bugun yozadi", names)["cer"] > 0
+    assert heard_words("Epl va Gugl.", "epl va google", names)["cer"] == 0
 
 
 def test_one_word_has_no_pace():
@@ -60,3 +74,18 @@ def test_words_heard_right_are_remembered(tmp_path, monkeypatch):
     monkeypatch.setattr("src.voice.word_base.add_proven", lambda words: kept.extend(words) or len(kept))
     voice_lines.remember(tmp_path / "manifest.json")
     assert kept == ["bu", "uzun"]
+
+
+def test_a_long_take_makes_the_next_lines_late(tmp_path, monkeypatch):
+    import types
+
+    import numpy as np
+    import soundfile as sf
+
+    folder = tmp_path / "audio" / "navoiy"
+    folder.mkdir(parents=True)
+    for i, sec in enumerate((4.0, 1.0, 1.0)):
+        sf.write(str(folder / f"navoiy_seg_{i}.wav"), np.zeros(int(sec * 8000)), 8000)
+    segs = [types.SimpleNamespace(start=s) for s in (0.0, 2.0, 9.0)]
+    monkeypatch.setattr(voice_lines.JobManifest, "load", lambda path: types.SimpleNamespace(speech_segments=segs))
+    assert voice_lines.late_lines(tmp_path / "manifest.json") == [(1, 2.1)]

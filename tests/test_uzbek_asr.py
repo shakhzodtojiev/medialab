@@ -89,6 +89,7 @@ def test_foreign_flag_needs_uzbek_asr_corroboration(tmp_path):
 def test_word_split_by_asr_is_not_missing():
     missing, extra = word_diff("Rezektoskop ichiga lazer kiritilib", "rezekto skop ichiga lazer kiritilib")
     assert missing == [] and extra == []
+    assert word_diff("Nyu-York universitetida", "nyuyork universitetida") == ([], [])
 
 
 def _qc_run(tmp_path, scores):
