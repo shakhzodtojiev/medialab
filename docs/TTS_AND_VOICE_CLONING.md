@@ -137,8 +137,14 @@ Raw text makes a neural voice misread numbers, dates and quotes, so every line g
    `algaritm`, `prafessor`, `texnalogiya` (owner, 2026-12-28; spelled with `o'` they sounded foreign). The stressed `o`
    stays (`ro'bot`, `ko'd`, `telefon`). `src/voice/spoken_words.py` writes the stems of `data/lexicon/uz_spoken_words.json`
    that way just before the model. The manifest, the screen and the subtitles keep the official spelling; the judges take
-   both readings as right. A new loanword: `uv run python -m src.voice.word_base set <word>=<as said>`. `learn` tries the
+   both readings as right. A new loanword: `uv run python -m src.voice.word_base set <word>=<as said>`. A clear Uzbek `a` that comes
+   out dark, like an `o`, is written with an `e`: `virtual` had its last vowel at a second formant of about 1000 Hz, spelled
+   `virtuel` at 1300 to 1500, and both recognisers heard "virtual". `learn` tries the
    spellings by ear of the letter judge, which leans to the official `o`: use it only where the stress leaves a doubt.
+
+The model says every sentence as a whole, so the same word is made anew in each one and does not always come out equally
+well. Another spelling did not cure that for `algoritm` (four were tried in five sentences each); the choice between takes
+does: `voice_lines` counts every wrong letter of a loanword beyond the first and voices such a line again.
 
 DocFilm and Shorts scripts are stricter: `check` stops digits in the voice text, so the writer decides how a number is
 said.

@@ -43,7 +43,7 @@ def model_text(text: str) -> str:
 def penalty(report: Dict[str, Any], slot_sec: float, own_median_hz: float) -> Dict[str, float]:
     """What is wrong with a take, in points: the words, a voice too high for the speaker, the flow and the length."""
     words = (100 * report["cer"] + 4 * len(report["missing"]) + 2 * len(report["extra"])
-             + 60 * max(0.0, report["letters"] - 0.04) + 30 * report["loanwords"]  # the letter judge's own noise: 0.04
+             + 60 * max(0.0, report["letters"] - 0.04) + 12 * report["loan_letters"]  # the letter judge's own noise: 0.04
              + 30 * report.get("leaked", 0))
     child = (10 * max(0.0, report["high_run_sec"] - 0.5)
              + 0.4 * max(0.0, report["first_second"] - 1.12 * own_median_hz)
@@ -53,6 +53,18 @@ def penalty(report: Dict[str, Any], slot_sec: float, own_median_hz: float) -> Di
             + 5 * max(0.0, report["sec"] - slot_sec - 1.2))
     return {"words": round(words, 1), "child": round(child, 1), "flow": round(flow, 1),
             "total": round(words + child + flow, 1)}
+
+
+def loan_letters(text: str, said: str) -> int:
+    """Wrong letters in the line's loanwords, the first of each left out: the letter judge misses one in a good word too
+    ("algaritim"). A film's key word has to sound the same everywhere, so a garbled one costs more than another word."""
+    from src.voice.word_base import word_errors, words_of
+
+    wrong = 0
+    for word in words_of(text):
+        if (spoken := as_spoken(word)) != word:
+            wrong += max(0, min(round(word_errors(said, w) * len(w.replace("'", ""))) for w in (word, spoken)) - 1)
+    return wrong
 
 
 def leaked_ha(text: str, *heard: str) -> int:
@@ -145,7 +157,6 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     from src.media.video_builder import VideoBuilder
     from src.voice.letter_judge import LetterJudge, letter_errors
     from src.voice.uzbek_asr import UzbekASR, articulation_rate, find_unnatural_pauses
-    from src.voice.word_base import word_errors, words_of
 
     manifest, job = JobManifest.load(manifest_path), manifest_path.parent
     takes, out, cache_file = job / "voice" / "takes", job / "audio" / "navoiy", job / "voice" / "scores.json"
@@ -168,16 +179,15 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
                 heard = asr.score(y, text, sr=sr)
                 said = letters.heard(y, sr)
                 wrong = letter_errors(closest_reading(text, said, {}, letter_errors), said)
-                loans = [w for w in words_of(text) if as_spoken(w) != w]
                 cache[key] = {
                     "sec": round(len(y) / sr, 2), "cer": heard.cer, "missing": heard.missing_words,
                     "extra": heard.extra_words, "heard": heard.transcript, "said": said, "letters": round(wrong, 3),
-                    "loanwords": round(sum(min(word_errors(said, w), word_errors(said, as_spoken(w))) for w in loans), 3),
                     "rate": round(articulation_rate(y, sr, text), 2),
                     "pauses": round(sum(p.dur_sec for p in find_unnatural_pauses(y, sr, text)), 2),
                     "orphans": len(AudioMixer.find_orphan_fragments(y, sr)), **pitch(y, sr, own),
                 }
             cache[key].update(heard_words(text, cache[key]["heard"], manifest.written))
+            cache[key]["loan_letters"] = loan_letters(text, cache[key]["said"])
             cache[key]["leaked"] = leaked_ha(text, cache[key]["heard"], cache[key]["said"])
             rows.append((penalty(cache[key], end - segs[i].start, own), wav, cache[key]))
         if not rows:

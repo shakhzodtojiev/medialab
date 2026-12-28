@@ -5,7 +5,7 @@ import json
 from src.dubbing import voice_lines
 from src.dubbing.voice_lines import WEAK, heard_words, leaked_ha, model_text, penalty
 
-CLEAN = {"cer": 0.0, "letters": 0.03, "loanwords": 0.0, "missing": [], "extra": [], "median": 118, "first_second": 120, "high_run_sec": 0.0,
+CLEAN = {"cer": 0.0, "letters": 0.03, "loan_letters": 0, "missing": [], "extra": [], "median": 118, "first_second": 120, "high_run_sec": 0.0,
          "rate": 5.6, "sec": 4.0, "pauses": 0.0, "orphans": 0}
 
 
@@ -24,8 +24,17 @@ def test_a_missing_word_a_child_and_a_long_take_are_weak():
 
 
 def test_a_loanword_said_with_a_wrong_letter_loses_to_a_clean_one():
-    assert points(loanwords=1 / 8)["words"] > 3 > points()["words"]
+    assert points(loan_letters=1)["total"] > WEAK > points()["total"]
     assert points(letters=0.2)["total"] > WEAK
+
+
+def test_a_garbled_loanword_is_counted_letter_by_letter(monkeypatch):
+    monkeypatch.setattr(voice_lines, "as_spoken", lambda t: t.replace("lgoritm", "lgaritm"))
+    text = "Bu algoritmni tashlash kerakmi?"
+    for right in ("bu algoritmni tashlash kerakmi", "bu algaritmni tashlash kerakmi", "bu algaritimni tashlash kerakmi"):
+        assert voice_lines.loan_letters(text, right) == 0
+    assert voice_lines.loan_letters(text, "bu allaginimni tashlash kerakmi") >= 2
+    assert voice_lines.loan_letters("Bu usulni tashlash kerakmi?", "bu xusni tashlash") == 0
 
 
 def test_a_leaked_tail_word_is_weak():
