@@ -75,6 +75,8 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
   settled by more takes, never by a listening quiz for the owner.
 * A last word heard without its last syllable («yoqibdi» as «yoq») points at the cut of the helper word, not at the model:
   compare the raw take before rewording (`cut_sacrificial_tail` in `navoiy_engine.py`).
+* A list of single words at the end of a sentence («to'rt, olti, sakkiz, o'n») loses its last item in many takes: put
+  "va" before it. A take may be joined from two others at the pause between their sentences.
 * Before a commit read the new words of the base: no names of an unpublished video.
 
 ---

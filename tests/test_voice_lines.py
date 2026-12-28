@@ -76,6 +76,16 @@ def test_words_heard_right_are_remembered(tmp_path, monkeypatch):
     assert kept == ["bu", "uzun"]
 
 
+def test_a_name_at_the_start_of_a_line_is_not_remembered(tmp_path, monkeypatch):
+    folder, kept = tmp_path / "audio" / "navoiy", []
+    folder.mkdir(parents=True)
+    for i, text in enumerate(("Jonni izladim.", "Kitobdan Jonni topdim.")):
+        (folder / f"navoiy_seg_{i}.qc.json").write_text(json.dumps({"text": text, "missing": []}))
+    monkeypatch.setattr("src.voice.word_base.add_proven", lambda words: kept.extend(words) or len(kept))
+    voice_lines.remember(tmp_path / "manifest.json")
+    assert sorted(kept) == ["izladim", "kitobdan", "topdim"]
+
+
 def test_a_long_take_makes_the_next_lines_late(tmp_path, monkeypatch):
     import types
 

@@ -216,14 +216,17 @@ def late_lines(manifest_path: Path, limit_sec: float = 0.6) -> List[Tuple[int, f
 
 
 def remember(manifest_path: Path) -> int:
-    """The words heard right in the chosen takes go into the word base (src/voice/word_base.py)."""
+    """The words heard right in the chosen takes go into the word base (src/voice/word_base.py). A word that has a
+    capital inside a sentence of any line is a name, at the start of a line too."""
     from src.voice.word_base import add_proven, words_of
 
+    takes = [json.loads(p.read_text(encoding="utf-8"))
+             for p in sorted((manifest_path.parent / "audio" / "navoiy").glob("navoiy_seg_*.qc.json"))]
+    names = {w.lower() for take in takes for w in re.findall(r"(?<=[\w,;] )[A-Z][\w']*", take["text"])}
     right = []
-    for report in (manifest_path.parent / "audio" / "navoiy").glob("navoiy_seg_*.qc.json"):
-        take = json.loads(report.read_text(encoding="utf-8"))
+    for take in takes:
         wrong = {w for m in take.get("missing", []) for w in words_of(m)}
-        right += [w for w in words_of(take["text"]) if w not in wrong and w.replace("'", "") not in wrong
+        right += [w for w in words_of(take["text"]) if w not in wrong and w not in names and w.replace("'", "") not in wrong
                   and as_spoken(w) == w]
     return add_proven(right)
 
