@@ -46,6 +46,17 @@ class CreditBudgetExceeded(RuntimeError):
     pass
 
 
+EVEN_MIN_SEC = 1.2  # a shorter line is a word or two, always slower than a sentence: it keeps its own pace
+EVEN_MAX = 1.2  # the most a take is stretched or squeezed; beyond it one hears the machine
+
+
+def tempo_factor(rate: float, target: Optional[float], speech_sec: float, share: float = 1.0) -> float:
+    """How much faster (>1) or slower a chosen take is played so that its pace comes near `target` syllables a second."""
+    if not target or rate <= 0 or speech_sec < EVEN_MIN_SEC:
+        return 1.0
+    return min(EVEN_MAX, max(1.0 / EVEN_MAX, target / rate)) ** share
+
+
 def _sentence_breaks(text: str) -> int:
     """Inner sentence ends / colons: places where a 0.45-0.9 s breath is natural narration."""
     inner = re.sub(r"[.!?…:]+\s*$", "", (text or "").strip())
@@ -240,9 +251,9 @@ class CloudTTSEngine:
         best = min(takes, key=lambda t: t["penalty"])
 
         rate = best["syl_rate"]
-        if target_rate and rate > 0 and abs(rate / target_rate - 1.0) > rate_tolerance:
+        if abs(1.0 / tempo_factor(rate, target_rate, best["speech_dur"]) - 1.0) > rate_tolerance:
             for step, frac in enumerate((1.0, 0.5)):
-                factor = (target_rate / rate) ** frac
+                factor = tempo_factor(rate, target_rate, best["speech_dur"], frac)
                 cand = out.with_name(out.stem + f".tempo{step}.wav")
                 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(best["path"]), "-af", f"atempo={factor:.4f}",
                                 str(cand)], check=True)

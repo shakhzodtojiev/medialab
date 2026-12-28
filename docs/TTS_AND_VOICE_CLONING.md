@@ -154,7 +154,8 @@ the same loudness (-18.5 dB RMS).
 
 **The voice is not sped up to fit a scene.** A dubbed sentence is written short enough to fit at a natural pace. DocFilm
 and Shorts even out the tempo between takes: a take far from the target rate is stretched with its pitch kept, and the
-stretched version is used only if the ASR understands it as well as before.
+stretched version is used only if the ASR understands it as well as before. The stretch is at most 1.2 times, and a line under
+1.2 seconds keeps its own pace: a word said alone is always slower than a sentence (`tempo_factor` in `src/voice/tts/base.py`).
 
 ---
 

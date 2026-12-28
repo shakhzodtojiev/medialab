@@ -70,6 +70,7 @@ except ImportError as _exc:  # Allows non-TTS tools & lightweight CI to import m
     CosyVoiceFrontEnd = None  # type: ignore[assignment]
     CosyVoice2Model = None  # type: ignore[assignment]
     _COSYVOICE_IMPORT_ERROR = _exc
+from src.voice.tts.base import tempo_factor
 from src.voice.uzbek_normalizer import normalize
 
 
@@ -770,8 +771,8 @@ class NavoiyTTSEngine:
 
         Even tempo: with `target_rate` (syllables/s of actual speech; default from the
         MEDIALAB_TARGET_SYL_RATE env var) a chosen take whose articulation rate is more than
-        `rate_tolerance` off is time-stretched (pitch-preserving) to that pace and kept only
-        if it scores no worse.
+        `rate_tolerance` off is time-stretched (pitch-preserving, at most 1.2 times) towards that
+        pace and kept only if it scores no worse. A line under 1.2 s keeps its own pace.
         """
         import json as _json
         import shutil
@@ -1033,12 +1034,12 @@ class NavoiyTTSEngine:
             if target_rate is None and os.environ.get("MEDIALAB_TARGET_SYL_RATE"):
                 target_rate = float(os.environ["MEDIALAB_TARGET_SYL_RATE"])
             rate = best.get("syl_rate") or 0.0
-            if target_rate and rate > 0 and abs(rate / target_rate - 1.0) > rate_tolerance:
+            if abs(1.0 / tempo_factor(rate, target_rate, best["speech_dur"]) - 1.0) > rate_tolerance:
                 src_seed = best["seed"] if best["seed"] is not None else prev_chosen[0]
                 src_speed = float(best.get("speed") or (prev_chosen[1] if best["seed"] is None else None) or speed)
                 # Full correction first; if it hurts intelligibility, a half step still evens the pace
                 for step, frac in enumerate((1.0, 0.5)):
-                    factor = (target_rate / rate) ** frac
+                    factor = tempo_factor(rate, target_rate, best["speech_dur"], frac)
                     cand = out_file.with_name(out_file.stem + f".tempo{step}.wav")
                     # Pitch-preserving WSOLA stretch of the chosen take itself. Re-rendering with the
                     # model's `speed` was measured to change the sampled tokens (new mispronunciations)
