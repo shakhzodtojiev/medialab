@@ -2,8 +2,8 @@
 The word base of the local voice: every word is worked on once, for all videos to come.
 
     uv run python -m src.voice.word_base new data/jobs/<job>/manifest.json     # words no video has voiced yet
-    uv run python -m src.voice.word_base learn kompyuter algoritm ...          # find and keep the best spelling
-    uv run python -m src.voice.word_base set tarif=tari'f                      # a spelling the owner asked for
+    uv run python -m src.voice.word_base set kompyuter=kampyutir               # a loanword as Uzbeks say it
+    uv run python -m src.voice.word_base learn neyron ...                      # a doubtful one: try the spellings
 
 * data/lexicon/uz_spoken_words.json `stems`: loanwords -> how the model has to read them. A word whose official
   spelling sounded best is kept too (written -> the same), so that it is not tried again.
@@ -11,7 +11,8 @@ The word base of the local voice: every word is worked on once, for all videos t
   adds them after every dub; names (a capital inside a sentence) are left out.
 
 `learn` voices each candidate spelling in one short sentence with two seeds and keeps the one in which the letter-level
-judge (src/voice/letter_judge.py) hears the fewest wrong letters. Read `new` before a dub, give its loanwords to `learn`, then voice.
+judge (src/voice/letter_judge.py) hears the fewest wrong letters. That judge leans to the official o, while Uzbeks say an
+unstressed o as a (owner, 2026-12-28): `set` such words. Read `new` before a dub, `set` its loanwords, then voice.
 """
 
 from __future__ import annotations

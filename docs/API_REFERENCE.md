@@ -641,7 +641,7 @@ Modules the workflows above use by themselves; call them directly only for a che
 
 **`src.voice.word_base`** (CLI `uv run python -m src.voice.word_base {new <manifest>, learn <words>, set <word>=<spelling>}`): the word base that grows with every dub. `new_words(texts)`, `learn(words, speaker)`, `add_proven(words)`, `candidates(word)`, `choose(official, scores)`.
 
-**`src.dubbing.voice_lines`** (CLI `uv run python -m src.dubbing.voice_lines <manifest> [--lines 0-9]`): voices all lines of a dub, judges, tries weak ones again. `run(manifest_path, lines) -> list[int]` (lines still weak), `penalty(report, slot_sec, own_median_hz)`, `model_text(text)`.
+**`src.dubbing.voice_lines`** (CLI `uv run python -m src.dubbing.voice_lines <manifest> [--lines 3,7,10-14]`): voices all lines of a dub, judges, tries weak ones again. `run(manifest_path, lines) -> list[int]` (lines still weak), `penalty(report, slot_sec, own_median_hz)`, `model_text(text)`.
 
 **`src.voice.tts_lexicon`** (CLI `uv run python -m src.voice.tts_lexicon {check <manifest | storyboard | text>, update}`): words the local voice garbles, `data/lexicon/uz_tts_hard_words.json`. `find_hard_words(text, min_fail_rate=0.4) -> list[HardWord]`, `warn_hard_words(text, where="")`, `load_lexicon()`, `update_from_reports()` (fail rates again from every `.qc.json`).
 

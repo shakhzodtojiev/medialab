@@ -21,7 +21,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Sequence, Tuple
 
 import numpy as np
 import soundfile as sf
@@ -62,17 +62,26 @@ def leaked_ha(text: str, *heard: str) -> int:
     return max(0, *(sum(w in ("ha", "haa", "haha") for w in h.split()) - own for h in heard))
 
 
-def heard_words(text: str, heard: str, names: Dict[str, str]) -> Dict[str, Any]:
-    """The word recogniser's transcript beside the line. It writes a name as it is spelled («google») where the line has
-    it as it is said («Gugl»), so the line is read both ways, name by name, and the closer reading counts."""
+def closest_reading(text: str, heard: str, names: Dict[str, str], errors: Callable[[str, str], float]) -> str:
+    """The line as `heard` has it. A recogniser writes a name as it is spelled («google») where the line has it as it is
+    said («Gugl»), and a loanword now as it is spelled, now as it is said («kampyutir»): word by word the closer reading
+    counts."""
     from src.dubbing.pipeline import written
-    from src.voice.uzbek_asr import error_rates, word_diff
 
     best = text
-    for spoken, official in names.items():
-        other = written(best, {spoken: official})
-        if other != best and error_rates(other, heard)[0] < error_rates(best, heard)[0]:
+    loans = {w: as_spoken(w) for w in re.findall(r"[\w'’‘-]+", text) if as_spoken(w) != w}
+    for here, there in {**names, **loans}.items():
+        other = written(best, {here: there})
+        if other != best and errors(other, heard) < errors(best, heard):
             best = other
+    return best
+
+
+def heard_words(text: str, heard: str, names: Dict[str, str]) -> Dict[str, Any]:
+    """The word recogniser's transcript beside the line."""
+    from src.voice.uzbek_asr import error_rates, word_diff
+
+    best = closest_reading(text, heard, names, lambda t, h: error_rates(t, h)[0])
     missing, extra = word_diff(best, heard)
     return {"cer": error_rates(best, heard)[0], "missing": missing, "extra": extra}
 
@@ -134,7 +143,7 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     """Copies the best take of every line to audio/navoiy/ and returns the lines that are still weak or have none."""
     from src.audio.audio_mixer import AudioMixer
     from src.media.video_builder import VideoBuilder
-    from src.voice.letter_judge import LetterJudge
+    from src.voice.letter_judge import LetterJudge, letter_errors
     from src.voice.uzbek_asr import UzbekASR, articulation_rate, find_unnatural_pauses
     from src.voice.word_base import word_errors, words_of
 
@@ -157,12 +166,13 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
                 y, sr = _mono(wav)
                 y = AudioMixer.trim_silence(y, sr)
                 heard = asr.score(y, text, sr=sr)
-                said, wrong, _ = letters.compare(y, text, sr)
+                said = letters.heard(y, sr)
+                wrong = letter_errors(closest_reading(text, said, {}, letter_errors), said)
                 loans = [w for w in words_of(text) if as_spoken(w) != w]
                 cache[key] = {
                     "sec": round(len(y) / sr, 2), "cer": heard.cer, "missing": heard.missing_words,
                     "extra": heard.extra_words, "heard": heard.transcript, "said": said, "letters": round(wrong, 3),
-                    "loanwords": round(sum(word_errors(said, w) for w in loans), 3),
+                    "loanwords": round(sum(min(word_errors(said, w), word_errors(said, as_spoken(w))) for w in loans), 3),
                     "rate": round(articulation_rate(y, sr, text), 2),
                     "pauses": round(sum(p.dur_sec for p in find_unnatural_pauses(y, sr, text)), 2),
                     "orphans": len(AudioMixer.find_orphan_fragments(y, sr)), **pitch(y, sr, own),
@@ -234,7 +244,7 @@ def remember(manifest_path: Path) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manifest", type=Path)
-    ap.add_argument("--lines", help="first-last, both included (default: all)")
+    ap.add_argument("--lines", help="for example 3,7,10-14 (default: all)")
     ap.add_argument("--step", choices=("takes", "judge"), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     path = a.manifest.resolve()
@@ -248,8 +258,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     lines = range(len(JobManifest.load(path).speech_segments))
     if a.lines:
-        first, last = map(int, a.lines.split("-"))
-        lines = [i for i in lines if first <= i <= last]
+        spans = [[int(n) for n in part.split("-")] for part in a.lines.split(",")]
+        lines = [i for i in lines if any(s[0] <= i <= s[-1] for s in spans)]
     left = run(path, lines)
     print(f"[Voice] {remember(path)} new words in the word base (read them before a commit: no names)")
     if left:

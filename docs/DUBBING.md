@@ -55,14 +55,14 @@ and the words of spoken Uzbek. Do not rely on speeding the voice up:
 ### Step 2b: Prepare the words, voice the lines (local voice)
 ```bash
 uv run python -m src.voice.word_base new data/jobs/my_video/manifest.json     # words no video has voiced yet
-uv run python -m src.voice.word_base learn kontent protsessor                 # its loanwords: best spelling, kept for good
+uv run python -m src.voice.word_base set protsessor=pratsessor                # its loanwords as Uzbeks say them, kept for good
 uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # one take a line, weak ones again
 ```
 
 * **The word base** (`data/lexicon/uz_spoken_words.json`, `uz_proven_words.json`) grows with every dub: a word is worked
-  on once. `learn` voices each spelling of a loanword and keeps the one in
-  which the letter judge hears the fewest wrong letters; `set
-  tarif=tari'f` keeps the one the owner asks for. Write the text itself in the official spelling.
+  on once. The unstressed `o` of a loanword is said `a` (`kampyutir`, `algaritm`), the stressed one stays (`ro'bot`): write
+  it down with `set`. `learn` tries the spellings and keeps the one the letter judge likes best, for a doubtful word.
+  Write the text itself in the official spelling.
 * `voice_lines` can be stopped and started again, takes of unchanged text are kept. It names the lines no take of which
   is clean: reword them and run it again. Voice and hear the first minute (`--lines 0-9`) before the rest.
   On a Mac with the GPU environment ([TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md)) put

@@ -132,11 +132,12 @@ Raw text makes a neural voice misread numbers, dates and quotes, so every line g
    | `$100` | `bir yuz dollar` |
 
 6. **Orthoepy:** words are spelled the way they sound: `shanba` -> `shamba`, `aytgan` -> `aytkan`.
-7. **Loanwords (local voice only):** the official spelling often gets the wrong vowels (`informatika` was said
-   "informetika", `algoritm` "algaritm"; heard by the owner, 2026-12-28). `src/voice/spoken_words.py` writes the stems of
-   `data/lexicon/uz_spoken_words.json` the way that sounds right, just before the model. The manifest, the screen, the
-   subtitles and the judges keep the official spelling. There is no general rule (o -> a helps `professor` and
-   `kontent`, spoils `algoritm`): each word is tried once with `uv run python -m src.voice.word_base learn <word>`.
+7. **Loanwords (local voice only):** an Uzbek speaker says the unstressed `o` of a loanword as `a`: `kampyutir`,
+   `algaritm`, `prafessor`, `texnalogiya` (owner, 2026-12-28; spelled with `o'` they sounded foreign). The stressed `o`
+   stays (`ro'bot`, `ko'd`, `telefon`). `src/voice/spoken_words.py` writes the stems of `data/lexicon/uz_spoken_words.json`
+   that way just before the model. The manifest, the screen and the subtitles keep the official spelling; the judges take
+   both readings as right. A new loanword: `uv run python -m src.voice.word_base set <word>=<as said>`. `learn` tries the
+   spellings by ear of the letter judge, which leans to the official `o`: use it only where the stress leaves a doubt.
 
 DocFilm and Shorts scripts are stricter: `check` stops digits in the voice text, so the writer decides how a number is
 said.

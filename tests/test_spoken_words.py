@@ -26,6 +26,10 @@ def test_the_longest_stem_wins(small_list):
     assert as_spoken("robototexnika va robot") == "robatatexnika va ro'bot"
 
 
+def test_the_owners_words_are_said_with_an_a():
+    assert as_spoken("Kompyuterlar algoritmni biladi.") == "Kampyutirlar algaritmni biladi."
+
+
 def test_uzbek_words_are_left_alone():
     for text in ("Bobom hozir oshxonada non yeyapti.", "Bu muammoni qanday yechamiz?", "Ko'proq o'qing, do'stim."):
         assert as_spoken(text) == text

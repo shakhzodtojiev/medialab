@@ -42,6 +42,13 @@ def test_a_name_heard_in_its_own_spelling_is_no_mistake():
     assert heard_words("Epl va Gugl.", "epl va google", names)["cer"] == 0
 
 
+
+def test_a_loanword_may_be_written_as_it_is_said(monkeypatch):
+    monkeypatch.setattr(voice_lines, "as_spoken", lambda t: t.replace("ompyuter", "ampyutir"))
+    for heard in ("kompyuterlar tez", "kampyutirlar tez"):
+        assert heard_words("Kompyuterlar tez.", heard, {}) == {"cer": 0.0, "missing": [], "extra": []}
+    assert heard_words("Kompyuterlar tez.", "kitoblar tez", {})["cer"] > 0
+
 def test_one_word_has_no_pace():
     assert points(sec=0.5, rate=2.8)["total"] == 0
 
