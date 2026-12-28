@@ -56,7 +56,7 @@ and the words of spoken Uzbek. Do not rely on speeding the voice up:
 ```bash
 uv run python -m src.voice.word_base new data/jobs/my_video/manifest.json     # words no video has voiced yet
 uv run python -m src.voice.word_base learn kontent protsessor                 # its loanwords: best spelling, kept for good
-uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # two takes a line, weak ones again
+uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # one take a line, weak ones again
 ```
 
 * **The word base** (`data/lexicon/uz_spoken_words.json`, `uz_proven_words.json`) grows with every dub: a word is worked

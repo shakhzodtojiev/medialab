@@ -28,7 +28,8 @@ import soundfile as sf
 from src.core.manifest import JobManifest
 from src.voice.spoken_words import as_spoken
 
-ROUNDS: Tuple[Tuple[int, ...], ...] = ((1986, 42), (2024, 100, 777), (314, 555, 7))
+# one take first: most lines are clean at once, only the weak ones cost more
+ROUNDS: Tuple[Tuple[int, ...], ...] = ((1986,), (42, 2024), (100, 777, 314))
 WEAK = 8.0  # a take above this penalty has something the ear notices
 
 
