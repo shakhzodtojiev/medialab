@@ -64,7 +64,10 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
   it down with `set`. `learn` tries the spellings and keeps the one the letter judge likes best, for a doubtful word.
   Write the text itself in the official spelling.
 * `voice_lines` can be stopped and started again, takes of unchanged text are kept. It names the lines no take of which
-  is clean: reword them and run it again. Voice and hear the first minute (`--lines 0-9`) before the rest.
+  is clean: reword them and run it again. **The meaning stays whole** (owner, 2026-12-28): the topic's own word is never
+  swapped for a general one because the voice stumbles over it (`algoritm` is not `usul`), and shortening drops no fact,
+  number or "perhaps". Move the word, split the sentence or make more takes instead, and read every changed line beside
+  its `source_text` once more before the final. Voice and hear the first minute (`--lines 0-9`) before the rest.
   On a Mac install the GPU environment first ([TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md)); it is then used by
   itself: a take costs 8 to 13 s instead of 20.
 * It also names the lines that would start late, because the takes before them are longer than their time. Shorten those
