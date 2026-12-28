@@ -17,6 +17,7 @@ WER 9.6% Common Voice / 11.8% USC) to:
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -195,8 +196,19 @@ class AsrScore:
         return self.cer <= 0.12 and not self.missing_words
 
 
+def judge_device() -> str:
+    """Where the recognisers run: MEDIALAB_ASR_DEVICE (cpu|mps|cuda) or the GPU when there is one. On an M2 the GPU wrote
+    the same text in two thirds of the time (2026-12-28)."""
+    import torch
+
+    want = os.environ.get("MEDIALAB_ASR_DEVICE", "auto").strip().lower()
+    if want in ("cpu", "mps", "cuda"):
+        return want
+    return "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+
+
 class UzbekASR:
-    """Lazy, process-wide cached Uzbek Whisper (transformers) on CPU."""
+    """Lazy, process-wide cached Uzbek Whisper (transformers), on the GPU when there is one."""
 
     _model = None
     _processor = None
@@ -215,12 +227,11 @@ class UzbekASR:
     def _load(self):
         cls = type(self)
         if cls._model is None or cls._model_id != self.model_ref:
-            import torch
             from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
             cls._processor = WhisperProcessor.from_pretrained(self.model_ref)
             cls._model = WhisperForConditionalGeneration.from_pretrained(self.model_ref).eval()
-            cls._model.to(torch.device("cpu"))
+            cls._model.to(judge_device())
             cls._model_id = self.model_ref
         return cls._processor, cls._model
 
@@ -266,7 +277,7 @@ class UzbekASR:
             feats = processor(chunk, sampling_rate=16000, return_tensors="pt").input_features
             with torch.inference_mode():
                 ids = model.generate(
-                    feats, language="uz", task="transcribe", num_beams=num_beams, max_new_tokens=220
+                    feats.to(model.device), language="uz", task="transcribe", num_beams=num_beams, max_new_tokens=220
                 )
             pieces.append(processor.batch_decode(ids, skip_special_tokens=True)[0].strip())
         return " ".join(p for p in pieces if p).strip()

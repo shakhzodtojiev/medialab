@@ -129,7 +129,7 @@ read and write one value, `engine_settings(engine)` one engine's block; `load_do
 ### Local engine classes
 * [`NavoiyTTSEngine`](../src/voice/tts/navoiy_engine.py) (aliased as `TTSEngine`)
 * [`NavoiyVoice2`](../src/voice/tts/navoiy_engine.py)
-* [`MlxModel`](../src/voice/tts/navoiy_mlx.py) (its model on the Apple GPU, `MEDIALAB_TTS_DEVICE=mlx`)
+* [`MlxModel`](../src/voice/tts/navoiy_mlx.py) (its model on the Apple GPU, used by itself once installed)
 
 ### `NavoiyVoice2` & `NavoiyTTSEngine` (CosyVoice2 Runtime)
 Zero-shot voice cloning engine fine-tuned by Aisha Group on 600 hours of Uzbek studio speech.

@@ -82,14 +82,15 @@ The local engine `navoiy` is **CosyVoice2 / Navoiy-TTS (`NavoiyTTSEngine` in `sr
 * **Emotion Modulation:** 10 expressive presets (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`, etc.).
 * **Text Normalization:** medialab's own [`UzbekNormalizer`](../src/voice/uzbek_normalizer.py) (it takes the place of the model's `uztts.normalize`).
 * **Offline Operation:** 100% local, self-contained offline execution (cloud engines are optional alternatives).
-* **Speed:** CPU, ~30-40 s per sentence (Apple MPS measured 2-8x slower). Cloud engines take 4-7 s.
+* **Speed:** 8-13 s per take on the Apple GPU (MLX, below), about 20 s on the processor of an M2 (PyTorch on MPS measured 2-8x slower). Cloud engines take 4-7 s.
 
 ### On the Apple GPU (MLX): about three times faster
 
-`MEDIALAB_TTS_DEVICE=mlx` moves the model's work to the GPU; everything around it (text, reference voice, tail cut,
+Once installed it is used by itself (`MEDIALAB_TTS_DEVICE=cpu` goes back to the processor; a checkpoint other than the stock
+one always runs there). It moves the model's work to the GPU; everything around it (text, reference voice, tail cut,
 stitching, judging) stays the same code. On an M2 with 8 GB, ten lines of a real dub took 1.3 s of work per second of
 speech against 3.6 on the processor, with the same share of wrong letters (4.9 % and 5.5 %) and nearly the same likeness
-to the speaker (0.77 and 0.79). The default stays the processor. Once per computer:
+to the speaker (0.77 and 0.79). Once per computer:
 
 ```bash
 uv venv .venv-mlx --python 3.12

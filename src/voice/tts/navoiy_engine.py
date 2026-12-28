@@ -535,14 +535,17 @@ def _persistent_misses(takes: List[Dict[str, Any]]) -> set:
     return set.intersection(*fresh) if fresh else set()
 
 
-def resolve_tts_device() -> str:
-    """TTS compute device: MEDIALAB_TTS_DEVICE (cpu|mlx|mps|cuda) or the best available one."""
+def resolve_tts_device(stock: bool = True) -> str:
+    """TTS compute device: MEDIALAB_TTS_DEVICE (cpu|mlx|mps|cuda) or the best available one: CUDA, the Apple GPU through
+    MLX once it is installed (its weights are the stock checkpoint's only), the processor."""
     want = os.environ.get("MEDIALAB_TTS_DEVICE", "auto").strip().lower()
     if want in ("cpu", "mlx", "mps", "cuda"):
         return want
     if torch.cuda.is_available():
         return "cuda"
-    return "cpu"
+    from src.voice.tts import navoiy_mlx
+
+    return "mlx" if stock and navoiy_mlx.available() else "cpu"
 
 
 class NavoiyTTSEngine:
@@ -590,7 +593,7 @@ class NavoiyTTSEngine:
         self.seed = seed
         self._set_seed(seed)
 
-        self.device = resolve_tts_device()
+        self.device = resolve_tts_device(stock=checkpoint_path is None)
         self.model = NavoiyVoice2(
             base_model_dir=base_dir,
             checkpoint_path=ckpt_path,

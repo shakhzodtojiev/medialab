@@ -12,7 +12,7 @@ touching code: for one command, for one dubbing job, or as the default.
 
 | Engine | Kind | Voice | Cost | Needs |
 |---|---|---|---|---|
-| `navoiy` (default) | local, offline | clones a speaker profile's reference WAV (`medialab voices`) | free, ~30-40 s per sentence on CPU | `pretrained_models/navoiy-tts` + `CosyVoice2-0.5B` (`scripts/download_models.py`) |
+| `navoiy` (default) | local, offline | clones a speaker profile's reference WAV (`medialab voices`) | free, 8-13 s per take on the Apple GPU, about 20 s on the processor | `pretrained_models/navoiy-tts` + `CosyVoice2-0.5B` (`scripts/download_models.py`) |
 | `elevenlabs` | cloud | catalogue voice (`eleven_v4` speaks Uzbek) | 1 credit per character | `elevenlabs` CLI signed in (`elevenlabs auth login`) |
 | `voicelab` | cloud | catalogue voice (`lison-v2`, Uzbek-first) | 1.5 credits per character (`lison`: 1.0) | `VOICELAB_API_KEY` in `.env` |
 

@@ -1,4 +1,5 @@
-"""Navoiy-TTS on the Apple GPU: stands in for CosyVoice2Model inside NavoiyVoice2 (MEDIALAB_TTS_DEVICE=mlx).
+"""Navoiy-TTS on the Apple GPU: stands in for CosyVoice2Model inside NavoiyVoice2 (the default once it is installed;
+MEDIALAB_TTS_DEVICE=cpu goes back to the processor).
 
 MLX lives in an environment of its own (`MLX_PYTHON`), the weights in `MLX_MODEL`; docs/TTS_AND_VOICE_CLONING.md says
 how both are made. Without them the engine stays on the CPU.

@@ -153,10 +153,24 @@ def test_a_take_that_starts_at_once_is_heard_with_silence_around_it(monkeypatch)
 
     processor.batch_decode = lambda ids, skip_special_tokens: [" salom "]
     asr = UzbekASR()
-    monkeypatch.setattr(asr, "_load", lambda: (processor, SimpleNamespace(generate=lambda *a, **k: None)))
+    monkeypatch.setattr(asr, "_load", lambda: (processor, SimpleNamespace(device="cpu", generate=lambda *a, **k: None)))
     speech = np.full(SR * 40, 0.3, dtype=np.float32)
     assert asr.transcribe(speech, SR) == "salom salom"
     quiet = int(SR * 0.3)
     for chunk in heard:
         assert not chunk[:quiet].any() and not chunk[-quiet:].any() and chunk[quiet] and len(chunk) <= SR * 30
     assert sum(len(c) - 2 * quiet for c in heard) == len(speech)
+
+
+def test_the_recognisers_take_the_gpu_unless_told_otherwise(monkeypatch):
+    import torch
+
+    from src.voice.uzbek_asr import judge_device
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.delenv("MEDIALAB_ASR_DEVICE", raising=False)
+    for gpu, device in ((True, "mps"), (False, "cpu")):
+        monkeypatch.setattr(torch.backends.mps, "is_available", lambda: gpu)
+        assert judge_device() == device
+    monkeypatch.setenv("MEDIALAB_ASR_DEVICE", "cuda")
+    assert judge_device() == "cuda"

@@ -65,3 +65,13 @@ def test_the_engine_accepts_the_device(monkeypatch):
 
     monkeypatch.setenv("MEDIALAB_TTS_DEVICE", "mlx")
     assert resolve_tts_device() == "mlx"
+
+
+def test_the_gpu_is_taken_by_itself_once_installed(monkeypatch):
+    from src.voice.tts import navoiy_engine, navoiy_mlx
+
+    monkeypatch.delenv("MEDIALAB_TTS_DEVICE", raising=False)
+    monkeypatch.setattr(navoiy_engine.torch.cuda, "is_available", lambda: False)
+    for installed, stock, device in ((True, True, "mlx"), (True, False, "cpu"), (False, True, "cpu")):
+        monkeypatch.setattr(navoiy_mlx, "available", lambda: installed)
+        assert navoiy_engine.resolve_tts_device(stock) == device

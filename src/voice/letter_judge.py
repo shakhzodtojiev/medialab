@@ -17,7 +17,7 @@ from typing import Tuple
 
 import numpy as np
 
-from src.voice.uzbek_asr import UzbekASR, error_rates, normalize_for_scoring
+from src.voice.uzbek_asr import UzbekASR, error_rates, judge_device, normalize_for_scoring
 
 MODEL = "sarahai/uzbek-stt-3"
 REVISION = "66cbabb0941da64678170c1d0addc044f84c3d99"
@@ -37,7 +37,7 @@ class LetterJudge:
             from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
             LetterJudge._loaded = (Wav2Vec2Processor.from_pretrained(MODEL, revision=REVISION),
-                                   Wav2Vec2ForCTC.from_pretrained(MODEL, revision=REVISION).eval())
+                                   Wav2Vec2ForCTC.from_pretrained(MODEL, revision=REVISION).eval().to(judge_device()))
         return LetterJudge._loaded
 
     def _letters(self, audio: str | Path | np.ndarray, sr: int | None = None):
@@ -46,7 +46,8 @@ class LetterJudge:
         processor, model = self._load()
         sound = np.pad(UzbekASR._load_audio_16k(audio, sr), 3200)
         with torch.inference_mode():
-            return model(processor(sound, sampling_rate=16000, return_tensors="pt").input_values).logits.log_softmax(-1)
+            values = processor(sound, sampling_rate=16000, return_tensors="pt").input_values
+            return model(values.to(model.device)).logits.cpu().log_softmax(-1)
 
     def heard(self, audio: str | Path | np.ndarray, sr: int | None = None) -> str:
         processor, _ = self._load()

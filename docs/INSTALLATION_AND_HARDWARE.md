@@ -53,7 +53,8 @@ are below the tables. No serial numbers, names of the computer or addresses here
 | Setting | Value | Why |
 | :--- | :--- | :--- |
 | Heavy jobs at once | one | with 8 GB two of them push each other into swap |
-| `MEDIALAB_TTS_DEVICE` | `mlx` for a long dub; without it the processor | the GPU is 2 to 3 times faster |
+| `MEDIALAB_TTS_DEVICE` | not set: the GPU through MLX once it is installed; `cpu` goes back to the processor | the GPU is 2 to 3 times faster |
+| `MEDIALAB_ASR_DEVICE` | not set: the recognisers on the GPU; `cpu` goes back to the processor | the same text in two thirds of the time |
 | Voicing and judging | separate processes, one after the other | the voice model and the judges do not fit together |
 | Remotion | concurrency 2, ANGLE, `bt709`, PNG frames (`studio/remotion.config.ts`); DocFilm 4 tabs with JPEG frames for a draft, 3 with PNG for a final (`src/films/docfilm.py`) | more tabs are slower on 8 GB; right colours |
 
@@ -64,6 +65,22 @@ are below the tables. No serial numbers, names of the computer or addresses here
 | Dub of 25:47 at 4K, from finished takes to the file | about 15 min; the picture alone about 13 |
 | 4K encoding of 15 s, scaled by the processor or by the GPU (`scale_vt`) | 7.1 s and 7.3 s: the video chip's own encoder, used already, is the limit |
 | Remotion, 60 frames of a DocFilm scene (`lumen`) at 4K, 3 tabs, start included (2026-12-28) | 17.8 s with `--gl=angle` (the GPU, the kit's setting); 162 s with `--gl=swangle` (no GPU); 16.6 s with the video chip encoding (`--hardware-acceleration=required`, 40 Mbit/s), a file 2.8 times as large: not worth it |
+
+**What runs where.** Not everything gains from the GPU; each step stands where it was measured or can only run:
+
+| Step | Runs on | Measured, or why |
+| :--- | :--- | :--- |
+| Local voice (Navoiy-TTS) | GPU (MLX) | 8 to 13 s a take instead of about 20 |
+| Uzbek recogniser, letter judge | GPU (MPS) | 49.5 s of speech: 7.2 and 1.7 s instead of 10.4 and 3.9, letter for letter the same text |
+| Voice separation (Demucs) | GPU (MPS), its own default | 30 s of sound: 10 s instead of 14, start included |
+| Speech recognition of the original (Whisper), Big-LaMa | GPU (MPS) | |
+| Real-ESRGAN upscaling | GPU (Vulkan over Metal) | |
+| Drawing Remotion's frames | GPU (ANGLE), with the processor for the page and the PNG files | 9 times slower without it |
+| Encoding a dub's 4K picture | the chip's video encoder | not needed at all when only the voice is new |
+| Encoding DocFilm's picture | processor (x264) | the video encoder saves 7 % and makes the file 2.8 times as large |
+| Scaling a dub to 4K, laying labels over it | processor | `scale_vt` was no faster, the encoder is the limit |
+| Pitch, pauses, mixing, loudness | processor | librosa, numpy and FFmpeg have no GPU path here |
+| Word times (`word_aligner`) | processor | not tried on the GPU |
 
 Close the browser during a long job: the swap was at 4.2 of 5 GB while voicing. Keep the lid open, a closed lid stops a render.
 
