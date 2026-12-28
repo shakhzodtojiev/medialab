@@ -214,6 +214,17 @@ def test_a_dub_keeps_the_originals_full_title(tmp_path, fakes):
         pipeline.job_project(m)
 
 
+def test_the_words_of_the_originals_cover_keep_the_projects_script(tmp_path):
+    words = [{"text": "АЛГОРИТМ", "at": [836, 102]}]
+    m = JobManifest.load(job(tmp_path, thumbnail={"base_image": "cover.jpg", "words": words}))
+    with pytest.raises(SystemExit, match="script"):
+        pipeline.job_project(m)
+    words[0]["text"] = "ALGORITM"
+    m = JobManifest.load(job(tmp_path, thumbnail={"base_image": "cover.jpg", "words": words}))
+    pipeline.job_project(m)
+    assert pipeline.cover_plan(m, tmp_path / "clip.mp4")[3] == {"words": words, "pictures": []}
+
+
 def test_the_original_speech_stays_quietly_under_a_voice_over(tmp_path):
     music, speech = tmp_path / "no_vocals.wav", tmp_path / "vocals.wav"
     sf.write(str(music), np.full((4800, 2), 0.1, dtype=np.float32), 48000, subtype="FLOAT")

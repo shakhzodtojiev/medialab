@@ -40,7 +40,8 @@ from src.audio.vocal_separator import VocalSeparator
 def job_project(manifest: JobManifest) -> Project:
     """The job's project, once its title and cover texts keep the project's rules: the original's title translated, one script."""
     project = get_project(manifest.project, f"dubbing job {manifest.name} (--project)")
-    texts = [("title", manifest.title), *((f"thumbnail.{k}", str(v)) for k, v in (manifest.thumbnail or {}).items() if k in ("title", "text1", "text2", "text3"))]
+    texts = [("title", manifest.title), *((f"thumbnail.{k}", str(v)) for k, v in (manifest.thumbnail or {}).items() if k in ("title", "text1", "text2", "text3")),
+             *((f"thumbnail.words[{i}]", str(w["text"])) for i, w in enumerate((manifest.thumbnail or {}).get("words") or []))]
     if bad := [f"title {manifest.title!r}: {m}" for m in title_problems(manifest.title, DUB_TITLE_MAX)] + script_problems(texts, project):
         raise SystemExit(f"[dubbing] {manifest.name} (--title): " + "; ".join(bad))
     return project
@@ -85,16 +86,17 @@ def subtitle_file(manifest: JobManifest, placed: list[tuple[int, float, float]],
     return LinguisticsEngine.export_srt(cues(lines, total), video.with_suffix(".srt"))
 
 
-def cover_plan(manifest: JobManifest, visual_video: Path) -> tuple[Path, tuple[str, ...], Optional[tuple[int, ...]]]:
-    """The cover's picture, three headline lines and largest sizes: the manifest's `thumbnail` block, else the video
-    itself, its title and the template's own sizes."""
+def cover_plan(manifest: JobManifest, visual_video: Path) -> tuple[Path, tuple[str, ...], Optional[tuple[int, ...]], dict]:
+    """The cover's picture, three headline lines, largest sizes and the words redrawn on the original's cover: the manifest's
+    `thumbnail` block, else the video itself, its title and the template's own sizes."""
     cfg = manifest.thumbnail or {}
     base = Path(cfg.get("base_image") or visual_video)
     lines = covers.derive_headline_lines(str(cfg.get("title") or manifest.title or manifest.name))
     sizes = tuple(int(cfg[k]) for k in ("f1_size", "f2_size", "f3_size") if cfg.get(k))
     return (base if base.is_absolute() else ROOT_DIR / base,
             tuple(str(cfg.get(f"text{i}", line)) for i, line in enumerate(lines, 1)),
-            sizes if len(sizes) == 3 else None)
+            sizes if len(sizes) == 3 else None,
+            {"words": cfg.get("words") or [], "pictures": [{**p, "image": str(ROOT_DIR / p["image"])} for p in cfg.get("pictures") or []]})
 
 
 def run_pipeline(
@@ -316,9 +318,9 @@ def run_pipeline(
     # Step 6: Automated Thumbnail Generation
     print("\n[Step 6/6] Rendering the cover in Remotion...")
     master_thumb = out_master.with_suffix(".jpg")
-    picture, lines, sizes = cover_plan(manifest, visual_video)
+    picture, lines, sizes, redrawn = cover_plan(manifest, visual_video)
     try:
-        covers.render_cover(picture, master_thumb, platform=platform.thumbnail_platform, lines=lines, sizes=sizes)
+        covers.render_cover(picture, master_thumb, platform=platform.thumbnail_platform, lines=lines, sizes=sizes, **redrawn)
         print(f"🖼️ Master Localized Thumbnail: {master_thumb}")
         VideoBuilder.embed_cover_art(out_master, master_thumb)
     except Exception as e:

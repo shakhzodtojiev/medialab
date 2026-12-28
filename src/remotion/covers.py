@@ -2,7 +2,8 @@
 Covers of dubbed videos, designed and rendered in Remotion (Still "DubCover", studio/src/dubbing/).
 
 A real frame of the video (best keyframe or a chosen second) plus three headline plates, in the
-video's own orientation: youtube 16:9, instagram 1:1, reels 9:16, feed 4:5.
+video's own orientation: youtube 16:9, instagram 1:1, reels 9:16, feed 4:5. With `words` it is the original's own cover
+(16:9), its words redrawn in Uzbek instead of the three plates.
 Films made in Remotion have their own covers (DocCover, DocShortCover, MedThumbnail).
 """
 
@@ -63,14 +64,19 @@ def _job(frame_rel: str, platform: str, lines: Sequence[str], sizes: Optional[Se
 
 
 def render_cover(background: str | Path, output: str | Path, platform: str = "youtube", *, lines: Sequence[str],
-                 sizes: Optional[Sequence[int]] = None, timestamp_sec: Optional[float] = None) -> Path:
-    """One cover (JPEG, < 2 MB) from a video or image for one platform."""
+                 sizes: Optional[Sequence[int]] = None, timestamp_sec: Optional[float] = None,
+                 words: Sequence[Dict] = (), pictures: Sequence[Dict] = ()) -> Path:
+    """One cover (JPEG, < 2 MB) from a video or image for one platform. `words`: `background` is the original's cover and these
+    are drawn over its own words, `pictures` are clean frames under them (measures in its 1280x720, docs/DUBBING.md)."""
     key = platform_key(platform)
     out = Path(output).resolve()
     frame = _frame(background, timestamp_sec)
     try:
         png = out.with_suffix(".render.png")
-        bridge.stills([_job(bridge.stage(frame, "covers"), key, lines, sizes, png)])
+        job = _job(bridge.stage(frame, "covers"), key, lines, sizes, png)
+        if words:
+            job["props"] |= {"words": list(words), "pictures": [{**p, "image": bridge.stage(p["image"], "covers")} for p in pictures]}
+        bridge.stills([job])
         bridge.to_jpeg(png, out, max_bytes=MAX_BYTES)
     finally:
         bridge.unstage("covers")

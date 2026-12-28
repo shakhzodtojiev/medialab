@@ -157,7 +157,7 @@ Every picture Python asks for is a Remotion composition. Python passes data (pro
 **`src.remotion.covers`** (Still `DubCover`, `studio/src/dubbing/DubCover.tsx`): the three-plate cover of a dubbed video on a real frame.
 * `PLATFORMS` (`youtube` 1920×1080, `instagram` 1080², `reels` 1080×1920, `feed` 1080×1350), aliases `shorts`, `square`, `9:16`, `4:5`, …; `platform_key(platform)`.
 * `derive_headline_lines(title) -> (str, str, str)`: the title split into three uppercase lines; a short one is filled up in its own script.
-* `render_cover(background, output, platform="youtube", *, lines, sizes=None, timestamp_sec=None) -> Path` (a video is reduced to its best frame first; JPEG under `MAX_BYTES` = 2 MB).
+* `render_cover(background, output, platform="youtube", *, lines, sizes=None, timestamp_sec=None, words=(), pictures=()) -> Path` (a video is reduced to its best frame first; JPEG under `MAX_BYTES` = 2 MB). With `words` the background is the original's own cover, its words redrawn ([DUBBING.md](DUBBING.md), section 5).
 * `render_pack(background, output_dir, lines, timestamp_sec=None) -> dict[str, Path]`: all four platforms in one batch, `<output_dir>/thumbnail_<platform>.jpg`.
 
 **`src.remotion.subtitles`** (Still `SubtitleCard`, `studio/src/dubbing/SubtitleCard.tsx`): transparent subtitle plates.

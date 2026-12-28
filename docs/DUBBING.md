@@ -95,7 +95,7 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 | `clean_watermark` | `boolean` | Whether to run Big-LaMa neural inpainting on the visual video track. |
 | `watermark_bbox` | `[x0, y0, x1, y1]` | The watermark in the video's pixels. Required with `clean_watermark`. |
 | `watermark_mask` | `string` (optional) | A picture of the letters (white) inside that box, so that only they are repainted. |
-| `thumbnail` | `object` (optional) | The cover: `text1`, `text2`, `text3` (its three lines; default: the title split in three), `title` (split instead of the video's title), `base_image` (default: the video's best frame), `f1_size`, `f2_size`, `f3_size`. |
+| `thumbnail` | `object` (optional) | The cover: `text1`, `text2`, `text3` (its three lines; default: the title split in three), `title` (split instead of the video's title), `base_image` (default: the video's best frame), `f1_size`, `f2_size`, `f3_size`. Or the original's own cover with its words in Uzbek: `words`, `pictures` (section 5). |
 | `layout` | `object` | Responsive subtitle card dimensions & coordinates: `card_width`, `card_height`, `overlay_x`, `overlay_y`, `border_thickness`, `base_font_size`. |
 | `speech_segments`| `array` | Timestamped audio phrases with `start`, `end`, `text`, `speed`, `seed`. |
 | `subtitle_cards` | `array` | Sequential subtitle plates with `start`, `end`, `lines` (`["Line 1", "Line 2"]`). |
@@ -133,3 +133,29 @@ Name tags, chapter cards and lists of the original are redrawn in Uzbek: Remotio
   nothing of the original shows at the edges.
 
 People's names stay as the original spells them. Look at every label on the finished video, on its way in too.
+
+---
+
+## 5. The original's cover in Uzbek
+
+When the original has a good cover of its own, keep it and translate its words: `base_image` is that cover, `words` are drawn
+over the original's, `pictures` hide a word that stands on a picture. No headline plates are drawn then. All measures are in
+the cover's 1280x720 pixels:
+
+```json
+"thumbnail": {
+  "base_image": "data/jobs/<job>/cover/original.jpg",
+  "words": [
+    {"text": "ALGORITM", "box": [122, 577, 884, 130], "plate": "#211a07", "track": 0.1},
+    {"text": "1-DARAJA", "at": [836, 98], "size": 46, "rotate": 8}
+  ],
+  "pictures": [{"image": "data/jobs/<job>/cover/frame.png", "circle": [819, 209, 197], "place": [79, -14, 1229]}]
+}
+```
+
+* A word on a plate has a `box` (x, y, width, height with its white border) and the plate's colour; it fills the plate. A free
+  word has its centre `at`, a `size` and a `rotate` in degrees. `track` is the space between letters in em.
+* A picture is a clean frame of the video in a white ring: `circle` is x, y and the outer radius, `place` the frame's left, top
+  and width. Find the very frame the cover used, so that nobody's face has to be painted anew.
+
+`https://i.ytimg.com/vi/<id>/maxresdefault.jpg` is the original's cover. Look at the two side by side and at phone size.
