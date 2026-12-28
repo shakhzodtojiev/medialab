@@ -641,7 +641,7 @@ Modules the workflows above use by themselves; call them directly only for a che
 
 **`src.voice.word_base`** (CLI `uv run python -m src.voice.word_base {new <manifest>, learn <words>, set <word>=<spelling>}`): the word base that grows with every dub. `new_words(texts)`, `learn(words, speaker)`, `add_proven(words)`, `candidates(word)`, `choose(official, scores)`.
 
-**`src.dubbing.sync`**: the words of a dub at their picture ([DUBBING.md](DUBBING.md), step 2c). `at_their_picture(segs, takes, total, folder) -> [Piece(text, start, end, path)]` cuts each take in the pauses before its `cues` and places the pieces for the mixer; `cue_pauses(y, sr, parts)` finds those pauses by syllables and length, `shorter_pauses(y, sr, over_sec)` takes silence out of a take that is too long, `starts(...)` decides when each phrase begins. No stretching, no cut in a word.
+**`src.dubbing.sync`**: the words of a dub at their picture ([DUBBING.md](DUBBING.md), step 2c). `at_their_picture(segs, takes, total, folder) -> [Piece(text, start, end, path)]` cuts each take in the pauses before its `cues` and places the pieces for the mixer; `heard_cuts(y, sr, parts, off)` finds those pauses by ear (kept in the take's `.qc.json`), `cue_pauses(y, sr, parts)` by syllables and length where nothing was heard, `shorter_pauses(y, sr, over_sec)` takes silence out of a take that is too long and says where, `starts(...)` decides when each phrase begins. No stretching, no cut in a word.
 
 **`src.dubbing.voice_lines`** (CLI `uv run python -m src.dubbing.voice_lines <manifest> [--lines 3,7,10-14]`): voices all lines of a dub, judges, tries weak ones again. `run(manifest_path, lines) -> list[int]` (lines still weak), `penalty(report, slot_sec, own_median_hz)`, `model_text(text)`.
 

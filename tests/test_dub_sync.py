@@ -1,11 +1,13 @@
 """The words of a dub at their picture: a take cut in its pauses, never in a word, and never stretched."""
 
+import json
+
 import numpy as np
 import pytest
 import soundfile as sf
 
 from src.core.manifest import JobManifest, SpeechSegment
-from src.dubbing.sync import LINE_GAP_SEC, SHORT_PAUSE_SEC, at_their_picture, cue_pauses, phrases, shorter_pauses, starts
+from src.dubbing.sync import LINE_GAP_SEC, SHORT_PAUSE_SEC, at_their_picture, cue_pauses, heard_cuts, phrases, shorter_pauses, starts
 
 SR = 16000
 
@@ -54,8 +56,8 @@ def test_a_take_too_long_loses_silence_before_it_pushes_the_next_line(tmp_path):
     pieces = place(tmp_path, segs, [said(1.5, 0.7, 1.5), said(0.5)])
     assert pieces[-1].start == pytest.approx(8.5, abs=0.02)
     y = said(1.0, 0.7, 1.0, 0.5, 1.0)
-    assert len(shorter_pauses(y, SR, 9.0)) / SR == pytest.approx(3 + 2 * SHORT_PAUSE_SEC, abs=0.05)
-    assert len(shorter_pauses(y, SR, 0.2)) / SR == pytest.approx(4.0, abs=0.03)
+    assert len(shorter_pauses(y, SR, 9.0)[0]) / SR == pytest.approx(3 + 2 * SHORT_PAUSE_SEC, abs=0.05)
+    assert len(shorter_pauses(y, SR, 0.2)[0]) / SR == pytest.approx(4.0, abs=0.03)
 
 
 def test_a_phrase_the_voice_ran_into_stays_with_the_one_before():
@@ -74,3 +76,18 @@ def test_cues_are_kept_in_the_manifest_and_must_be_in_the_text(tmp_path):
     assert JobManifest.load(f).speech_segments[0].cues == [("Ikki", 3.5)]
     with pytest.raises(ValueError, match="Uch"):
         phrases(line(1.0, "Bir. Ikki.", ("Uch", 3.5)))
+
+
+def test_the_ear_tells_two_near_pauses_apart(tmp_path):
+    """The longer pause stands after "va"; the cue begins with it, so the shorter pause before it is the right one."""
+    y = said(2.0, 0.15, 0.3, 0.5, 2.0)
+    parts = ["Pichoqni pastaga botiring", "va pastani nonga suring."]
+    right, wrong = 2.075, 2.7
+    by_ear = heard_cuts(y, SR, parts, lambda sound, _text: 0.0 if len(sound) / SR < 2.3 else 0.1)
+    assert by_ear == [pytest.approx(right, abs=0.03)]
+    assert heard_cuts(y, SR, parts, lambda *_a: 0.5) == [None]
+    seg = line(5.0, " ".join(parts), ("va pastani", 9.0))
+    assert cue_pauses(y, SR, parts)[1][0][0] == pytest.approx(wrong - 0.25, abs=0.03)
+    (tmp_path / "0.qc.json").write_text(json.dumps({"cuts": [["va pastani"], by_ear]}))
+    pieces = place(tmp_path, [seg], [y])
+    assert [p.start for p in pieces] == [5.0, 9.0] and pieces[0].end == pytest.approx(7.0, abs=0.05)

@@ -245,6 +245,28 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     return weak
 
 
+def hear_cues(manifest_path: Path) -> None:
+    """Where each line with `cues` is cut, told by the word recogniser and written into the chosen take's report."""
+    from src.dubbing.sync import heard_cuts, phrases
+    from src.voice.uzbek_asr import UzbekASR
+
+    manifest, asr = JobManifest.load(manifest_path), None
+    for i, seg in enumerate(manifest.speech_segments):
+        wav = manifest_path.parent / "audio" / "navoiy" / f"navoiy_seg_{i}.wav"
+        if not (seg.cues and wav.exists()):
+            continue
+        note, wanted = wav.with_suffix(".qc.json"), [phrase for phrase, _sec in seg.cues]
+        found = json.loads(note.read_text(encoding="utf-8"))
+        if found.get("cuts", [None])[0] == wanted:
+            continue
+        asr = asr or UzbekASR()
+        y, sr = _mono(wav)
+        cuts = heard_cuts(y, sr, phrases(seg), lambda sound, text: heard_words(text, asr.score(sound, text, sr=sr).transcript, manifest.written)["cer"])
+        note.write_text(json.dumps({**found, "cuts": [wanted, cuts]}, ensure_ascii=False, indent=1), encoding="utf-8")
+        if None in cuts:
+            print(f"[Voice] line {i}: no pause before " + ", ".join(repr(w) for w, c in zip(wanted, cuts) if c is None), flush=True)
+
+
 def run(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     left, plan = list(lines), manifest_path.parent / "voice" / "round.json"
     plan.parent.mkdir(parents=True, exist_ok=True)
@@ -256,6 +278,7 @@ def run(manifest_path: Path, lines: Sequence[int]) -> List[int]:
         print(f"[Voice] round {n}: {len(left)} weak lines {left}", flush=True)
         if not left:
             break
+    subprocess.run([sys.executable, "-m", "src.dubbing.voice_lines", str(manifest_path), "--step", "cues"], check=True)
     return left
 
 
@@ -292,9 +315,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manifest", type=Path)
     ap.add_argument("--lines", help="for example 3,7,10-14 (default: all)")
-    ap.add_argument("--step", choices=("takes", "judge"), help=argparse.SUPPRESS)
+    ap.add_argument("--step", choices=("takes", "judge", "cues"), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     path = a.manifest.resolve()
+    if a.step == "cues":
+        hear_cues(path)
+        return 0
     if a.step:
         plan = path.parent / "voice" / "round.json"
         todo = json.loads(plan.read_text(encoding="utf-8"))

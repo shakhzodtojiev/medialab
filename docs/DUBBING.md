@@ -105,6 +105,9 @@ subtitles (YouTube's `.vtt`; inside a caption by its share of the words):
   this alone took the late lines from 46 to 20.
 * A cue must stand after a pause: a new sentence, or after a comma. Where the voice ran over the comma the phrase stays with the
   one before, and the run says so.
+* Which pause it is, `voice_lines` hears at its end (`--step cues`): what is said up to the pause must be the words before the
+  phrase. It is written into the take's `.qc.json` (`cuts`). By length and syllables alone 7 of 90 lines were cut one word off.
+* After the final, hear every placed phrase by itself against its text: a word on the wrong side of a cut shows only there.
 * First of all the demonstrations: hands, objects, a board, a question and its answer. Cues need no new takes.
 
 ---

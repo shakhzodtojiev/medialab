@@ -10,10 +10,11 @@ or cut.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
-from typing import List, Sequence, Tuple
+from typing import Callable, List, Optional, Sequence, Tuple
 
 import numpy as np
 import soundfile as sf
@@ -70,8 +71,25 @@ def cue_pauses(y: np.ndarray, sr: int, parts: Sequence[str]) -> Tuple[List[int],
     return [], []
 
 
-def shorter_pauses(y: np.ndarray, sr: int, over_sec: float) -> np.ndarray:
-    """The take with up to `over_sec` less silence: its longest pauses first, none under SHORT_PAUSE_SEC."""
+def heard_cuts(y: np.ndarray, sr: int, parts: Sequence[str], off: Callable[[np.ndarray, str], float]) -> List[Optional[float]]:
+    """The middle of the pause before every phrase but the first, told by ear: `off(sound, text)` is how far what is heard
+    up to a pause is from the words that belong before it. Length and syllables alone took the wrong pause in 7 of 90
+    lines. None: no pause stands there."""
+    pauses, weights = find_internal_pauses(y, sr, min_pause_sec=0.10), [_weight(p) + SYLLABLES_IN_A_PAUSE for p in parts]
+    out: List[Optional[float]] = []
+    for k in range(1, len(parts)):
+        place, before = len(y) / sr * sum(weights[:k]) / sum(weights), " ".join(parts[:k])
+        near = sorted((p for p in pauses if abs(p.at_sec + p.dur_sec - place) <= SEARCH_SEC and p.at_sec > (out[-1] or 0.0 if out else 0.0)),
+                      key=lambda p: abs(p.at_sec + p.dur_sec - place) - 2 * min(p.dur_sec, 0.6))[:5]
+        best = min(((off(y[:round((p.at_sec + p.dur_sec / 2) * sr)], before), n, p) for n, p in enumerate(near)), default=None)
+        one_word = 0.7 * min(len(w) for w in (before.split()[-1], parts[k].split()[0])) / len(before)
+        out.append(round(best[2].at_sec + best[2].dur_sec / 2, 3) if best and best[0] < max(0.03, one_word) else None)
+    return out
+
+
+def shorter_pauses(y: np.ndarray, sr: int, over_sec: float) -> Tuple[np.ndarray, List[Tuple[float, float]]]:
+    """The take with up to `over_sec` less silence, and what was taken out: its longest pauses first, none under
+    SHORT_PAUSE_SEC."""
     cuts = []
     for p in sorted(find_internal_pauses(y, sr, min_pause_sec=SHORT_PAUSE_SEC + 0.04), key=lambda p: -p.dur_sec):
         less = min(over_sec, p.dur_sec - SHORT_PAUSE_SEC)
@@ -82,7 +100,14 @@ def shorter_pauses(y: np.ndarray, sr: int, over_sec: float) -> np.ndarray:
         over_sec -= less
     for a, b in sorted(cuts, reverse=True):
         y = np.concatenate([y[:round(a * sr)], y[round(b * sr):]])
-    return y
+    return y, sorted(cuts)
+
+
+def known_cuts(path: Path, seg: SpeechSegment) -> Optional[List[Optional[float]]]:
+    """The cuts `voice_lines` heard in this take (`cuts` in its .qc.json), if they are for these cues."""
+    note = path.with_suffix(".qc.json")
+    found = json.loads(note.read_text(encoding="utf-8")).get("cuts") if note.exists() else None
+    return found[1] if found and found[0] == [phrase for phrase, _sec in seg.cues] else None
 
 
 def starts(at: float, slot_end: float, lengths: Sequence[float], gaps: Sequence[float], cues: Sequence[float]) -> List[float]:
@@ -113,11 +138,23 @@ def at_their_picture(segs: Sequence[SpeechSegment], takes: Sequence[Tuple[float,
         y, sr = sf.read(str(path))
         y = AudioMixer.trim_silence(y if y.ndim == 1 else y.mean(axis=1), sr)
         at = max(seg.start, free + LINE_GAP_SEC if out else 0.12)
+        gone: List[Tuple[float, float]] = []
         slot_end = segs[i + 1].start if i + 1 < len(segs) else total
         if (over := at + len(y) / sr + LINE_GAP_SEC - slot_end) > 0:
-            y = shorter_pauses(y, sr, over)
+            y, gone = shorter_pauses(y, sr, over)
         whole = phrases(seg)
-        kept, pauses = cue_pauses(y, sr, whole)
+        if (heard := known_cuts(path, seg)) is None:
+            kept, pauses = cue_pauses(y, sr, whole)
+        else:
+            quiet, kept, pauses = find_internal_pauses(y, sr, min_pause_sec=0.08), [], []
+            for k, cut in enumerate(heard, 1):
+                if cut is None:
+                    continue
+                cut -= sum(min(b, cut) - a for a, b in gone if a < cut)
+                pause = min(quiet, key=lambda p: abs(p.at_sec + p.dur_sec / 2 - cut), default=None)
+                if pause and abs(pause.at_sec + pause.dur_sec / 2 - cut) < 0.15:
+                    kept.append(k)
+                    pauses.append((pause.at_sec, pause.dur_sec))
         if len(kept) < len(whole) - 1:
             print(f"[Sync] line {i}: no pause before " + ", ".join(repr(seg.cues[k - 1][0]) for k in range(1, len(whole)) if k not in kept))
         first_of = [0, *kept]
