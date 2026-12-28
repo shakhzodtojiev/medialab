@@ -90,7 +90,7 @@ medialab/
 │   ├── src/Root.tsx         # every composition: DocFilm, DocShort, their covers, MedKit, dubbing
 │   ├── src/docfilm/         # the kit: 12 looks, backdrops, cuts, sounds, scenes (SCENES.md), objects (CATALOG.md)
 │   ├── src/medkit/          # MedKit templates, SVG pictograms, clinic card, cover; brand.ts (clinic contacts)
-│   ├── src/dubbing/         # DubCover and SubtitleCard
+│   ├── src/dubbing/         # DubCover, DubLabel and SubtitleCard
 │   ├── src/three/           # 3D scenes (three.js), a bundle of their own: a clip a film shows as footage, a still for a cover
 │   ├── src/shared/FxKit.tsx # shared effects: Lottie, light leak, draw-path, noise, annotations
 │   ├── styles.json          # every style by its unique name (golden, lumen, neon, paper, …); samples in templates/

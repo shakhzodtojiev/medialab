@@ -96,6 +96,9 @@ class JobManifest:
     # Optional per-job model choice (None = active engine from env / data/config/models.json)
     tts_engine: Optional[str] = None
     tts_voice: Optional[str] = None
+    original_voice: float = 0.0  # how loud the original speech stays under the dub, 0 = removed (voice-over: about 0.5)
+    written: Dict[str, str] = field(default_factory=dict)  # names as the voice says them -> as the subtitles write them
+    labels: List[Dict[str, Any]] = field(default_factory=list)  # words drawn in the picture, redrawn in Uzbek (src/dubbing/labels.py)
 
     @property
     def resolved_input_video(self) -> Path:
@@ -126,6 +129,9 @@ class JobManifest:
             res["tts_engine"] = self.tts_engine
         if self.tts_voice:
             res["tts_voice"] = self.tts_voice
+        for key in ("original_voice", "written", "labels"):
+            if value := getattr(self, key):
+                res[key] = value
         res["speech_segments"] = [s.to_dict() for s in self.speech_segments]
         res["subtitle_cards"] = [c.to_dict() for c in self.subtitle_cards]
         return res
@@ -169,6 +175,9 @@ class JobManifest:
             subtitle_cards=subtitle_cards,
             tts_engine=data.get("tts_engine"),
             tts_voice=data.get("tts_voice"),
+            original_voice=float(data.get("original_voice", 0.0)),
+            written=dict(data.get("written") or {}),
+            labels=list(data.get("labels") or []),
         )
 
     def auto_generate_subtitle_cards(self, max_chars_per_line: int = 26) -> List[SubtitleCard]:

@@ -222,6 +222,7 @@ Before text enters speech synthesis, it passes through [`UzbekNormalizer`](../sr
   * Linux/CUDA: NVIDIA NVENC `h264_nvenc` with fallback to software `libx264`.
 * **Smooth Video Retiming (`setpts`):**
   When synthesized Uzbek speech runs longer than the original video duration, VideoBuilder retimes video playback smoothly (`setpts=ratio*PTS`), ensuring the background video motion never freezes at the end.
+* **Labels (`labels` of the manifest):** name tags, chapter cards and lists drawn in the original are redrawn in Uzbek by Remotion (`DubLabel`, transparent ProRes 4444, [`src/dubbing/labels.py`](../src/dubbing/labels.py)) and laid over the original's at the same frames. With labels the video is not retimed: a voice more than a second longer than the picture stops the build.
 * **Subtitle cards (`--burn-subtitles` only):** each `card_<i>.png` is overlaid at the layout's `overlay_x`, `overlay_y` for its own `start`-`end`; with `clean_watermark` the blank plate lies under all of them.
 * **Output:** `<title>.mp4` with its cover `<title>.jpg` (Remotion `DubCover`, embedded too) in `~/Downloads/medialab/<project>/<title>/`; a vertical video is a Short and goes to `<project>/shorts/<title>/`. The project and the title come from the manifest (or `--project`, `--title`) and are checked before any work starts. Nothing else in that folder is touched.
 
@@ -303,7 +304,7 @@ medialab/
 │   ├── src/docfilm/                   # The kit: looks, backdrops, cuts, sound, scenes/ (SCENES.md), objects (CATALOG.md)
 │   ├── src/medkit/                    # MedKit: MedExplainer.tsx, ClinicCard.tsx, Thumbnail.tsx, IconSheet.tsx, brand.ts,
 │   │                                  #   theme.ts, util.ts, types.ts, ui/kit.tsx, art/{heroes,icons}.tsx, scenes/templates.tsx
-│   ├── src/dubbing/                   # DubCover and SubtitleCard stills for dubbing jobs
+│   ├── src/dubbing/                   # DubCover and SubtitleCard stills, DubLabel clips for dubbing jobs
 │   ├── src/three/                     # 3D scenes, a bundle of their own: UreterFlight.tsx (clip), AdenomaModel.tsx (still)
 │   ├── src/shared/FxKit.tsx           # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
 │   ├── styles.json                    # Named video styles (src/remotion/styles.py, `./medialab styles`)
@@ -327,7 +328,7 @@ medialab/
 │   │                                      #   screen_view (an endoscope's picture), slow_motion
 │   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard),
 │   │                                      #   styles (style catalogue from studio/styles.json)
-│   ├── dubbing/                           # pipeline (multi-video orchestrator), transcriber (Whisper)
+│   ├── dubbing/                           # pipeline (multi-video orchestrator), labels (words in the picture), transcriber (Whisper)
 │   └── qa/                                # visual_qa (flicker and freeze audit), spec_check (title, script, spelling, Short's text),
 │                                              #   craft_check (the video skills' rules), source_check (cited papers)
 ├── tests/                                 # pytest suite

@@ -15,7 +15,8 @@ template is [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/
 
 * `--project` is one of the four projects ([projects/README.md](../projects/README.md)): it decides the folder in
   Downloads and the script of the title, the cover and the subtitles.
-* `--title` names the folder, the video and its cover. Short and exact: the topic alone, at most 50 characters.
+* `--title` names the folder, the video and its cover: the original's title translated in full, nothing added, at most 100
+  characters, without ":", "/" and "|" (the "| CHANNEL" at its end stays in the upload's text only).
 * `--speaker <id>` picks another local voice, `--lang en` names the original language, `--no-transcribe` skips Whisper.
 
 This single step automatically:
@@ -28,8 +29,8 @@ This single step automatically:
 
 ### Step 2: Edit / Translate the Uzbek Text
 Open `data/jobs/my_video/manifest.json` and write the Uzbek in the `"text"` field of each segment. Write natural,
-short sentences that fit the scene at a normal pace; do not translate word for word, and do not rely on speeding
-the voice up:
+short sentences that fit the scene at a normal pace: everything the original says and nothing of your own, in the order
+and the words of spoken Uzbek. Do not rely on speeding the voice up:
 
 ```json
 {
@@ -60,7 +61,8 @@ the voice up:
 The project, the title and the cover's texts are checked first. Then the pipeline separates the stems (Demucs), voices
 every segment, checks each take with the Uzbek ASR, locks each segment to its scene time and masters to -14 LUFS over the
 original music. Without `--burn-subtitles` there are no subtitles on the picture; a
-horizontal video brings them as a file for YouTube (`<title>.srt`).
+horizontal video brings them as a file for YouTube (`<title>.srt`). The original's description, translated in full into
+`data/jobs/<job>/upload/description.txt`, comes along as `<title>.txt`.
 
 The result, with the cover also embedded in the video:
 
@@ -82,10 +84,13 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 | `name` | `string` | The job's id (the video file's name). |
 | `input_video` | `string` | Relative or absolute path to the raw source video. Required. |
 | `project` | `string` | One of the four projects: `yangizamonurologiya`, `prostataadenomasi`, `shakhzodtojiev`, `tizimmuhandisi`. |
-| `title` | `string` | The finished video's title in the project's script: the topic alone, at most 50 characters. |
+| `title` | `string` | The original's title translated in full, in the project's script, at most 100 characters. |
 | `speaker` | `string` | Selected voice profile ID (`donolik_sari`, `najot_nur`, `nurli_media`, `afzal_rafiqov`, etc.). |
 | `tts_engine` | `string` (optional) | TTS engine for this job: `navoiy` (local), `elevenlabs`, `voicelab`. Omit to use the active engine (`medialab models`). |
 | `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `farruh`, `abror`, `amir`). The clinic's two projects speak with `farruh` only. |
+| `original_voice` | `number` (optional) | How loud the original speech stays under the dub. `0` (default) removes it; about `0.5` is a voice-over: it is heard quietly, so the viewer knows who speaks. For a video in which several people talk and one voice reads. |
+| `written` | `object` (optional) | Names as the voice says them and as the subtitles write them: `{"Gugl": "Google"}`. |
+| `labels` | `array` (optional) | Words drawn in the original's picture, redrawn in Uzbek over it (section 4). |
 | `default_emotion` | `string` | Default emotion preset (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`). |
 | `clean_watermark` | `boolean` | Whether to run Big-LaMa neural inpainting on the visual video track. |
 | `watermark_bbox` | `[x0, y0, x1, y1]` | The watermark in the video's pixels. Required with `clean_watermark`. |
@@ -106,3 +111,25 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 * **Custom Voices:** Register new voices with `./medialab voices add --name "X" --audio sample.wav`.
 * The four voices are clones of real people's voices; use them for dubbing, not in published clinic videos without consent.
 * **Cloud catalogue voices** (when `tts_engine` is `elevenlabs` / `voicelab`): `./medialab models voices <engine>`; listen first with `./medialab models test --engine <engine> --voice <alias>`.
+
+---
+
+## 4. Words drawn in the picture
+
+Name tags, chapter cards and lists of the original are redrawn in Uzbek: Remotion draws them on a transparent canvas
+(composition `DubLabel`, `studio/src/dubbing/DubLabel.tsx`), ffmpeg lays them over the original's at the same frames
+(`src/dubbing/labels.py`). One entry of `labels`, all measures in 1920x1080 pixels and frames counted from 0:
+
+```json
+{"kind": "name", "first": 819, "last": 974, "box": [194, 790, 672, 180],
+ "title": "Ism Familiya", "sub": "Talaba, Toshkent davlat universiteti", "motion": [[33, 15], [60, 43], [144, 73], [663, 180]]}
+```
+
+* `kind`: `name` (a name over a coloured strip), `level` (a small line `sub` over a large `title`), `list` (`items` with
+  `tag`, `title`, `y` and the frames `lit` in which one is highlighted).
+* `first`, `last`: the first and last frame the original's label is seen; `box`: its x, y, width and height when it stands.
+* `motion`: its way in, frame by frame, measured in the original. `name`: width of the white, height of the strip;
+  `level`: distance from its place, width of the strip; `list`: the top edge. The Uzbek one keeps slightly ahead of it, so
+  nothing of the original shows at the edges.
+
+People's names stay as the original spells them. Look at every label on the finished video, on its way in too.

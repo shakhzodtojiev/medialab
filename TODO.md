@@ -50,3 +50,5 @@ chat. The owner unpacks it into `data/jobs/` on the Mac.
 - 2026-12-25, cloud: dependencies installed; 535 Python tests and the type check pass; stills render in the cloud.
 - 2026-12-28, Mac: films of real footage, YouTube subtitles, 3D scenes and clean covers added to the kit; every document
   brought up to date. From now on the Mac session pushes each finished piece of work with its documents.
+- 2026-12-28, Mac: dubbing keeps the original speech quietly under the Uzbek voice, writes names in their own spelling in the
+  subtitles, brings the upload's text along and redraws the words of the picture in Uzbek (`docs/DUBBING.md`, section 4).

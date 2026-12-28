@@ -75,7 +75,7 @@ def main():
     p_init = subparsers.add_parser("init", help="Initialize a translation job for a new video")
     p_init.add_argument("video", help="Path to input video to translate")
     p_init.add_argument("--project", default=None, help="Which project it is for: a folder of projects/ (e.g. shakhzodtojiev)")
-    p_init.add_argument("--title", default=None, help="Its title, the topic alone: names the folder, the video and the cover")
+    p_init.add_argument("--title", default=None, help="Its title, the original's translated in full: names the folder, the video and the cover")
     p_init.add_argument("--speaker", default=None, help=f"Default voice profile (default: active or {DEFAULT_SPEAKER})")
     p_init.add_argument("--model", default=None, help="Whisper model for transcription (default: models slot 'transcriber')")
     p_init.add_argument("--lang", default=None, help="Source audio language code (e.g. en, ru, tr)")
@@ -95,7 +95,7 @@ def main():
     p_run.add_argument("--speed", type=float, default=1.0, help="Speech tempo multiplier")
     p_run.add_argument("--resolution", default=None, choices=["1080p", "4k", "2160p"], help="Target video output resolution")
     p_run.add_argument("--project", default=None, help="Which project it is for (default: \"project\" in the manifest)")
-    p_run.add_argument("--title", default=None, help="Its title, the topic alone (default: \"title\" in the manifest)")
+    p_run.add_argument("--title", default=None, help="Its title, the original's translated in full (default: \"title\" in the manifest)")
     p_run.add_argument("--output", default=None,
                        help="Another place for the MP4 (default: ~/Downloads/medialab/<project>/<title>/<title>.mp4, a vertical video in <project>/shorts/)")
     p_run.add_argument("--clean-watermark", action="store_true", default=None, help="Enable Big-LaMa watermark removal")

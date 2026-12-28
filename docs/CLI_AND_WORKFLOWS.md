@@ -177,7 +177,7 @@ draft is only replaced with `--force`.
 ```
 
 Write natural Uzbek into the `"text"` fields of `data/jobs/my_video/manifest.json` (short sentences that fit each
-scene at a normal pace, not a word-for-word translation):
+scene at a normal pace: everything the original says, nothing added):
 
 ```json
 { "start": 0.0, "end": 3.5, "text": "O'zbek tilidagi gap.", "source_text": "Original speech transcribed by Whisper." }

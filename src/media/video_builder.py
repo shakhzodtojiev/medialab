@@ -56,6 +56,12 @@ class VideoBuilder:
         return "scale=3840:2160:flags=lanczos"
 
     @staticmethod
+    def _probe_fps(video_path: str | Path) -> str:
+        """The frame rate as ffprobe writes it, e.g. 24000/1001."""
+        return run_checked(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
+                            "-of", "default=noprint_wrappers=1:nokey=1", str(video_path)], label="VideoBuilder.probe").stdout.strip()
+
+    @staticmethod
     def _get_video_duration(video_path: str | Path) -> float:
         probe_cmd = [
             "ffprobe", "-v", "error",
@@ -74,7 +80,9 @@ class VideoBuilder:
         video_bitrate: str = "20000k",
         audio_bitrate: str = "320k",
         resolution: Optional[str] = None,
+        overlays: Optional[list] = None,
     ) -> Path:
+        """The dubbed video. `overlays`: Uzbek labels over the original's, (clip, first frame, last frame) each."""
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -89,7 +97,17 @@ class VideoBuilder:
         scale_filter = VideoBuilder._resolve_4k_scale_filter(video_path) if is_4k else None
         retime_expr = _build_retime_chain(audio_dur, video_dur, scale_filter=scale_filter)
 
-        if retime_expr:
+        if overlays:
+            from src.dubbing.labels import overlay_chain
+
+            if audio_dur > video_dur + 1.0:
+                raise ValueError(f"the voice ({audio_dur:.1f} s) runs past the video ({video_dur:.1f} s): shorten the last lines")
+            v_map = "[labelled]"
+            extra_args = [
+                "-filter_complex", overlay_chain(overlays, VideoBuilder._probe_fps(video_path), 2, before=scale_filter),
+                *build_h264_encode_args(video_bitrate, is_4k=is_4k),
+            ]
+        elif retime_expr:
             if audio_dur > video_dur:
                 v_map = "[vout]"
                 extra_args = [
@@ -125,6 +143,7 @@ class VideoBuilder:
             "ffmpeg", "-y",
             "-i", str(video_path),
             "-i", str(audio_path),
+            *(arg for clip, _first, _last in overlays or [] for arg in ("-i", str(clip))),
             *extra_args,
             "-map", v_map,
             "-map", "1:a:0",

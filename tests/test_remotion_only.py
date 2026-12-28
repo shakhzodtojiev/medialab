@@ -34,7 +34,7 @@ def test_every_picture_has_a_remotion_composition():
     root = (SRC.parent / "studio" / "src" / "Root.tsx").read_text(encoding="utf-8")
     ids = re.findall(r'id="(\w+)"', root)
     assert sorted(ids) == sorted(("DocFilm", "DocShort", "DocCover", "DocShortCover", "MedExplainer", "ClinicCard", "MedThumbnail", "MedIcons",
-                                  "DubCover", "SubtitleCard"))
+                                  "DubCover", "DubLabel", "SubtitleCard"))
 
 
 def test_no_still_script_leaves_its_bundle_behind():

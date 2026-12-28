@@ -164,6 +164,10 @@ Every picture Python asks for is a Remotion composition. Python passes data (pro
 * `card_style(layout) -> dict`: plate size, border and base font from the video's layout.
 * `render_cards(cards, out_dir, layout=None) -> list[Path]`: `blank_card.png` (empty plate, seals the original subtitles) + `card_{i}.png`; same files `VideoBuilder` overlays.
 
+**`src.dubbing.labels`** (composition `DubLabel`, `studio/src/dubbing/DubLabel.tsx`): words drawn in the original's picture, in Uzbek over it ([DUBBING.md](DUBBING.md), section 4).
+* `render_labels(labels, out_dir, scale=1.0) -> list[(clip, first, last)]`: one transparent ProRes 4444 clip per label; a clip of the same words and size is used again.
+* `overlay_chain(overlays, fps, first_input, before=None) -> str`: the ffmpeg filter that lays them over `[0:v]` at exactly their frames, as `[labelled]`; `VideoBuilder.build_dubbed(..., overlays=...)` uses it.
+
 **`src.remotion.styles`** (`studio/styles.json`): `load_styles()`, every video style by its unique name (`./medialab styles`); `get_style(name)` one of them (`StyleError` for an unknown name); `render_commands(st)` how to make a video in it.
 
 ---

@@ -12,6 +12,7 @@ import { DocCover, coverMetadata } from "./docfilm/Cover";
 import { DocFilm, filmMetadata } from "./docfilm/DocFilm";
 import { DocShort, shortMetadata } from "./docfilm/DocShort";
 import { DubCover, dubCoverMetadata, type DubCoverProps } from "./dubbing/DubCover";
+import { DubLabel, dubLabelMetadata, type DubLabelProps } from "./dubbing/DubLabel";
 import { SubtitleCard, subtitleCardMetadata, type SubtitleCardProps } from "./dubbing/SubtitleCard";
 import { ClinicCard, clinicCalculateMetadata, type ClinicCardProps } from "./medkit/ClinicCard";
 import { IconSheet } from "./medkit/IconSheet";
@@ -35,6 +36,7 @@ export const RemotionRoot: React.FC = () => (
     </Folder>
     <Folder name="Dubbing">
       <Still<any, DubCoverProps> id="DubCover" component={DubCover} width={1920} height={1080} defaultProps={{ platform: "youtube", lines: ["ПРОСТАТА", "ЛАЗЕР БИЛАН", "ДАВОЛАШ"] }} calculateMetadata={dubCoverMetadata} />
+      <Composition<any, DubLabelProps> id="DubLabel" component={DubLabel} durationInFrames={30} fps={24} width={1920} height={1080} defaultProps={{ kind: "name", box: [194, 790, 832, 180], title: "Ism Familiya", sub: "Lavozimi, ish joyi", motion: [[821, 180]], frames: 30 }} calculateMetadata={dubLabelMetadata} />
       <Still<any, SubtitleCardProps> id="SubtitleCard" component={SubtitleCard} width={818} height={220} defaultProps={{ lines: ["Ассалому алайкум,", "бугун ўзбек тилида"] }} calculateMetadata={subtitleCardMetadata} />
     </Folder>
   </>

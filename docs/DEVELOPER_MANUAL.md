@@ -103,7 +103,7 @@ medialab/
 │   ├── src/docfilm/             # DocFilm, DocShort, DocCover: looks, backdrops, cuts, sound, scenes/ (SCENES.md),
 │   │                            #   objects (CATALOG.md)
 │   ├── src/medkit/              # MedExplainer, ClinicCard, MedThumbnail, MedIcons; brand.ts (clinic contacts)
-│   ├── src/dubbing/             # DubCover, SubtitleCard
+│   ├── src/dubbing/             # DubCover, DubLabel, SubtitleCard
 │   ├── src/three/               # 3D scenes (three.js), a bundle of their own: a clip for a film, a still for a cover
 │   ├── src/shared/FxKit.tsx     # Lottie, light leak, DrawPath, NoiseDrift, hand-drawn annotations
 │   ├── styles.json              # every style by its unique name
@@ -249,8 +249,10 @@ account is limited to 10 concurrent Lambdas (`--max-lambdas 9`), which is no fas
 
 The pipeline separates stems (Demucs), voices every segment, checks it with the Uzbek ASR, locks each segment to its
 scene time, masters to -14 LUFS over the original music, renders the video to `~/Downloads/medialab/<project>/<title>/`
-(a vertical one to `<project>/shorts/<title>/`) and puts a Remotion `DubCover` beside it, embedded too. Do not translate
-word for word: write short sentences that fit the scene at a natural pace. See [DUBBING.md](DUBBING.md).
+(a vertical one to `<project>/shorts/<title>/`) and puts a Remotion `DubCover` beside it, embedded too. Translate
+everything the original says and add nothing, in short natural sentences that fit the scene at a normal pace. The manifest
+can keep the original speech quietly under the dub (`original_voice`) and redraw the words in the picture (`labels`). See
+[DUBBING.md](DUBBING.md).
 
 ## 9. Style references
 

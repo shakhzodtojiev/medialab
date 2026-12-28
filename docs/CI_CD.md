@@ -89,8 +89,8 @@ It catches wrong props, renamed exports, missing imports and API changes after a
 ### 3.1b Job `studio-smoke-render`
 
 `npx remotion browser ensure`, then `node scripts/ci-smoke.mjs out/ci-smoke`: from the 24 templates, the cover of every
-style in both formats and every kind of scene at least once per format (79 stills), so a style or a scene that no longer
-renders shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). No video is rendered (see §4).
+style in both formats, every kind of scene at least once per format and the three labels of a dubbed video, so whatever no
+longer renders shows up. The stills are uploaded as the `style-stills` artifact (kept 7 days). No video is rendered (see §4).
 
 ### 3.2 Job `python-tests`
 

@@ -1,5 +1,5 @@
 // CI smoke render: from the templates (templates/<youtube|shorts>/<style>/<style>.json), at quarter size, the cover of
-// every style in both formats and every kind of scene at least once per format, so a style or a scene that no longer
+// every style in both formats, every kind of scene at least once per format and the three labels of a dubbed video, so a style or a scene that no longer
 // renders (a broken import, a crash, a missing asset) shows up before it reaches a real video.
 // Usage (from studio/): node scripts/ci-smoke.mjs <out-dir>
 import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
@@ -47,6 +47,13 @@ for (const [kind, [video, cover]] of Object.entries(FORMATS)) {
     for (const s of fresh.length ? fresh : [props.shots[1]]) await still(video, `${kind}_${name}_${s.kind}.png`, props, s.start + SEC * 0.7);
   }
 }
+
+const LABELS = {
+  name: { box: [194, 790, 672, 180], title: "Ism Familiya", sub: "Lavozimi, ish joyi", motion: [[33, 15], [663, 180]] },
+  level: { box: [194, 754, 340, 214], title: "O‘smir", sub: "2-DARAJA", motion: [[300, 0], [0, 340]] },
+  list: { box: [70, 166, 334, 756], motion: [[166]], items: [{ tag: "1-DARAJA", title: "Bola", y: 203, lit: [0, 90] }, { tag: "5-DARAJA", title: "Mutaxassis", y: 759, lit: [90, 96] }] },
+};
+for (const [kind, label] of Object.entries(LABELS)) await still("DubLabel", `dub_label_${kind}.png`, { kind, frames: 96, ...label }, 2);
 
 await browser.close({ silent: true });
 if (failed.length) {

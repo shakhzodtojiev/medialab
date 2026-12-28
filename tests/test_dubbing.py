@@ -202,3 +202,47 @@ def test_burned_cards_are_kept_from_the_manifest(tmp_path, fakes):
     f = job(tmp_path, subtitle_cards=[SubtitleCard(start=0.0, end=1.0, lines=["Salom,", "dunyo."])])
     pipeline.run_pipeline(manifest_path=f, job_dir=tmp_path / "job", burn_subtitles=True)
     assert fakes["cards"] == [["Salom,", "dunyo."]]
+
+
+def test_a_dub_keeps_the_originals_full_title(tmp_path, fakes):
+    """The owner, 2026-12-28: the original's title, translated in full, not the topic alone."""
+    title = "Garvard professori algoritmlarni 5 xil qiyinlik darajasida tushuntiradi"
+    m = JobManifest.load(job(tmp_path, title=title))
+    assert pipeline.output_file(m, vertical=False).name == f"{title}.mp4"
+    m.title = "Juda uzun nom " * 8
+    with pytest.raises(SystemExit, match="at most 100"):
+        pipeline.job_project(m)
+
+
+def test_the_original_speech_stays_quietly_under_a_voice_over(tmp_path):
+    music, speech = tmp_path / "no_vocals.wav", tmp_path / "vocals.wav"
+    sf.write(str(music), np.full((4800, 2), 0.1, dtype=np.float32), 48000, subtype="FLOAT")
+    sf.write(str(speech), np.full((4800, 2), 0.2, dtype=np.float32), 48000, subtype="FLOAT")
+    assert pipeline.background_bed(music, speech, 0.0, tmp_path / "bed.wav") == music
+    bed, _ = sf.read(str(pipeline.background_bed(music, speech, 0.5, tmp_path / "bed.wav")))
+    assert bed.mean() == pytest.approx(0.2, abs=1e-3)
+
+
+def test_subtitles_write_a_name_as_it_is_spelled():
+    names = {"Gugl": "Google", "Jipiti": "GPT", "Chat Jipiti": "ChatGPT"}
+    assert pipeline.written("Guglda yoki Chat Jipitiga, Jipitidagi", names) == "Googleda yoki ChatGPTga, GPTdagi"
+
+
+def test_uzbek_labels_cover_the_originals_at_their_frames(tmp_path, fakes, monkeypatch):
+    """The label's clip lies over frames 5 to 9 and nowhere else; the upload's text comes with the video."""
+    def render(_composition, output, props=None, scale=1.0, extra=()):
+        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=red:s=320x180:r=25:d=0.08", "-c:v", "prores_ks", "-profile:v", "4444",
+                        "-pix_fmt", "yuva444p10le", str(output)], check=True, capture_output=True)
+        return Path(output)
+
+    monkeypatch.setattr("src.dubbing.labels.bridge.render", render)
+    label = {"kind": "name", "first": 5, "last": 9, "box": [0, 0, 10, 10], "title": "Ism", "sub": "Lavozim", "motion": [[5, 5], [10, 10]]}
+    f, folder = job(tmp_path, labels=[label]), tmp_path / "job"
+    (folder / "labels").mkdir(parents=True)
+    (folder / "upload").mkdir()
+    (folder / "upload" / "description.txt").write_text("SARLAVHA", encoding="utf-8")
+    out = pipeline.run_pipeline(manifest_path=f, output_path=tmp_path / "out" / "dub.mp4", job_dir=folder)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(out), "-map", "0:v:0", "-vf", "scale=1:1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], check=True, capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(int)
+    assert [i for i, (r, g, b) in enumerate(px) if r > 200 and g < 60 and b < 60] == [5, 6, 7, 8, 9]
+    assert out.with_suffix(".txt").read_text(encoding="utf-8") == "SARLAVHA"

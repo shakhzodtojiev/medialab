@@ -7,9 +7,13 @@ automated Whisper QC, and dynamic multi-video job manifest orchestration.
 
 from __future__ import annotations
 
+import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Optional
+
+import soundfile as sf
 
 # Add project root to path
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -23,7 +27,8 @@ from src.core.manifest import JobManifest, SubtitleCard
 from src.core.media_utils import release_torch_memory
 from src.core.platforms import detect_platform_from_dimensions
 from src.core.projects import Project, get_project
-from src.qa.spec_check import script_problems, title_problems
+from src.dubbing.labels import render_labels
+from src.qa.spec_check import DUB_TITLE_MAX, script_problems, title_problems
 from src.voice.speaker_manager import SpeakerManager
 from src.remotion import covers
 from src.remotion.subtitles import render_cards
@@ -33,10 +38,10 @@ from src.audio.vocal_separator import VocalSeparator
 
 
 def job_project(manifest: JobManifest) -> Project:
-    """The job's project, once its title and cover texts keep the project's rules: a short title, one script."""
+    """The job's project, once its title and cover texts keep the project's rules: the original's title translated, one script."""
     project = get_project(manifest.project, f"dubbing job {manifest.name} (--project)")
     texts = [("title", manifest.title), *((f"thumbnail.{k}", str(v)) for k, v in (manifest.thumbnail or {}).items() if k in ("title", "text1", "text2", "text3"))]
-    if bad := [f"title {manifest.title!r}: {m}" for m in title_problems(manifest.title)] + script_problems(texts, project):
+    if bad := [f"title {manifest.title!r}: {m}" for m in title_problems(manifest.title, DUB_TITLE_MAX)] + script_problems(texts, project):
         raise SystemExit(f"[dubbing] {manifest.name} (--title): " + "; ".join(bad))
     return project
 
@@ -48,13 +53,34 @@ def output_file(manifest: JobManifest, vertical: bool) -> Path:
     return folder / f"{manifest.title}.mp4"
 
 
+def written(text: str, names: dict[str, str]) -> str:
+    """A line as it is read: names spelled for the voice («Gugl») in their own spelling («Google»), endings kept."""
+    for spoken in sorted(names, key=len, reverse=True):
+        text = re.sub(rf"\b{re.escape(spoken)}", names[spoken], text)
+    return text
+
+
+def background_bed(no_vocals: Path, vocals: Path, original_voice: float, out: Path) -> Path:
+    """What stays under the dub: the music alone, or with the original speech at `original_voice` (a voice-over: the
+    viewer still hears who speaks)."""
+    if original_voice <= 0:
+        return no_vocals
+    music, sr = sf.read(str(no_vocals), always_2d=True)
+    speech, speech_sr = sf.read(str(vocals), always_2d=True)
+    if sr != speech_sr:
+        raise ValueError(f"stems at two sample rates: {sr} and {speech_sr}")
+    n = min(len(music), len(speech))
+    sf.write(str(out), music[:n] + speech[:n] * original_voice, sr)
+    return out
+
+
 def subtitle_file(manifest: JobManifest, placed: list[tuple[int, float, float]], total: float, video: Path, latin: bool) -> Path:
     """A dubbed long video's subtitles for YouTube, <title>.srt beside it: every voiced segment where the mixer put it."""
     from src.films.captions import estimated_words
     from src.films.subtitles import cues
     from src.voice.linguistics_engine import LinguisticsEngine
 
-    said = [s.text for s in manifest.speech_segments if s.text.strip()]
+    said = [written(s.text, manifest.written) for s in manifest.speech_segments if s.text.strip()]
     lines = [{"words": estimated_words(said[i], start, end, latin)} for i, start, end in placed]
     return LinguisticsEngine.export_srt(cues(lines, total), video.with_suffix(".srt"))
 
@@ -255,7 +281,8 @@ def run_pipeline(
         min_gap=0.22,
         sequential=False,
     )
-    AudioMixer.mix(no_vocals, vocal_track, final_audio, bg_volume=0.35, vocal_volume=1.55)
+    bed = background_bed(no_vocals, vocals, manifest.original_voice, work_mixed_dir / "bed.wav")
+    AudioMixer.mix(bed, vocal_track, final_audio, bg_volume=0.35, vocal_volume=1.55)
 
     # Step 5: Render Final Video (Zero burned-in subtitles by default)
     print("\n[Step 5/6] Building localized video...")
@@ -265,7 +292,8 @@ def run_pipeline(
 
     if not burn_subtitles:
         print("[Pipeline] Rendering pure dubbed video (Visuals + Master Uzbek Audio)...")
-        VideoBuilder.build_dubbed(visual_video, final_audio, out_master, resolution=resolution)
+        overlays = render_labels(manifest.labels, j_dir / "labels", scale=2.0 if resolution in ("4k", "2160p", "3840x2160") else 1.0)
+        VideoBuilder.build_dubbed(visual_video, final_audio, out_master, resolution=resolution, overlays=overlays)
     else:
         print("[Pipeline] Rendering full video with subtitle cards overlay...")
         VideoBuilder.build_full(
@@ -282,6 +310,8 @@ def run_pipeline(
 
     if platform.aspect_ratio != "9:16" and not burn_subtitles:  # every long video brings its subtitles as a file
         subtitle_file(manifest, placed, v_dur, out_master, latin=not in_cyrillic)
+    if (upload_text := j_dir / "upload" / "description.txt").exists():
+        shutil.copyfile(upload_text, out_master.with_suffix(".txt"))
 
     # Step 6: Automated Thumbnail Generation
     print("\n[Step 6/6] Rendering the cover in Remotion...")

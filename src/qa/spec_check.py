@@ -20,9 +20,10 @@ _SETTING = re.compile(r"[#a-z][\w./#%-]*", re.A)  # a parameter's value, not a t
 
 HEADINGS = {True: ("SARLAVHA", "TAVSIF", "TEGLAR"), False: ("САРЛАВҲА", "ТАВСИФ", "ТЕГЛАР")}
 TITLE_MAX = 50  # one line in Finder and on YouTube
+DUB_TITLE_MAX = 100  # a dub carries the original's title, translated in full (owner, 2026-12-28); YouTube's own limit
 
 
-def title_problems(title: str) -> list[str]:
+def title_problems(title: str, limit: int = TITLE_MAX) -> list[str]:
     """A title is the topic alone (owner, 2026-12-24: «Buyrak toshi va siydik rangi», never « — qancha suv ichish kerak»
     after it). The same title names the folder, the files and the upload."""
     if not title:
@@ -30,8 +31,8 @@ def title_problems(title: str) -> list[str]:
     bad = []
     if re.search(r"[:/|]|\s[—–-]\s", title):
         bad.append("write the topic alone: no ':', '/' or '|', nothing added after a dash")
-    if len(title) > TITLE_MAX:
-        bad.append(f"{len(title)} characters, at most {TITLE_MAX}")
+    if len(title) > limit:
+        bad.append(f"{len(title)} characters, at most {limit}")
     return bad
 
 

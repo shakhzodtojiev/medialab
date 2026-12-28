@@ -20,6 +20,9 @@ card and default voice, and the Downloads folder from it; never set them per vid
 of the clinic may appear.
 The title is the topic alone, in a few words (about 30 characters, at most 50): «Buyrak toshi va siydik rangi». Nothing
 added after a dash, no ":", "/" or "|". One title everywhere: folder, files, cover file, text. The checks stop the rest.
+**A dub is the exception** (owner, 2026-12-28): the original's title, its description and the words drawn in its picture are
+translated in full (title at most 100 characters), nothing added, in natural Uzbek; when several people talk and one voice
+reads, the original speech stays quietly underneath (`original_voice`). How: `docs/DUBBING.md`.
 
 ## 0c. All skills in every video (owner, 2026-12-24)
 Every video uses every video skill, and you check it yourself; the owner should never have to ask. Load the skills of a
@@ -97,7 +100,7 @@ video of its own, never joined to the film of the operation.
 | **Long YouTube video** (1920x1080, 4K final) | `docfilm` skill: shots.json → `python -m src.films.docfilm …` | **`DocFilm`**, cover `DocCover` |
 | **Short** (1080x1920, YouTube Shorts and Instagram), by itself or cut from a film | the same, `"format": "short"`, or the film's `shorts` list | **`DocShort`**, cover `DocShortCover` |
 | Rebuild an already-voiced explainer (resolved storyboard + its audio) | none: the narration is reused bit-exact | **MedKit** `MedExplainer` (`./medialab remotion export/render`, §2b) |
-| Dubbing a foreign video | `./medialab init` / `run` (`docs/DUBBING.md`) | cover `DubCover`, subtitle plates `SubtitleCard` |
+| Dubbing a foreign video | `./medialab init` / `run` (`docs/DUBBING.md`) | cover `DubCover`, words of the original's picture `DubLabel`, subtitle plates `SubtitleCard` |
 
 Start from the worked example `templates/<youtube|shorts>/<style>/<style>.json`; the two folders never mix, and every
 style has both (`uv run python -m src.films.templates build|index`).
