@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from src.core.manifest import SpeechSegment
 from src.dubbing import voice_lines
 from src.dubbing.voice_lines import WEAK, heard_words, leaked_ha, model_text, penalty
@@ -117,3 +119,28 @@ def test_a_long_take_makes_the_next_lines_late(tmp_path, monkeypatch):
     segs = [SpeechSegment(start=s, end=s + 1, text="Salom.") for s in (0.0, 2.0, 9.0)]
     monkeypatch.setattr(voice_lines.JobManifest, "load", lambda path: types.SimpleNamespace(speech_segments=segs))
     assert voice_lines.late_lines(tmp_path / "manifest.json") == [(1, 2.2)]
+
+
+def test_a_long_line_is_joined_from_its_best_sentences():
+    import numpy as np
+
+    sr = 16000
+
+    def take(first, second):  # two sentences as two loudnesses, a pause between them
+        tone = np.sin(2 * np.pi * 150 * np.arange(sr) / sr)
+        return np.concatenate([first * tone, np.zeros(sr // 2), second * tone]), sr
+
+    text = "Birinchi gap shu. Ikkinchisi mana bu."
+    clean = {"Birinchi gap shu.": 0.30, "Ikkinchisi mana bu.": 0.20}
+    seen = []
+
+    def score(y, _sr, sentence):
+        seen.append(sentence)
+        return abs(np.abs(y).max() - clean[sentence])
+
+    whole = voice_lines.joined([take(0.30, 0.28), take(0.22, 0.20)], text, score)
+    assert len(whole) == int(2.5 * sr) and seen == [*clean, *clean]
+    assert np.abs(whole[:sr]).max() == pytest.approx(np.abs(whole[-sr:]).max(), abs=0.03), "both parts at one loudness"
+    assert voice_lines.joined([take(0.3, 0.3)], "Bitta gap shu.", lambda *a: 0.0) is None
+    run_together = np.concatenate([take(0.3, 0.3)[0][:sr], take(0.3, 0.3)[0][-sr:]])
+    assert voice_lines.joined([(run_together, sr)], text, score) is None

@@ -7,14 +7,15 @@ Voicing a long dub with the local voice: takes first, judging after, weak lines 
 On an 8 GB computer the voice model alone makes a take in 10-20 s, with the judges beside it in 100 s and more.
 So each round is two processes, one after the other: `takes` (only the voice model in memory) and `judge` (one
 recogniser for the words, one for the letters, pitch, pauses). The best take of a line goes to audio/navoiy/, where
-the pipeline finds it. A line whose best take is still weak gets new seeds in the next round; what stays weak is named
-at the end and needs a new wording. A take is kept as long as the text the model read (`<line>_<seed>.txt`) is the
+the pipeline finds it. A line of several sentences without a clean take is joined from its best sentences (`joined`).
+What is still weak gets new seeds in the next round; what stays weak is named at the end and needs a new wording. A take is kept as long as the text the model read (`<line>_<seed>.txt`) is the
 same, so a run can be stopped any time.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -31,7 +32,7 @@ from src.core.manifest import JobManifest
 from src.voice.spoken_words import as_spoken
 
 # one take first: most lines are clean at once, only the weak ones cost more
-ROUNDS: Tuple[Tuple[int, ...], ...] = ((1986,), (42, 2024), (100, 777, 314))
+ROUNDS: Tuple[Tuple[int, ...], ...] = ((1986,), (42, 2024), (100, 777, 314), (7, 555, 4096))
 WEAK = 8.0  # a take above this penalty has something the ear notices
 
 
@@ -151,6 +152,32 @@ def make_takes(manifest_path: Path, wanted: Sequence[Tuple[int, int]]) -> None:
         print(f"[Voice] take {line}_{seed}: {n}/{len(todo)} in {time.time() - start:.0f} s", flush=True)
 
 
+def sentences(text: str) -> List[str]:
+    return re.split(r"(?<=[.!?:…])\s+", text.strip())
+
+
+def joined(takes: Sequence[Tuple[np.ndarray, int]], text: str, score: Callable[[np.ndarray, int, str], float]) -> np.ndarray | None:
+    """A line made of its best sentences: each from the take that says it best, cut in the pauses between them. A long line
+    is seldom clean from end to end in one take; every sentence of it is, in one of them."""
+    from src.dubbing.sync import cue_pauses
+
+    parts, best = sentences(text), {}
+    for y, sr in takes:
+        kept, pauses = cue_pauses(y, sr, parts)
+        if len(kept) < len(parts) - 1:
+            continue  # it ran two sentences together
+        edges = [0, *(round((at + sec / 2) * sr) for at, sec in pauses), len(y)]
+        for k, part in enumerate(parts):
+            sound = y[edges[k]:edges[k + 1]]
+            points = score(sound, sr, part)
+            if k not in best or points < best[k][0]:
+                best[k] = (points, sound)
+    if len(parts) < 2 or not best:
+        return None
+    level = [float(np.sqrt(np.mean(sound ** 2))) for _p, sound in best.values()]
+    return np.concatenate([best[k][1] * np.clip(np.median(level) / best_level, 0.7, 1.4) for k, best_level in zip(sorted(best), level)])
+
+
 def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     """Copies the best take of every line to audio/navoiy/ and returns the lines that are still weak or have none."""
     from src.audio.audio_mixer import AudioMixer
@@ -164,45 +191,57 @@ def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
     own = pitch(*_mono(_speaker(manifest).resolved_audio_path))["median"]
     segs, asr, letters, weak = manifest.speech_segments, UzbekASR(), LetterJudge(), []
+
+    def report(key: str, y: np.ndarray, sr: int, text: str) -> Dict[str, Any]:
+        if "letters" not in cache.get(key, {}):
+            y = AudioMixer.trim_silence(y, sr)
+            heard = asr.score(y, text, sr=sr)
+            said = letters.heard(y, sr)
+            wrong = letter_errors(closest_reading(text, said, {}, letter_errors), said)
+            cache[key] = {
+                "sec": round(len(y) / sr, 2), "cer": heard.cer, "missing": heard.missing_words,
+                "extra": heard.extra_words, "heard": heard.transcript, "said": said, "letters": round(wrong, 3),
+                "rate": round(articulation_rate(y, sr, text), 2),
+                "pauses": round(sum(p.dur_sec for p in find_unnatural_pauses(y, sr, text)), 2),
+                "orphans": len(AudioMixer.find_orphan_fragments(y, sr)), **pitch(y, sr, own),
+            }
+        cache[key].update(heard_words(text, cache[key]["heard"], manifest.written))
+        cache[key]["loan_letters"] = loan_letters(text, cache[key]["said"])
+        cache[key]["leaked"] = leaked_ha(text, cache[key]["heard"], cache[key]["said"])
+        return cache[key]
+
     for i in lines:
         text = segs[i].text
         end = segs[i + 1].start if i + 1 < len(segs) else VideoBuilder._get_video_duration(manifest.resolved_input_video)
-        rows = []
-        for wav in sorted(takes.glob(f"{i}_*.wav")):
-            note = wav.with_suffix(".txt")
-            if not note.exists() or note.read_text(encoding="utf-8") != model_text(text):
-                continue
-            key = f"{wav.stem}:{wav.stat().st_mtime_ns}"
-            if "letters" not in cache.get(key, {}):
-                y, sr = _mono(wav)
-                y = AudioMixer.trim_silence(y, sr)
-                heard = asr.score(y, text, sr=sr)
-                said = letters.heard(y, sr)
-                wrong = letter_errors(closest_reading(text, said, {}, letter_errors), said)
-                cache[key] = {
-                    "sec": round(len(y) / sr, 2), "cer": heard.cer, "missing": heard.missing_words,
-                    "extra": heard.extra_words, "heard": heard.transcript, "said": said, "letters": round(wrong, 3),
-                    "rate": round(articulation_rate(y, sr, text), 2),
-                    "pauses": round(sum(p.dur_sec for p in find_unnatural_pauses(y, sr, text)), 2),
-                    "orphans": len(AudioMixer.find_orphan_fragments(y, sr)), **pitch(y, sr, own),
-                }
-            cache[key].update(heard_words(text, cache[key]["heard"], manifest.written))
-            cache[key]["loan_letters"] = loan_letters(text, cache[key]["said"])
-            cache[key]["leaked"] = leaked_ha(text, cache[key]["heard"], cache[key]["said"])
-            rows.append((penalty(cache[key], end - segs[i].start, own), wav, cache[key]))
+
+        def row(wav: Path):
+            found = report(f"{wav.stem}:{wav.stat().st_mtime_ns}", *_mono(wav), text)
+            return penalty(found, end - segs[i].start, own), wav, found
+
+        made = [wav for wav in sorted(takes.glob(f"{i}_*.wav")) if wav.stem != f"{i}_joined" and wav.with_suffix(".txt").exists()
+                and wav.with_suffix(".txt").read_text(encoding="utf-8") == model_text(text)]
+        rows = [row(wav) for wav in made]
         if not rows:
             weak.append(i)
             continue
-        points, wav, report = min(rows, key=lambda r: r[0]["total"])
+        if len(made) > 1 and min(r[0]["total"] for r in rows) > WEAK:
+            def part(y: np.ndarray, sr: int, sentence: str) -> float:
+                key = f"part:{hashlib.sha1(y.tobytes()).hexdigest()[:16]}"
+                return penalty(report(key, y, sr, sentence), float("inf"), own)["total"]
+
+            if (whole := joined([_mono(wav) for wav in made], text, part)) is not None:
+                sf.write(str(takes / f"{i}_joined.wav"), whole, _mono(made[0])[1], subtype="FLOAT")
+                rows.append(row(takes / f"{i}_joined.wav"))
+        points, wav, best = min(rows, key=lambda r: r[0]["total"])
         y, sr = _mono(wav)
         sf.write(str(out / f"navoiy_seg_{i}.wav"), AudioMixer.trim_silence(y, sr).astype(np.float32), sr)
         (out / f"navoiy_seg_{i}.qc.json").write_text(
-            json.dumps({"text": text, "take": wav.stem, "penalty": points, **report}, ensure_ascii=False, indent=1),
+            json.dumps({"text": text, "take": wav.stem, "penalty": points, **best}, ensure_ascii=False, indent=1),
             encoding="utf-8")
         cache_file.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
         if points["total"] > WEAK:
             weak.append(i)
-            print(f"[Voice] weak {i}: {points} | {text} | said: {report['said']}", flush=True)
+            print(f"[Voice] weak {i}: {points} | {text} | said: {best['said']}", flush=True)
     return weak
 
 
@@ -245,7 +284,7 @@ def remember(manifest_path: Path) -> int:
     for take in takes:
         wrong = {w for m in take.get("missing", []) for w in words_of(m)}
         right += [w for w in words_of(take["text"]) if w not in wrong and w not in names and w.replace("'", "") not in wrong
-                  and as_spoken(w) == w]
+                  and as_spoken(w) == w and len(w) > 1 and not any(w.startswith(n) for n in names if len(n) > 3)]
     return add_proven(right)
 
 
