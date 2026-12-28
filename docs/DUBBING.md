@@ -82,7 +82,10 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
 ---
 
 ### Step 3: Run Full Localization & Dubbing
-After step 2b add `--no-qc`: the chosen takes are used as they are.
+After step 2b add `--no-qc`: the chosen takes are used as they are. When only the voice is new, the finished picture is
+copied and gets the new sound (`picture.json` in the job remembers what it was made of): no 13 minutes of encoding
+for a 26-minute 4K file. Delete `picture.json` to encode once more, for example after a change in the kit's
+picture code.
 ```bash
 ./medialab run data/jobs/my_video/manifest.json [--speaker donolik_sari] [--resolution 4k] [--burn-subtitles]
 ./medialab cover data/input/my_video.mp4 --platform all      # optional: covers for every platform, in data/input/covers/

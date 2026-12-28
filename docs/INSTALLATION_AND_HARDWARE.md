@@ -61,7 +61,8 @@ are below the tables. No serial numbers, names of the computer or addresses here
 | :--- | :--- |
 | One local take, processor | about 20 s |
 | One local take, GPU | about 8 s when nothing else runs; 13 s on average over 82 takes of a day with other programs open |
-| Dub of 25:47 at 4K, from finished takes to the file | about 15 min |
+| Dub of 25:47 at 4K, from finished takes to the file | about 15 min; the picture alone about 13 |
+| 4K encoding of 15 s, scaled by the processor or by the GPU (`scale_vt`) | 7.1 s and 7.3 s: the video chip's own encoder, used already, is the limit |
 
 Close the browser during a long job: the swap was at 4.2 of 5 GB while voicing. Keep the lid open, a closed lid stops a render.
 

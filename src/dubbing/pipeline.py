@@ -7,6 +7,7 @@ automated Whisper QC, and dynamic multi-video job manifest orchestration.
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import sys
@@ -59,6 +60,25 @@ def written(text: str, names: dict[str, str]) -> str:
     for spoken in sorted(names, key=len, reverse=True):
         text = re.sub(rf"\b{re.escape(spoken)}", names[spoken], text)
     return text
+
+
+def picture_key(video: Path, overlays: list, resolution: str | None, sound_sec: float) -> str:
+    """What a dub's picture is made of; of the voice only its length counts, the picture is cut or held to it."""
+    files = [video, *(clip for clip, _first, _last in overlays)]
+    return json.dumps([[str(f), f.stat().st_size, f.stat().st_mtime_ns] for f in files]
+                      + [[first, last] for _clip, first, last in overlays] + [resolution, round(sound_sec, 2)])
+
+
+def has_picture(note: Path, key: str, finished: Path) -> bool:
+    """Is `finished` still the very file the last run left, with this picture? Then only its sound has to be new."""
+    if not (note.exists() and finished.exists()):
+        return False
+    return json.loads(note.read_text(encoding="utf-8")) == [key, str(finished), finished.stat().st_size, finished.stat().st_mtime_ns]
+
+
+def note_picture(note: Path, key: str, finished: Path) -> None:
+    seen = finished.stat()
+    note.write_text(json.dumps([key, str(finished), seen.st_size, seen.st_mtime_ns]), encoding="utf-8")
 
 
 def background_bed(no_vocals: Path, vocals: Path, original_voice: float, out: Path) -> Path:
@@ -295,7 +315,12 @@ def run_pipeline(
     if not burn_subtitles:
         print("[Pipeline] Rendering pure dubbed video (Visuals + Master Uzbek Audio)...")
         overlays = render_labels(manifest.labels, j_dir / "labels", scale=2.0 if resolution in ("4k", "2160p", "3840x2160") else 1.0)
-        VideoBuilder.build_dubbed(visual_video, final_audio, out_master, resolution=resolution, overlays=overlays)
+        drawn = picture_key(Path(visual_video), overlays, resolution, sf.info(str(final_audio)).duration)
+        if has_picture(j_dir / "picture.json", drawn, out_master):
+            print("[Pipeline] The picture has not changed: only the sound is new")
+            VideoBuilder.replace_audio(out_master, final_audio)
+        else:
+            VideoBuilder.build_dubbed(visual_video, final_audio, out_master, resolution=resolution, overlays=overlays)
     else:
         print("[Pipeline] Rendering full video with subtitle cards overlay...")
         VideoBuilder.build_full(
@@ -325,6 +350,8 @@ def run_pipeline(
         VideoBuilder.embed_cover_art(out_master, master_thumb)
     except Exception as e:
         print(f"[Warning] Automated thumbnail generation notice: {e}")
+    if not burn_subtitles:
+        note_picture(j_dir / "picture.json", drawn, out_master)
 
     print("\n" + "=" * 65)
     print("✅ Localization Pipeline Completed Successfully!")

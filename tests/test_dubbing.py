@@ -257,3 +257,39 @@ def test_uzbek_labels_cover_the_originals_at_their_frames(tmp_path, fakes, monke
     px = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(int)
     assert [i for i, (r, g, b) in enumerate(px) if r > 200 and g < 60 and b < 60] == [5, 6, 7, 8, 9]
     assert out.with_suffix(".txt").read_text(encoding="utf-8") == "SARLAVHA"
+
+
+def test_a_new_voice_keeps_the_finished_picture(tmp_path, fakes, monkeypatch):
+    """Encoding 26 minutes in 4K takes 13 minutes; a new voice alone does not need it. Anything else does."""
+    def picture(video):
+        return subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-map", "0:v:0", "-c", "copy", "-f", "framemd5", "-"],
+                              check=True, capture_output=True).stdout
+
+    f, folder, out = job(tmp_path), tmp_path / "job", tmp_path / "out" / "dub.mp4"
+    encode, encoded = pipeline.VideoBuilder.build_dubbed, []
+    monkeypatch.setattr(pipeline.VideoBuilder, "build_dubbed", staticmethod(lambda *a, **k: encoded.append(1) or encode(*a, **k)))
+
+    def run():
+        pipeline.run_pipeline(manifest_path=f, output_path=out, job_dir=folder)
+        return len(encoded)
+
+    assert run() == 1
+    before = picture(out)
+    mix = pipeline.AudioMixer.mix
+
+    def louder(bed, voice, to, **k):
+        mix(bed, voice, to, **k)
+        old, sr = sf.read(str(to), always_2d=True)
+        sf.write(str(to), 0.3 * np.sin(np.arange(len(old)) / 9)[:, None].repeat(2, 1), sr)
+
+    monkeypatch.setattr(pipeline.AudioMixer, "mix", staticmethod(louder))
+    assert run() == 1 and picture(out) == before  # only the sound is new
+    heard = subprocess.run(["ffmpeg", "-v", "error", "-i", str(out), "-map", "0:a:0", "-f", "f32le", "-"], check=True, capture_output=True).stdout
+    assert np.abs(np.frombuffer(heard, np.float32)).max() > 0.2
+    streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(out)],
+                             check=True, capture_output=True, text=True).stdout.split()
+    assert sorted(streams) == ["audio", "video", "video"]  # the picture, its sound, one cover
+    clip(tmp_path / "clip.mp4", "640x360")  # another source
+    assert run() == 2
+    out.write_bytes(out.read_bytes() + b"0")  # somebody touched the finished file
+    assert run() == 3

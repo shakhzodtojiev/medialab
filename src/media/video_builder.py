@@ -158,6 +158,19 @@ class VideoBuilder:
         return out
 
     @staticmethod
+    def replace_audio(finished: str | Path, audio_path: str | Path, audio_bitrate: str = "320k") -> Path:
+        """New sound under a finished file's picture, which is copied, not encoded again (4K of 26 minutes: seconds, not 13 min)."""
+        out = Path(finished).resolve()
+        temp = out.with_suffix(".sound_temp.mp4")
+        try:
+            run_checked(["ffmpeg", "-y", "-i", str(out), "-i", str(audio_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                         *AAC, "-b:a", audio_bitrate, "-ar", "48000", "-shortest", str(temp)], label="VideoBuilder.replace_audio")
+            temp.replace(out)
+        finally:
+            temp.unlink(missing_ok=True)
+        return out
+
+    @staticmethod
     def embed_cover_art(
         video_path: str | Path,
         thumbnail_path: str | Path,
