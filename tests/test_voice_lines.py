@@ -1,0 +1,62 @@
+"""Voicing a dub by itself: what a take is marked down for, and which lines are tried again."""
+
+import json
+
+from src.dubbing import voice_lines
+from src.dubbing.voice_lines import WEAK, model_text, penalty
+
+CLEAN = {"cer": 0.0, "letters": 0.03, "loanwords": 0.0, "missing": [], "extra": [], "median": 118, "first_second": 120, "high_run_sec": 0.0,
+         "rate": 5.6, "sec": 4.0, "pauses": 0.0, "orphans": 0}
+
+
+def points(**changes):
+    return penalty({**CLEAN, **changes}, 5.0, 116)
+
+
+def test_a_clean_take_has_no_points():
+    assert points()["total"] == 0
+
+
+def test_a_missing_word_a_child_and_a_long_take_are_weak():
+    assert points(cer=0.06, missing=["ham"])["total"] > WEAK
+    assert points(first_second=190)["child"] > WEAK
+    assert points(sec=9.0)["flow"] > WEAK
+
+
+def test_a_loanword_said_with_a_wrong_letter_loses_to_a_clean_one():
+    assert points(loanwords=1 / 8)["words"] > 3 > points()["words"]
+    assert points(letters=0.2)["total"] > WEAK
+
+
+def test_one_word_has_no_pace():
+    assert points(sec=0.5, rate=2.8)["total"] == 0
+
+
+def test_the_model_reads_no_exclamation_mark_and_no_official_loanword():
+    assert model_text("Zo'r! Kontent bor.") == "Zo'r. " + model_text("Kontent bor.")
+    assert "!" not in model_text("Salom, dunyo!")
+
+
+def test_only_weak_lines_are_tried_again(tmp_path, monkeypatch):
+    asked, plan = [], tmp_path / "voice" / "round.json"
+
+    def child(cmd, check):
+        todo = json.loads(plan.read_text())
+        if cmd[-1] == "takes":
+            asked.append((todo["lines"], tuple(todo["seeds"])))
+        else:
+            plan.write_text(json.dumps({**todo, "weak": [2] if len(asked) == 1 else []}))
+
+    monkeypatch.setattr(voice_lines.subprocess, "run", child)
+    assert voice_lines.run(tmp_path / "manifest.json", [0, 1, 2]) == []
+    assert asked == [([0, 1, 2], voice_lines.ROUNDS[0]), ([2], voice_lines.ROUNDS[1])]
+
+
+def test_words_heard_right_are_remembered(tmp_path, monkeypatch):
+    folder, kept = tmp_path / "audio" / "navoiy", []
+    folder.mkdir(parents=True)
+    take = {"text": "Bu ro'yxat uzun, kompyuter.", "missing": ["royxat"]}
+    (folder / "navoiy_seg_0.qc.json").write_text(json.dumps(take))
+    monkeypatch.setattr("src.voice.word_base.add_proven", lambda words: kept.extend(words) or len(kept))
+    voice_lines.remember(tmp_path / "manifest.json")
+    assert kept == ["bu", "uzun"]

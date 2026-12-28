@@ -115,13 +115,18 @@ Raw text makes a neural voice misread numbers, dates and quotes, so every line g
    | `$100` | `bir yuz dollar` |
 
 6. **Orthoepy:** words are spelled the way they sound: `shanba` -> `shamba`, `aytgan` -> `aytkan`.
+7. **Loanwords (local voice only):** the official spelling often gets the wrong vowels (`informatika` was said
+   "informetika", `algoritm` "algaritm"; heard by the owner, 2026-12-28). `src/voice/spoken_words.py` writes the stems of
+   `data/lexicon/uz_spoken_words.json` the way that sounds right, just before the model. The manifest, the screen, the
+   subtitles and the judges keep the official spelling. There is no general rule (o -> a helps `professor` and
+   `kontent`, spoils `algoritm`): each word is tried once with `uv run python -m src.voice.word_base learn <word>`.
 
 DocFilm and Shorts scripts are stricter: `check` stops digits in the voice text, so the writer decides how a number is
 said.
 
 **Words the local voice gets wrong.** `data/lexicon/uz_tts_hard_words.json` lists words Navoiy-TTS often garbles, with
 the fail rate and a suggestion. `check` stops a DocFilm or Shorts script that uses one; reword the sentence instead of
-respelling the word. Recompute the list from every `.qc.json` report with `uv run python -m src.voice.tts_lexicon update`.
+respelling the word (loanwords are the exception, step 7 above). Recompute the list from every `.qc.json` report with `uv run python -m src.voice.tts_lexicon update`.
 
 * **Xorazm:** long suffixes (`Xorazmdan`) slur; rephrase: «Xorazm diyoridan ekanini bildiradi».
 * **al-Xorazmiy:** the hyphen disturbs the model; write it without one.
@@ -130,6 +135,12 @@ respelling the word. Recompute the list from every `.qc.json` report with `uv ru
 **Sampling (Navoiy).** `top_p` 0.68-0.75 and `top_k` 16-20, by the emotion's stability; a guard stops only truly stuck
 tokens, because punishing short repeats cuts sounds inside words. Each line is tried with the seeds `[1986, 2024, 42,
 100, 777, 314, 555]`, and seven more when none of them is clean.
+
+**Letter judge.** `src/voice/letter_judge.py` (`sarahai/uzbek-stt-3`, wav2vec2 CTC, Apache-2.0, 1.3 GB, pinned revision,
+downloaded on first use) writes the letters it hears, without knowing the language's spelling. The Whisper judge below
+wrote "informatika" for a take that said "informetika"; this one does not. Its own noise is about 4 % of the letters, and
+o'/o, g'/g are its weak pair, so it compares takes and spellings and never condemns one alone. Used by `word_base` and
+`src.dubbing.voice_lines`.
 
 **Quality check.** Every take is transcribed by the Uzbek ASR judge (`navai-uz/whisper-small-uzbek`, slot `uzbek_asr`)
 and scored for character error rate, missing words, odd pauses, stray short sounds and foreign script. The take with the

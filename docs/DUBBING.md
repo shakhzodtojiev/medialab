@@ -52,7 +52,25 @@ and the words of spoken Uzbek. Do not rely on speeding the voice up:
 
 ---
 
+### Step 2b: Prepare the words, voice the lines (local voice)
+```bash
+uv run python -m src.voice.word_base new data/jobs/my_video/manifest.json     # words no video has voiced yet
+uv run python -m src.voice.word_base learn kontent protsessor                 # its loanwords: best spelling, kept for good
+uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # two takes a line, weak ones again
+```
+
+* **The word base** (`data/lexicon/uz_spoken_words.json`, `uz_proven_words.json`) grows with every dub: a word is worked
+  on once. `learn` voices each spelling of a loanword and keeps the one in
+  which the letter judge hears the fewest wrong letters; `set
+  tarif=tari'f` keeps the one the owner asks for. Write the text itself in the official spelling.
+* `voice_lines` can be stopped and started again, takes of unchanged text are kept. It names the lines no take of which
+  is clean: reword them and run it again. Voice and hear the first minute (`--lines 0-9`) before the rest.
+* Before a commit read the new words of the base: no names of an unpublished video.
+
+---
+
 ### Step 3: Run Full Localization & Dubbing
+After step 2b add `--no-qc`: the chosen takes are used as they are.
 ```bash
 ./medialab run data/jobs/my_video/manifest.json [--speaker donolik_sari] [--resolution 4k] [--burn-subtitles]
 ./medialab cover data/input/my_video.mp4 --platform all      # optional: covers for every platform, in data/input/covers/
@@ -89,7 +107,7 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 | `tts_engine` | `string` (optional) | TTS engine for this job: `navoiy` (local), `elevenlabs`, `voicelab`. Omit to use the active engine (`medialab models`). |
 | `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `farruh`, `abror`, `amir`). The clinic's two projects speak with `farruh` only. |
 | `original_voice` | `number` (optional) | How loud the original speech stays under the dub. `0` (default) removes it, and that is what the owner wants: the voice-over tried on 2026-12-28 (`0.75`) distracted from the dub. |
-| `written` | `object` (optional) | Names as the voice says them and as the subtitles write them: `{"Gugl": "Google"}`. |
+| `written` | `object` (optional) | Names as the voice says them and as the subtitles write them: `{"Gugl": "Google"}`. Common loanwords need no entry: write them officially, the local voice reads them from `data/lexicon/uz_spoken_words.json`. |
 | `labels` | `array` (optional) | Words drawn in the original's picture, redrawn in Uzbek over it (section 4). |
 | `default_emotion` | `string` | Default emotion preset (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`). |
 | `clean_watermark` | `boolean` | Whether to run Big-LaMa neural inpainting on the visual video track. |

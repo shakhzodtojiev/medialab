@@ -282,10 +282,12 @@ medialab/
 ├── data/
 │   ├── config/models.json                 # Active model per slot, TTS engine voices, char budgets (MODEL_SELECTION.md)
 │   ├── lexicon/uz_tts_hard_words.json     # Uzbek TTS pronunciation lexicon (src/voice/tts_lexicon.py)
+│   ├── lexicon/uz_spoken_words.json       # Loanwords as the local voice reads them (src/voice/spoken_words.py)
+│   ├── lexicon/uz_proven_words.json       # Words the local voice has said right (src/voice/word_base.py)
 │   ├── voices/                            # 4 registered local voice profiles (Navoiy clone mode)
 │   │   ├── voices.json                    # Central catalog of all registered speakers
 │   │   ├── donolik_sari/                  # Default narrator voice: reference.wav (18.6 s, 24 kHz) + match.json
-│   │   ├── najot_nur/                     # reference.wav (12.5 s) + match.json
+│   │   ├── najot_nur/                     # reference.wav (7.1 s) + match.json
 │   │   ├── nurli_media/                   # reference.wav (12.9 s) + match.json
 │   │   ├── afzal_rafiqov/                 # reference.wav (6.6 s) + match.json
 │   │   └── <id>/                          #   each may hold sample_original.wav + sample_clone.wav (listening pair, git-ignored)

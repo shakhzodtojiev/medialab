@@ -1,0 +1,215 @@
+"""
+Voicing a long dub with the local voice: takes first, judging after, weak lines again, all by itself.
+
+    uv run python -m src.dubbing.voice_lines data/jobs/<job>/manifest.json [--lines 0-9]
+    ./medialab run data/jobs/<job>/manifest.json --resolution 4k --no-qc      # then mixes the chosen takes
+
+On an 8 GB computer the voice model alone makes a take in 10-20 s, with the judges beside it in 100 s and more.
+So each round is two processes, one after the other: `takes` (only the voice model in memory) and `judge` (one
+recogniser for the words, one for the letters, pitch, pauses). The best take of a line goes to audio/navoiy/, where
+the pipeline finds it. A line whose best take is still weak gets new seeds in the next round; what stays weak is named
+at the end and needs a new wording. A take is kept as long as the text the model read (`<line>_<seed>.txt`) is the
+same, so a run can be stopped any time.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Sequence, Tuple
+
+import numpy as np
+import soundfile as sf
+
+from src.core.manifest import JobManifest
+from src.voice.spoken_words import as_spoken
+
+ROUNDS: Tuple[Tuple[int, ...], ...] = ((1986, 42), (2024, 100, 777), (314, 555, 7))
+WEAK = 8.0  # a take above this penalty has something the ear notices
+
+
+def model_text(text: str) -> str:
+    """What the model reads: loanwords as they are said, and no "!", which lifts a clone to a child's voice."""
+    return as_spoken(text.replace("!", "."))
+
+
+def penalty(report: Dict[str, Any], slot_sec: float, own_median_hz: float) -> Dict[str, float]:
+    """What is wrong with a take, in points: the words, a voice too high for the speaker, the flow and the length."""
+    words = (100 * report["cer"] + 4 * len(report["missing"]) + 2 * len(report["extra"])
+             + 60 * max(0.0, report["letters"] - 0.04) + 30 * report["loanwords"])  # the letter judge's own noise: 0.04
+    child = (10 * max(0.0, report["high_run_sec"] - 0.5)
+             + 0.4 * max(0.0, report["first_second"] - 1.12 * own_median_hz)
+             + 0.3 * max(0.0, abs(report["median"] - own_median_hz) - 20))
+    slow = 6 * max(0.0, 4.4 - report["rate"]) if report["sec"] > 1.2 else 0.0  # one word has no pace
+    flow = (25 * report["pauses"] + 20 * report["orphans"] + slow + 6 * max(0.0, report["rate"] - 7.2)
+            + 5 * max(0.0, report["sec"] - slot_sec - 1.2))
+    return {"words": round(words, 1), "child": round(child, 1), "flow": round(flow, 1),
+            "total": round(words + child + flow, 1)}
+
+
+def pitch(audio: np.ndarray, sr: int, own_median_hz: float = 0.0) -> Dict[str, float]:
+    """Median pitch, the first second's, and the longest stretch far above the speaker's own median."""
+    import librosa
+
+    y = librosa.resample(audio.astype(np.float32), orig_sr=sr, target_sr=16000)
+    f0, _, _ = librosa.pyin(y, fmin=60, fmax=400, sr=16000, frame_length=1024, hop_length=160)
+    longest = run = 0
+    for k in range(0, len(f0), 25):
+        part = f0[k:k + 25]
+        if np.isfinite(part).sum() <= 5:
+            continue
+        run = run + 1 if own_median_hz and np.nanmedian(part) > 1.42 * own_median_hz else 0
+        longest = max(longest, run)
+    voiced, first = f0[np.isfinite(f0)], f0[:100][np.isfinite(f0[:100])]
+    return {"median": int(np.median(voiced)) if len(voiced) else 0,
+            "first_second": int(np.median(first)) if len(first) > 5 else 0, "high_run_sec": round(longest * 0.25, 2)}
+
+
+def _mono(path: Path) -> Tuple[np.ndarray, int]:
+    y, sr = sf.read(str(path))
+    return (y if y.ndim == 1 else y.mean(axis=1)), sr
+
+
+def _speaker(manifest: JobManifest):
+    from src.voice.speaker_manager import SpeakerManager
+
+    return SpeakerManager().get_speaker(manifest.speaker)
+
+
+def make_takes(manifest_path: Path, wanted: Sequence[Tuple[int, int]]) -> None:
+    manifest, folder = JobManifest.load(manifest_path), manifest_path.parent / "voice" / "takes"
+    folder.mkdir(parents=True, exist_ok=True)
+    todo = []
+    for line, seed in wanted:
+        note = folder / f"{line}_{seed}.txt"
+        text = model_text(manifest.speech_segments[line].text)
+        if not (note.exists() and note.read_text(encoding="utf-8") == text):
+            todo.append((line, seed, text))
+    print(f"[Voice] {len(todo)} takes to make", flush=True)
+    if not todo:
+        return
+    from src.voice.tts import create_tts_engine
+
+    speaker = _speaker(manifest)
+    engine = create_tts_engine("navoiy", speaker=manifest.speaker)
+    start = time.time()
+    for n, (line, seed, text) in enumerate(todo, 1):
+        engine.synthesize(text=text, speaker_wav=speaker.resolved_audio_path, output_path=folder / f"{line}_{seed}.wav",
+                          emotion="clone", seed=seed, prompt_text=speaker.prompt_text)
+        (folder / f"{line}_{seed}.txt").write_text(text, encoding="utf-8")
+        print(f"[Voice] take {line}_{seed}: {n}/{len(todo)} in {time.time() - start:.0f} s", flush=True)
+
+
+def judge(manifest_path: Path, lines: Sequence[int]) -> List[int]:
+    """Copies the best take of every line to audio/navoiy/ and returns the lines that are still weak or have none."""
+    from src.audio.audio_mixer import AudioMixer
+    from src.media.video_builder import VideoBuilder
+    from src.voice.letter_judge import LetterJudge
+    from src.voice.uzbek_asr import UzbekASR, articulation_rate, find_unnatural_pauses
+    from src.voice.word_base import word_errors, words_of
+
+    manifest, job = JobManifest.load(manifest_path), manifest_path.parent
+    takes, out, cache_file = job / "voice" / "takes", job / "audio" / "navoiy", job / "voice" / "scores.json"
+    out.mkdir(parents=True, exist_ok=True)
+    cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
+    own = pitch(*_mono(_speaker(manifest).resolved_audio_path))["median"]
+    segs, asr, letters, weak = manifest.speech_segments, UzbekASR(), LetterJudge(), []
+    for i in lines:
+        text = segs[i].text
+        end = segs[i + 1].start if i + 1 < len(segs) else VideoBuilder._get_video_duration(manifest.resolved_input_video)
+        rows = []
+        for wav in sorted(takes.glob(f"{i}_*.wav")):
+            note = wav.with_suffix(".txt")
+            if not note.exists() or note.read_text(encoding="utf-8") != model_text(text):
+                continue
+            key = f"{wav.stem}:{wav.stat().st_mtime_ns}"
+            if "letters" not in cache.get(key, {}):
+                y, sr = _mono(wav)
+                y = AudioMixer.trim_silence(y, sr)
+                heard = asr.score(y, text, sr=sr)
+                said, wrong, _ = letters.compare(y, text, sr)
+                loans = [w for w in words_of(text) if as_spoken(w) != w]
+                cache[key] = {
+                    "sec": round(len(y) / sr, 2), "cer": heard.cer, "missing": heard.missing_words,
+                    "extra": heard.extra_words, "heard": heard.transcript, "said": said, "letters": round(wrong, 3),
+                    "loanwords": round(sum(word_errors(said, w) for w in loans), 3),
+                    "rate": round(articulation_rate(y, sr, text), 2),
+                    "pauses": round(sum(p.dur_sec for p in find_unnatural_pauses(y, sr, text)), 2),
+                    "orphans": len(AudioMixer.find_orphan_fragments(y, sr)), **pitch(y, sr, own),
+                }
+            rows.append((penalty(cache[key], end - segs[i].start, own), wav, cache[key]))
+        if not rows:
+            weak.append(i)
+            continue
+        points, wav, report = min(rows, key=lambda r: r[0]["total"])
+        y, sr = _mono(wav)
+        sf.write(str(out / f"navoiy_seg_{i}.wav"), AudioMixer.trim_silence(y, sr).astype(np.float32), sr)
+        (out / f"navoiy_seg_{i}.qc.json").write_text(
+            json.dumps({"text": text, "take": wav.stem, "penalty": points, **report}, ensure_ascii=False, indent=1),
+            encoding="utf-8")
+        cache_file.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        if points["total"] > WEAK:
+            weak.append(i)
+            print(f"[Voice] weak {i}: {points} | {text} | said: {report['said']}", flush=True)
+    return weak
+
+
+def run(manifest_path: Path, lines: Sequence[int]) -> List[int]:
+    left, plan = list(lines), manifest_path.parent / "voice" / "round.json"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    for n, seeds in enumerate(ROUNDS, 1):
+        for step in ("takes", "judge"):  # a process each: the memory of one is free before the other starts
+            plan.write_text(json.dumps({"lines": left, "seeds": seeds}), encoding="utf-8")
+            subprocess.run([sys.executable, "-m", "src.dubbing.voice_lines", str(manifest_path), "--step", step], check=True)
+        left = json.loads(plan.read_text(encoding="utf-8"))["weak"]
+        print(f"[Voice] round {n}: {len(left)} weak lines {left}", flush=True)
+        if not left:
+            break
+    return left
+
+
+def remember(manifest_path: Path) -> int:
+    """The words heard right in the chosen takes go into the word base (src/voice/word_base.py)."""
+    from src.voice.word_base import add_proven, words_of
+
+    right = []
+    for report in (manifest_path.parent / "audio" / "navoiy").glob("navoiy_seg_*.qc.json"):
+        take = json.loads(report.read_text(encoding="utf-8"))
+        wrong = {w for m in take.get("missing", []) for w in words_of(m)}
+        right += [w for w in words_of(take["text"]) if w not in wrong and w.replace("'", "") not in wrong
+                  and as_spoken(w) == w]
+    return add_proven(right)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("manifest", type=Path)
+    ap.add_argument("--lines", help="first-last, both included (default: all)")
+    ap.add_argument("--step", choices=("takes", "judge"), help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    path = a.manifest.resolve()
+    if a.step:
+        plan = path.parent / "voice" / "round.json"
+        todo = json.loads(plan.read_text(encoding="utf-8"))
+        if a.step == "takes":
+            make_takes(path, [(i, s) for i in todo["lines"] for s in todo["seeds"]])
+        else:
+            plan.write_text(json.dumps({**todo, "weak": judge(path, todo["lines"])}), encoding="utf-8")
+        return 0
+    lines = range(len(JobManifest.load(path).speech_segments))
+    if a.lines:
+        first, last = map(int, a.lines.split("-"))
+        lines = [i for i in lines if first <= i <= last]
+    left = run(path, lines)
+    print(f"[Voice] {remember(path)} new words in the word base (read them before a commit: no names)")
+    if left:
+        print(f"[Voice] reword these lines, no take is clean: {left}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

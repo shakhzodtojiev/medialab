@@ -70,6 +70,7 @@ except ImportError as _exc:  # Allows non-TTS tools & lightweight CI to import m
     CosyVoiceFrontEnd = None  # type: ignore[assignment]
     CosyVoice2Model = None  # type: ignore[assignment]
     _COSYVOICE_IMPORT_ERROR = _exc
+from src.voice.spoken_words import as_spoken
 from src.voice.tts.base import tempo_factor
 from src.voice.uzbek_normalizer import normalize
 
@@ -649,7 +650,7 @@ class NavoiyTTSEngine:
         match = voice_match.load(speaker_wav)
         render_speed = speed * float(match.get("render_speed", 1.0)) if match and match.get("match_pace") else speed
 
-        norm_text = prepare_prosody_text(text)
+        norm_text = as_spoken(prepare_prosody_text(text))
         text_chunks = split_prosody_chunks(norm_text)
         resolved_wav = str(Path(speaker_wav).resolve())
 

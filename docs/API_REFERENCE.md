@@ -634,6 +634,14 @@ Modules the workflows above use by themselves; call them directly only for a che
 
 **`src.voice.word_aligner`**: `WordAligner.align_segment(audio_path, canonical_text, segment_start, segment_end, use_whisper=True, whisper_model=None, language="uz")` and `proportional_align(text, segment_start, segment_end)` -> `WordTiming` per word; `check_uzbek_qc(transcript, expected_text=None)` finds foreign script in a take. DocFilm's captions use `forced_align` (§23) instead.
 
+**`src.voice.spoken_words`**: `as_spoken(text) -> str` writes loanwords as an Uzbek speaker says them (`data/lexicon/uz_spoken_words.json`), used by `NavoiyTTSEngine.synthesize` only; `spoken_stems()` is the list.
+
+**`src.voice.letter_judge`**: `LetterJudge().compare(audio, text, sr=None) -> (letters heard, error rate, fit)`, `heard(audio)`: what was said letter by letter, without the official spelling.
+
+**`src.voice.word_base`** (CLI `uv run python -m src.voice.word_base {new <manifest>, learn <words>, set <word>=<spelling>}`): the word base that grows with every dub. `new_words(texts)`, `learn(words, speaker)`, `add_proven(words)`, `candidates(word)`, `choose(official, scores)`.
+
+**`src.dubbing.voice_lines`** (CLI `uv run python -m src.dubbing.voice_lines <manifest> [--lines 0-9]`): voices all lines of a dub, judges, tries weak ones again. `run(manifest_path, lines) -> list[int]` (lines still weak), `penalty(report, slot_sec, own_median_hz)`, `model_text(text)`.
+
 **`src.voice.tts_lexicon`** (CLI `uv run python -m src.voice.tts_lexicon {check <manifest | storyboard | text>, update}`): words the local voice garbles, `data/lexicon/uz_tts_hard_words.json`. `find_hard_words(text, min_fail_rate=0.4) -> list[HardWord]`, `warn_hard_words(text, where="")`, `load_lexicon()`, `update_from_reports()` (fail rates again from every `.qc.json`).
 
 **`src.voice.voice_match`** (CLI `… voice_match build <speaker> take1.wav …`): a local clone's tone moved onto the real speaker's. `load(speaker_wav)` (the profile `match.json`, or `None`), `apply_to_file(path, profile)`, `build(speaker_wav, prompt_text, takes, …)`, `SpeakerEmbedder.similarity(audio, reference)`.
