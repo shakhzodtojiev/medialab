@@ -29,6 +29,7 @@ from src.core.media_utils import release_torch_memory
 from src.core.platforms import detect_platform_from_dimensions
 from src.core.projects import Project, get_project
 from src.dubbing.labels import render_labels
+from src.dubbing.sync import at_their_picture
 from src.qa.spec_check import DUB_TITLE_MAX, script_problems, title_problems
 from src.voice.speaker_manager import SpeakerManager
 from src.remotion import covers
@@ -95,13 +96,13 @@ def background_bed(no_vocals: Path, vocals: Path, original_voice: float, out: Pa
     return out
 
 
-def subtitle_file(manifest: JobManifest, placed: list[tuple[int, float, float]], total: float, video: Path, latin: bool) -> Path:
-    """A dubbed long video's subtitles for YouTube, <title>.srt beside it: every voiced segment where the mixer put it."""
+def subtitle_file(manifest: JobManifest, texts: list[str], placed: list[tuple[int, float, float]], total: float, video: Path, latin: bool) -> Path:
+    """A dubbed long video's subtitles for YouTube, <title>.srt beside it: every voiced phrase where the mixer put it."""
     from src.films.captions import estimated_words
     from src.films.subtitles import cues
     from src.voice.linguistics_engine import LinguisticsEngine
 
-    said = [written(s.text, manifest.written) for s in manifest.speech_segments if s.text.strip()]
+    said = [written(text, manifest.written) for text in texts]
     lines = [{"words": estimated_words(said[i], start, end, latin)} for i, start, end in placed]
     return LinguisticsEngine.export_srt(cues(lines, total), video.with_suffix(".srt"))
 
@@ -296,8 +297,9 @@ def run_pipeline(
     # Step 4: Audio Mixing & Broadcast Mastering
     print("\n[Step 4/6] Assembling synchronized audio track & broadcast mastering...")
     v_dur = VideoBuilder._get_video_duration(input_video)
+    pieces = at_their_picture([s for s in manifest.speech_segments if s.text.strip()], timed_segments, v_dur, work_mixed_dir / "pieces")
     _, placed = AudioMixer.assemble_vocal_track_detailed(
-        timed_segments,
+        [(p.start, p.end, p.path) for p in pieces],
         total_duration=v_dur,
         output_path=vocal_track,
         min_gap=0.22,
@@ -336,7 +338,7 @@ def run_pipeline(
         )
 
     if platform.aspect_ratio != "9:16" and not burn_subtitles:  # every long video brings its subtitles as a file
-        subtitle_file(manifest, placed, v_dur, out_master, latin=not in_cyrillic)
+        subtitle_file(manifest, [p.text for p in pieces], placed, v_dur, out_master, latin=not in_cyrillic)
     if (upload_text := j_dir / "upload" / "description.txt").exists():
         shutil.copyfile(upload_text, out_master.with_suffix(".txt"))
 

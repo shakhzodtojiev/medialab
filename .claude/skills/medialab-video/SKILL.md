@@ -23,7 +23,7 @@ added after a dash, no ":", "/" or "|". One title everywhere: folder, files, cov
 **A dub is the exception** (owner, 2026-12-28): the original's title, its description and the words drawn in its picture are
 translated in full (title at most 100 characters), nothing added, in natural Uzbek. No original speech stays under the dub (the
 owner heard it and found it distracting), and every word is pronounced naturally.
-The meaning stays whole: no term swapped, no fact dropped to help the voice or the timing. Read the owner's ten rules at the
+The meaning stays whole: no term swapped, no fact dropped to help the voice or the timing. Read the owner's eleven rules at the
 top of `docs/DUBBING.md` before every dub; how it is done stands below them.
 
 ## 0c. All skills in every video (owner, 2026-12-24)

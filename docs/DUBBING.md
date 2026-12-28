@@ -19,7 +19,9 @@ All from 2026-12-28, for all projects; a new one is added here the day it is sai
    garbled one voiced again.
 8. **The speaker's own adult voice:** no childlike pitch, no stretching, no pitch shift.
 9. **Quality is decided here:** no listening quizzes. A sample is given when the owner asks for one.
-10. **4K, subtitles as a file, everything in Downloads**, and the finished file checked from the first line to the last.
+10. **The words belong to the picture of that very moment.** A sentence is heard when its picture is seen: the hand opens
+    the book and the voice says so. Write `cues` for every line with more than one thought (step 2c).
+11. **4K, subtitles as a file, everything in Downloads**, and the finished file checked from the first line to the last.
 
 Before the final, read every line beside its `source_text` once more: 10 of 237 had lost something in the first long dub.
 
@@ -88,8 +90,8 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
   split the sentence or make more takes. Voice and hear the first minute (`--lines 0-9`) before the rest.
   On a Mac install the GPU environment first ([TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md)); it is then used by
   itself: a take costs 8 to 13 s instead of 20.
-* It also names the lines that would start late, because the takes before them are longer than their time. Shorten those
-  lines, the meaning kept. Uzbek needs more syllables than English: write the translation to its time from the start,
+* It also names the lines that would start more than 0.4 s late, because the takes before them are longer than their time.
+  Shorten those lines, the meaning kept. A take over its time already costs points, 0.3 s is free. Uzbek needs more syllables than English: write the translation to its time from the start,
   a line shortened later is voiced again.
 * What the judge knows: the engine's helper word "Ha" left at the end of a sentence makes a take weak; a name heard in its
   own spelling (`written` in the manifest: Gugl, Google) is no mistake; "algoritm" and other hard loanwords are
@@ -99,6 +101,26 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
 * A list of single words at the end of a sentence («to'rt, olti, sakkiz, o'n») loses its last item in many takes: put
   "va" before it. A take may be joined from two others at the pause between their sentences.
 * Before a commit read the new words of the base: no names of an unpublished video.
+
+---
+
+### Step 2c: The words at their picture
+A line starts with its picture by itself. What comes later in the line does not: a short translation runs ahead of what is
+shown. Give such a line `cues`, the phrase and the second of the original it belongs to, read from the original's
+subtitles (YouTube's `.vtt`; inside a caption by its share of the words):
+
+```json
+{"start": 512.6, "end": 519.7, "text": "Avval suvni quyamiz. Keyin choy solamiz, endi qopqog'ini yopamiz.",
+ "cues": [["Keyin choy", 514.4], ["endi qopqog'ini", 518.0]]}
+```
+
+* `src/dubbing/sync.py` cuts the take in the pause before each phrase and lets the rest wait for its second. It never waits
+  so long that the next line would be late, and moves nothing that is already within 0.25 s.
+* A take too long for its place first loses silence: its longest pauses shrink, none under 0.22 s. In the first long dub
+  this alone took the late lines from 46 to 20.
+* A cue must stand after a pause: a new sentence, or after a comma. Where the voice ran over the comma the phrase stays with the
+  one before, and the run says so.
+* First of all the demonstrations: hands, objects, a board, a question and its answer. Cues need no new takes.
 
 ---
 
@@ -151,7 +173,7 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 | `watermark_mask` | `string` (optional) | A picture of the letters (white) inside that box, so that only they are repainted. |
 | `thumbnail` | `object` (optional) | The cover: `text1`, `text2`, `text3` (its three lines; default: the title split in three), `title` (split instead of the video's title), `base_image` (default: the video's best frame), `f1_size`, `f2_size`, `f3_size`. Or the original's own cover with its words in Uzbek: `words`, `pictures` (section 5). |
 | `layout` | `object` | Responsive subtitle card dimensions & coordinates: `card_width`, `card_height`, `overlay_x`, `overlay_y`, `border_thickness`, `base_font_size`. |
-| `speech_segments`| `array` | Timestamped audio phrases with `start`, `end`, `text`, `speed`, `seed`. |
+| `speech_segments`| `array` | Timestamped audio phrases with `start`, `end`, `text`, `speed`, `seed`, and `cues` (optional): `[phrase of the text, second]`, step 2c. |
 | `subtitle_cards` | `array` | Sequential subtitle plates with `start`, `end`, `lines` (`["Line 1", "Line 2"]`). |
 
 ---

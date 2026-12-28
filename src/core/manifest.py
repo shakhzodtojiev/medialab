@@ -24,6 +24,7 @@ class SpeechSegment:
     seed: int = 1986
     emotion: str = "calm"
     source_text: str = ""
+    cues: list = field(default_factory=list)  # [phrase of the text, second it belongs to] (src/dubbing/sync.py)
 
     def to_dict(self) -> dict:
         d = {
@@ -36,6 +37,8 @@ class SpeechSegment:
         }
         if self.source_text:
             d["source_text"] = self.source_text
+        if self.cues:
+            d["cues"] = self.cues
         return d
 
     @classmethod
@@ -48,6 +51,7 @@ class SpeechSegment:
             seed=int(data.get("seed", 1986)),
             emotion=data.get("emotion", "calm"),
             source_text=data.get("source_text", "").strip(),
+            cues=[(str(phrase), float(sec)) for phrase, sec in data.get("cues") or []],
         )
 
 

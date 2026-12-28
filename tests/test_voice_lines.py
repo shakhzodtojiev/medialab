@@ -2,6 +2,7 @@
 
 import json
 
+from src.core.manifest import SpeechSegment
 from src.dubbing import voice_lines
 from src.dubbing.voice_lines import WEAK, heard_words, leaked_ha, model_text, penalty
 
@@ -21,6 +22,7 @@ def test_a_missing_word_a_child_and_a_long_take_are_weak():
     assert points(cer=0.06, missing=["ham"])["total"] > WEAK
     assert points(first_second=190)["child"] > WEAK
     assert points(sec=9.0)["flow"] > WEAK
+    assert points(sec=5.3)["flow"] == 0 < points(sec=6.0)["flow"], "what is over its place pushes the next line off its picture"
 
 
 def test_a_loanword_said_with_a_wrong_letter_loses_to_a_clean_one():
@@ -112,6 +114,6 @@ def test_a_long_take_makes_the_next_lines_late(tmp_path, monkeypatch):
     folder.mkdir(parents=True)
     for i, sec in enumerate((4.0, 1.0, 1.0)):
         sf.write(str(folder / f"navoiy_seg_{i}.wav"), np.zeros(int(sec * 8000)), 8000)
-    segs = [types.SimpleNamespace(start=s) for s in (0.0, 2.0, 9.0)]
+    segs = [SpeechSegment(start=s, end=s + 1, text="Salom.") for s in (0.0, 2.0, 9.0)]
     monkeypatch.setattr(voice_lines.JobManifest, "load", lambda path: types.SimpleNamespace(speech_segments=segs))
-    assert voice_lines.late_lines(tmp_path / "manifest.json") == [(1, 2.1)]
+    assert voice_lines.late_lines(tmp_path / "manifest.json") == [(1, 2.2)]

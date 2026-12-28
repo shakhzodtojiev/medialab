@@ -19,6 +19,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Sequence, Tuple
@@ -31,7 +32,6 @@ from src.voice.spoken_words import as_spoken
 
 # one take first: most lines are clean at once, only the weak ones cost more
 ROUNDS: Tuple[Tuple[int, ...], ...] = ((1986,), (42, 2024), (100, 777, 314))
-LINE_GAP_SEC = 0.08  # as the mix keeps between two takes
 WEAK = 8.0  # a take above this penalty has something the ear notices
 
 
@@ -50,7 +50,7 @@ def penalty(report: Dict[str, Any], slot_sec: float, own_median_hz: float) -> Di
              + 0.3 * max(0.0, abs(report["median"] - own_median_hz) - 20))
     slow = 6 * max(0.0, 4.4 - report["rate"]) if report["sec"] > 1.2 else 0.0  # one word has no pace
     flow = (25 * report["pauses"] + 20 * report["orphans"] + slow + 6 * max(0.0, report["rate"] - 7.2)
-            + 5 * max(0.0, report["sec"] - slot_sec - 1.2))
+            + 7 * max(0.0, report["sec"] - slot_sec - 0.3))  # what is over pushes the next line off its picture
     return {"words": round(words, 1), "child": round(child, 1), "flow": round(flow, 1),
             "total": round(words + child + flow, 1)}
 
@@ -220,19 +220,17 @@ def run(manifest_path: Path, lines: Sequence[int]) -> List[int]:
     return left
 
 
-def late_lines(manifest_path: Path, limit_sec: float = 0.6) -> List[Tuple[int, float]]:
-    """Lines the takes before them push away from their picture, and by how much: the mix starts a line only when the
-    one before has ended. A line under 0.6 s late is not noticed; the wording to shorten is the long one before it."""
-    segs, free, late = JobManifest.load(manifest_path).speech_segments, 0.0, []
-    for i, seg in enumerate(segs):
-        take = manifest_path.parent / "audio" / "navoiy" / f"navoiy_seg_{i}.wav"
-        if not take.exists():
-            continue
-        start = max(seg.start, free)
-        free = start + sf.info(str(take)).duration + LINE_GAP_SEC
-        if start - seg.start > limit_sec:
-            late.append((i, round(start - seg.start, 1)))
-    return late
+def late_lines(manifest_path: Path, limit_sec: float = 0.4) -> List[Tuple[int, float]]:
+    """Lines the takes before them push away from their picture, and by how much, as the mix will place them. Under 0.4 s
+    is not noticed; the wording to shorten is the long one before it."""
+    from src.dubbing.sync import at_their_picture
+
+    segs, takes = JobManifest.load(manifest_path).speech_segments, manifest_path.parent / "audio" / "navoiy"
+    voiced = [(s, takes / f"navoiy_seg_{i}.wav", i) for i, s in enumerate(segs) if (takes / f"navoiy_seg_{i}.wav").exists()]
+    with tempfile.TemporaryDirectory() as folder:
+        pieces = at_their_picture([s for s, _f, _i in voiced], [(s.start, s.end, f) for s, f, _i in voiced], float("inf"), Path(folder))
+    begins = {int(p.path.stem.split("_")[1]): p.start for p in reversed(pieces)}
+    return [(i, round(begins[n] - s.start, 1)) for n, (s, _f, i) in enumerate(voiced) if begins[n] - s.start > limit_sec]
 
 
 def remember(manifest_path: Path) -> int:

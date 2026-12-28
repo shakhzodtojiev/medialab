@@ -331,7 +331,7 @@ medialab/
 │   │                                      #   screen_view (an endoscope's picture), slow_motion
 │   ├── remotion/                          # bridge (stage, stills, render, to_jpeg), covers (DubCover), subtitles (SubtitleCard),
 │   │                                      #   styles (style catalogue from studio/styles.json)
-│   ├── dubbing/                           # pipeline (multi-video orchestrator), labels (words in the picture), transcriber (Whisper)
+│   ├── dubbing/                           # pipeline (multi-video orchestrator), labels (words in the picture), sync (phrases at their picture), voice_lines (takes and their judges), transcriber (Whisper)
 │   └── qa/                                # visual_qa (flicker and freeze audit), spec_check (title, script, spelling, Short's text),
 │                                              #   craft_check (the video skills' rules), source_check (cited papers)
 ├── tests/                                 # pytest suite
