@@ -17,6 +17,20 @@ The settings are `<project>/project.json`: `{"script": "latin" | "cyrillic", "cl
 * **Clinic:** the clinic's logo, end card, phone, address, description text and Farruh's voice. Where it is `false`
   none of them can appear, and each spec names its own voice.
 
+## Rules
+
+Each project has its own rules, which win there over the common [RULES.md](../RULES.md):
+
+| Project | Its rules | Also |
+|---|---|---|
+| `yangizamonurologiya` | [RULES.md](yangizamonurologiya/RULES.md) | [CLINIC_RULES.md](CLINIC_RULES.md) |
+| `prostataadenomasi` | [RULES.md](prostataadenomasi/RULES.md) | [CLINIC_RULES.md](CLINIC_RULES.md) |
+| `shakhzodtojiev` | [RULES.md](shakhzodtojiev/RULES.md) | |
+| `tizimmuhandisi` | [RULES.md](tizimmuhandisi/RULES.md) | |
+
+What a doctor or the owner says about one project's videos is written into that project's file the same day. What must not
+be public goes into a git-ignored `RULES.private.md` beside it.
+
 ## Finished videos
 
 They go to `~/Downloads/medialab/`, never into the repository:
@@ -47,8 +61,8 @@ read. The owner deletes them there once the video is finished. Work files go to 
 
 ## A new project
 
-Add `projects/<name>/project.json` with the two settings, and make `~/Downloads/medialab/<name>/input/`. The name is
-the folder in Downloads.
+Add `projects/<name>/project.json` with the two settings and `projects/<name>/RULES.md`, name the rules file in `CLAUDE.md` and
+in the table of `RULES.md` §9, and make `~/Downloads/medialab/<name>/input/`. The name is the folder in Downloads.
 
 ## Ideas for new videos
 

@@ -5,7 +5,8 @@ description: How to make or change a video in this medialab project, and the che
 
 # Making videos in medialab
 
-The owner's rules stand in `RULES.md` (loaded by `CLAUDE.md`) and win over this skill; this skill says how to follow them.
+The owner's rules stand in `RULES.md` and in `projects/<project>/RULES.md` of the video's project (all loaded by `CLAUDE.md`)
+and win over this skill; this skill says how to follow them.
 
 ## 0. Remotion for everything you see, Python for everything else
 Every picture, animation, motion effect, overlay, intro/outro and **thumbnail** is made in Remotion, using all the

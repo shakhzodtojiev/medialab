@@ -11,8 +11,8 @@ draws a frame (`tests/test_remotion_only.py` enforces this).
 
 ---
 
-The owner's rules for every video and every change stand in one file, [RULES.md](RULES.md); Claude Code loads it by itself in every
-session (`CLAUDE.md`).
+The owner's rules for every video and every change stand in [RULES.md](RULES.md), those of a single project in
+`projects/<project>/RULES.md`; Claude Code loads them by itself in every session (`CLAUDE.md`).
 
 ## Four projects
 

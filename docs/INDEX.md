@@ -1,6 +1,7 @@
 # medialab documentation
 
-The owner's rules come before everything: [RULES.md](../RULES.md). Then the [README](../README.md): the four projects, what medialab makes, where everything lives. Every document is
+The owner's rules come before everything: [RULES.md](../RULES.md) for all projects, and each project's own
+`projects/<project>/RULES.md` ([list](../projects/README.md#rules)). Then the [README](../README.md): the four projects, what medialab makes, where everything lives. Every document is
 in English; only what the audience sees or hears (titles, on-screen text, narration, descriptions) is Uzbek.
 
 | Document | What it covers |

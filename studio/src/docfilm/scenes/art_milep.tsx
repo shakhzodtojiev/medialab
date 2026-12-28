@@ -163,7 +163,7 @@ const Gland: React.FC<{ s: State; stage: string }> = ({ s, stage }) => {
           {cutting ? <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={fibre} stroke="#173f86" strokeWidth={12} /><path d={fibre} stroke="#6fb0ff" strokeWidth={7} /></g> : null}
           <g transform={`rotate(${lean.toFixed(3)} ${CX} 706)`}>
             <g mask="url(#mpEnd)"><rect x={CX - 21} y={s.tip} width={42} height={Math.max(0, 900 - s.tip)} rx={14} fill="#46515d" /><rect x={CX - 18} y={s.tip + 3} width={36} height={Math.max(0, 900 - s.tip)} rx={11} fill="url(#mpSteel)" /></g>
-            <ellipse cx={CX} cy={s.tip + 9} rx={13} ry={6} fill="#1d2630" /><circle cx={CX - 4} cy={s.tip + 8} r={3.4} fill="#e8fbff" />
+            <g mask="url(#mpEnd)"><ellipse cx={CX} cy={s.tip + 9} rx={13} ry={6} fill="#1d2630" /><circle cx={CX - 4} cy={s.tip + 8} r={3.4} fill="#e8fbff" /></g>
             {s.eat > 0.001 ? <g mask="url(#mpEnd)"><rect x={CX - 7} y={s.tip + 24} width={14} height={600} rx={7} fill="#26303a" /><Flow d={`M ${CX} ${s.tip + 26} L ${CX} 850`} n={15} r={5.6} c="#ffdf9e" speed={4.6} o={clamp(s.eat * 12) * clamp((0.999 - s.eat) * 30)} /></g> : null}
           </g>
           {firing > 0 ? <><circle cx={aim[0]} cy={aim[1]} r={40 + 8 * beat} fill="url(#mpLight)" opacity={firing * (0.75 + 0.25 * beat)} />{Array.from({ length: 7 }, (_, i) => { const q = (frame * 0.022 + random(`sp${i}`)) % 1, a = random(`sa${i}`) * 6.28; return <circle key={i} cx={aim[0] + Math.cos(a) * (10 + q * 46)} cy={aim[1] + Math.sin(a) * (10 + q * 40)} r={3.6 * (1 - q) + 1} fill="#ffffff" opacity={firing * (1 - q) * 0.9} />; })}</> : null}

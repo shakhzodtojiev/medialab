@@ -6,15 +6,17 @@ the one place for the owner's rules: a rule that stands only in a chat or in an 
 * **The newest word of the owner wins**, over this file too: change the rule here the same day, commit and push it.
 * **How to do a thing** is not here: `docs/` and `.claude/skills/` say it, each section names where.
 * Where a skill, a habit or a document differs from this file, this file wins.
+* **Each project has its own rules** in `projects/<project>/RULES.md` (section 9); this file holds what is common to all.
 * What must not be public (the clinic's own answers, the state of a video being made) stands in `RULES.private.md` beside this
-  file: git-ignored, only on the owner's Mac, loaded by `CLAUDE.md` in the same way. Same duty: read it, keep it true.
+  file and beside each project's: git-ignored, only on the owner's Mac, loaded by `CLAUDE.md` in the same way. Same duty: read
+  them, keep them true.
 
 ## 1. Start of a session
 
-1. Read this file, `RULES.private.md` and [TODO.md](TODO.md). `git fetch`, rebase on `origin/main`, `git status`.
+1. Read this file, `RULES.private.md`, the rules of the project (section 9) and [TODO.md](TODO.md). `git fetch`, rebase on `origin/main`, `git status`.
 2. Which project? The folder says it: the owner's videos wait in `~/Downloads/medialab/<project>/input/`. Ask only if nothing says it.
 3. Which kind of work? Read its section below and load its skills: a new video or Short → 3, 4, 5, 6; a foreign video → 7; filmed
-   material → 8; the clinic → 9; the kit's code → 11.
+   material → 8; the project's own → 9; the kit's code → 11.
 
 ## 2. Working with the owner
 
@@ -110,14 +112,21 @@ How: [docs/DUBBING.md](docs/DUBBING.md). Many more dubs will come: whatever one 
 6. A patient's review is a video of its own, never joined to the operation. Only what the patient really said.
 7. The Short of a footage film is made of real pictures only.
 
-## 9. The clinic's projects
+## 9. Each project has its own rules
 
-1. Logo, end card, contacts and voice of the clinic appear in `yangizamonurologiya` and `prostataadenomasi`, never in the others.
-2. The voice is **Farruh**: ElevenLabs, or the same speaker on VoiceLab when the credits run out; one engine per film. No other
-   engine for the clinic, and Farruh does not speak for the other projects.
-3. No comparison with open surgery; modern methods are compared with each other. No fear, no blood, no promise of a cure.
-4. Never promise what the clinic does not offer: methods, sizes and days come from its doctors (`RULES.private.md`), not from papers.
-5. Doctors' names stay out of videos unless the owner asks.
+1. What stands in this file holds for every project. What holds for one project only stands in that project's own file and wins there:
+
+   | Project | Its rules | Read also |
+   |---|---|---|
+   | `prostataadenomasi` | [projects/prostataadenomasi/RULES.md](projects/prostataadenomasi/RULES.md) | [projects/CLINIC_RULES.md](projects/CLINIC_RULES.md) |
+   | `yangizamonurologiya` | [projects/yangizamonurologiya/RULES.md](projects/yangizamonurologiya/RULES.md) | [projects/CLINIC_RULES.md](projects/CLINIC_RULES.md) |
+   | `tizimmuhandisi` | [projects/tizimmuhandisi/RULES.md](projects/tizimmuhandisi/RULES.md) | |
+   | `shakhzodtojiev` | [projects/shakhzodtojiev/RULES.md](projects/shakhzodtojiev/RULES.md) | |
+
+2. Read the file of the project before its video is begun, and once more before its final. A rule of one project is never carried
+   into another on your own.
+3. What a doctor or the owner says about one project's videos goes into that project's file the same day; what must not be
+   public into `RULES.private.md` beside it.
 
 ## 10. Voice
 
@@ -155,6 +164,7 @@ How: [docs/DUBBING.md](docs/DUBBING.md). Many more dubs will come: whatever one 
 
 ## 13. Adding or changing a rule
 
-1. The day the owner says it, without being asked: one line in the right section, the reason if it is not plain.
+1. The day the owner says it, without being asked: one line in the right section, the reason if it is not plain. For one project
+   only: into that project's file (section 9).
 2. Contradicts an older rule: replace that one, do not keep both. A rule a program can check gets a check or a test.
-3. Private or about one video: `RULES.private.md`. Then commit and push (`tests/test_rules.py` guards the form).
+3. Private or about one video: `RULES.private.md`, the project's own one for its facts. Then commit and push (`tests/test_rules.py` guards the form).

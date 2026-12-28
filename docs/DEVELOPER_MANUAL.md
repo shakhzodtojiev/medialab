@@ -35,8 +35,10 @@ A video names its project in its spec; the script and the clinic's branding come
 
 ## 2. The owner's rules
 
-They stand in one place, [RULES.md](../RULES.md), which every session loads by itself (`CLAUDE.md`). Read it first; it wins over this
-manual. A new wish of the owner is written there the same day.
+What holds for every project stands in [RULES.md](../RULES.md); what holds for one project only in its own
+`projects/<project>/RULES.md`, which wins there. The clinic's two projects also share [CLINIC_RULES.md](../projects/CLINIC_RULES.md).
+Every session loads them all by itself (`CLAUDE.md`). Read them first; they win over this manual. A new wish of the owner is
+written into the right file the same day (`tests/test_rules.py` checks their form).
 
 ---
 
