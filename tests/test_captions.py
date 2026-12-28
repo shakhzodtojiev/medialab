@@ -82,3 +82,43 @@ def test_a_page_stands_long_enough_to_be_read():
     assert got == ["мана шу ерга", "келиб даволаниб", "кетинглар."]
     slow = [{"w": w, "s": s * 3, "e": e * 3} for w, s, e in said]
     assert [" ".join(w["w"] for w in p["words"]) for p in pages(slow)] == ["мана шу", "ерга келиб", "даволаниб кетинглар."], "said slowly nothing changes"
+
+
+def test_local_word_times_go_to_the_recognisers_device(monkeypatch, tmp_path):
+    """The recogniser stands on the GPU: what it is given has to be there too, or every subtitle time is only estimated."""
+    from types import SimpleNamespace as Fake
+
+    import numpy as np
+    import torch
+
+    from src.voice import forced_align
+    from src.voice.uzbek_asr import UzbekASR
+
+    class Tokenizer:
+        eos_token_id = 9
+
+        def encode(self, word, add_special_tokens):
+            return [len(word)]
+
+        def get_decoder_prompt_ids(self, language, task):
+            return [(1, 5)]
+
+    class Model:
+        device = torch.device("meta")  # a device that is not the processor, on every computer
+        config = Fake(decoder_start_token_id=1)
+        generation_config = Fake(alignment_heads=[[0, 0]])
+
+        def __call__(self, feats, decoder_input_ids, output_attentions):
+            assert feats.device == decoder_input_ids.device == self.device
+            seen = torch.zeros(1, 1, decoder_input_ids.shape[1], 1500)
+            seen[0, 0, 1, :25] = seen[0, 0, 2, 25:50] = 1.0  # the first word in the first half second, the second after it
+            return Fake(cross_attentions=[seen])
+
+    def processor(sound, sampling_rate, return_tensors):
+        return Fake(input_features=torch.zeros(1, 80, 3000))
+
+    processor.tokenizer = Tokenizer()
+    monkeypatch.setattr(UzbekASR, "_load", lambda *_: (processor, Model()))
+    monkeypatch.setattr(UzbekASR, "_load_audio_16k", lambda *_: np.zeros(16000, dtype=np.float32))
+    words = forced_align._local(tmp_path / "take.wav", "Tosh ketdi.")
+    assert [w["text"] for w in words] == ["Tosh", "ketdi."] and 0.4 <= words[1]["start"] <= 0.6

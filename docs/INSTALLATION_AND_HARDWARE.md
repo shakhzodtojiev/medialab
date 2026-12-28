@@ -80,6 +80,7 @@ are below the tables. No serial numbers, names of the computer or addresses here
 | Encoding DocFilm's picture | processor (x264) | the video encoder saves 7 % and makes the file 2.8 times as large |
 | Scaling a dub to 4K, laying labels over it | processor | `scale_vt` was no faster, the encoder is the limit |
 | Pitch, pauses, mixing, loudness | processor | librosa, numpy and FFmpeg have no GPU path here |
+| Word times of a film's subtitles (`forced_align`, local) | GPU (MPS), with the recogniser | |
 | Word times (`word_aligner`) | processor | not tried on the GPU |
 
 Close the browser during a long job: the swap was at 4.2 of 5 GB while voicing. Keep the lid open, a closed lid stops a render.

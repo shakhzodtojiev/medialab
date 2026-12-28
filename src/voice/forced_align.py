@@ -78,13 +78,13 @@ def _local(wav: Path, text: str) -> list[dict]:
     words = text.split()
     ids = [tok.encode(" " + w, add_special_tokens=False) for w in words]
     head = [model.config.decoder_start_token_id, *(i for _, i in tok.get_decoder_prompt_ids(language="uz", task="transcribe"))]
-    given = torch.tensor([head + [i for w in ids for i in w] + [tok.eos_token_id]])
-    feats = processor(sound, sampling_rate=16000, return_tensors="pt").input_features
+    given = torch.tensor([head + [i for w in ids for i in w] + [tok.eos_token_id]]).to(model.device)  # the recogniser may stand on the GPU
+    feats = processor(sound, sampling_rate=16000, return_tensors="pt").input_features.to(model.device)
     with torch.inference_mode():
         seen = model(feats, decoder_input_ids=given, output_attentions=True).cross_attentions
     frames = max(1, min(1500, round(sec * 50)))  # 20 ms each
     heads = getattr(model.generation_config, "alignment_heads", None) or [[layer, h] for layer in range(len(seen) // 2, len(seen)) for h in range(seen[0].shape[1])]
-    m = torch.stack([seen[layer][0, h, len(head) - 1:-1, :frames] for layer, h in heads]).numpy()  # the row that says the next token
+    m = torch.stack([seen[layer][0, h, len(head) - 1:-1, :frames] for layer, h in heads]).cpu().numpy()  # the row that says the next token
     m = (m - m.mean(axis=1, keepdims=True)) / (m.std(axis=1, keepdims=True) + 1e-9)
     cost = -m.mean(axis=0)
     n, k = cost.shape
