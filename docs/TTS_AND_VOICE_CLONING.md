@@ -157,6 +157,17 @@ and Shorts even out the tempo between takes: a take far from the target rate is 
 stretched version is used only if the ASR understands it as well as before. The stretch is at most 1.2 times, and a line under
 1.2 seconds keeps its own pace: a word said alone is always slower than a sentence (`tempo_factor` in `src/voice/tts/base.py`).
 
+**A clone that sounds like a child** (heard by the owner twice). Two causes were measured on 2026-12-28 with `najot_nur`:
+* An exclamation mark or a lone greeting lifts the voice: «Salom, dunyo!» came out at 180-210 Hz, the speaker's median is
+  about 120. Give the voice a full stop.
+* The clone copies the melody of its reference clip. The clip begins with an excited sentence (up to 260 Hz) and the lines
+  came out at a median of 136 Hz; with only the calm seven seconds of the same clip, 117 Hz. Pass a calm part of the clip
+  and its own words as `speaker_wav` and `prompt_text`, with the voice's `match.json` beside it.
+
+**Speed on a small computer.** With the voice model alone in 8 GB of memory a line takes 20-30 s, with the judges (Uzbek ASR,
+Whisper, speaker likeness) beside it 100 s and more, because everything is swapped to the disk. For a long dub make the raw takes
+first and judge them afterwards.
+
 ---
 
 ## 5. Mastering and mixing

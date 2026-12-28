@@ -21,8 +21,8 @@ of the clinic may appear.
 The title is the topic alone, in a few words (about 30 characters, at most 50): «Buyrak toshi va siydik rangi». Nothing
 added after a dash, no ":", "/" or "|". One title everywhere: folder, files, cover file, text. The checks stop the rest.
 **A dub is the exception** (owner, 2026-12-28): the original's title, its description and the words drawn in its picture are
-translated in full (title at most 100 characters), nothing added, in natural Uzbek; when several people talk and one voice
-reads, the original speech stays quietly underneath (`original_voice`). How: `docs/DUBBING.md`.
+translated in full (title at most 100 characters), nothing added, in natural Uzbek. No original speech stays under the dub (the
+owner heard it and found it distracting), and every word is pronounced naturally. How: `docs/DUBBING.md`.
 
 ## 0c. All skills in every video (owner, 2026-12-24)
 Every video uses every video skill, and you check it yourself; the owner should never have to ask. Load the skills of a

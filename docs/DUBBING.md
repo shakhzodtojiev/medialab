@@ -88,7 +88,7 @@ Template: [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/jo
 | `speaker` | `string` | Selected voice profile ID (`donolik_sari`, `najot_nur`, `nurli_media`, `afzal_rafiqov`, etc.). |
 | `tts_engine` | `string` (optional) | TTS engine for this job: `navoiy` (local), `elevenlabs`, `voicelab`. Omit to use the active engine (`medialab models`). |
 | `tts_voice` | `string` (optional) | Voice alias or provider id for a cloud engine (e.g. `farruh`, `abror`, `amir`). The clinic's two projects speak with `farruh` only. |
-| `original_voice` | `number` (optional) | How loud the original speech stays under the dub. `0` (default) removes it; about `0.5` is a voice-over: it is heard quietly, so the viewer knows who speaks. For a video in which several people talk and one voice reads. |
+| `original_voice` | `number` (optional) | How loud the original speech stays under the dub. `0` (default) removes it, and that is what the owner wants: the voice-over tried on 2026-12-28 (`0.75`) distracted from the dub. |
 | `written` | `object` (optional) | Names as the voice says them and as the subtitles write them: `{"Gugl": "Google"}`. |
 | `labels` | `array` (optional) | Words drawn in the original's picture, redrawn in Uzbek over it (section 4). |
 | `default_emotion` | `string` | Default emotion preset (`calm`, `warm`, `happy`, `sad`, `angry`, `whispers`). |
