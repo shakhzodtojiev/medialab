@@ -3,27 +3,9 @@
 How to dub any video into Uzbek with medialab: the three steps, the job manifest and the voices. The manifest
 template is [`examples/dubbing/job_manifest.template.json`](../examples/dubbing/job_manifest.template.json).
 
-## The owner's rules for every dub
-
-All from 2026-12-28, for all projects; a new one is added here the day it is said.
-
-1. **The meaning stays whole.** Every line says what the original says: no term swapped for a general word (`algoritm` is not
-   `usul`), no fact, number or "perhaps" dropped, nothing added. Not for the voice and not for the timing.
-2. **Natural Uzbek.** A sentence as a person here would say it, not a word-for-word copy.
-3. **Title, description, cover and the words in the picture** are translated in full too.
-4. **No original speech under the dub**, only its music and sounds.
-5. **Loanwords as Uzbeks say them:** the unstressed `o` is an `a` (`kampyutir`, `algaritm`, `texnalogiya`), an `a` is clear
-   (`virtual`, written `virtuel` for the voice). The spelling goes into the word base once, for all videos.
-6. **On the screen and in the subtitles the official spelling** (`kompyuter`, `algoritm`, `virtual`).
-7. **A key word sounds the same everywhere.** Each sentence is voiced as a whole, so every place of it is checked and a
-   garbled one voiced again.
-8. **The speaker's own adult voice:** no childlike pitch, no stretching, no pitch shift.
-9. **Quality is decided here:** no listening quizzes. A sample is given when the owner asks for one.
-10. **The words belong to the picture of that very moment.** A sentence is heard when its picture is seen: the hand opens
-    the book and the voice says so. Write `cues` for every line with more than one thought (step 2c).
-11. **4K, subtitles as a file, everything in Downloads**, and the finished file checked from the first line to the last.
-
-Before the final, read every line beside its `source_text` once more: 10 of 237 had lost something in the first long dub.
+The owner's rules for every dub (whole meaning, natural Uzbek, no original speech underneath, words at their picture) stand in
+[RULES.md](../RULES.md), section 7: read them first. Before the final, read every line beside its `source_text` once more: 10 of
+237 had lost something in the first long dub.
 
 ---
 
@@ -86,7 +68,7 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
   it down with `set`. `learn` tries the spellings and keeps the one the letter judge likes best, for a doubtful word.
   Write the text itself in the official spelling.
 * `voice_lines` can be stopped and started again, takes of unchanged text are kept. It names the lines no take of which
-  is clean: reword them and run it again. Rewording never touches the meaning (rule 1 above): move the word,
+  is clean: reword them and run it again. Rewording never touches the meaning (RULES.md, 7.1): move the word,
   split the sentence or make more takes. Voice and hear the first minute (`--lines 0-9`) before the rest.
   On a Mac install the GPU environment first ([TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md)); it is then used by
   itself: a take costs 8 to 13 s instead of 20.
@@ -99,7 +81,10 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
 * A last word heard without its last syllable («yoqibdi» as «yoq») points at the cut of the helper word, not at the model:
   compare the raw take before rewording (`cut_sacrificial_tail` in `navoiy_engine.py`).
 * A list of single words at the end of a sentence («to'rt, olti, sakkiz, o'n») loses its last item in many takes: put
-  "va" before it. A take may be joined from two others at the pause between their sentences.
+  "va" before it.
+* A line of several sentences is seldom clean from end to end in one take. When no take of it is, `voice_lines` joins it
+  from its best sentences, each from the take that says it best, cut in the pauses between them (`<line>_joined.wav`). So a
+  weak long line needs a full stop where the thought allows one, not a new wording.
 * Before a commit read the new words of the base: no names of an unpublished video.
 
 ---

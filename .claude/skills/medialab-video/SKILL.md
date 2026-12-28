@@ -5,6 +5,8 @@ description: How to make or change a video in this medialab project, and the che
 
 # Making videos in medialab
 
+The owner's rules stand in `RULES.md` (loaded by `CLAUDE.md`) and win over this skill; this skill says how to follow them.
+
 ## 0. Remotion for everything you see, Python for everything else
 Every picture, animation, motion effect, overlay, intro/outro and **thumbnail** is made in Remotion, using all the
 Remotion/motion skills and MCP servers (`remotion-best-practices`, `remotion-markup`, `motion-design`, `creator-mcp`).
@@ -23,8 +25,8 @@ added after a dash, no ":", "/" or "|". One title everywhere: folder, files, cov
 **A dub is the exception** (owner, 2026-12-28): the original's title, its description and the words drawn in its picture are
 translated in full (title at most 100 characters), nothing added, in natural Uzbek. No original speech stays under the dub (the
 owner heard it and found it distracting), and every word is pronounced naturally.
-The meaning stays whole: no term swapped, no fact dropped to help the voice or the timing. Read the owner's eleven rules at the
-top of `docs/DUBBING.md` before every dub; how it is done stands below them.
+The meaning stays whole: no term swapped, no fact dropped to help the voice or the timing. Read section 7 of
+`RULES.md` before every dub; how it is done: `docs/DUBBING.md`.
 
 ## 0c. All skills in every video (owner, 2026-12-24)
 Every video uses every video skill, and you check it yourself; the owner should never have to ask. Load the skills of a

@@ -62,3 +62,7 @@ references/*
 
 # Template samples: videos are local (uv run python -m src.films.templates build)
 templates/**/*.mp4
+
+# The owner's private rules and the older notes behind the rules: only on this computer (the repository is public)
+RULES.private.md
+data/owner_notes/

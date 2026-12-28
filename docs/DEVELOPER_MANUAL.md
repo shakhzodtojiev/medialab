@@ -35,39 +35,10 @@ A video names its project in its spec; the script and the clinic's branding come
 
 ## 2. The owner's rules
 
-These come from the owner and hold for every change:
+They stand in one place, [RULES.md](../RULES.md), which every session loads by itself (`CLAUDE.md`). Read it first; it wins over this
+manual. A new wish of the owner is written there the same day.
 
-* **Remotion draws every picture.** Python voices, times, mixes, renders through Remotion and checks the result;
-  it never draws a frame (no PIL drawing, OpenCV drawing, MoviePy, matplotlib, ffmpeg text or transitions;
-  `tests/test_remotion_only.py`).
-* **Silent first, voice last.** Build and review a video silent; voice it with ElevenLabs only at the end, to save
-  credits. Ask which engine and voice before voicing a video; the default is not changed.
-* **The clinic's voice is Farruh**: ElevenLabs for narration and caption timing (forced alignment). When its credits run
-  out, a film may use the same speaker on VoiceLab (`"engine": "voicelab"`), one engine per film. No other voice or
-  speech model for clinic videos, and Farruh does not speak for the other projects.
-* **Calm clinic content.** No comparison with open surgery (it is not done today); only modern methods are compared
-  (TURP and HoLEP, HoLEP and MiLEP). Effects only soft and pleasant: no glitch, shake, white flash or neon.
-* **The look** of every style is clean, like an Apple keynote, with soft modern motion: one soft glow at most, never a neon
-  one. The style is picked per video by its topic, never one per channel. "Like X" means resemble X, never
-  copy it.
-* **Covers name the topic** in a large question, use the video's own art and stop the eye. No line with the title along the
-  top, on films and Shorts alike.
-* **New objects per disease.** A film about a new disease gets its own animations and characters; only the house style stays.
-* **Check every render frame by frame** (flicker, stale or duplicate frames, strips over effects) before reporting
-  it done.
-* **One script per project.** Everything the viewer reads is Uzbek in the project's script, Latin or Cyrillic. The checks
-  stop a text in the wrong one. The voice text is always Latin.
-* **The clinic stays in the clinic's projects**: its logo, end card, contacts and voice never appear in the other two.
-* **Titles** are short and exact: the topic alone, at most 50 characters, nothing added after a dash. The title names the
-  folder, the files (`<title>.mp4`, `.jpg`, `.txt`, a long video's `.srt`, no suffix) and the upload.
-* **Names.** Every file, folder, id, CLI message and document in the repository is in English.
-* **Finished videos go to `~/Downloads/medialab/<project>/`** and nowhere else: a film in `<title>/`, every Short in
-  `shorts/<title>/`. The code never cleans that folder.
-* **The repository keeps only what makes new videos.** When the owner says a video is finished, its whole job is deleted
-  (`clean <job> --finished`): no specs, texts, takes or records of finished videos stay.
-* **One branch, GitHub up to date.** Work on `main`; fetch and rebase first; commit by path. When a piece of work is finished
-  and the checks pass, push it with its documents (owner, 2026-12-28), look at the staged list for media, names and keys first
-  (the repository is public), and follow CI until it is green.
+---
 
 ## 3. Codebase map
 
