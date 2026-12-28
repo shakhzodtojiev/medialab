@@ -69,6 +69,28 @@ def test_cut_sacrificial_tail_drops_a_split_tail():
     assert cut and 1.0 <= out.shape[-1] / sr <= 1.2
 
 
+def test_cut_sacrificial_tail_keeps_a_last_syllable_after_a_stop():
+    """«yoqibdi», «turibdi»: the stop inside the last word is 0.1-0.2 s of silence, a sentence pause 0.5 s and more."""
+    import torch
+
+    from src.voice.tts.navoiy_engine import cut_sacrificial_tail
+
+    sr = 24000
+    def t(s):
+        return 0.4 * torch.sin(2 * torch.pi * 180 * torch.arange(int(s * sr)) / sr)
+
+    def z(s):
+        return torch.zeros(int(s * sr))
+
+    # "yoq" + stop + "ibdi", a sentence pause, "Ha": only "Ha" goes (measured on a real take)
+    out, cut = cut_sacrificial_tail(torch.cat([t(0.6), z(0.19), t(0.08), z(1.1), t(0.15)])[None], sample_rate=sr)
+    assert cut and 0.87 <= out.shape[-1] / sr <= 1.0
+    # the model stopped before "Ha": the last syllable is not a tail
+    audio = torch.cat([t(0.8), z(0.16), t(0.13)])[None]
+    out, cut = cut_sacrificial_tail(audio, sample_rate=sr)
+    assert not cut and out.shape == audio.shape
+
+
 def test_find_orphan_fragments_flags_lone_blips_only():
     from src.audio.audio_mixer import AudioMixer
 

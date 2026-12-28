@@ -301,9 +301,13 @@ uv run python -m src.voice.voice_match build donolik_sari take1.wav take2.wav ta
 ```
 
 Breaks between sentences. Navoiy voices every sentence on its own, with a throw-away ` ... Ha.` tail
-that is cut off again. Two things were heard as breaks (owner, 2026-12-13) and are now handled:
+that is cut off again. These things were heard as breaks and are now handled (the first and the last: owner, 2026-12-13):
 * a tail left as a lone short sound after the last word (breath + "a"): the cut joins sounds less than
-  60 ms apart and also drops a short leftover (<= 0.25 s after >= 0.18 s of silence);
+  60 ms apart and also drops a short leftover (<= 0.25 s after >= 0.18 s of silence), if it stands nearer
+  to the tail than to the sentence;
+* the other way round (found 2026-12-28 by the letter judge): a last syllable after a stop («yoq-ibdi») was
+  taken for the tail and cut off. The pause before the tail must be >= 0.24 s; measured on real takes it is
+  0.5-1.3 s, a stop inside a word 0.1-0.2 s;
 * a sentence the model stopped mid-word (it still sounds in its last 20 ms): that sentence is rendered
   again, up to 2 times (`CUT_OFF_RETRIES`; same seed, so reproducible).
 

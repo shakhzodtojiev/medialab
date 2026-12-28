@@ -282,21 +282,25 @@ def cut_sacrificial_tail(audio: torch.Tensor, sample_rate: int = 24000, keep_aft
         else:
             runs.append([i, i + 1])
     keep = int(keep_after_sec * 100)
-    # tail "Ha." is short (<~0.6 s); the pause before it must be a real sentence pause
-    if len(runs) < 2 or runs[-1][1] - runs[-1][0] > 60:
+    if len(runs) < 2 or runs[-1][1] - runs[-1][0] > 60:  # the tail "Ha." is short (<~0.6 s)
         return wav, False
-    runs.pop()
-    cut_frame = min(runs[-1][1] + keep, n)
-    # A tail can also come out as two sounds (breath + "Ha"); the first would stay as a lone
-    # blip after the real last word, heard as a break. Drop such short leftovers too.
+    tail_start = runs.pop()[0]
+    # A tail can also come out as two sounds (breath + "Ha"); the first would stay as a lone blip after the real
+    # last word, heard as a break. It stands nearer to the tail than to the sentence; a short sound nearer to the
+    # sentence is its last syllable («yoq-ibdi») and stays.
     for _ in range(2):
         if len(runs) < 2:
             break
         frag, before = runs[-1], runs[-2]
-        if frag[1] - frag[0] > 25 or frag[0] - before[1] < 18 or before[1] < 50:
+        pause = frag[0] - before[1]
+        if frag[1] - frag[0] > 25 or pause < max(18, tail_start - frag[1]) or before[1] < 50:
             break
-        runs.pop()
-        cut_frame = min(before[1] + keep, frag[0])
+        tail_start = runs.pop()[0]
+    # Measured on real takes: a sentence pause before the tail is 0.5-1.3 s, a stop inside a word 0.1-0.2 s. With
+    # no pause the model ended before the tail, and what stands last is the sentence itself.
+    if tail_start - runs[-1][1] < 24:
+        return wav, False
+    cut_frame = min(runs[-1][1] + keep, tail_start)
     cut = cut_frame * hop
     out = wav[:, :cut].clone()
     fade = min(int(sample_rate * 0.03), out.shape[-1] // 4)

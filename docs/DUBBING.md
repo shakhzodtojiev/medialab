@@ -73,6 +73,8 @@ uv run python -m src.dubbing.voice_lines data/jobs/my_video/manifest.json     # 
 * What the judge knows: the engine's helper word "Ha" left at the end of a sentence makes a take weak; a name heard in its
   own spelling (`written` in the manifest: Gugl, Google) is no mistake; "algoritm" and other hard loanwords are
   settled by more takes, never by a listening quiz for the owner.
+* A last word heard without its last syllable («yoqibdi» as «yoq») points at the cut of the helper word, not at the model:
+  compare the raw take before rewording (`cut_sacrificial_tail` in `navoiy_engine.py`).
 * Before a commit read the new words of the base: no names of an unpublished video.
 
 ---
