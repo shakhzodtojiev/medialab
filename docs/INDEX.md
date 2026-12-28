@@ -14,7 +14,7 @@ in English; only what the audience sees or hears (titles, on-screen text, narrat
 | [MODEL_SELECTION.md](MODEL_SELECTION.md) | Choosing the TTS engine, voice and every other model slot |
 | [UZBEK_TTS_MODELS_BENCHMARK.md](UZBEK_TTS_MODELS_BENCHMARK.md) | Benchmark of Uzbek TTS models |
 | [SKILLS.md](SKILLS.md) | The Claude Code skills: what each is for, at which step and where it is used, sources, adding one |
-| [INSTALLATION_AND_HARDWARE.md](INSTALLATION_AND_HARDWARE.md) | Installing on Apple Silicon or Linux/CUDA; Remotion, ElevenLabs, Claude Code skills, optional AWS |
+| [INSTALLATION_AND_HARDWARE.md](INSTALLATION_AND_HARDWARE.md) | The computer in use (hardware, versions, settings, measured speed); installing on Apple Silicon or Linux/CUDA; Remotion, ElevenLabs, Claude Code skills, optional AWS |
 | [TROUBLESHOOTING_AND_FAQ.md](TROUBLESHOOTING_AND_FAQ.md) | Common errors and their fixes |
 | [CI_CD.md](CI_CD.md) | The GitHub Actions checks, reproducing failures, why there is no automatic deploy |
 | [research/short-form-trends-2026.md](research/short-form-trends-2026.md) | Short-form video research (hooks, captions, transitions, sound, clinic rules) with the prioritised list; notes per topic in `research/short-form-trends-2026/` |

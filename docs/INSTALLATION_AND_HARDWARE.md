@@ -19,6 +19,62 @@ plus the hardware limits that shaped the design.
 
 ---
 
+## 1.1 The machine in use
+
+Read from the machine on 2026-12-28. Update this section the same day a part, a version or a setting changes; the commands
+are below the tables. No serial numbers, names of the computer or addresses here: the repository is public.
+
+| Hardware | |
+| :--- | :--- |
+| Computer | MacBook Pro (Mac14,7), Apple M2 |
+| Processor | 8 cores: 4 performance, 4 efficiency |
+| GPU | 10 cores, Metal 4; VideoToolbox encodes H.264, HEVC and ProRes |
+| Memory | 8 GB, shared by the processor and the GPU |
+| Disk | 228 GB SSD (APFS), 66 GB free that day |
+
+| Software | Version | Used for |
+| :--- | :--- | :--- |
+| macOS | 27.3.1 | |
+| Python (`.venv`) | 3.11.15, packages pinned in `uv.lock` | the kit |
+| torch / torchaudio / transformers | 2.14.1 / 2.11.0 / 4.43.4 | the local voice on the processor, the judges |
+| demucs, librosa, yt-dlp | 4.1.0, 0.11.0, 2026.12.6 | stems, pitch, downloads |
+| Python (`.venv-mlx`) | 3.12.13, mlx 0.33.0, mlx-audio-plus 0.1.8 | the local voice on the GPU |
+| Node / npm | 26.15.1 / 11.21.3 | Remotion |
+| Remotion, three | 4.0.549, 0.169.0 | every picture |
+| FFmpeg | 9.1 (Homebrew, without `drawtext`) | sound and video files |
+| uv, git, gh | 0.11.21, 2.54.0, 2.108.0 | packages, repository, CI |
+
+| Space on the disk | |
+| :--- | :--- |
+| `pretrained_models/` | 6.5 GB (Navoiy-TTS, its MLX copy, CosyVoice2, whisper-small-uzbek, Real-ESRGAN) |
+| Hugging Face cache | 2.2 GB (letter judge `sarahai/uzbek-stt-3`, HTDemucs, Big-LaMa and others) |
+| `.venv`, `.venv-mlx`, `studio/node_modules` | 1.7, 2.1, 1.5 GB |
+
+| Setting | Value | Why |
+| :--- | :--- | :--- |
+| Heavy jobs at once | one | with 8 GB two of them push each other into swap |
+| `MEDIALAB_TTS_DEVICE` | `mlx` for a long dub; without it the processor | the GPU is 2 to 3 times faster |
+| Voicing and judging | separate processes, one after the other | the voice model and the judges do not fit together |
+| Remotion | concurrency 2, ANGLE, `bt709`, PNG frames (`studio/remotion.config.ts`); DocFilm 4 tabs with JPEG frames for a draft, 3 with PNG for a final (`src/films/docfilm.py`) | more tabs are slower on 8 GB; right colours |
+
+| Measured on it | |
+| :--- | :--- |
+| One local take, processor | about 20 s |
+| One local take, GPU | about 8 s when nothing else runs; 13 s on average over 82 takes of a day with other programs open |
+| Dub of 25:47 at 4K, from finished takes to the file | about 15 min |
+
+Close the browser during a long job: the swap was at 4.2 of 5 GB while voicing. Keep the lid open, a closed lid stops a render.
+
+```bash
+system_profiler SPHardwareDataType SPDisplaysDataType | grep -E "Model|Chip|Cores|Memory|Metal"   # leaves the serial number out
+sw_vers -productVersion; df -h /; sysctl vm.swapusage
+.venv/bin/python -V; .venv-mlx/bin/python -V; node -v; npm -v; ffmpeg -version | head -1; uv --version
+uv pip list --python .venv/bin/python; uv pip list --python .venv-mlx/bin/python
+./medialab status                                    # models, voices and jobs of the kit
+```
+
+---
+
 ## 2. Inpainting Hardware Constraints: Big-LaMa vs. ProPainter
 
 A crucial design consideration in this pipeline is video inpainting memory consumption.
@@ -53,7 +109,7 @@ Depending on your hardware, choose the most appropriate setup profile:
 ### Profile A: macOS Apple Silicon (M1/M2/M3/M4)
 * **Inpainting:** Big-LaMa (`src/media/ai_inpaint.py`) accelerated via Apple Silicon Metal Performance Shaders (`mps`).
 * **Vocal Separation:** Meta Demucs (`htdemucs`) on CPU/MPS.
-* **TTS Engine:** Aisha Navoiy-TTS / CosyVoice2 voice cloner running 100% offline locally on CPU (MPS measured slower) with zero-copy memory mapping (`mmap=True`, 0.04s cold start); or a cloud engine (ElevenLabs / VoiceLab) selected with `medialab models use`.
+* **TTS Engine:** Aisha Navoiy-TTS / CosyVoice2 voice cloner running 100% offline locally on CPU (MPS measured slower) or, 2 to 3 times faster, on the GPU through MLX ([TTS_AND_VOICE_CLONING.md](TTS_AND_VOICE_CLONING.md)) with zero-copy memory mapping (`mmap=True`, 0.04s cold start); or a cloud engine (ElevenLabs / VoiceLab) selected with `medialab models use`.
 * **Video Encoding:** Apple Silicon hardware-accelerated `h264_videotoolbox`.
 * **RAM Footprint:** Streaming FFmpeg pipes keep peak memory under **~1.5 GB RAM**, ideal for 8 GB/16 GB Macs.
 
