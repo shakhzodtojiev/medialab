@@ -206,7 +206,7 @@ def test_burned_cards_are_kept_from_the_manifest(tmp_path, fakes):
 
 def test_a_dub_keeps_the_originals_full_title(tmp_path, fakes):
     """The owner, 2026-12-28: the original's title, translated in full, not the topic alone."""
-    title = "Garvard professori algoritmlarni 5 xil qiyinlik darajasida tushuntiradi"
+    title = "Muallim oddiy savollarga besh xil murakkablikda qanday javob berishini ko‘rsatadi"
     m = JobManifest.load(job(tmp_path, title=title))
     assert pipeline.output_file(m, vertical=False).name == f"{title}.mp4"
     m.title = "Juda uzun nom " * 8
