@@ -167,7 +167,7 @@ with the words. `docfilm check` stops a `keep` where nothing stands (another dra
 | careRoad | a patient's whole way with six stations (sign, doctor, tests, treatment, operation, home); he goes from one to another, what lies behind him is lit | `from`, `at` (0..5), `all` (the whole way lit, without him), `names[6]` |
 | voidDiary | the bladder diary: a page filled row by row, the night rows marked | `rows[[time, drunk, came, night]]`, `labels{title, days[3], time, drunk, came, example}` |
 | askSheet | the questions for the doctor on one sheet, numbered; those not said yet are empty lines | `items[]` (a question, or its two lines), `n` (5), `from`, `to` (how many stand at the start and at the end), `at[]` |
-| visit | the man and a doctor at a desk: a question, an answer | `q`, `a` (lines), `at[2]` (0.06, 0.42) |
+| visit | the man and a doctor at a desk: a question, an answer (one of them left out: the other stands alone) | `q`, `a` (lines), `at[2]` (0.06, 0.42) |
 | scanRest | the ultrasound's screen: a full bladder, then what stays in it, measured; the prostate below | `labels{rest, gland}` |
 | flowCurve | the paper of the flow test: a high short hill, and a low long one when the way is narrow | `at` (0.48: the second), `labels{free, tight, speed, time}` (a word, or two lines) |
 | glandPair | a large gland whose way is open beside a small one that shuts it | `at` (0.42: the second), `labels{big, small}` (two lines) |

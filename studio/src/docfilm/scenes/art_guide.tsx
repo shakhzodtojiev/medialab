@@ -225,6 +225,7 @@ const Visit: React.FC<ArtProps> = ({ p, tx }) => {
   const q = words(p.q), a = words(p.a), at: number[] = p.at ?? [0.06, 0.42], O = 48, L = 56;
   const wide = (t: string[]) => Math.max(...t.map((w) => w.length)) * O * 0.62 + 84;
   const bubble = (t: string[], x: number, y: number, o: number, tail: string, c: string) => {
+    if (!t.length) return null; // only one of the two speaks
     const w = wide(t), h = t.length * L + 40, bx = x < 0 ? 790 - w : 10, edge = x < 0 ? "none" : P.accent;
     return (
       <g opacity={o} transform={`translate(0 ${(1 - o) * 18})`}>
