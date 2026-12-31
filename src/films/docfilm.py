@@ -24,7 +24,8 @@ style, shots, cover, description, tags, sources, chapters; optional fps (30), mu
 default of films; "style" = the style's track, default of Shorts; a file in studio/public; false), sfx (false = no
 sounds), engine ("elevenlabs" default, or "voicelab"), voice (that engine's voice id; the clinic's projects default to
 Farruh), endPill (a clinic Short's last line), timeline, logo. Each shot: id, kind, title, p, narration (Latin, numbers
-in words), chapter, era; the rest is in SCENES.md.
+in words), chapter, era; the rest is in SCENES.md. A line said by the same speaker on another service names its own
+`engine` (and `voice`), e.g. to use up credits.
 
 A filmed person may say a sentence themself: `live` {from, to, clip} in a shot = these seconds of the clip (its own `p.clip`
 unless named) are heard instead of the narrator, `narration` = the very words, `who` = who speaks, named on the footage
@@ -80,6 +81,7 @@ TABS = {"draft": 4, "final": 3}  # measured on 8 GB: more tabs are slower, and a
 # JPEG frames make a draft almost twice as quick (measured 2026-12-27: 39 ms a frame instead of 71). A final keeps PNG: JPEG dulls
 # thin coloured lines (the red in the clinic's logo 238 -> 225).
 FRAMES = {"draft": ["--image-format=jpeg", "--jpeg-quality=95"], "final": ["--image-format=png"]}
+RESERVE = 300  # ElevenLabs credits `voice` keeps back for second takes
 NAMED = 4.0  # seconds a filmed speaker's name stays at least
 
 
@@ -158,8 +160,7 @@ class Job:
         self.engine = self.data.get("engine", "elevenlabs")
         # Farruh speaks for the clinic only; any other project (or engine) names its voice before `voice`
         self.voice_id = self.data.get("voice", FARRUH if self.clinic and self.engine == "elevenlabs" else None)
-        slug = "farruh" if self.voice_id == FARRUH else (self.voice_id or "unset").removeprefix("voice_")[:8]
-        self.audio = self.dir / "audio" / f"{self.engine}_{slug}"
+        self.audio = self._voice_dir(self.engine, self.voice_id)
         self.live = self.dir / "live"  # filmed people's own sentences (src/media/live_voice.py)
         # clinic end card in the film's own voice, shared by every film in that voice (no re-voicing)
         self.card = ROOT / "data" / "jobs" / "clinic_card" / "audio" / self.audio.name
@@ -175,6 +176,23 @@ class Job:
     def lines(self) -> list[dict]:
         """Every voiced sentence: the video's shots, then its Shorts' own lines (a hook the film does not say)."""
         return self.shots + [ln for c in self.shorts.values() for ln in c.spec.get("lines", [])]
+
+    def _voice_dir(self, engine: str, voice_id: str | None) -> Path:
+        slug = "farruh" if voice_id == FARRUH else (voice_id or "unset").removeprefix("voice_")[:8]
+        return self.dir / "audio" / f"{engine}_{slug}"
+
+    def voice_of(self, sid: str) -> tuple[str, str | None]:
+        """Who says a line: the job's engine and voice, unless the line names its own (`engine`, `voice`): the same speaker
+        on another service, to use up its credits. The end card speaks as the job does."""
+        line = next((s for s in self.lines if str(s["id"]) == sid), {})
+        engine = line.get("engine", self.engine)
+        if "voice" in line or engine == self.engine:
+            return engine, line.get("voice", self.voice_id)
+        return engine, FARRUH if self.clinic and engine == "elevenlabs" else None
+
+    def take(self, sid: str) -> Path:
+        """Where the voiced take of a line lies: each voice has its own folder."""
+        return self._voice_dir(*self.voice_of(sid)) / f"{sid}.wav"
 
     @property
     def has_sources(self) -> bool:
@@ -487,10 +505,10 @@ def timing(c: Cut, takes: dict | None = None) -> dict:
             tail = CARD_HOLD if c.short and s["kind"] == "clinicCall" else tail + (0 if job.clinic and not c.short else LAST_HOLD)
         tail += s.get("hold", 0)  # a picture worth a longer look after its sentence
         dur = max(MIN_SHOT, lead + speech + tail + (CHAPTER_HOLD if s["kind"] == "chapter" else 0.0))
-        shot = {k: v for k, v in s.items() if k not in ("narration", "src", "check", "hold", "live")}
+        shot = {k: v for k, v in s.items() if k not in ("narration", "src", "check", "hold", "live", "engine", "voice")}
         shot.update(start=round(t, 3), end=round(t + dur, 3), speech=[round(lead / dur, 4), round((lead + speech) / dur, 4)])
         if c.short:  # a long video has no subtitles (owner, 2026-12-24)
-            wav = (job.live if sid in live else job.audio) / f"{sid}.wav" if sid in said else None
+            wav = (job.live / f"{sid}.wav" if sid in live else job.take(sid)) if sid in said else None
             shot["captions"] = [] if s["kind"] == "clinicCall" else pages(_words(job, wav, s["narration"], t + lead, speech, sid in live))
         shots.append(shot)
         t += dur
@@ -513,15 +531,17 @@ def _write(c: Cut, props: dict) -> None:
 def _words(job: Job, wav: Path | None, text: str, at: float, speech: float, local: bool) -> list[dict]:
     """A line's caption words on the video's clock. With its take: at the very moments the voice says them (ElevenLabs
     forced alignment of the known text, a few credits per sentence once, cached beside the take; `local`: timed on this
-    computer, a filmed person's words and a long video's subtitles); if that fails, and in a silent version, spread by
-    syllables, so captions never stop a video."""
+    computer, a filmed person's words and a long video's subtitles). If the service fails (no credits left) this computer
+    finds them, to a tenth of a second; if that fails too, and in a silent version, they are spread by syllables, so
+    captions never stop a video."""
     if wav:
         from src.voice import forced_align
 
-        try:
-            return aligned_words(forced_align.align(wav, text, **({"local": True} if local else {})), at, job.latin)
-        except Exception as e:  # noqa: BLE001  network, credits, a word-count mismatch
-            print(f"[captions] {wav.stem}: word timing estimated ({str(e)[:120]})")
+        for here in (True,) if local else (False, True):
+            try:
+                return aligned_words(forced_align.align(wav, text, **({"local": True} if here else {})), at, job.latin)
+            except Exception as e:  # noqa: BLE001  network, credits, a word-count mismatch
+                print(f"[captions] {wav.stem}: word timing {'estimated' if here else 'found on this computer'} ({str(e)[:120]})")
     return estimated_words(text, at, at + speech, job.latin)
 
 
@@ -552,7 +572,7 @@ def _card(job: Job):
 
 
 def _items(job: Job) -> list[tuple[str, str, Path]]:
-    items = [(str(s["id"]), s["narration"], job.audio / f"{s['id']}.wav") for s in job.lines if not s.get("live")]
+    items = [(str(s["id"]), s["narration"], job.take(str(s["id"]))) for s in job.lines if not s.get("live")]
     if job.clinic and not job.main.short:  # a film's end card; a Short ends on its clinicCall line
         cc = _card(job)
         items += [(f"card_{ln['id']}", ln["text"], cc.take_path(i)) for i, ln in enumerate(cc.LINES)]
@@ -580,7 +600,7 @@ def _reuse_takes(job: Job, missing: list) -> list[str]:
 
     if not missing:
         return []
-    index: dict[str, Path] = {}
+    index: dict[str, list[Path]] = {}
     for qc in (ROOT / "data" / "jobs").glob("*/audio/*/*.qc.json"):
         if qc.name.endswith(".old.json"):
             continue
@@ -589,11 +609,11 @@ def _reuse_takes(job: Job, missing: list) -> list[str]:
         except (OSError, ValueError):
             continue
         if text and qc.with_name(qc.name.replace(".qc.json", ".wav")).exists():
-            index.setdefault(text.strip(), qc)
+            index.setdefault(text.strip(), []).append(qc)
     done = []
     for k, txt, out in missing:
-        qc = index.get(txt.strip())
-        if qc and qc != out.with_suffix(".qc.json") and take_matches(qc, txt, job.engine, job.voice_id):
+        same = (q for q in index.get(txt.strip(), []) if q != out.with_suffix(".qc.json") and take_matches(q, txt, *job.voice_of(k)))
+        if qc := next(same, None):
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(qc.with_name(qc.name.replace(".qc.json", ".wav")), out)
             shutil.copy(qc, out.with_suffix(".qc.json"))
@@ -601,8 +621,10 @@ def _reuse_takes(job: Job, missing: list) -> list[str]:
     return done
 
 
-def voice(job: Job, redo: set[str]) -> None:
-    if not job.voice_id:
+def voice(job: Job, redo: set[str], reserve: int = RESERVE) -> None:
+    items = _items(job)
+    voices = list(dict.fromkeys(job.voice_of(k) for k, _, _ in items))
+    if not all(voice_id for _, voice_id in voices):
         raise SystemExit(f"[voice] name the `voice` (and `engine`) in {shown(job.dir / 'shots.json')}: Farruh on ElevenLabs is "
                          "the default of the clinic's projects only")
     import soundfile as sf
@@ -612,46 +634,48 @@ def voice(job: Job, redo: set[str]) -> None:
     from src.voice.tts.registry import create_tts_engine
 
     os.environ.setdefault("MEDIALAB_TARGET_SYL_RATE", str(SYL_RATE))  # even tempo by atempo, no credits
-    credits_left = ElevenLabsTTSEngine.credits_left if job.engine == "elevenlabs" else (lambda: None)  # VoiceLab: no balance API
-    left = credits_left()
-    eng = create_tts_engine(job.engine, voice=job.voice_id, max_takes=1, char_budget=(left - 300) if left else None)
-    items = _items(job)
-    ok = lambda out, txt: out.exists() and take_matches(out.with_suffix(".qc.json"), txt, job.engine, job.voice_id)  # noqa: E731
-    reused = _reuse_takes(job, [(k, txt, out) for k, txt, out in items if k not in redo and not ok(out, txt)])
+    ok = lambda k, txt, out: out.exists() and take_matches(out.with_suffix(".qc.json"), txt, *job.voice_of(k))  # noqa: E731
+    reused = _reuse_takes(job, [it for it in items if it[0] not in redo and not ok(*it)])
     if reused:
         print(f"[voice] reused {len(reused)} QC'd takes of the same text from other jobs (0 credits): {', '.join(reused)}")
-    todo = [i for i, (k, txt, out) in enumerate(items) if k in redo or not ok(out, txt)]
-    need = round(sum(len(items[i][1]) for i in todo) * getattr(eng, "credits_per_char", 1.0))
-    print(f"[voice] {job.engine}: {len(todo)}/{len(items)} lines to voice, ≈ {need} credits; account has {left if left is not None else '?'}")
-    if left is not None and need > left - 300:
-        raise SystemExit("[voice] not enough credits: nothing voiced")
+    todo, engines = [i for i, it in enumerate(items) if it[0] in redo or not ok(*it)], {}
+    for who in voices:
+        mine = [i for i in todo if job.voice_of(items[i][0]) == who]
+        left = ElevenLabsTTSEngine.credits_left() if who[0] == "elevenlabs" else None  # VoiceLab: no balance API
+        eng = engines[who] = create_tts_engine(who[0], voice=who[1], max_takes=1, char_budget=(left - reserve) if left else None)
+        need = round(sum(len(items[i][1]) for i in mine) * getattr(eng, "credits_per_char", 1.0))
+        print(f"[voice] {who[0]}: {len(mine)}/{len(items)} lines to voice, ≈ {need} credits; account has {left if left is not None else '?'}")
+        if mine and left is not None and need > left - reserve:
+            raise SystemExit(f"[voice] not enough credits on {who[0]} ({reserve} are kept back): nothing voiced")
     for i in todo:
         k, txt, out = items[i]
         out.parent.mkdir(parents=True, exist_ok=True)
         old = None
-        if k in redo and ok(out, txt):  # keep the old take of this very sentence until the new one proves better
+        if k in redo and ok(k, txt, out):  # keep the old take of this very sentence until the new one proves better
             old = (out.with_suffix(".old.wav"), out.with_suffix(".old.json"))
             shutil.copy(out, old[0])
             shutil.copy(out.with_suffix(".qc.json"), old[1])
         group = [j for j in range(len(items)) if items[j][0].startswith("card_") == k.startswith("card_")]
         pos = group.index(i)
-        eng.synthesize_with_qc(txt, None, out, overwrite=True,
+        engines[job.voice_of(k)].synthesize_with_qc(txt, None, out, overwrite=True,
                                previous_text=items[group[pos - 1]][1] if pos > 0 else None,
                                next_text=items[group[pos + 1]][1] if pos + 1 < len(group) else None)
         if old:
             new_pen = json.loads(out.with_suffix(".qc.json").read_text())["chosen_penalty"]
             old_pen = json.loads(old[1].read_text())["chosen_penalty"]
-            if old_pen <= new_pen:
-                shutil.move(old[0], out)
-                shutil.move(old[1], out.with_suffix(".qc.json"))
-                print(f"[voice] {k}: new take not better ({new_pen} vs {old_pen}), old kept")
-            else:
-                old[0].unlink()
-                old[1].unlink()
+            pair, spare = (out, out.with_suffix(".qc.json")), (out.with_suffix(".spare.wav"), out.with_suffix(".spare.json"))
+            stays = old_pen <= new_pen
+            for one, was, other in zip(pair, old, spare):  # the other one was paid for too, and the judge may be wrong
+                shutil.move(one if stays else was, other)
+                if stays:
+                    shutil.move(was, one)
+            print(f"[voice] {k}: {'old' if stays else 'new'} take kept ({new_pen} new, {old_pen} old), the other one beside it: {spare[0].name}")
     takes = {k: round(float(sf.info(str(out)).duration), 3) for k, _, out in items if not k.startswith("card_")}
     job.takes.write_text(json.dumps(takes, indent=1), encoding="utf-8")
     flagged = {k: f for k, _, out in items if (f := _flag(out.with_suffix(".qc.json")))}
-    print(f"[voice] characters voiced this run: {eng.chars_used}; left ≈ {credits_left() if credits_left() is not None else '?'}")
+    for (name, _), eng in engines.items():
+        left = ElevenLabsTTSEngine.credits_left() if name == "elevenlabs" else None
+        print(f"[voice] {name}: credits used this run ≈ {eng.chars_used}; left ≈ {left if left is not None else '?'}")
     print(f"[voice] flagged by Uzbek ASR ({len(flagged)}); names/abbreviations are usually ASR limits, "
           "re-voice only real slips:\n" + "\n".join(f"  {k}: {f}" for k, f in flagged.items()))
 
@@ -668,13 +692,13 @@ def mix(c: Cut) -> dict:
     segs = []
     for s in props["shots"]:
         if (sid := str(s["id"])) in said:
-            wav = (job.live if sid in live else job.audio) / f"{sid}.wav"
+            wav = job.live / f"{sid}.wav" if sid in live else job.take(sid)
             at = s["start"] + s["speech"][0] * (s["end"] - s["start"])
             segs.append((at if c.short else at + AudioMixer.silent_start(wav), said[sid], wav))
     c.work.mkdir(parents=True, exist_ok=True)
     wav, total = c.work / "vocals.wav", props["durationSec"]
     if c.short:  # exactly where the captions' word times expect each take
-        _place(segs, total, wav, people={job.live / f"{sid}.wav" for sid in live})
+        _place(segs, total, wav, guests={f for *_, f in segs if f.parent != job.audio})
     elif job.clinic and (takes is not None or all(_card(job).take_path(i).exists() for i in range(len(_card(job).LINES)))):  # the clinic end card speaks after the film
         cc = _card(job)
         total = cc.extend_vocals(None, total, wav, film_segments=[(a, a + sec + 0.3, f) for a, sec, f in segs])
@@ -699,9 +723,10 @@ def mix(c: Cut) -> dict:
     return props
 
 
-def _place(segs: list, total: float, out: Path, people: set | frozenset = frozenset()) -> None:
+def _place(segs: list, total: float, out: Path, guests: set | frozenset = frozenset()) -> None:
     """Takes laid on a silent track at their exact times, at one sample rate (a filmed person's take is 48 kHz, a voice
-    engine's often 24). `people`: the files of filmed persons, brought to the loudness of the narrator beside them."""
+    engine's often 24). `guests`: the files of filmed persons and of a second voice engine, brought to the loudness of the
+    narrator beside them."""
     import numpy as np
     import scipy.signal
     import soundfile as sf
@@ -715,13 +740,13 @@ def _place(segs: list, total: float, out: Path, people: set | frozenset = frozen
         a, rate = sf.read(str(wav), dtype="float32")
         takes.append((at, wav, a.mean(axis=1) if a.ndim > 1 else a, rate))
     sr = max(rate for *_, rate in takes)
-    narrator = [x for _, wav, a, _ in takes if wav not in people and (x := loud(a))]
+    narrator = [x for _, wav, a, _ in takes if wav not in guests and (x := loud(a))]
     vox = np.zeros(int((total + 0.02) * sr), dtype=np.float32)
     for at, wav, a, rate in takes:
         if rate != sr:
             g = math.gcd(sr, rate)
             a = scipy.signal.resample_poly(a, sr // g, rate // g).astype(np.float32)
-        if wav in people and narrator and (own := loud(a)):
+        if wav in guests and narrator and (own := loud(a)):
             a = a * (float(np.median(narrator)) / own)
             over = np.abs(a) > 0.89  # a loud word is bent, not cut
             a[over] = np.sign(a[over]) * (0.89 + 0.11 * np.tanh((np.abs(a[over]) - 0.89) / 0.11))
@@ -1015,7 +1040,7 @@ def subtitles(c: Cut, video: Path | None = None) -> Path | None:
     for s, spec in zip(props["shots"], c.shots):
         live, dur = bool(spec.get("live")), s["end"] - s["start"]
         at, speech = s["start"] + s["speech"][0] * dur, (s["speech"][1] - s["speech"][0]) * dur
-        wav = (job.live if live else job.audio) / f"{s['id']}.wav"
+        wav = job.live / f"{s['id']}.wav" if live else job.take(str(s["id"]))
         lines.append({"words": _words(job, wav, spec["narration"], at, speech, True), "who": s.get("who") if live else None})
     total = props["durationSec"]
     if card := props.get("clinicTiming"):
@@ -1064,6 +1089,7 @@ def main() -> None:
     ap.add_argument("job", help="folder name under data/jobs/")
     ap.add_argument("--short", default=None, help="work on the film's Shorts instead: names, comma-separated, or all")
     ap.add_argument("--redo", default="", help="voice: comma-separated line ids to re-voice (better take kept)")
+    ap.add_argument("--reserve", type=int, default=RESERVE, help="voice: ElevenLabs credits kept back for second takes")
     ap.add_argument("--k", default="0.5,0.9", help="stills: shares of the shot, comma-separated")
     ap.add_argument("--only", default=None, help="stills: comma-separated shot ids")
     ap.add_argument("--final", action="store_true", help="render: 4K to ~/Downloads/medialab/<project>/ after QA, with cover, text and a film's subtitle file")
@@ -1075,7 +1101,7 @@ def main() -> None:
     if (a.cmd == "voice" or a.final) and not check(job):  # before credits are spent or anything is published
         sys.exit(1)
     if a.cmd == "voice":
-        return voice(job, {x.strip() for x in a.redo.split(",") if x.strip()})
+        return voice(job, {x.strip() for x in a.redo.split(",") if x.strip()}, a.reserve)
     if a.cmd == "clean":
         clean(job, a.finished)
         return

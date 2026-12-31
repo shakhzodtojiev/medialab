@@ -37,7 +37,10 @@ characters, made for it.
 7. `render <job>`: the silent draft (estimated timing, the style's music, flicker + freeze + colour QA, and no filmed picture standing still under the words). Look at it frame by frame
    around every cut. The owner reviews this one, with the cover's preview (`cover <job>`).
 8. `check: true` claims approved, engine and voice chosen by the owner → `voice <job>` (one take per line) → re-voice only
-   real slips with `voice <job> --redo id,id` (names/abbreviations flagged by the ASR are usually ASR limits).
+   real slips with `voice <job> --redo id,id` (names/abbreviations flagged by the ASR are usually ASR limits). The judge
+   scores the whole line and may keep the wrong one of two takes: the other stays beside it (`<id>.spare.wav`). Before you call a
+   flagged word a slip or a limit, cut it out with a word on each side and transcribe that. ElevenLabs spells capitals out
+   ("te-u-er"): an abbreviation said as a word goes into `READ_AS_WORDS` (elevenlabs_engine.py), the text keeps its capitals.
 9. After voicing `render <job>` once more: the voiced draft, looked at like the first. Then `render <job> --final` (it mixes by itself):
    4K, every frame compared with that draft, −14 LUFS / −1 dBTP, with its cover and text, in
    `~/Downloads/medialab/<project>/<title>/`, a Short in `<project>/shorts/<title>/`: `<title>.mp4`, `.jpg` (embedded;
@@ -174,11 +177,13 @@ not confirmed gets a wording that is true either way; ask only when there is non
 ## Voice and credits
 Ask the owner for the engine and the voice before every video. The clinic's voice is Farruh: ElevenLabs `eleven_v4`
 (`9TwIsobDB8LwfbmaVTlt`, the default in the clinic's projects) or, when ElevenLabs credits run out, the same speaker on
-VoiceLab (`"engine": "voicelab", "voice": "voice_nAjmViMRQm1qQxVuYSdHeuKk"`); one engine per video. The other projects
+VoiceLab (`"engine": "voicelab", "voice": "voice_nAjmViMRQm1qQxVuYSdHeuKk"`); one engine per video. ElevenLabs credits that are about to expire are used up
+first: a Short's own `lines` of a VoiceLab film take `"engine": "elevenlabs"` each (owner, 2026-12-31; both services measured as
+one speaker: same pitch, tempo and tone), the mix brings them to one loudness. The other projects
 name their `voice` in shots.json, Farruh never speaks for them.
 `voice` first copies any QC'd take of the very same sentence from other jobs (0 credits); unchanged lines are reused for
 free. ElevenLabs ≈ 1 credit per character; a 7-min film ≈ 6 000 credits + ≈ 600 for redo. Check
-`elevenlabs user subscription get` before voicing.
+`elevenlabs user subscription get` before voicing; `voice` keeps 300 credits back for second takes (`--reserve N`).
 
 ## Music and sounds
 A film has the channel's own procedural score under the voice, a Short its style's track (`"music": "score" | "style" |
@@ -204,7 +209,8 @@ take 1.0 in "override"), "override": {"id": {"zoom": 0.7, "dx": 0, "dy": 0}}}`.
   ~0.6-0.63 and a `dx` (stage px, + moves the object left).
 * **Logo:** no logo coin in Shorts (the apps show the profile picture); it appears only on the closing clinic card.
 * **Captions** (every Short, never a long video, footage films too: owner, 2026-12-24): 2-3 words in the project's script, the spoken word highlighted; a voiced Short is timed word
-  by word with ElevenLabs forced alignment (a few credits per sentence once, cached beside the take).
+  by word with ElevenLabs forced alignment (about 3 credits per sentence once, cached beside the take; without credits this Mac
+  finds the times, to a tenth of a second).
 
 ## Rules for every Short
 * **Titles** stand centred at the top. The Shorts of one film set them in the film's title face (`letters` in props, by itself; another

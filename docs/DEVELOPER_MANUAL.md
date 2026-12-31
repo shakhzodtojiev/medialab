@@ -132,7 +132,7 @@ right in films, without shadow or glow, and turns once every 24 s. Full steps: [
 uv run python -m src.films.docfilm check  <job>                 # names and parameters, title, script, spelling, clinic rules, voice text, craft rules
 uv run python -m src.films.docfilm stills <job> --k 0.5,0.9     # contact sheets: no line over text
 uv run python -m src.films.docfilm render <job>                 # silent 1080p draft (estimated timing), QA
-uv run python -m src.films.docfilm voice  <job> [--redo id,id]  # one take per line (credits), Uzbek ASR checked
+uv run python -m src.films.docfilm voice  <job> [--redo id,id] [--reserve 300]  # one take per line (credits), Uzbek ASR checked
 uv run python -m src.films.docfilm render <job> --final         # mix, 4K, -14 LUFS, QA, with its cover and text
 uv run python -m src.films.docfilm clean  <job> --finished      # the owner said it is finished: delete the job
 ```

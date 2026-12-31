@@ -7,7 +7,7 @@ Navoiy-TTS clones work, how text is normalized and how the voice is mastered.
 
 | Video | Engine and voice | Why |
 |---|---|---|
-| The clinic's projects (`yangizamonurologiya`, `prostataadenomasi`): DocFilm, Shorts, clinic end card | ElevenLabs `eleven_v4`, voice Farruh (`9TwIsobDB8LwfbmaVTlt`); a film may use the same speaker on VoiceLab (`"engine": "voicelab"`) when the ElevenLabs credits run out | The owner's rule: the clinic has one voice. Captions are timed by ElevenLabs forced alignment. Voiced last, after the silent cut is approved. |
+| The clinic's projects (`yangizamonurologiya`, `prostataadenomasi`): DocFilm, Shorts, clinic end card | ElevenLabs `eleven_v4`, voice Farruh (`9TwIsobDB8LwfbmaVTlt`); a film may use the same speaker on VoiceLab (`"engine": "voicelab"`) when the ElevenLabs credits run out, and one line may name its own `engine` and `voice` (credits about to expire are used up first) | The owner's rule: the clinic has one voice. Captions are timed by ElevenLabs forced alignment. Voiced last, after the silent cut is approved. |
 | The other projects (`shakhzodtojiev`, `tizimmuhandisi`): DocFilm, Shorts | The `voice` the spec names; voicing stops without one | Farruh is the clinic's voice. |
 | Dubbing foreign videos | Navoiy-TTS clone (`donolik_sari` by default) or any engine chosen with `models` | Free and offline; each job can pick its engine. |
 

@@ -106,7 +106,7 @@ uv run python -m src.films.docfilm render <job>                  # 1080p draft: 
 
 # 2. only when the silent cut is approved: ask which voice, check credits, then voice
 elevenlabs user subscription get
-uv run python -m src.films.docfilm voice  <job> [--redo id,id]   # one take per line, Uzbek ASR checked
+uv run python -m src.films.docfilm voice  <job> [--redo id,id] [--reserve 300]   # one take per line, Uzbek ASR checked
 uv run python -m src.films.docfilm render <job> --final          # word-synced captions, 4K, cover, text
 
 # 3. only when the owner says it is finished

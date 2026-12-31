@@ -11,6 +11,7 @@ ElevenLabs cloud TTS (default model `eleven_v4`, the one that speaks Uzbek).
 
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 from typing import Optional
@@ -20,6 +21,16 @@ from src.voice.tts.base import CloudTTSEngine, CreditBudgetExceeded, _sentence_b
 DEFAULT_VOICE = "9TwIsobDB8LwfbmaVTlt"  # library voice "Farruh" (Uzbek male, the films' voice)
 DEFAULT_MODEL = "eleven_v4"
 SEEDS = CloudTTSEngine.SEEDS
+READ_AS_WORDS = ("TUR",)  # abbreviations said as words: in capitals the model spells them out ("te-u-er")
+
+
+def _as_said(text: Optional[str]) -> Optional[str]:
+    """What the model is sent: such an abbreviation in small letters, with a capital at the start of a sentence."""
+    def small(m: re.Match) -> str:
+        first = not m.string[:m.start()].strip() or m.string[:m.start()].rstrip()[-1] in ".?!"
+        return m[0].capitalize() if first else m[0].lower()
+
+    return text and re.sub(rf"\b(?:{'|'.join(READ_AS_WORDS)})\b", small, text)
 
 
 class ElevenLabsTTSEngine(CloudTTSEngine):
@@ -33,6 +44,7 @@ class ElevenLabsTTSEngine(CloudTTSEngine):
 
     def _render(self, text: str, output_path: Path, *, attempt: int, seed: Optional[int],
                 previous_text: Optional[str], next_text: Optional[str], speed: Optional[float]) -> None:
+        text, previous_text, next_text = _as_said(text), _as_said(previous_text), _as_said(next_text)
         cmd = ["elevenlabs", "text-to-speech", "convert", "--voice-id", self.voice_id, "--text", text,
                "--model-id", self.model_id, "--language-code", self.language_code,
                "--output-format", "mp3_44100_128", "--format", "raw",

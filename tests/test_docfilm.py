@@ -421,6 +421,46 @@ def test_an_old_take_outlives_a_redo_only_when_it_says_the_same_sentence(make, m
     df.voice(j, {"a"})
     assert (json.loads(out.with_suffix(".qc.json").read_text())["text"], sf.info(str(out)).duration) == (text, 1.0 if stays else 2.0)
     assert not list(out.parent.glob("*.old.*"))
+    assert [sf.info(str(f)).duration for f in out.parent.glob("*.spare.wav")] == ([2.0] if stays else []), "a take that was paid for is never thrown away"
+
+
+def test_a_line_may_be_voiced_by_another_service(make, monkeypatch, tmp_path):
+    """The same speaker on two services in one Short: each line's take lies in its own voice's folder, is judged by its own
+    engine, and both are heard equally loud; credits kept back stop only the service that has too few."""
+    import numpy as np
+    import soundfile as sf
+
+    import src.voice.tts.registry as registry
+    from src.voice.tts.elevenlabs_engine import ElevenLabsTTSEngine
+    j = make("two", [ASK, {**ASK, "id": "b", "narration": "Tosh qayerda?", "engine": "elevenlabs", "voice": "e1"}],
+             project=OTHER, format="short", engine="voicelab", voice="v1")
+    heard, made = {"penalty": 0, "missing_words": [], "cer": 0, "unnatural_pauses": 0, "internal_gaps": 0}, []
+
+    def engine(name, voice=None, char_budget=None, **_):
+        def say(txt, _ref, path, **_k):
+            made.append((name, voice, path.parent.name, path.stem))
+            rate, loud = (24000, 0.3) if name == "voicelab" else (44100, 0.1)
+            sf.write(str(path), (loud * np.sin(np.arange(rate * 2) * 2 * np.pi * 220 / rate)).astype("float32"), rate)
+            path.with_suffix(".qc.json").write_text(json.dumps({"engine": name, "voice_id": voice, "text": txt, "chosen_penalty": 0, "takes": [heard]}))
+        return type("E", (), {"chars_used": 0, "synthesize_with_qc": staticmethod(say)})()
+
+    left = [100]
+    monkeypatch.setattr(registry, "create_tts_engine", engine)
+    monkeypatch.setattr(ElevenLabsTTSEngine, "credits_left", staticmethod(lambda: left[0]))
+    with pytest.raises(SystemExit, match="not enough"):
+        df.voice(j, set())
+    assert not made, "nothing is paid for when one service has too few credits"
+    df.voice(j, set(), reserve=50)
+    assert made == [("voicelab", "v1", "voicelab_v1", "a"), ("elevenlabs", "e1", "elevenlabs_e1", "b")]
+    df.voice(j, set())
+    assert len(made) == 2, "both takes are found again, and few credits stop nothing when nothing is voiced"
+
+    monkeypatch.setattr(df, "_words", lambda *a: [])
+    props = df.mix(j.main)
+    assert not any({"engine", "voice"} & s.keys() for s in props["shots"])
+    x, sr = sf.read(str(j.main.work / "vocals.wav"))
+    rms = [float(np.sqrt(np.mean(x[int((s["start"] + s["speech"][0] * (s["end"] - s["start"]) + 0.2) * sr):][: int(1.5 * sr)] ** 2))) for s in props["shots"]]
+    assert rms[1] == pytest.approx(rms[0], rel=0.05)
 
 
 def test_the_voice_sets_the_time_and_captions_follow_it(make, monkeypatch):
@@ -438,6 +478,9 @@ def test_the_voice_sets_the_time_and_captions_follow_it(make, monkeypatch):
 
     def broken(wav, text):
         raise RuntimeError("no network")
+
+    monkeypatch.setattr(forced_align, "align", lambda wav, text, local=False: [Word(w, i + 0.5, i + 0.9) for i, w in enumerate(text.split())] if local else broken(wav, text))
+    assert df.mix(job.main)["shots"][0]["captions"][0]["words"][0]["s"] == pytest.approx(0.6), "no credits left: timed on this computer"
 
     monkeypatch.setattr(forced_align, "align", broken)
     assert df.mix(job.main)["shots"][0]["captions"], "a failed alignment falls back to the estimate, never stops the video"
@@ -906,7 +949,7 @@ def test_a_filmed_persons_voice_keeps_its_speed_and_loudness_beside_the_narrator
         return tmp_path / name
 
     narrator, doctor, out = tone("n.wav", 24000, 300, 0.3), tone("d.wav", 48000, 220, 0.1), tmp_path / "vocals.wav"
-    df._place([(0.0, 2.0, narrator), (3.0, 2.0, doctor)], 8.0, out, people={doctor})
+    df._place([(0.0, 2.0, narrator), (3.0, 2.0, doctor)], 8.0, out, guests={doctor})
     x, sr = sf.read(str(out))
     assert len(x) / sr == pytest.approx(8.02, abs=0.01)
     said = x[int(3.2 * sr):int(4.8 * sr)]

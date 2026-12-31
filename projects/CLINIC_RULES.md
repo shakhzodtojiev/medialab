@@ -6,7 +6,8 @@ clinic's doctors answered stands in the `RULES.private.md` files (not public).
 ## 1. What is the clinic's
 
 1. Logo, end card, contacts and voice of the clinic appear in these two projects, never in the others.
-2. The voice is **Farruh**: ElevenLabs, or the same speaker on VoiceLab when the credits run out; one engine per film. A corrected
+2. The voice is **Farruh**: ElevenLabs, or the same speaker on VoiceLab when the credits run out; one engine per film, except that ElevenLabs
+   credits about to expire are used up first, for a Short's own lines too (owner, 2026-12-31). A corrected
    film keeps the engine it was voiced with. Farruh does not speak for the other projects.
 3. Doctors' names stay out of videos unless the owner asks.
 

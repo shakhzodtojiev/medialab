@@ -305,3 +305,22 @@ def test_navoiy_checkpoint_variant_keeps_takes_apart(monkeypatch):
     assert takes_dirname(ft) == "navoiy_my_ft_v2" and engine_label(ft) == "navoiy:my_ft_v2"
     monkeypatch.setenv("MEDIALAB_TTS_MODEL", "eleven_v4")  # cloud model id is ignored by Navoiy
     assert navoiy_paths()["checkpoint_path"] is None
+
+
+def test_elevenlabs_reads_tur_as_a_word(monkeypatch, tmp_path):
+    """In capitals it was spelled out letter by letter, "te-u-er" (2026-12-31); the subtitles need the capitals, so only what is
+    sent changes. Other capitals stay."""
+    from src.voice.tts import elevenlabs_engine as el
+
+    sent = []
+
+    def run(cmd, **_):
+        sent.append(cmd)
+        return type("R", (), {"returncode": 0, "stdout": b"x" * 2000, "stderr": b""})()
+
+    monkeypatch.setattr(el.subprocess, "run", run)
+    el.ElevenLabsTTSEngine()._render("Menga TUR, TURP yoki lazer? IBM.", tmp_path / "a.wav", attempt=0, seed=None,
+                                     previous_text="TUR usuli.", next_text=None, speed=None)
+    cmd = sent[0]
+    assert cmd[cmd.index("--text") + 1] == "Menga tur, TURP yoki lazer? IBM."
+    assert cmd[cmd.index("--previous-text") + 1] == "Tur usuli."
