@@ -53,6 +53,14 @@ def test_the_small_mark_on_the_edge_is_not_part_of_the_circle(tmp_path):
     assert keys[5][2] == pytest.approx(305 / H * 100, abs=0.4) and keys[5][4] == pytest.approx(56 / H * 100, abs=0.4)
 
 
+def test_a_phone_held_near_the_screen_still_finds_the_picture():
+    y, x = np.mgrid[0:H, 0:W]
+    frame = np.full((H, W, 3), (205, 200, 190), int)
+    frame[abs(y - 300) < 200] = (25, 25, 40)
+    frame[((x - 185) / 135) ** 2 + ((y - 305) / 169) ** 2 < 1] = (240, 110, 120)  # taller than four fifths of the frame's width
+    assert screen_view._round_picture(frame, None) == pytest.approx((185, 305, 135, 169), abs=2)
+
+
 def test_a_leaning_circle_is_cut_inside_its_edge():
     y, x = np.mgrid[0:H, 0:W]
     frame = np.full((H, W, 3), (25, 25, 40), int)

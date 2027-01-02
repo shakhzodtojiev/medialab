@@ -20,16 +20,26 @@ ROUND = (0.8, 1.45)  # height : width; a screen filmed from the side makes the c
 
 
 def _frames(clip: Path):
-    """Every third frame of a 30 fps clip, W wide."""
+    """Seconds between two pictures looked at (every third one of a 30 fps clip), their height, and the pictures, W wide, one by one:
+    a long clip held whole would fill the memory."""
     import numpy as np
 
     from src.media.video_analyzer import VideoAnalyzer
 
     m = VideoAnalyzer.probe(clip)
     step, h = max(1, round(m.fps / 10)), round(W * m.height / m.width / 2) * 2
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(clip), "-vf", f"select=not(mod(n\\,{step})),scale={W}:{h}:flags=area", "-fps_mode", "passthrough",
-                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
-    return np.frombuffer(raw, np.uint8).reshape(-1, h, W, 3).astype(int), step / m.fps
+
+    def pictures():
+        cmd = ["ffmpeg", "-v", "error", "-i", str(clip), "-vf", f"select=not(mod(n\\,{step})),scale={W}:{h}:flags=area", "-fps_mode", "passthrough",
+               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE) as run:
+            assert run.stdout
+            while len(raw := run.stdout.read(W * h * 3)) == W * h * 3:
+                yield np.frombuffer(raw, np.uint8).reshape(h, W, 3).astype(int)
+        if run.returncode:
+            raise SystemExit(f"[view] {clip.name}: ffmpeg cannot read it")
+
+    return step / m.fps, h, pictures()
 
 
 def _round_picture(s, was):
@@ -45,7 +55,7 @@ def _round_picture(s, was):
     turn = np.linspace(0, 2 * np.pi, 32, endpoint=False)
     for i, box in enumerate(ndimage.find_objects(parts), 1):
         bh, bw = box[0].stop - box[0].start, box[1].stop - box[1].start
-        if min(bh, bw) < W * 0.09 or max(bh, bw) > W * 0.8 or not ROUND[0] < bh / bw < ROUND[1]:
+        if min(bh, bw) < W * 0.09 or bw > W * 0.8 or not ROUND[0] < bh / bw < ROUND[1]:
             continue
         shape = ndimage.binary_fill_holes(parts[box] == i)
         if shape.sum() / (np.pi * bh * bw / 4) < 0.7 or red[box][shape].mean() < PINK:
@@ -79,8 +89,8 @@ def track(clip: Path) -> list[list[float]]:
     import numpy as np
     from scipy.ndimage import gaussian_filter1d, median_filter
 
-    frames, every = _frames(clip)
-    h, rows, was = frames.shape[1], [], None
+    every, h, frames = _frames(clip)
+    rows, was = [], None
     for n, s in enumerate(frames):
         if found := _round_picture(s, was):
             was = found[:2]
